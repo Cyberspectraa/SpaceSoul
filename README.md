@@ -2,7 +2,7 @@
 
 A Minecraft Java Edition 1.20.1 Forge mod focused on immersive space exploration and eventually seamless-feeling travel between space and planets.
 
-The long-term vision includes procedurally generated, physically approachable planets with individual explorable surfaces and believable planetary sizing. Exact scale and technical implementation are still being designed.
+The long-term vision includes procedurally generated, physically approachable cube-shaped planets with individual explorable surfaces and believable planetary sizing. Exact scale and technical implementation are still being designed.
 
 ## Current status
 
