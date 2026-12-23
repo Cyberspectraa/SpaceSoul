@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.1.0-alpha.2 (build and gameplay verification pending). The previous alpha.1 passed the owner's initial gameplay checklist and remains the tested baseline; see [Actions](https://github.com/Cyberspectraa/SpaceSoul/actions) for build status and [Releases](https://github.com/Cyberspectraa/SpaceSoul/releases) for successfully published JARs. Rockets are deferred.
+Current test version: 0.1.0-alpha.3 (build and gameplay verification pending). The previous alpha.1 passed the owner's initial gameplay checklist and remains the tested baseline; see [Actions](https://github.com/Cyberspectraa/SpaceSoul/actions) for build status and [Releases](https://github.com/Cyberspectraa/SpaceSoul/releases) for successfully published JARs. Rockets are deferred.
 
 ## Testing the mod (once builds are available)
 
@@ -18,7 +18,15 @@ Current test version: 0.1.0-alpha.2 (build and gameplay verification pending). T
 
 You should not need to compile the mod yourself.
 
-## Alpha.2 test
+## Alpha.3 visual test
+1. Replace the old JAR with alpha.3 when the release is published. Start with a new test world (keep your old world backed up).
+2. Enter `/spacesoul space` and look in every direction. Expect dark space, fixed distant stars and a diffuse galaxy band, not the vanilla moon, horizon or cloud plane.
+3. Fly sideways around Earth; it should stay cubic and appear larger as you approach. Look for blue atmosphere, pixel continents, cloud layer and lighting.
+4. Fly far away and test at low and normal render distances; stars should not move with translation, and Earth should remain visible at appropriate angular size.
+5. Land or run `/spacesoul return`. The Overworld's normal sky and fog should be restored.
+6. Repeat the flight controls below. Test with shader packs disabled first; then report any compatibility issues separately.
+
+## Alpha.2 flight regression test
 1. Use a separate test world with cheats enabled. Stand on safe solid ground.
 2. Enter `/spacesoul space`. You should face a blue-green cubic Earth.
 3. Hold W for a few seconds, then release it. You should keep drifting. Turn the camera and verify you keep your old direction until thrust changes it.
@@ -27,7 +35,7 @@ You should not need to compile the mod yourself.
 6. Re-enter space and test `/spacesoul return`. Check that temporary Survival flight is removed and ordinary walking works.
 7. If possible, relog while in space and verify that momentum resets and normal space controls still work.
 
-Known limitations: temporary Earth test scale and visual mesh, no geographic landing mapping, vanilla night sky, void-height rescue, no other planets or rockets. Inertial movement uses existing vanilla flight packets; dedicated server and flight-mod compatibility remain unverified.
+Known limitations: temporary Earth test scale and visual mesh, no geographic landing mapping, new custom sky (shader compatibility unverified), void-height rescue, no other planets or rockets. Inertial movement uses existing vanilla flight packets; dedicated server and flight-mod compatibility remain unverified.
 
 ## Development notes
 

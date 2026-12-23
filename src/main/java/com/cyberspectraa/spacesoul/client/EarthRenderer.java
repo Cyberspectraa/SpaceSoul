@@ -1,129 +1,141 @@
 package com.cyberspectraa.spacesoul.client;
 
-import com.cyberspectraa.spacesoul.SpaceSoul;
 import com.cyberspectraa.spacesoul.space.EarthPlanet;
-import com.cyberspectraa.spacesoul.space.SpaceTravel;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RenderLevelStageEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import org.joml.Matrix4f;
 
-@Mod.EventBusSubscriber(modid = SpaceSoul.MOD_ID, value = Dist.CLIENT)
+import static com.cyberspectraa.spacesoul.client.SpaceVisualMath.*;
+
+/** Original pixel-style planet material, separate cloud and atmospheric layers. */
 public final class EarthRenderer {
-    private static final int RESOLUTION = 24;
+    private static final int DETAIL = 96;
+    private static final int CLOUD_DETAIL = 64;
     private static final Vec3[] NORMALS = {
-            new Vec3(0, 0, -1), new Vec3(0, 0, 1),
-            new Vec3(-1, 0, 0), new Vec3(1, 0, 0),
-            new Vec3(0, -1, 0), new Vec3(0, 1, 0)
+            new Vec3(0,0,-1), new Vec3(0,0,1), new Vec3(-1,0,0),
+            new Vec3(1,0,0), new Vec3(0,-1,0), new Vec3(0,1,0)
     };
-    private static final int[][][] COLORS = createColors();
+    private static final int[][] SURFACE = generateSurface();
+    private static int[][] clouds;
+    private static int lastCloudFrame = Integer.MIN_VALUE;
 
     private EarthRenderer() {}
 
-    @SubscribeEvent
-    public static void render(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY) return;
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.level == null || !SpaceTravel.SPACE.equals(minecraft.level.dimension())) return;
-
-        Vec3 camera = event.getCamera().getPosition();
+    static void render(Matrix4f view, Vec3 camera, float time) {
         Vec3 relative = EarthPlanet.CENTER.subtract(camera);
         double half = EarthPlanet.HALF_EDGE;
-        // Project the same physical position and angular size into a sky-safe
-        // depth range so small render-distance settings do not clip the planet.
-        double scale = Math.min(1.0, 72.0 / (relative.length() + Math.sqrt(3.0) * half));
-        Matrix4f matrix = event.getPoseStack().last().pose();
-        float oldFogStart = RenderSystem.getShaderFogStart();
-        float oldFogEnd = RenderSystem.getShaderFogEnd();
-        RenderSystem.setShaderFogStart(10000.0F);
-        RenderSystem.setShaderFogEnd(20000.0F);
-        RenderSystem.setShaderColor(1, 1, 1, 1);
-        RenderSystem.disableCull();
-        RenderSystem.disableDepthTest();
-        RenderSystem.depthMask(false);
+        double scale = Math.min(1.0, 24.0/(relative.length()+Math.sqrt(3)*half*1.06));
+        Vec3 fromCenter = relative.scale(-1);
+        if (Math.max(Math.abs(fromCenter.x), Math.max(Math.abs(fromCenter.y), Math.abs(fromCenter.z))) <= half*1.06) return;
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        // Outer-to-inner silhouettes leave a thin blue limb around the opaque cube.
+        for (int i = 8; i >= 1; i--) {
+            double extent = half * (1 + i * .006);
+            drawShell(view, relative, scale, extent, 1, null, 0x3389ec, 8 + (8-i)*4);
+        }
+        RenderSystem.disableBlend();
+        int resolution = relative.length() > 900 ? 24 : relative.length() > 400 ? 48 : DETAIL;
+        drawShell(view, relative, scale, half, resolution, SURFACE, 0, 255);
+
+        // Cache the cloud field for a full second. Its direction slowly changes over time.
+        int frame = (int)(time/20);
+        if (clouds == null || frame != lastCloudFrame) {
+            clouds = generateClouds(frame);
+            lastCloudFrame = frame;
+        }
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        drawShell(view, relative, scale, half*1.018, resolution == 24 ? 16 : CLOUD_DETAIL,
+                clouds, 0, -1);
+        RenderSystem.disableBlend();
+    }
+
+    private static void drawShell(Matrix4f view, Vec3 relative, double scale, double extent,
+                                  int res, int[][] colors, int constant, int alpha) {
         BufferBuilder buffer = Tesselator.getInstance().getBuilder();
         buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        int emitted = 0;
+        Vec3 fromCenter = relative.scale(-1);
+        int sourceRes = colors == SURFACE ? DETAIL : CLOUD_DETAIL;
         for (int face = 0; face < 6; face++) {
-            // Only the outward-facing sides can be seen from the current camera.
-            if (NORMALS[face].dot(relative.scale(-1)) <= half) continue;
-            for (int row = 0; row < RESOLUTION; row++) {
-                for (int col = 0; col < RESOLUTION; col++) {
-                    double u0 = -1.0 + 2.0 * col / RESOLUTION;
-                    double v0 = -1.0 + 2.0 * row / RESOLUTION;
-                    double u1 = -1.0 + 2.0 * (col + 1) / RESOLUTION;
-                    double v1 = -1.0 + 2.0 * (row + 1) / RESOLUTION;
-                    int rgb = COLORS[face][row][col];
-                    vertex(buffer, matrix, relative, facePoint(face, u0, v0), scale, rgb);
-                    vertex(buffer, matrix, relative, facePoint(face, u1, v0), scale, rgb);
-                    vertex(buffer, matrix, relative, facePoint(face, u1, v1), scale, rgb);
-                    vertex(buffer, matrix, relative, facePoint(face, u0, v1), scale, rgb);
-                }
+            if (NORMALS[face].dot(fromCenter) <= extent) continue;
+            for (int y = 0; y < res; y++) for (int x = 0; x < res; x++) {
+                double u = -1+2.0*x/res, v = -1+2.0*y/res, step=2.0/res;
+                Vec3 normal = face(face,u+step*.5,v+step*.5).normalize();
+                int rgb = colors == null ? shade(constant,.4+.6*smooth(-.4,.8,normal.dot(SUN)))
+                        : colors[face][(y*sourceRes/res)*sourceRes+x*sourceRes/res];
+                int a = alpha < 0 ? (rgb >>> 24) : alpha;
+                if (a == 0) continue;
+                put(buffer,view,relative,face(face,u,v),extent,scale,rgb,a);
+                put(buffer,view,relative,face(face,u+step,v),extent,scale,rgb,a);
+                put(buffer,view,relative,face(face,u+step,v+step),extent,scale,rgb,a);
+                put(buffer,view,relative,face(face,u,v+step),extent,scale,rgb,a);
+                emitted++;
             }
         }
-        BufferUploader.drawWithShader(buffer.end());
-        RenderSystem.depthMask(true);
-        RenderSystem.enableDepthTest();
-        RenderSystem.enableCull();
-        RenderSystem.setShaderFogStart(oldFogStart);
-        RenderSystem.setShaderFogEnd(oldFogEnd);
+        if (emitted > 0) BufferUploader.drawWithShader(buffer.end());
+        else buffer.end().release();
     }
 
-    private static void vertex(BufferBuilder buffer, Matrix4f matrix, Vec3 center,
-                               Vec3 point, double scale, int rgb) {
-        Vec3 p = center.add(point.scale(EarthPlanet.HALF_EDGE)).scale(scale);
-        buffer.vertex(matrix, (float) p.x, (float) p.y, (float) p.z)
-                .color((rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255, 255).endVertex();
+    private static void put(BufferBuilder b, Matrix4f view, Vec3 relative, Vec3 point,
+                            double extent, double scale, int color, int alpha) {
+        Vec3 p=relative.add(point.scale(extent)).scale(scale);
+        b.vertex(view,(float)p.x,(float)p.y,(float)p.z)
+                .color((color>>16)&255,(color>>8)&255,color&255,alpha).endVertex();
     }
 
-    private static Vec3 facePoint(int face, double u, double v) {
-        return switch (face) {
-            case 0 -> new Vec3(u, v, -1);
-            case 1 -> new Vec3(u, v, 1);
-            case 2 -> new Vec3(-1, v, u);
-            case 3 -> new Vec3(1, v, u);
-            case 4 -> new Vec3(u, -1, v);
-            default -> new Vec3(u, 1, v);
-        };
-    }
-
-    private static int[][][] createColors() {
-        int[][][] colors = new int[6][RESOLUTION][RESOLUTION];
-        for (int face = 0; face < 6; face++) {
-            double shade = switch (face) {
-                case 0 -> 0.95; case 1 -> 0.78; case 2 -> 0.75;
-                case 3 -> 0.85; case 4 -> 0.64; default -> 1.0;
-            };
-            for (int row = 0; row < RESOLUTION; row++) {
-                for (int col = 0; col < RESOLUTION; col++) {
-                    Vec3 p = facePoint(face, -1 + (col + 0.5) * 2 / RESOLUTION,
-                            -1 + (row + 0.5) * 2 / RESOLUTION).normalize();
-                    // A continuous 3D field makes stylized oceans and continents
-                    // across the six faces without external textures.
-                    double land = Math.sin(p.x * 6 + p.z * 3) * 0.7
-                            + Math.cos(p.z * 8 - p.y * 4) * 0.55
-                            + Math.sin(p.y * 11 + p.x * 7) * 0.24
-                            + Math.cos(p.x * 27 + p.z * 19 + p.y * 17) * 0.10;
-                    int rgb;
-                    if (Math.abs(p.y) > 0.87 + 0.04 * Math.sin(p.x * 18 + p.z * 12)) rgb = 0xe3edf5;
-                    else if (land > 0.22) rgb = land > 0.75 ? 0x527a39 : 0x619d49;
-                    else rgb = land > 0.08 ? 0x438eac : 0x255b9d;
-                    colors[face][row][col] = ((int)(((rgb >> 16) & 255) * shade) << 16)
-                            | ((int)(((rgb >> 8) & 255) * shade) << 8)
-                            | (int)((rgb & 255) * shade);
-                }
+    private static int[][] generateSurface() {
+        int[][] result = new int[6][DETAIL*DETAIL];
+        for (int face=0;face<6;face++) for (int y=0;y<DETAIL;y++) for (int x=0;x<DETAIL;x++) {
+            Vec3 p=face(face,-1+2.0*(x+.5)/DETAIL,-1+2.0*(y+.5)/DETAIL).normalize();
+            double land=fractal(p,3.3,82)+.12*(field(p,1.9,42)-.5);
+            double detail=field(p,75,53), mountains=fractal(p,15,93);
+            double latitude=Math.abs(p.y);
+            int color;
+            if (latitude>.89+(field(p,11,7)-.5)*.10) color=mix(0xa9cedf,0xf6fbff,detail);
+            else if (land<.49) {
+                color=mix(0x12386d,0x247bb4,smooth(.26,.49,land));
+                if (land>.472) color=mix(color,0x35aeb5,smooth(.472,.49,land)*.75);
+            } else if (land<.505) color=mix(0xacaa68,0x628842,detail);
+            else {
+                double arid=smooth(.50,.75,fractal(p,7,67))*(1-smooth(.35,.73,latitude));
+                color=mix(0x387245,0x739b48,detail);
+                color=mix(color,0xc0a16b,arid*.8);
+                if(mountains>.67) color=mix(color,0x9c9c90,smooth(.67,.82,mountains));
+                if(latitude>.68 && mountains>.64) color=mix(color,0xe0ebef,.65);
             }
+            double light=.16+.84*smooth(-.24,.75,p.dot(SUN));
+            // A little face-dependent shading preserves the voxel silhouette.
+            light*=.83+.17*smooth(-1,1,NORMALS[face].dot(SUN));
+            color=shade(color,light);
+            if (land>.51 && latitude<.75 && light<.35 && detail>.91 && field(p,26,12)>.62)
+                color=mix(color,0xffc276,.55);
+            result[face][y*DETAIL+x]=color;
         }
-        return colors;
+        return result;
+    }
+
+    private static int[][] generateClouds(int frame) {
+        int[][] result=new int[6][CLOUD_DETAIL*CLOUD_DETAIL];
+        double angle=frame*.003;
+        double cs=Math.cos(angle), sn=Math.sin(angle);
+        for(int face=0;face<6;face++) for(int y=0;y<CLOUD_DETAIL;y++) for(int x=0;x<CLOUD_DETAIL;x++) {
+            Vec3 p=face(face,-1+2.0*(x+.5)/CLOUD_DETAIL,-1+2.0*(y+.5)/CLOUD_DETAIL).normalize();
+            Vec3 q=new Vec3(p.x*cs-p.z*sn,p.y,p.x*sn+p.z*cs);
+            double cover=fractal(q,12,159)+.08*field(q,37,192);
+            double density=smooth(.57,.78,cover);
+            int a=channel(density*188);
+            int color=shade(0xe8f4ff,.22+.78*smooth(-.25,.75,p.dot(SUN)));
+            result[face][y*CLOUD_DETAIL+x]=(a<<24)|color;
+        }
+        return result;
     }
 }

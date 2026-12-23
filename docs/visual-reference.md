@@ -26,3 +26,6 @@ Paths relative to the archive's top-level CosmicHorizons-0.1.0.4 directory:
 5. Keep shader effects optional and test performance, shader-pack compatibility and dedicated server isolation.
 
 SpaceSoul remains independent, with cubic procedural explorable planets and its own scale and travel architecture. No Cosmic Horizons code, textures, binaries or dependencies were incorporated in this documentation update.
+
+## Alpha.3 implementation
+Applied the reference's separation of sky, planet surface, atmosphere and cloud layers as inspiration. SpaceSoul uses original directional noise fields and colored meshes, not Cosmic Horizons shader code or assets. Sky geometry is cached on GPU; planet surface colors and cloud fields are cached, with distance-dependent sampling. No SoulShade dependency. Full atmospheric scattering, actual Overworld terrain imagery and shader pack integration are not implemented.
