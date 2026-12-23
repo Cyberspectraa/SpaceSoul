@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-First test version: 0.1.0-alpha.1. Source implementation is in place; see [Actions](https://github.com/Cyberspectraa/SpaceSoul/actions) for build status and [Releases](https://github.com/Cyberspectraa/SpaceSoul/releases) for successfully published JARs. Rockets are deferred.
+First test version: 0.1.0-alpha.1. Build passed and the owner confirmed the initial gameplay test checklist works. This is the first tested baseline; see [Actions](https://github.com/Cyberspectraa/SpaceSoul/actions) for build status and [Releases](https://github.com/Cyberspectraa/SpaceSoul/releases) for successfully published JARs. Rockets are deferred.
 
 ## Testing the mod (once builds are available)
 

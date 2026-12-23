@@ -25,5 +25,6 @@ All meaningful SpaceSoul changes are recorded here. Unreleased changes are not p
 - Rockets and survival space systems.
 
 ### Verification
-- Source implementation prepared; CI and in-game behavior not yet verified at time of commit.
-- The prerelease workflow publishes only after the build and JAR checks pass; in-game testing is still required.
+- CI build and JAR packaging passed ([run 51394106242](https://github.com/Cyberspectraa/SpaceSoul/actions/runs/51394106242)); [v0.1.0-alpha.1](https://github.com/Cyberspectraa/SpaceSoul/releases/tag/v0.1.0-alpha.1) published.
+- Owner reported all initial in-game checks working, including teleportation, flight, void protection, safe return and removal of temporary flight on return.
+- First owner-tested baseline established. Dedicated server, relogging, mod compatibility and further edge cases remain unverified.
