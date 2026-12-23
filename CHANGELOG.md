@@ -16,8 +16,11 @@ All meaningful SpaceSoul changes are recorded here. Unreleased changes are not p
 - Flight, Overworld lighting mechanics and return behavior otherwise retained.
 - No actual deep-space rebase, Moon landing, exact ephemeris, seasonal gameplay lighting or geographic landing mapping. Surface magnification is deliberately non-physical.
 
+### Fixed
+- Resolved a duplicate local variable name in EarthRenderer that prevented alpha.5 compilation.
+
 ### Verification
-- Source prepared; CI and in-game regression pending. Alpha.4 CI passed and owner screenshots showed tiny Sun/Moon and Earth visuals.
+- Initial alpha.5 CI failed (run 51403026151) on the duplicate variable; replacement build and in-game regression pending. Alpha.4 CI passed and owner screenshots showed tiny Sun/Moon and Earth visuals.
 
 ## [0.1.0-alpha.4] — 2026-12-23
 

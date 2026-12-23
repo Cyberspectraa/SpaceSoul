@@ -29,10 +29,10 @@ public final class EarthRenderer {
     private EarthRenderer() {}
 
     static void render(Matrix4f view, Vec3 camera,long day,float partial,float time) {
-        SolarSystem.Frame frame=SolarSystem.earthFrame(day,partial);
+        SolarSystem.Frame orientation=SolarSystem.earthFrame(day,partial);
         Vec3 relative = EarthPlanet.CENTER.subtract(camera);
-        Vec3 localEye=frame.toLocal(relative.scale(-1));
-        Vec3 light=frame.toLocal(SolarSystem.sunDirection(day,partial));
+        Vec3 localEye=orientation.toLocal(relative.scale(-1));
+        Vec3 light=orientation.toLocal(SolarSystem.sunDirection(day,partial));
         double half = EarthPlanet.HALF_EDGE;
         double scale = Math.min(1.0, 24.0/(relative.length()+Math.sqrt(3)*half*1.06));
         if (Math.max(Math.abs(localEye.x), Math.max(Math.abs(localEye.y), Math.abs(localEye.z))) <= half) return;
