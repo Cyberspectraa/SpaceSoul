@@ -6,6 +6,7 @@ This file is the persistent project brief for contributors and AI development se
 - Project owner: Cyberspectraa. Repository: https://github.com/Cyberspectraa/SpaceSoul
 - Minecraft Java Edition 1.20.1, Forge 47.x, Java 17. Use ForgeGradle; do not change Minecraft version or loader without owner approval.
 - Vision: immersive space exploration, free flight in space and eventually natural-feeling transitions between planets and space.
+- Long-term requirement: real procedurally generated planets in the space dimension, each with its own explorable surface and accurate/believable planetary sizing. Players should be able to approach planets physically rather than selecting fixed teleport destinations. Exact physical scale and units are not yet agreed.
 - First milestone: a dedicated space dimension and a command to teleport into it for testing. Rockets are explicitly deferred.
 - Make installation, updating, and testing easy for a non-technical owner. GitHub should provide compiled JARs; do not require local Java/Gradle/Git commands for ordinary testing.
 - Interpret informal owner requests into precise requirements. Challenge poor designs constructively; clarify only consequential ambiguity. Distinguish confirmed requirements from recommendations.
@@ -15,6 +16,7 @@ This file is the persistent project brief for contributors and AI development se
 - Operator-only `/spacesoul space` and `/spacesoul return` (return to the previous location safely).
 - Empty space with a custom starfield and no ordinary terrain, weather or mobs; free flight with zero-gravity and possibly inertia.
 - One central space dimension linking future planetary worlds. Hide dimension transitions as far as feasible; never promise loading-free transitions.
+- Planet architecture recommendation (not approved or implemented): deterministic generation from the world seed with stable planet identities, positions, radii and terrain seeds; persistent surface changes; efficient distant sphere/LOD rendering and on-demand surface chunks rather than generating entire planets as blocks. Keep planet data independent of rendering and surface storage. Plan for coordinate precision, scale mapping, multiplayer consistency and transitions from the outset. Do not silently substitute decorative planets for explorable ones, or choose a scale compression ratio without owner agreement.
 - Phase 1 excludes rockets, oxygen/suffocation, planets/moons, stations, fuel, crafting/progression and planetary gravity unless the owner changes scope.
 
 ## Development rules
