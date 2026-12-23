@@ -53,14 +53,13 @@ jobs:
           grep -Fx 'com/cyberspectraa/spacesoul/client/AstroControls.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/item/SoulItems.class' jar-contents.txt
           grep -Fx 'assets/spacesoul/textures/item/soul_core.png' jar-contents.txt
-          grep -Fx 'META-INF/jarjar/metadata.json' jar-contents.txt
-          grep -Fx 'META-INF/jarjar/viltrumiteflight-1.7.0-forge-1.20.1.jar' jar-contents.txt
-          unzip -p "$RAW" META-INF/jarjar/viltrumiteflight-1.7.0-forge-1.20.1.jar > flight-verify.jar
-          jar tf flight-verify.jar > flight-contents.txt
-          grep -Fx 'dev/baranhan/viltrumiteflight/util/ViltrumiteFlightPlayer.class' flight-contents.txt
-          grep -Fx 'viltrumiteflight.mixins.json' flight-contents.txt
-          grep -Fx 'viltrumiteflight.client.mixins.json' flight-contents.txt
-          if grep -Fx 'com/cyberspectraa/spacesoul/client/SpaceFlight.class' jar-contents.txt; then exit 1; fi
+          grep -Fx 'com/cyberspectraa/spacesoul/client/CoreLocalFlight.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/block/LunarBlocks.class' jar-contents.txt
+          grep -Fx 'data/spacesoul/dimension/moon.json' jar-contents.txt
+          grep -Fx 'data/spacesoul/worldgen/noise_settings/moon.json' jar-contents.txt
+          grep -Fx 'assets/spacesoul/textures/block/lunar_regolith.png' jar-contents.txt
+          grep -Fx 'assets/spacesoul/sounds.json' jar-contents.txt
+          if grep -F 'viltrumiteflight' jar-contents.txt; then exit 1; fi
           grep -Fx 'com/cyberspectraa/spacesoul/client/EarthRenderer.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/client/SpaceDimensionEffects.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/client/SpaceSkyRenderer.class' jar-contents.txt

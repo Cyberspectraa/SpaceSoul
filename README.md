@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.1.0-alpha.8 (build and gameplay verification pending). Alpha.4 compiled and owner screenshots showed undersized sky bodies. Alpha.3 compiled and the owner reported good visuals and working but awkward flight. The previous alpha.1 passed the owner's initial gameplay checklist and remains the tested baseline; see [Actions](https://github.com/Cyberspectraa/SpaceSoul/actions) for build status and [Releases](https://github.com/Cyberspectraa/SpaceSoul/releases) for successfully published JARs. Rockets are deferred.
+Current test version: 0.1.0-alpha.9 (build and gameplay verification pending). Alpha.4 compiled and owner screenshots showed undersized sky bodies. Alpha.3 compiled and the owner reported good visuals and working but awkward flight. The previous alpha.1 passed the owner's initial gameplay checklist and remains the tested baseline; see [Actions](https://github.com/Cyberspectraa/SpaceSoul/actions) for build status and [Releases](https://github.com/Cyberspectraa/SpaceSoul/releases) for successfully published JARs. Rockets are deferred.
 
 ## Testing the mod (once builds are available)
 
@@ -18,7 +18,16 @@ Current test version: 0.1.0-alpha.8 (build and gameplay verification pending). A
 
 You should not need to compile the mod yourself.
 
-## Alpha.8 cosmic flight and navigation test
+## Alpha.9 guided travel and Moon test
+1. Back up the world; replace SpaceSoul with alpha.9 when published. Do not install Viltrumite Flight for this test. Carry a Soul Core.
+2. Double-tap jump to toggle ordinary flight. Enter /spacesoul space. WASD, Space and Shift maneuver in local space; Ctrl boosts. Release input for assisted braking.
+3. /spacesoul look moon selects the Moon; press G to start guided flight. Watch the Moon grow and HUD distance change. G cancels. If an obstruction stops the route, manually steer around it.
+4. Once near the Moon (within 350 km), press L or /spacesoul land moon. Explore, mine and build with lunar blocks. Try jumping without flight, inspect the sky and listen for ambience.
+5. /spacesoul space leaves the Moon and places you nearby. Select Earth and guide back; L lands within range. /spacesoul return remains the emergency return command from space.
+6. V still toggles manual cosmic flight, [ and ] gears, N selects target, M map. Test other planet flybys; no other landing worlds yet.
+7. Ambience volume uses Minecraft Ambient/Environment. Test clean startup, re-entry and save/reload; report logs if the new dimension fails to load.
+
+## Alpha.8 cosmic flight and navigation regression test
 1. Replace old JAR, use backed-up test world, carry Soul Core (`/give @s spacesoul:soul_core`).
 2. Enter `/spacesoul space`. Top-right navigation HUD should show Earth, distance, speed and gear. Press M to cycle local map, full system map and hidden.
 3. Press N to cycle targets, or use `/spacesoul look moon` to aim at and select the Moon.

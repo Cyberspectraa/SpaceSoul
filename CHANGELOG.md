@@ -2,6 +2,26 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.1.0-alpha.9] — 2026-12-23
+
+### Added
+- Guided flight to selected celestial body (G), tracking camera, distance-dependent approach/braking, obstruction stop, manual cancel and explicit landing (L).
+- Moon dimension with deterministic rocky noise terrain, dedicated lunar biome, reduced player gravity, near-side Earth/Sun sky, no natural mob spawns.
+- Seven lunar blocks: regolith, dust, stone, basalt, breccia, polished stone and bricks; original pixel textures, loot, tags and building recipes.
+- Space, lunar and cosmic flight ambience using existing Minecraft sounds as non-diegetic audio.
+
+### Changed
+- Removed Viltrumite Flight bundled dependency; native Core entitlement and assisted space controller. Local surface flight uses vanilla collision transport.
+- Moon landing within 350 km, safe fixed landing site, /spacesoul space departs into lunar vicinity; Earth return remains available.
+- Interpolated cosmic render offset, existing actual distances preserved.
+
+### Limitations
+- Moon is a single reference surface, not six mapped cube faces; terrain is noise hills/basins, not physical impact crater simulation. Fixed terrain daylight, no lunar ore or survival system yet.
+- Guided travel stops if obstructed; no route around other bodies. Other planets are not landable. Multiplayer coordinate isolation remains incomplete.
+
+### Verification
+- Alpha.8 owner reports cosmic flight improved. Alpha.9 source prepared; CI and in-game startup, world generation, landing, audio and flight pending.
+
 ## [0.1.0-alpha.8] — 2026-12-23
 
 ### Added
@@ -18,7 +38,7 @@ All meaningful SpaceSoul changes are recorded here. Unreleased changes are not p
 - Per-player offsets are an empty-space prototype; multiplayer entity/structure coordinate isolation and interpolation are not yet implemented. Celestial swept bounds approximate moving-body collision. Non-Earth landing remains deferred. FTL speeds are fictional.
 
 ### Verification
-- Alpha.7 compiled (51411763672); owner confirmed movement. Alpha.8 source prepared; compilation and gameplay pending.
+- Alpha.7 compiled (51411763672); owner confirmed movement. Alpha.8 owner reports cosmic flight improved.
 
 ## [0.1.0-alpha.7] — 2026-12-23
 

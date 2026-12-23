@@ -1,0 +1,26 @@
+{
+  "space_ambience": {
+    "sounds": [
+      {
+        "name": "minecraft:ambient.underwater.loop",
+        "type": "event"
+      }
+    ]
+  },
+  "moon_ambience": {
+    "sounds": [
+      {
+        "name": "minecraft:ambient.soul_sand_valley.loop",
+        "type": "event"
+      }
+    ]
+  },
+  "cosmic_ambience": {
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.ambient",
+        "type": "event"
+      }
+    ]
+  }
+}
