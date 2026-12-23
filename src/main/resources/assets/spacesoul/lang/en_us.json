@@ -1,11 +1,13 @@
 {
   "item.spacesoul.soul_core": "Soul Core",
   "item.spacesoul.soul_core.desc": "Carry this cosmic crystal to unlock flight.",
-  "item.spacesoul.soul_core.controls": "Double-tap jump to fly; sprint to accelerate.",
+  "item.spacesoul.soul_core.controls": "Double-tap jump to fly; G guides space travel.",
   "key.categories.spacesoul": "SpaceSoul",
   "key.spacesoul.cosmic": "Toggle cosmic flight",
   "key.spacesoul.faster": "Increase cosmic speed",
   "key.spacesoul.slower": "Decrease cosmic speed",
   "key.spacesoul.target": "Next celestial target (Shift: previous)",
-  "key.spacesoul.map": "Cycle navigation map"
+  "key.spacesoul.map": "Cycle navigation map",
+  "key.spacesoul.guide": "Start or cancel guided flight",
+  "key.spacesoul.land": "Land at selected body"
 }

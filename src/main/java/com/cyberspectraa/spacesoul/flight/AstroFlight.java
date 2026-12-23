@@ -8,7 +8,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
-import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import java.util.*;
@@ -24,7 +23,7 @@ public final class AstroFlight {
     private static final Vec3 ANCHOR=new Vec3(.5,128,.5);
     private static final Map<UUID,Session> SESSIONS=new HashMap<>();
     private static final class Session {
-        boolean enabled,thrust;
+        boolean enabled,thrust,automatic;
         int gear=DEFAULT_GEAR,target=0,lastInput=-10000,lastControl=-10000;
         Vec3 previous;
         double speed;
@@ -50,14 +49,18 @@ public final class AstroFlight {
     public static Vec3 position(ServerPlayer p){return p.position().add(offset(p));}
     public static void clear(ServerPlayer p){
         p.getPersistentData().remove(OFFSET);SESSIONS.remove(p.getUUID());
-        AstroNetwork.sync(p,Vec3.ZERO,false,DEFAULT_GEAR,0,0,false);
+        AstroNetwork.sync(p,Vec3.ZERO,false,DEFAULT_GEAR,0,0,false,false);
+    }
+    public static void place(ServerPlayer p,Vec3 position){
+        Vec3 next=position.subtract(p.position());if(!valid(next))return;
+        save(p,next);Session s=session(p);s.previous=p.position();sync(p,s);
     }
     public static void target(ServerPlayer p,String body){
         int i=BODIES.indexOf(body);
-        if(space(p)&&i>=0){Session s=session(p);s.target=i;sync(p,s);}
+        if(space(p)&&i>=0){Session s=session(p);s.target=i;s.automatic=false;sync(p,s);}
     }
     private static void sync(ServerPlayer p,Session s){
-        AstroNetwork.sync(p,offset(p),s.enabled,s.gear,s.target,s.speed,eligible(p));
+        AstroNetwork.sync(p,offset(p),s.enabled,s.gear,s.target,s.speed,eligible(p),s.automatic);
     }
     public static void input(ServerPlayer p,int action){
         if(!space(p)||!p.isAlive())return;
@@ -65,18 +68,24 @@ public final class AstroFlight {
         if(action==0){s.thrust=false;s.lastInput=p.tickCount;return;}
         if(action==1){if(eligible(p)&&s.enabled){s.thrust=true;s.lastInput=p.tickCount;}return;}
         if(p.tickCount-s.lastControl<3)return;
-        if(action==5){s.target=(s.target+1)%BODIES.size();}
-        else if(action==6){s.target=(s.target+BODIES.size()-1)%BODIES.size();}
+        if(action==5){s.target=(s.target+1)%BODIES.size();s.automatic=false;}
+        else if(action==6){s.target=(s.target+BODIES.size()-1)%BODIES.size();s.automatic=false;}
         else{
             if(!eligible(p))return;
             switch(action){
                 case 2 -> {
-                    s.enabled=!s.enabled;s.thrust=false;s.speed=0;
+                    s.enabled=!s.enabled;s.thrust=false;s.automatic=false;s.speed=0;
                     if(s.enabled)SoulCoreFlight.arriveInSpace(p);
                     p.displayClientMessage(Component.literal(s.enabled?"Cosmic flight enabled. Hold W to travel.":"Cosmic flight disabled."),true);
                 }
                 case 3 -> s.gear=Math.min(SPEEDS.length-1,s.gear+1);
                 case 4 -> s.gear=Math.max(0,s.gear-1);
+                case 7 -> {
+                    s.automatic=!s.automatic;s.enabled=s.automatic;s.thrust=false;s.speed=0;
+                    if(s.automatic)SoulCoreFlight.arriveInSpace(p);
+                    p.displayClientMessage(Component.literal(s.automatic?"Guided flight to "+BODIES.get(s.target)+" started. G cancels.":"Guided flight cancelled."),true);
+                }
+                case 8 -> {s.automatic=false;s.enabled=false;s.thrust=false;SpaceTravel.landSelected(p,BODIES.get(s.target));return;}
                 default -> {return;}
             }
         }
@@ -93,21 +102,27 @@ public final class AstroFlight {
         Vec3 local=p.position();
         double localSpeed=s.previous==null?0:Math.min(100000,local.distanceTo(s.previous)*20);
         s.previous=local;
-        if(!eligible(p)){s.enabled=false;s.thrust=false;}
+        if(!eligible(p)){s.enabled=false;s.thrust=false;s.automatic=false;}
         if(p.tickCount-s.lastInput>10)s.thrust=false;
         Vec3 next=offset(p);boolean changed=false;
         double travelSpeed=0;
-        if(s.enabled&&s.thrust){
+        if(s.enabled&&(s.thrust||s.automatic)){
             Vec3 start=local.add(next);
-            Vec3 step=p.getLookAngle().normalize().scale(SPEEDS[s.gear]/20);
+            Vec3 step;boolean arriving=false;
+            if(s.automatic){
+                Vec3 delta=approach(BODIES.get(s.target),start,p.level().getDayTime()).subtract(start);
+                double distance=delta.length(), stride=Math.min(SPEEDS[SPEEDS.length-1]/20,Math.max(150000,distance*.085));
+                arriving=distance<=stride;step=arriving?delta:delta.normalize().scale(stride);
+            }else step=p.getLookAngle().normalize().scale(SPEEDS[s.gear]/20);
             double fraction=allowedFraction(start,step,p.level().getDayTime());
             Vec3 advance=step.scale(fraction);
             Vec3 candidate=next.add(advance);
             if(valid(candidate)){next=candidate;changed=advance.lengthSqr()>0;travelSpeed=advance.length()*20;}
             else fraction=0;
             if(fraction<1){
-                s.enabled=false;s.thrust=false;
-                p.displayClientMessage(Component.literal("Cosmic flight stopped at a celestial safety boundary."),true);
+                s.enabled=false;s.thrust=false;s.automatic=false;
+                p.displayClientMessage(Component.literal("Travel stopped at a celestial safety boundary; steer around the obstruction."),true);
+            }else if(arriving){s.enabled=false;s.thrust=false;s.automatic=false;p.displayClientMessage(Component.literal("Arrived near "+BODIES.get(s.target)+". L to land on Earth or Moon."),true);
             }
         }
         // Local space is currently empty. Rebase coordinates without changing astronomical position.
@@ -122,6 +137,17 @@ public final class AstroFlight {
         if(changed)save(p,next);
         s.speed=travelSpeed>0?travelSpeed:localSpeed;
         if(changed||s.enabled||p.tickCount%5==0)sync(p,s);
+    }
+    private static Vec3 approach(String body,Vec3 start,long day){
+        Vec3 center=SolarSystem.bodyCenter(body,day,0),dir=start.subtract(center).normalize();
+        if(dir.lengthSqr()<.0001)dir=new Vec3(0,0,1);
+        double half;Vec3 local=dir;
+        if(body.equals("earth")){half=EarthPlanet.HALF_EDGE;local=SolarSystem.earthFrame(day,0).toLocal(dir);}
+        else if(body.equals("moon")){half=SolarSystem.MOON_HALF_EDGE;local=SolarSystem.moonFrame(day,0).toLocal(dir);}
+        else if(body.equals("sun"))half=SolarSystem.SUN_HALF_EDGE;
+        else{PlanetCatalog planet=PlanetCatalog.valueOf(body.toUpperCase(Locale.ROOT));half=planet.halfEdge;local=planet.frame(day,0).toLocal(dir);}
+        double max=Math.max(Math.abs(local.x),Math.max(Math.abs(local.y),Math.abs(local.z)));
+        return center.add(dir.scale((half+(body.equals("sun")?3000000:165000))/Math.max(.1,max)));
     }
     private static double allowedFraction(Vec3 start,Vec3 step,long day){
         double hit=1;

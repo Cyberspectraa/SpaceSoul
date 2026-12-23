@@ -26,7 +26,7 @@ public final class SolarNavigationHud {
         var state=AstroNetwork.client();
         int target=Math.max(0,Math.min(AstroFlight.BODIES.size()-1,state.target()));
         int gear=Math.max(0,Math.min(AstroFlight.SPEEDS.length-1,state.gear()));
-        Vec3 pos=mc.player.position().add(state.offset());
+        Vec3 pos=mc.player.position().add(AstroNetwork.renderOffset(partial));
         long day=mc.level.getDayTime();
         String id=AstroFlight.BODIES.get(target);
         Vec3 center=SolarSystem.bodyCenter(id,day,partial);
@@ -74,9 +74,9 @@ public final class SolarNavigationHud {
         double pitch=-Math.toDegrees(Math.atan2(direction.y,Math.hypot(direction.x,direction.z)));
         text(g,String.format(Locale.ROOT,"Turn %s %.0f / %s %.0f",delta<0?"L":"R",Math.abs(delta),pitch<mc.player.getXRot()?"up":"down",Math.abs(pitch-mc.player.getXRot())),x+5,base+11,0xffc3cbd6);
         text(g,"Speed: "+speed(state.speed()),x+5,base+22,0xffb8d7f1);
-        text(g,(state.enabled()?"COSMIC ON":"LOCAL")+" | "+speed(AstroFlight.SPEEDS[gear]),x+5,base+33,state.enabled()?0xff75efc0:0xffa9b3c2);
-        text(g,"V travel  [ ] gear  N target",x+5,base+44,0xff8492a7);
-        text(g,"M map  |  green = you",x+5,base+54,0xff8492a7);
+        text(g,(state.automatic()?"GUIDED":state.enabled()?"COSMIC ON":"LOCAL")+" | "+speed(AstroFlight.SPEEDS[gear]),x+5,base+33,state.enabled()?0xff75efc0:0xffa9b3c2);
+        text(g,"G guide  L land  N target",x+5,base+44,0xff8492a7);
+        text(g,"V manual  [ ] gear  M map",x+5,base+54,0xff8492a7);
     }
     private static int[] project(Vec3 v,double range,double radius,int cx,int cy,boolean local){
         double d=Math.hypot(v.x,v.z);

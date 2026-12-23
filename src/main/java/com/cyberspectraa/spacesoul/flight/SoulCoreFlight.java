@@ -1,90 +1,42 @@
 package com.cyberspectraa.spacesoul.flight;
-
-import com.cyberspectraa.spacesoul.SpaceSoul;
 import com.cyberspectraa.spacesoul.item.SoulItems;
-import com.cyberspectraa.spacesoul.space.SpaceTravel;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.player.Abilities;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.server.ServerStartingEvent;
-import net.minecraftforge.event.server.ServerStoppedEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 
-/** Inventory entitlement and speed tuning. The bundled library owns movement and animation. */
-@Mod.EventBusSubscriber(modid=SpaceSoul.MOD_ID)
 public final class SoulCoreFlight {
-    private static final String DATA="spacesoul_core_flight";
-    private static final float ATMOSPHERE_SPEED=9f;
-    private static final float SPACE_SPEED=18f;
-    private static boolean previousTakeoffDamage;
-    private static boolean configured;
-    private SoulCoreFlight(){}
-
-    @SubscribeEvent public static void starting(ServerStartingEvent event){
-        previousTakeoffDamage=ViltrumiteBridge.takeoffDamage(false);
-        configured=true;
-    }
-    @SubscribeEvent public static void stopped(ServerStoppedEvent event){
-        if(configured)ViltrumiteBridge.takeoffDamage(previousTakeoffDamage);
-        configured=false;
-    }
-    public static boolean hasCore(ServerPlayer player){
-        for(ItemStack stack:player.getInventory().items)if(stack.is(SoulItems.SOUL_CORE.get()))return true;
-        for(ItemStack stack:player.getInventory().offhand)if(stack.is(SoulItems.SOUL_CORE.get()))return true;
+    private static final String DATA="spacesoul_core_native";
+    public static boolean hasCore(Player p){
+        for(ItemStack s:p.getInventory().items)if(s.is(SoulItems.SOUL_CORE.get()))return true;
+        for(ItemStack s:p.getInventory().offhand)if(s.is(SoulItems.SOUL_CORE.get()))return true;
         return false;
     }
-    public static boolean canEnter(ServerPlayer player){
-        return hasCore(player)||player.isCreative()||player.isSpectator();
-    }
-    public static void update(ServerPlayer player){
-        Abilities abilities=player.getAbilities();
-        CompoundTag persistent=player.getPersistentData();
-        CompoundTag data=persistent.getCompound(DATA);
-        boolean core=hasCore(player);
-        boolean creative=player.isCreative()||player.isSpectator();
-        String mode=player.gameMode.getGameModeForPlayer().getName();
-        if(data.contains("mode")&&!mode.equals(data.getString("mode"))){
-            // Game mode itself owns its new ability state.
-            ViltrumiteBridge.speed(player,data.getFloat("speed"));
-            persistent.remove(DATA);
-            data=new CompoundTag();
+    public static boolean canEnter(ServerPlayer p){return hasCore(p)||p.isCreative()||p.isSpectator();}
+    public static void update(ServerPlayer p){
+        var a=p.getAbilities(); var root=p.getPersistentData();
+        String mode=p.gameMode.getGameModeForPlayer().getName();
+        if(root.contains("spacesoul_core_flight")){
+            var legacy=root.getCompound("spacesoul_core_flight");
+            if(mode.equals(legacy.getString("mode"))&&!p.isCreative()&&!p.isSpectator()){a.mayfly=legacy.getBoolean("mayfly");a.flying=false;p.onUpdateAbilities();}
+            root.remove("spacesoul_core_flight");
         }
-        if(core&&!player.isSpectator()){
-            if(!data.contains("mode")){
-                data.putString("mode",mode);
-                data.putBoolean("mayfly",abilities.mayfly);
-                data.putFloat("speed",ViltrumiteBridge.speed(player));
-                persistent.put(DATA,data);
-            }
-            if(!abilities.mayfly){abilities.mayfly=true;player.onUpdateAbilities();}
-            ViltrumiteBridge.speed(player,player.level().dimension().equals(SpaceTravel.SPACE)?SPACE_SPEED:ATMOSPHERE_SPEED);
-            return;
-        }
-        if(data.contains("mode")){
-            ViltrumiteBridge.stop(player);
-            abilities.mayfly=creative||data.getBoolean("mayfly");
-            abilities.flying=false;
-            ViltrumiteBridge.speed(player,data.getFloat("speed"));
-            persistent.remove(DATA);
-            player.setDeltaMovement(Vec3.ZERO);
-            player.onUpdateAbilities();
-        }
-        // Survival flight in this project is earned by holding the Core. Creative and
-        // spectator keep their normal privileges. Don't revoke another mod's mayfly.
-        if(!creative&&!core&&ViltrumiteBridge.active(player)){
-            ViltrumiteBridge.stop(player);
-            player.setDeltaMovement(Vec3.ZERO);
+        CompoundTag d=root.getCompound(DATA);
+        if(d.contains("mode")&&!mode.equals(d.getString("mode"))){a.setFlyingSpeed(.05f);root.remove(DATA);d=new CompoundTag();p.onUpdateAbilities();}
+        if(hasCore(p)&&!p.isSpectator()){
+            if(!d.contains("mode")){d.putString("mode",mode);d.putBoolean("mayfly",a.mayfly);d.putFloat("flySpeed",a.getFlyingSpeed());root.put(DATA,d);}
+            boolean dirty=!a.mayfly||a.getFlyingSpeed()!=.085f;
+            a.mayfly=true;a.setFlyingSpeed(.085f);if(dirty)p.onUpdateAbilities();
+        }else if(d.contains("mode")){
+            a.mayfly=p.isCreative()||p.isSpectator()||d.getBoolean("mayfly");
+            if(!a.mayfly)a.flying=false;
+            a.setFlyingSpeed(d.getFloat("flySpeed"));root.remove(DATA);p.onUpdateAbilities();
         }
     }
-    public static void arriveInSpace(ServerPlayer player){
-        update(player);
-        if(!player.isSpectator()&&canEnter(player))ViltrumiteBridge.hover(player);
+    public static void arriveInSpace(ServerPlayer p){
+        update(p);if(!p.isSpectator()&&canEnter(p)){p.getAbilities().mayfly=true;p.getAbilities().flying=true;p.onUpdateAbilities();}
+        p.setDeltaMovement(Vec3.ZERO);
     }
-    public static void stopForTravel(ServerPlayer player){
-        if(!player.isSpectator())ViltrumiteBridge.stop(player);
-        player.setDeltaMovement(Vec3.ZERO);
-    }
+    public static void stopForTravel(ServerPlayer p){if(!p.isSpectator()){p.getAbilities().flying=false;p.onUpdateAbilities();}p.setDeltaMovement(Vec3.ZERO);}
 }
