@@ -26,6 +26,8 @@ public final class AstroFlight {
         boolean enabled,thrust,automatic;
         int gear=DEFAULT_GEAR,target=0,lastInput=-10000,lastControl=-10000;
         Vec3 previous;
+        String parked;
+        long parkedDay;
         double speed;
     }
     private AstroFlight(){}
@@ -55,6 +57,16 @@ public final class AstroFlight {
         Vec3 next=position.subtract(p.position());if(!valid(next))return;
         save(p,next);Session s=session(p);s.previous=p.position();sync(p,s);
     }
+    public static void holdNear(ServerPlayer p,String body){
+        if(!space(p)||!BODIES.contains(body))return;
+        Session s=session(p);s.parked=body;s.parkedDay=p.level().getDayTime();
+    }
+    private static SolarSystem.Frame bodyFrame(String body,long day){
+        if(body.equals("earth"))return SolarSystem.earthFrame(day,0);
+        if(body.equals("moon"))return SolarSystem.moonFrame(day,0);
+        if(body.equals("sun"))return new SolarSystem.Frame(new Vec3(1,0,0),new Vec3(0,1,0),new Vec3(0,0,1));
+        return PlanetCatalog.valueOf(body.toUpperCase(Locale.ROOT)).frame(day,0);
+    }
     public static void target(ServerPlayer p,String body){
         int i=BODIES.indexOf(body);
         if(space(p)&&i>=0){Session s=session(p);s.target=i;s.automatic=false;sync(p,s);}
@@ -74,14 +86,14 @@ public final class AstroFlight {
             if(!eligible(p))return;
             switch(action){
                 case 2 -> {
-                    s.enabled=!s.enabled;s.thrust=false;s.automatic=false;s.speed=0;
+                    s.enabled=!s.enabled;s.thrust=false;s.automatic=false;s.parked=null;s.speed=0;
                     if(s.enabled)SoulCoreFlight.arriveInSpace(p);
                     p.displayClientMessage(Component.literal(s.enabled?"Cosmic flight enabled. Hold W to travel.":"Cosmic flight disabled."),true);
                 }
                 case 3 -> s.gear=Math.min(SPEEDS.length-1,s.gear+1);
                 case 4 -> s.gear=Math.max(0,s.gear-1);
                 case 7 -> {
-                    s.automatic=!s.automatic;s.enabled=s.automatic;s.thrust=false;s.speed=0;
+                    s.automatic=!s.automatic;s.enabled=s.automatic;s.thrust=false;s.parked=null;s.speed=0;
                     if(s.automatic)SoulCoreFlight.arriveInSpace(p);
                     p.displayClientMessage(Component.literal(s.automatic?"Guided flight to "+BODIES.get(s.target)+" started. G cancels.":"Guided flight cancelled."),true);
                 }
@@ -102,10 +114,18 @@ public final class AstroFlight {
         Vec3 local=p.position();
         double localSpeed=s.previous==null?0:Math.min(100000,local.distanceTo(s.previous)*20);
         s.previous=local;
-        if(!eligible(p)){s.enabled=false;s.thrust=false;s.automatic=false;}
+        if(!eligible(p)){s.enabled=false;s.thrust=false;s.automatic=false;s.parked=null;}
         if(p.tickCount-s.lastInput>10)s.thrust=false;
         Vec3 next=offset(p);boolean changed=false;
         double travelSpeed=0;
+        if(s.parked!=null&&!s.enabled){
+            long day=p.level().getDayTime();
+            Vec3 from=SolarSystem.bodyCenter(s.parked,s.parkedDay,0);
+            Vec3 relative=bodyFrame(s.parked,s.parkedDay).toLocal(local.add(next).subtract(from));
+            Vec3 to=SolarSystem.bodyCenter(s.parked,day,0).add(bodyFrame(s.parked,day).toSpace(relative));
+            Vec3 candidate=to.subtract(local);
+            if(valid(candidate)){next=candidate;changed=true;s.parkedDay=day;}else s.parked=null;
+        }
         if(s.enabled&&(s.thrust||s.automatic)){
             Vec3 start=local.add(next);
             Vec3 step;boolean arriving=false;
@@ -122,7 +142,7 @@ public final class AstroFlight {
             if(fraction<1){
                 s.enabled=false;s.thrust=false;s.automatic=false;
                 p.displayClientMessage(Component.literal("Travel stopped at a celestial safety boundary; steer around the obstruction."),true);
-            }else if(arriving){s.enabled=false;s.thrust=false;s.automatic=false;p.displayClientMessage(Component.literal("Arrived near "+BODIES.get(s.target)+". L to land on Earth or Moon."),true);
+            }else if(arriving){s.enabled=false;s.thrust=false;s.automatic=false;s.parked=BODIES.get(s.target);s.parkedDay=p.level().getDayTime();p.displayClientMessage(Component.literal("Holding near "+s.parked+". L to land on Earth or Moon; G or V to depart."),true);
             }
         }
         // Local space is currently empty. Rebase coordinates without changing astronomical position.

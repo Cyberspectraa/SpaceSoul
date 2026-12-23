@@ -83,7 +83,7 @@ public final class SpaceTravel {
         if(fromMoon){
             long day=destination.getDayTime();
             Vec3 near=SolarSystem.moonCenter(day,0).subtract(SolarSystem.moonFrame(day,0).x().scale(SolarSystem.MOON_HALF_EDGE+200000));
-            AstroFlight.place(player,near);AstroFlight.target(player,"earth");
+            AstroFlight.place(player,near);AstroFlight.holdNear(player,"moon");AstroFlight.target(player,"earth");
         }
         SoulCoreFlight.arriveInSpace(player);
         player.setDeltaMovement(Vec3.ZERO);

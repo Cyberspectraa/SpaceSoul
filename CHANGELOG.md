@@ -2,6 +2,15 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.1.0-alpha.10] — 2026-12-23
+
+### Fixed
+- Guided arrival now holds relative to the destination's moving and rotating frame instead of leaving the player behind as the Moon/planet moves. Lunar departure also holds near the Moon until G or V resumes travel. Session hold clears on logout; astronomical position persists.
+- Separate version so alpha.9 build/release is never overwritten.
+
+### Verification
+- Alpha.9 CI in progress at time of change; alpha.10 compilation and gameplay pending.
+
 ## [0.1.0-alpha.9] — 2026-12-23
 
 ### Added
