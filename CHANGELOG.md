@@ -2,6 +2,24 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.1.0-alpha.8] — 2026-12-23
+
+### Added
+- Soul Core cosmic flight: server-owned astronomical position, seven selectable speed gears, camera-directed thrust, input timeout, persistent offset and local coordinate rebasing.
+- Swept celestial approach safety bounds, offset-aware space rendering, targeting and Earth landing.
+- Solar System navigation HUD with local linear and full-system logarithmic views, position marker, selected target, 3D cube-surface distance, steering guidance, actual speed and gear.
+- V toggle, W thrust, [ and ] speed, N target (Shift previous), M map cycle.
+
+### Changed
+- Retain Viltrumite Flight for local movement. No physical rescaling of planets or distances.
+- Look commands now use astronomical position and select the HUD destination.
+
+### Limitations
+- Per-player offsets are an empty-space prototype; multiplayer entity/structure coordinate isolation and interpolation are not yet implemented. Celestial swept bounds approximate moving-body collision. Non-Earth landing remains deferred. FTL speeds are fictional.
+
+### Verification
+- Alpha.7 compiled (51411763672); owner confirmed movement. Alpha.8 source prepared; compilation and gameplay pending.
+
 ## [0.1.0-alpha.7] — 2026-12-23
 
 ### Added
@@ -16,7 +34,7 @@ All meaningful SpaceSoul changes are recorded here. Unreleased changes are not p
 - No Viltrumite Core combat content, no extra crafting/progression, no new celestial changes or astronomical travel system.
 
 ### Verification
-- Alpha.6 CI passed (51408867764). Alpha.7 source prepared; nested dependency download, compilation and in-game startup/flight not yet verified.
+- Alpha.6 CI passed (51408867764). Alpha.7 CI passed (51411763672); owner confirmed movement in space, but visual progress was too slow.
 
 ## [0.1.0-alpha.6] — 2026-12-23
 

@@ -47,6 +47,10 @@ jobs:
           grep -Fx 'com/cyberspectraa/spacesoul/space/SpaceTravel.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/space/EarthPlanet.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/flight/SoulCoreFlight.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/flight/AstroFlight.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/flight/AstroNetwork.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/client/SolarNavigationHud.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/client/AstroControls.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/item/SoulItems.class' jar-contents.txt
           grep -Fx 'assets/spacesoul/textures/item/soul_core.png' jar-contents.txt
           grep -Fx 'META-INF/jarjar/metadata.json' jar-contents.txt

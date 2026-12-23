@@ -2,6 +2,7 @@ package com.cyberspectraa.spacesoul.space;
 
 import com.cyberspectraa.spacesoul.SpaceSoul;
 import com.cyberspectraa.spacesoul.flight.SoulCoreFlight;
+import com.cyberspectraa.spacesoul.flight.AstroFlight;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -75,10 +76,11 @@ public final class SpaceTravel {
         player.getPersistentData().put(DATA, data);
         player.stopRiding();
         player.teleportTo(destination, 0.5, ENTRY_Y, 0.5, 0.0F, 0.0F);
+        AstroFlight.clear(player);
         SoulCoreFlight.arriveInSpace(player);
         player.setDeltaMovement(Vec3.ZERO);
         player.fallDistance = 0;
-        source.sendSuccess(() -> Component.literal("Welcome to space! Double-tap jump to toggle flight, sprint to accelerate, sneak to lock/unlock speed. Use /spacesoul return to leave."), false);
+        source.sendSuccess(() -> Component.literal("Welcome to space! V toggles cosmic flight, hold W to travel, [ and ] select speed, N selects target, M changes map. Use /spacesoul return to leave."), false);
         return 1;
     }
 
@@ -95,7 +97,8 @@ public final class SpaceTravel {
         }
         long day=player.level().getDayTime();
         Vec3 center=SolarSystem.bodyCenter(body,day,0);
-        Vec3 direction=space?center.subtract(player.getEyePosition()).normalize():
+        if(space)AstroFlight.target(player,body);
+        Vec3 direction=space?center.subtract(player.getEyePosition().add(AstroFlight.offset(player))).normalize():
                 SolarSystem.surfaceDirection(center.subtract(SolarSystem.surfaceObserver(day,0)),day,0).normalize();
         double altitude=Math.toDegrees(Math.asin(Math.max(-1,Math.min(1,direction.y))));
         String phase=body.equals("moon")?String.format(java.util.Locale.ROOT,", illuminated %.0f%%",SolarSystem.moonIlluminatedFraction(day,0)*100):"";
@@ -147,6 +150,7 @@ public final class SpaceTravel {
         player.fallDistance = 0;
         restoreFlight(player);
         player.getPersistentData().remove(DATA);
+        AstroFlight.clear(player);
         SoulCoreFlight.update(player);
         source.sendSuccess(() -> Component.literal(earthLanding ? "Landed on Earth (Overworld)." : "Returned from space."), false);
         return 1;
@@ -170,6 +174,7 @@ public final class SpaceTravel {
         // Restore pre-alpha.7 managed flight state once when upgrading.
         restoreFlight(player);
         SoulCoreFlight.update(player);
+        AstroFlight.tick(player);
         if (!inSpace(player)) return;
         // Recover a player who loses their core in space when a safe return exists.
         if(!SoulCoreFlight.canEnter(player)&&player.tickCount%20==0){
@@ -177,7 +182,7 @@ public final class SpaceTravel {
         }
         player.fallDistance = 0;
         // The server owns landing detection. Earth is linked to the existing Overworld.
-        if (EarthPlanet.isInLandingZone(player.position(), player.level().getDayTime()) && player.tickCount % 10 == 0) {
+        if (EarthPlanet.isInLandingZone(AstroFlight.position(player), player.level().getDayTime()) && player.tickCount % 10 == 0) {
             if (returnToSurface(player, player.createCommandSourceStack(), true) != 0) return;
         }
         // The build height is not a physical floor in space. Stay within the

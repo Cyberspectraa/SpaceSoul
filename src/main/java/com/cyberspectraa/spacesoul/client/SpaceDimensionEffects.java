@@ -2,6 +2,7 @@ package com.cyberspectraa.spacesoul.client;
 
 import com.cyberspectraa.spacesoul.SpaceSoul;
 import com.cyberspectraa.spacesoul.space.SpaceTravel;
+import com.cyberspectraa.spacesoul.flight.AstroNetwork;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Camera;
@@ -51,7 +52,7 @@ public final class SpaceDimensionEffects extends DimensionSpecialEffects {
             RenderSystem.disableBlend();
             Matrix4f view = poses.last().pose();
             SpaceSkyRenderer.render(view, projection);
-            CelestialRenderer.space(view, camera.getPosition(), level.getDayTime(), partialTick, ticks + partialTick);
+            CelestialRenderer.space(view, camera.getPosition().add(AstroNetwork.client().offset()), level.getDayTime(), partialTick, ticks + partialTick);
         } finally {
             RenderSystem.disableBlend();
             RenderSystem.defaultBlendFunc();

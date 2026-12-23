@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.1.0-alpha.7 (build and gameplay verification pending). Alpha.4 compiled and owner screenshots showed undersized sky bodies. Alpha.3 compiled and the owner reported good visuals and working but awkward flight. The previous alpha.1 passed the owner's initial gameplay checklist and remains the tested baseline; see [Actions](https://github.com/Cyberspectraa/SpaceSoul/actions) for build status and [Releases](https://github.com/Cyberspectraa/SpaceSoul/releases) for successfully published JARs. Rockets are deferred.
+Current test version: 0.1.0-alpha.8 (build and gameplay verification pending). Alpha.4 compiled and owner screenshots showed undersized sky bodies. Alpha.3 compiled and the owner reported good visuals and working but awkward flight. The previous alpha.1 passed the owner's initial gameplay checklist and remains the tested baseline; see [Actions](https://github.com/Cyberspectraa/SpaceSoul/actions) for build status and [Releases](https://github.com/Cyberspectraa/SpaceSoul/releases) for successfully published JARs. Rockets are deferred.
 
 ## Testing the mod (once builds are available)
 
@@ -18,7 +18,15 @@ Current test version: 0.1.0-alpha.7 (build and gameplay verification pending). A
 
 You should not need to compile the mod yourself.
 
-## Alpha.7 Soul Core flight test
+## Alpha.8 cosmic flight and navigation test
+1. Replace old JAR, use backed-up test world, carry Soul Core (`/give @s spacesoul:soul_core`).
+2. Enter `/spacesoul space`. Top-right navigation HUD should show Earth, distance, speed and gear. Press M to cycle local map, full system map and hidden.
+3. Press N to cycle targets, or use `/spacesoul look moon` to aim at and select the Moon.
+4. Press V to enable cosmic flight; hold W to travel toward your view. Release W to stop cosmic thrust (local flight may still drift). Press ] or [ to change speed. Begin at default 1,000 km/s; use lower gears near a body.
+5. Watch the remaining surface distance decrease. Approach bounds should stop cosmic travel before penetrating a planet. Other planets are not yet landable.
+6. Test `/spacesoul look earth`, `/spacesoul return`, and re-entry. Relog in space and verify astronomical position persists, cosmic mode is off. Do not use this prototype for space structures or multiplayer encounters; per-player coordinate isolation is not implemented.
+
+## Alpha.7 Soul Core local flight test
 1. Back up your test world, remove the old SpaceSoul JAR and install the alpha.7 release once published. Viltrumite Flight is intended to be bundled; do not add a second copy or the separate Viltrumite Core mod for this test.
 2. Give yourself the Soul Core with `/give @s spacesoul:soul_core`, or find it in Creative Tools & Utilities. Keep it anywhere in the main inventory or offhand. Switch to Survival on safe ground.
 3. Double-tap Space (jump) to enter hover. Use WASD, jump and sneak to maneuver; hold sprint to accelerate into fast flight and steer with the mouse. Sneak locks/unlocks speed in fast flight. Double-tap jump to stop flight. Try third-person view (F5) for the animations.
