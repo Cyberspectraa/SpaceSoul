@@ -21,7 +21,29 @@ minecraft {
     }
 }
 
-repositories { mavenCentral() }
+repositories {
+    mavenCentral()
+    maven {
+        name = 'CurseMaven'
+        url = 'https://cursemaven.com'
+        content { includeGroup 'curse.maven' }
+    }
+}
+configurations {
+    flightBundle {
+        canBeConsumed = false
+        canBeResolved = true
+        transitive = false
+    }
+}
+dependencies {
+    // Official 1.7.0 Forge artifact, bundled intact (owner-authorized).
+    flightBundle 'curse.maven:viltrumite-flight-1528087:10242691'
+    if (project.hasProperty('flightDev')) {
+        runtimeOnly fg.deobf('curse.maven:viltrumite-flight-1528087:10242691')
+    }
+}
+
 dependencies { minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}" }
 
 tasks.named('processResources', ProcessResources).configure {
@@ -29,6 +51,10 @@ tasks.named('processResources', ProcessResources).configure {
     filesMatching('META-INF/mods.toml') { expand mod_version: project.version }
 }
 tasks.named('jar', Jar).configure {
+    from(configurations.flightBundle) {
+        into 'META-INF/jarjar'
+        rename { 'viltrumiteflight-1.7.0-forge-1.20.1.jar' }
+    }
     finalizedBy 'reobfJar'
 }
 tasks.withType(JavaCompile).configureEach {

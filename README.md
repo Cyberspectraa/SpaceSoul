@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.1.0-alpha.6 (build and gameplay verification pending). Alpha.4 compiled and owner screenshots showed undersized sky bodies. Alpha.3 compiled and the owner reported good visuals and working but awkward flight. The previous alpha.1 passed the owner's initial gameplay checklist and remains the tested baseline; see [Actions](https://github.com/Cyberspectraa/SpaceSoul/actions) for build status and [Releases](https://github.com/Cyberspectraa/SpaceSoul/releases) for successfully published JARs. Rockets are deferred.
+Current test version: 0.1.0-alpha.7 (build and gameplay verification pending). Alpha.4 compiled and owner screenshots showed undersized sky bodies. Alpha.3 compiled and the owner reported good visuals and working but awkward flight. The previous alpha.1 passed the owner's initial gameplay checklist and remains the tested baseline; see [Actions](https://github.com/Cyberspectraa/SpaceSoul/actions) for build status and [Releases](https://github.com/Cyberspectraa/SpaceSoul/releases) for successfully published JARs. Rockets are deferred.
 
 ## Testing the mod (once builds are available)
 
@@ -18,7 +18,17 @@ Current test version: 0.1.0-alpha.6 (build and gameplay verification pending). A
 
 You should not need to compile the mod yourself.
 
-## Alpha.6 Solar System test
+## Alpha.7 Soul Core flight test
+1. Back up your test world, remove the old SpaceSoul JAR and install the alpha.7 release once published. Viltrumite Flight is intended to be bundled; do not add a second copy or the separate Viltrumite Core mod for this test.
+2. Give yourself the Soul Core with `/give @s spacesoul:soul_core`, or find it in Creative Tools & Utilities. Keep it anywhere in the main inventory or offhand. Switch to Survival on safe ground.
+3. Double-tap Space (jump) to enter hover. Use WASD, jump and sneak to maneuver; hold sprint to accelerate into fast flight and steer with the mouse. Sneak locks/unlocks speed in fast flight. Double-tap jump to stop flight. Try third-person view (F5) for the animations.
+4. Run `/spacesoul space` while carrying the Core. Test hover and fast flight; `/spacesoul return` returns to your previous safe location.
+5. On the ground, drop the Core and verify Survival flight is no longer enabled. Recover it and verify flight returns. Test relogging and switching modes if possible.
+6. Check that takeoff does not break blocks. Report any startup or movement issues with latest.log. Existing planetary navigation commands remain available.
+
+This is local superhero-style flight, not astronomical travel. Interplanetary coordinate rebasing and high-speed warp still need development. Third-party flight integration is pinned to 1.7.0 and runtime compatibility remains unverified. Attribution: [Viltrumite Flight](https://www.curseforge.com/minecraft/mc-mods/viltrumite-flight/files/10242691).
+
+## Alpha.6 Solar System regression test
 1. Back up your test world and replace the previous JAR once alpha.6 is published. Test without shaders first.
 2. Run `/time set 18000` (day-zero midnight), then `/spacesoul look moon`. The command should report altitude and illumination and aim the camera when the Moon is above the horizon. Check that the visible Moon has no dark rendering streak.
 3. Run `/time set noon`, then `/spacesoul look sun` and `/spacesoul look moon`. The Moon can legitimately be below the horizon. Advance a few days with `/time add 24000` and compare its phase.
@@ -52,7 +62,7 @@ You should not need to compile the mod yourself.
 1. Use a separate test world with cheats enabled. Stand on safe solid ground.
 2. Enter `/spacesoul space`. You should face a blue-green cubic Earth.
 3. Hold W for a few seconds, then release it. You should keep drifting. Turn the camera and verify you keep your old direction until thrust changes it.
-4. Press X to brake; hold Ctrl while thrusting to boost. W/S follow the camera pitch, A/D strafe, Space/Shift change altitude. The brake key is configurable in Controls > SpaceSoul.
+4. Alpha.2 historical controls only; alpha.7 replaces these with Viltrumite Flight controls (see above).
 5. Approach Earth to land automatically in the Overworld, at your previous safe Overworld location or a safe spawn fallback.
 6. Re-enter space and test `/spacesoul return`. Check that temporary Survival flight is removed and ordinary walking works.
 7. If possible, relog while in space and verify that momentum resets and normal space controls still work.

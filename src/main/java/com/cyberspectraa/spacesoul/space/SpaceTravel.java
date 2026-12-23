@@ -1,6 +1,7 @@
 package com.cyberspectraa.spacesoul.space;
 
 import com.cyberspectraa.spacesoul.SpaceSoul;
+import com.cyberspectraa.spacesoul.flight.SoulCoreFlight;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -53,6 +54,10 @@ public final class SpaceTravel {
             source.sendFailure(Component.literal("You are already in space."));
             return 0;
         }
+        if(!SoulCoreFlight.canEnter(player)){
+            source.sendFailure(Component.literal("Carry a Soul Core to enter space in Survival mode."));
+            return 0;
+        }
         ServerLevel destination = source.getServer().getLevel(SPACE);
         if (destination == null) {
             source.sendFailure(Component.literal("Space dimension is unavailable."));
@@ -70,10 +75,10 @@ public final class SpaceTravel {
         player.getPersistentData().put(DATA, data);
         player.stopRiding();
         player.teleportTo(destination, 0.5, ENTRY_Y, 0.5, 0.0F, 0.0F);
-        enableFlight(player);
+        SoulCoreFlight.arriveInSpace(player);
         player.setDeltaMovement(Vec3.ZERO);
         player.fallDistance = 0;
-        source.sendSuccess(() -> Component.literal("Welcome to space! Earth is ahead. W/A/S/D to thrust, Ctrl to boost, X to brake. Fly toward Earth to land, or use /spacesoul return."), false);
+        source.sendSuccess(() -> Component.literal("Welcome to space! Double-tap jump to toggle flight, sprint to accelerate, sneak to lock/unlock speed. Use /spacesoul return to leave."), false);
         return 1;
     }
 
@@ -135,12 +140,14 @@ public final class SpaceTravel {
                 return 0;
             }
         }
+        SoulCoreFlight.stopForTravel(player);
         player.stopRiding();
         player.teleportTo(destination, x, y, z, yaw, pitch);
         player.setDeltaMovement(Vec3.ZERO);
         player.fallDistance = 0;
         restoreFlight(player);
         player.getPersistentData().remove(DATA);
+        SoulCoreFlight.update(player);
         source.sendSuccess(() -> Component.literal(earthLanding ? "Landed on Earth (Overworld)." : "Returned from space."), false);
         return 1;
     }
@@ -160,11 +167,14 @@ public final class SpaceTravel {
     @SubscribeEvent
     public static void tick(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)) return;
-        if (!inSpace(player)) {
-            restoreFlight(player);
-            return;
+        // Restore pre-alpha.7 managed flight state once when upgrading.
+        restoreFlight(player);
+        SoulCoreFlight.update(player);
+        if (!inSpace(player)) return;
+        // Recover a player who loses their core in space when a safe return exists.
+        if(!SoulCoreFlight.canEnter(player)&&player.tickCount%20==0){
+            if(returnToSurface(player,player.createCommandSourceStack(),false)!=0)return;
         }
-        enableFlight(player);
         player.fallDistance = 0;
         // The server owns landing detection. Earth is linked to the existing Overworld.
         if (EarthPlanet.isInLandingZone(player.position(), player.level().getDayTime()) && player.tickCount % 10 == 0) {
@@ -190,23 +200,6 @@ public final class SpaceTravel {
 
     private static String mode(ServerPlayer player) {
         return player.gameMode.getGameModeForPlayer().getName();
-    }
-
-    private static void enableFlight(ServerPlayer player) {
-        Abilities abilities = player.getAbilities();
-        CompoundTag data = player.getPersistentData().getCompound(DATA);
-        if (!data.getBoolean("managedFlight") || !mode(player).equals(data.getString("flightMode"))) {
-            data.putBoolean("managedFlight", true);
-            data.putBoolean("previousMayfly", abilities.mayfly);
-            data.putBoolean("previousFlying", abilities.flying);
-            data.putString("flightMode", mode(player));
-            player.getPersistentData().put(DATA, data);
-        }
-        if (!abilities.mayfly || !abilities.flying) {
-            abilities.mayfly = true;
-            abilities.flying = true;
-            player.onUpdateAbilities();
-        }
     }
 
     private static void restoreFlight(ServerPlayer player) {

@@ -1,4 +1,6 @@
 {
-  "key.spacesoul.brake": "Brake in space",
+  "item.spacesoul.soul_core": "Soul Core",
+  "item.spacesoul.soul_core.desc": "Carry this cosmic crystal to unlock flight.",
+  "item.spacesoul.soul_core.controls": "Double-tap jump to fly; sprint to accelerate.",
   "key.categories.spacesoul": "SpaceSoul"
 }

@@ -1,0 +1,16 @@
+{
+  "jars": [
+    {
+      "identifier": {
+        "group": "curse.maven",
+        "artifact": "viltrumite-flight-1528087"
+      },
+      "version": {
+        "range": "[1.7.0]",
+        "artifactVersion": "1.7.0"
+      },
+      "path": "META-INF/jarjar/viltrumiteflight-1.7.0-forge-1.20.1.jar",
+      "isObfuscated": true
+    }
+  ]
+}

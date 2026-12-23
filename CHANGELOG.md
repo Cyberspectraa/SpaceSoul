@@ -2,6 +2,22 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.1.0-alpha.7] — 2026-12-23
+
+### Added
+- Soul Core, an original epic cosmic crystal item with a pixel-art icon; carry in inventory to unlock Survival flight. Creative tools tab and /give @s spacesoul:soul_core.
+- Viltrumite Flight 1.7.0 Forge, bundled intact via Jar-in-Jar with owner-stated reuse permission. Uses the library's hover, cruise, sonic flight, animations and controls.
+- Provisional local speed caps 9 (surface) and 18 (space) for core carriers; server-owned inventory entitlement and ability cleanup.
+- CI verifies the nested flight JAR and item assets; old input controller removed.
+
+### Changed
+- Space entry auto-starts hover for eligible players, requires Soul Core in Survival; creative/spectator testing still supported. Safe return attempted if core lost in space.
+- Takeoff terrain damage disabled in memory while server runs.
+- No Viltrumite Core combat content, no extra crafting/progression, no new celestial changes or astronomical travel system.
+
+### Verification
+- Alpha.6 CI passed (51408867764). Alpha.7 source prepared; nested dependency download, compilation and in-game startup/flight not yet verified.
+
 ## [0.1.0-alpha.6] — 2026-12-23
 
 ### Added
@@ -19,7 +35,7 @@ All meaningful SpaceSoul changes are recorded here. Unreleased changes are not p
 - New planets are rendered and simulated, not yet reachable or landable; no other moons or dwarf planets, no physical ring simulation or full eclipse calculation. Flight unchanged.
 
 ### Verification
-- Alpha.5 replacement CI passed (51403634824); owner reported midnight Moon and daytime streak issues. Alpha.6 build and gameplay pending.
+- Alpha.5 replacement CI passed (51403634824); owner reported midnight Moon and daytime streak issues. Alpha.6 build passed (51408867764); gameplay pending.
 
 ## [0.1.0-alpha.5] — 2026-12-23
 
