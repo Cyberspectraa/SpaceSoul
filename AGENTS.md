@@ -33,4 +33,7 @@ This file is the persistent project brief for contributors and AI development se
 10. Start each new session by reading these files and the current repo state; end each development iteration by recording changes and outstanding issues.
 
 ## Current status
-Planning/documentation only. Forge project, CI, dimension, commands, movement and rendering are not implemented or tested yet.
+0.1.0-alpha.1 source implementation: Forge 47.4.10 / Gradle 8.10 / Java 17 setup adapted from Season2-Core (build configuration only), empty dimension, operator travel commands, temporary vanilla ability-based flight, void safety guard, and CI with prerelease publishing. Vanilla fixed-night sky is a placeholder. Custom flight, custom rendering, procedural planets and seamless transitions remain pending. Build and gameplay verification not yet recorded.
+- Use a fresh version in gradle.properties for every changed test release; never overwrite a published version.
+- Initial return restores the saved location if safe, otherwise uses the Overworld spawn area when safe. Flight is temporary and uses the player's saved ability state; external flight mods and mode changes need testing.
+

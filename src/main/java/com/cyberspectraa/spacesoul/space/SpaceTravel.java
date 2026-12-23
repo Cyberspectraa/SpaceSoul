@@ -1,0 +1,171 @@
+package com.cyberspectraa.spacesoul.space;
+
+import com.cyberspectraa.spacesoul.SpaceSoul;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Abilities;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+@Mod.EventBusSubscriber(modid = SpaceSoul.MOD_ID)
+public final class SpaceTravel {
+    public static final ResourceKey<Level> SPACE = ResourceKey.create(
+            Registries.DIMENSION, new ResourceLocation(SpaceSoul.MOD_ID, "space"));
+    private static final String DATA = "spacesoul_travel";
+    private static final double ENTRY_Y = 128.0;
+
+    private SpaceTravel() {}
+
+    @SubscribeEvent
+    public static void registerCommands(RegisterCommandsEvent event) {
+        event.getDispatcher().register(Commands.literal("spacesoul")
+                .requires(source -> source.hasPermission(2))
+                .then(Commands.literal("space").executes(context -> enter(context.getSource())))
+                .then(Commands.literal("return").executes(context -> leave(context.getSource()))));
+    }
+
+    private static int enter(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        if (inSpace(player)) {
+            source.sendFailure(Component.literal("You are already in space."));
+            return 0;
+        }
+        ServerLevel destination = source.getServer().getLevel(SPACE);
+        if (destination == null) {
+            source.sendFailure(Component.literal("Space dimension is unavailable."));
+            return 0;
+        }
+        // Save the actual departure point once; repeat entries must not overwrite it.
+        restoreFlight(player);
+        CompoundTag data = new CompoundTag();
+        data.putString("dimension", player.level().dimension().location().toString());
+        data.putDouble("x", player.getX());
+        data.putDouble("y", player.getY());
+        data.putDouble("z", player.getZ());
+        data.putFloat("yaw", player.getYRot());
+        data.putFloat("pitch", player.getXRot());
+        player.getPersistentData().put(DATA, data);
+        player.stopRiding();
+        player.teleportTo(destination, 0.5, ENTRY_Y, 0.5, player.getYRot(), player.getXRot());
+        enableFlight(player);
+        player.setDeltaMovement(Vec3.ZERO);
+        player.fallDistance = 0;
+        source.sendSuccess(() -> Component.literal("Welcome to SpaceSoul. Use /spacesoul return to leave."), false);
+        return 1;
+    }
+
+    private static int leave(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        if (!inSpace(player)) {
+            source.sendFailure(Component.literal("You are not in the SpaceSoul space dimension."));
+            return 0;
+        }
+        CompoundTag data = player.getPersistentData().getCompound(DATA);
+        ResourceLocation id = ResourceLocation.tryParse(data.getString("dimension"));
+        ServerLevel destination = id == null ? null : source.getServer().getLevel(
+                ResourceKey.create(Registries.DIMENSION, id));
+        double x = data.getDouble("x"), y = data.getDouble("y"), z = data.getDouble("z");
+        float yaw = data.getFloat("yaw"), pitch = data.getFloat("pitch");
+        // A missing or obstructed departure point falls back to the Overworld spawn area.
+        if (destination == null || destination.dimension().equals(SPACE)
+                || !safeReturn(player, destination, x, y, z)) {
+            destination = source.getServer().overworld();
+            BlockPos spawn = destination.getSharedSpawnPos();
+            BlockPos surface = destination.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spawn);
+            x = surface.getX() + 0.5;
+            y = Math.max(surface.getY(), destination.getMinBuildHeight() + 1);
+            z = surface.getZ() + 0.5;
+            if (!safeReturn(player, destination, x, y, z)) {
+                source.sendFailure(Component.literal("Return location is obstructed. Ask an operator to teleport you to a safe location."));
+                return 0;
+            }
+        }
+        player.stopRiding();
+        player.teleportTo(destination, x, y, z, yaw, pitch);
+        player.setDeltaMovement(Vec3.ZERO);
+        player.fallDistance = 0;
+        restoreFlight(player);
+        player.getPersistentData().remove(DATA);
+        source.sendSuccess(() -> Component.literal("Returned from space."), false);
+        return 1;
+    }
+
+    private static boolean safeReturn(ServerPlayer player, ServerLevel level, double x, double y, double z) {
+        BlockPos feet = BlockPos.containing(x, y, z);
+        if (y < level.getMinBuildHeight() || y >= level.getMaxBuildHeight()
+                || !level.getWorldBorder().isWithinBounds(feet)) return false;
+        level.getChunkAt(feet);
+        if (!level.noCollision(player, player.getBoundingBox().move(x - player.getX(), y - player.getY(), z - player.getZ()))) return false;
+        if (player.isCreative() || player.isSpectator()) return true;
+        BlockPos below = feet.below();
+        return level.getBlockState(below).isFaceSturdy(level, below, net.minecraft.core.Direction.UP)
+                && level.getFluidState(feet).isEmpty() && level.getFluidState(feet.above()).isEmpty();
+    }
+
+    @SubscribeEvent
+    public static void tick(TickEvent.PlayerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)) return;
+        if (!inSpace(player)) {
+            restoreFlight(player);
+            return;
+        }
+        enableFlight(player);
+        player.fallDistance = 0;
+        // Temporary void guard until actual space coordinates and gravity are designed.
+        if (player.getY() < player.level().getMinBuildHeight() + 16) {
+            player.connection.teleport(player.getX(), ENTRY_Y, player.getZ(), player.getYRot(), player.getXRot());
+            player.setDeltaMovement(Vec3.ZERO);
+        }
+    }
+
+    private static boolean inSpace(ServerPlayer player) {
+        return player.level().dimension().equals(SPACE);
+    }
+
+    private static String mode(ServerPlayer player) {
+        return player.gameMode.getGameModeForPlayer().getName();
+    }
+
+    private static void enableFlight(ServerPlayer player) {
+        Abilities abilities = player.getAbilities();
+        CompoundTag data = player.getPersistentData().getCompound(DATA);
+        if (!data.getBoolean("managedFlight") || !mode(player).equals(data.getString("flightMode"))) {
+            data.putBoolean("managedFlight", true);
+            data.putBoolean("previousMayfly", abilities.mayfly);
+            data.putBoolean("previousFlying", abilities.flying);
+            data.putString("flightMode", mode(player));
+            player.getPersistentData().put(DATA, data);
+        }
+        if (!abilities.mayfly || !abilities.flying) {
+            abilities.mayfly = true;
+            abilities.flying = true;
+            player.onUpdateAbilities();
+        }
+    }
+
+    private static void restoreFlight(ServerPlayer player) {
+        CompoundTag data = player.getPersistentData().getCompound(DATA);
+        if (!data.getBoolean("managedFlight")) return;
+        Abilities abilities = player.getAbilities();
+        if (mode(player).equals(data.getString("flightMode"))) {
+            abilities.mayfly = data.getBoolean("previousMayfly");
+            abilities.flying = abilities.mayfly && data.getBoolean("previousFlying");
+            player.onUpdateAbilities();
+        }
+        data.remove("managedFlight");
+        player.getPersistentData().put(DATA, data);
+    }
+}

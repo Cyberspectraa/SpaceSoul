@@ -2,7 +2,7 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
-## [Unreleased] — 2026-12-23
+## [0.1.0-alpha.1] — 2026-12-23
 
 ### Added
 - Persistent project context and contributor rules in AGENTS.md.
@@ -13,11 +13,17 @@ All meaningful SpaceSoul changes are recorded here. Unreleased changes are not p
 
 - Confirmed cube-shaped planets as a design requirement, replacing the spherical rendering proposal. Six-face exploration and local gravity are recommendations, not implemented features.
 
-### Planned (not implemented)
-- Minecraft 1.20.1 Forge / Java 17 project and automated JAR builds.
-- Dedicated space dimension and development teleport command.
-- Safe return command (proposed).
-- Free flight, zero-gravity movement and space rendering (proposed).
+### Initial implementation
+- Forge 47.4.10, Java 17, Gradle 8.10 build based on the owner's Season2-Core setup.
+- Empty `spacesoul:space` dimension with placeholder fixed-night vanilla sky.
+- Operator-only `/spacesoul space` and `/spacesoul return` commands.
+- Temporary vanilla-style flight in space, prior flight ability restoration, and a void-height rescue guard.
+- Automated JAR packaging, checksums, Actions artifacts and versioned GitHub prereleases.
+
+### Deferred
+- Custom zero-gravity/inertia, space rendering, cubic planets, surface generation and seamless transitions.
+- Rockets and survival space systems.
 
 ### Verification
-- No mod code, compiled JAR or in-game test yet.
+- Source implementation prepared; CI and in-game behavior not yet verified at time of commit.
+- The prerelease workflow publishes only after the build and JAR checks pass; in-game testing is still required.
