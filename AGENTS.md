@@ -20,6 +20,9 @@ This file is the persistent project brief for contributors and AI development se
 - Cube planet design recommendation (not yet approved): six explorable faces with local gravity and consistent terrain across edges; investigate face transitions, corners, coordinate mapping and surface orientation before implementing. Exact gravity and face traversal behavior remain undecided.
 - Phase 1 excludes rockets, oxygen/suffocation, planets/moons, stations, fuel, crafting/progression and planetary gravity unless the owner changes scope.
 
+## Visual reference
+- Owner supplied Cosmic Horizons as a permitted visual/technical inspiration reference. Read [docs/visual-reference.md](docs/visual-reference.md) for inspected resources, provenance and reuse constraints. Prefer original modular implementations; do not assume permission for bundled third-party code or copy the reference's scale, architecture or assets indiscriminately.
+
 ## Development rules
 1. Inspect the current repository and changelog before coding. Preserve existing work and avoid unrequested changes.
 2. Prefer simple, maintainable, performant designs. Consider dedicated servers, multiplayer authority, client/server separation, mod compatibility, persistence, edge cases and safe return/respawn behavior.

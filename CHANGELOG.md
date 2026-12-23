@@ -2,6 +2,10 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [Unreleased] — documentation
+
+- Recorded owner-supplied Cosmic Horizons visual reference, inspected resources, license metadata and recommended rendering approach. No gameplay code or external assets changed.
+
 ## [0.1.0-alpha.2] — 2026-12-23
 
 ### Added
