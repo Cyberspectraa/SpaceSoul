@@ -2,6 +2,22 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.1.0-alpha.2] — 2026-12-23
+
+### Added
+- Space-only inertial movement: W/A/S/D thrust, forward/back along look direction, Space/Shift vertical thrust, Ctrl boost, configurable X brake. Momentum persists when input is released.
+- First cubic home planet, Earth, visible at a fixed position in space with original pixel-style ocean, land and polar colors.
+- Server-side proximity landing: flying into Earth's approach zone returns the player to the existing Overworld, using the safe saved Overworld departure point or safe spawn fallback.
+
+### Changed
+- Space entry faces Earth; the previous return command remains available.
+- Earth geometry and landing bounds are shared, with client-only rendering and input code.
+- The Earth cube is a temporary 128-block testing model, not a permanent size or an approved scale ratio. Visual terrain is stylized, not a map of Overworld chunks.
+- Existing vanilla sky, flight transport and vertical void guard are retained. Dedicated custom network authority, actual face-coordinate landing, custom sky and procedural planets are deferred.
+
+### Verification
+- Source implementation prepared; compilation and gameplay verification pending.
+
 ## [0.1.0-alpha.1] — 2026-12-23
 
 ### Added

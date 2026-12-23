@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-First test version: 0.1.0-alpha.1. Build passed and the owner confirmed the initial gameplay test checklist works. This is the first tested baseline; see [Actions](https://github.com/Cyberspectraa/SpaceSoul/actions) for build status and [Releases](https://github.com/Cyberspectraa/SpaceSoul/releases) for successfully published JARs. Rockets are deferred.
+Current test version: 0.1.0-alpha.2 (build and gameplay verification pending). The previous alpha.1 passed the owner's initial gameplay checklist and remains the tested baseline; see [Actions](https://github.com/Cyberspectraa/SpaceSoul/actions) for build status and [Releases](https://github.com/Cyberspectraa/SpaceSoul/releases) for successfully published JARs. Rockets are deferred.
 
 ## Testing the mod (once builds are available)
 
@@ -18,14 +18,16 @@ First test version: 0.1.0-alpha.1. Build passed and the owner confirmed the init
 
 You should not need to compile the mod yourself.
 
-## First-version test
-1. Create a new test world with cheats enabled. Stand on solid ground.
-2. Enter `/spacesoul space` in chat. You should arrive in an empty night-sky dimension with temporary flight.
-3. Use W/A/S/D to move, Space to rise, Shift to descend. This is placeholder vanilla flight, not the final inertia system.
-4. Enter `/spacesoul return` to go back to your departure point (or a safe Overworld spawn fallback).
-5. Confirm Survival flight is no longer granted if it was not available before entering. Test re-entry and relogging in space if possible.
+## Alpha.2 test
+1. Use a separate test world with cheats enabled. Stand on safe solid ground.
+2. Enter `/spacesoul space`. You should face a blue-green cubic Earth.
+3. Hold W for a few seconds, then release it. You should keep drifting. Turn the camera and verify you keep your old direction until thrust changes it.
+4. Press X to brake; hold Ctrl while thrusting to boost. W/S follow the camera pitch, A/D strafe, Space/Shift change altitude. The brake key is configurable in Controls > SpaceSoul.
+5. Approach Earth to land automatically in the Overworld, at your previous safe Overworld location or a safe spawn fallback.
+6. Re-enter space and test `/spacesoul return`. Check that temporary Survival flight is removed and ordinary walking works.
+7. If possible, relog while in space and verify that momentum resets and normal space controls still work.
 
-Known limitations: vanilla sky, no planets, no custom zero-gravity, no rockets. Flight-mod compatibility and multiplayer behavior are not yet verified. This is an alpha test build.
+Known limitations: temporary Earth test scale and visual mesh, no geographic landing mapping, vanilla night sky, void-height rescue, no other planets or rockets. Inertial movement uses existing vanilla flight packets; dedicated server and flight-mod compatibility remain unverified.
 
 ## Development notes
 

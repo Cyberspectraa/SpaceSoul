@@ -59,16 +59,19 @@ public final class SpaceTravel {
         data.putFloat("pitch", player.getXRot());
         player.getPersistentData().put(DATA, data);
         player.stopRiding();
-        player.teleportTo(destination, 0.5, ENTRY_Y, 0.5, player.getYRot(), player.getXRot());
+        player.teleportTo(destination, 0.5, ENTRY_Y, 0.5, 0.0F, 0.0F);
         enableFlight(player);
         player.setDeltaMovement(Vec3.ZERO);
         player.fallDistance = 0;
-        source.sendSuccess(() -> Component.literal("Welcome to SpaceSoul. Use /spacesoul return to leave."), false);
+        source.sendSuccess(() -> Component.literal("Welcome to space! Earth is ahead. W/A/S/D to thrust, Ctrl to boost, X to brake. Fly toward Earth to land, or use /spacesoul return."), false);
         return 1;
     }
 
     private static int leave(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
-        ServerPlayer player = source.getPlayerOrException();
+        return returnToSurface(source.getPlayerOrException(), source, false);
+    }
+
+    private static int returnToSurface(ServerPlayer player, CommandSourceStack source, boolean earthLanding) {
         if (!inSpace(player)) {
             source.sendFailure(Component.literal("You are not in the SpaceSoul space dimension."));
             return 0;
@@ -81,6 +84,7 @@ public final class SpaceTravel {
         float yaw = data.getFloat("yaw"), pitch = data.getFloat("pitch");
         // A missing or obstructed departure point falls back to the Overworld spawn area.
         if (destination == null || destination.dimension().equals(SPACE)
+                || (earthLanding && !destination.dimension().equals(Level.OVERWORLD))
                 || !safeReturn(player, destination, x, y, z)) {
             destination = source.getServer().overworld();
             BlockPos spawn = destination.getSharedSpawnPos();
@@ -99,7 +103,7 @@ public final class SpaceTravel {
         player.fallDistance = 0;
         restoreFlight(player);
         player.getPersistentData().remove(DATA);
-        source.sendSuccess(() -> Component.literal("Returned from space."), false);
+        source.sendSuccess(() -> Component.literal(earthLanding ? "Landed on Earth (Overworld)." : "Returned from space."), false);
         return 1;
     }
 
@@ -124,6 +128,10 @@ public final class SpaceTravel {
         }
         enableFlight(player);
         player.fallDistance = 0;
+        // The server owns landing detection. Earth is linked to the existing Overworld.
+        if (EarthPlanet.isInLandingZone(player.position()) && player.tickCount % 10 == 0) {
+            if (returnToSurface(player, player.createCommandSourceStack(), true) != 0) return;
+        }
         // Temporary void guard until actual space coordinates and gravity are designed.
         if (player.getY() < player.level().getMinBuildHeight() + 16) {
             player.connection.teleport(player.getX(), ENTRY_Y, player.getZ(), player.getYRot(), player.getXRot());

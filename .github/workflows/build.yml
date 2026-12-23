@@ -45,6 +45,9 @@ jobs:
           grep -Fx 'data/spacesoul/dimension/space.json' jar-contents.txt
           grep -Fx 'data/spacesoul/dimension_type/space.json' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/space/SpaceTravel.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/space/EarthPlanet.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/client/SpaceFlight.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/client/EarthRenderer.class' jar-contents.txt
           cp "$RAW" "$JAR"
           sha256sum "$JAR" > "$JAR.sha256"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
