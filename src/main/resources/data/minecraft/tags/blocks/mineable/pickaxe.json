@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "spacesoul:lunar_stone",
+    "spacesoul:lunar_basalt",
+    "spacesoul:lunar_breccia",
+    "spacesoul:polished_lunar_stone",
+    "spacesoul:lunar_bricks"
+  ]
+}

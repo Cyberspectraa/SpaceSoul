@@ -9,5 +9,13 @@
   "key.spacesoul.target": "Next celestial target (Shift: previous)",
   "key.spacesoul.map": "Cycle navigation map",
   "key.spacesoul.guide": "Start or cancel guided flight",
-  "key.spacesoul.land": "Land at selected body"
+  "key.spacesoul.land": "Land at selected body",
+  "biome.spacesoul.lunar_highlands": "Lunar Highlands",
+  "block.spacesoul.lunar_regolith": "Lunar Regolith",
+  "block.spacesoul.lunar_dust": "Lunar Dust",
+  "block.spacesoul.lunar_stone": "Lunar Stone",
+  "block.spacesoul.lunar_basalt": "Lunar Basalt",
+  "block.spacesoul.lunar_breccia": "Lunar Breccia",
+  "block.spacesoul.polished_lunar_stone": "Polished Lunar Stone",
+  "block.spacesoul.lunar_bricks": "Lunar Bricks"
 }

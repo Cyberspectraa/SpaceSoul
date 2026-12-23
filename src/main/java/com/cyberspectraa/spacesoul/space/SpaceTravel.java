@@ -28,6 +28,7 @@ import net.minecraftforge.fml.common.Mod;
 public final class SpaceTravel {
     public static final ResourceKey<Level> SPACE = ResourceKey.create(
             Registries.DIMENSION, new ResourceLocation(SpaceSoul.MOD_ID, "space"));
+    public static final ResourceKey<Level> MOON=ResourceKey.create(Registries.DIMENSION,new ResourceLocation(SpaceSoul.MOD_ID,"moon"));
     private static final String DATA = "spacesoul_travel";
     private static final double ENTRY_Y = 128.0;
 
@@ -46,6 +47,7 @@ public final class SpaceTravel {
                 .requires(source -> source.hasPermission(2))
                 .then(Commands.literal("space").executes(context -> enter(context.getSource())))
                 .then(Commands.literal("return").executes(context -> leave(context.getSource())))
+                .then(Commands.literal("land").then(Commands.literal("moon").executes(ctx->landSelected(ctx.getSource().getPlayerOrException(),"moon"))).then(Commands.literal("earth").executes(ctx->landSelected(ctx.getSource().getPlayerOrException(),"earth"))))
                 .then(look));
     }
 
@@ -64,7 +66,8 @@ public final class SpaceTravel {
             source.sendFailure(Component.literal("Space dimension is unavailable."));
             return 0;
         }
-        // Save the actual departure point once; repeat entries must not overwrite it.
+        boolean fromMoon=MOON.equals(player.level().dimension());
+        // Preserve the original departure point across a Moon visit.
         restoreFlight(player);
         CompoundTag data = new CompoundTag();
         data.putString("dimension", player.level().dimension().location().toString());
@@ -73,14 +76,19 @@ public final class SpaceTravel {
         data.putDouble("z", player.getZ());
         data.putFloat("yaw", player.getYRot());
         data.putFloat("pitch", player.getXRot());
-        player.getPersistentData().put(DATA, data);
+        if(!fromMoon||!player.getPersistentData().contains(DATA))player.getPersistentData().put(DATA, data);
         player.stopRiding();
         player.teleportTo(destination, 0.5, ENTRY_Y, 0.5, 0.0F, 0.0F);
         AstroFlight.clear(player);
+        if(fromMoon){
+            long day=destination.getDayTime();
+            Vec3 near=SolarSystem.moonCenter(day,0).subtract(SolarSystem.moonFrame(day,0).x().scale(SolarSystem.MOON_HALF_EDGE+200000));
+            AstroFlight.place(player,near);AstroFlight.target(player,"earth");
+        }
         SoulCoreFlight.arriveInSpace(player);
         player.setDeltaMovement(Vec3.ZERO);
         player.fallDistance = 0;
-        source.sendSuccess(() -> Component.literal("Welcome to space! V toggles cosmic flight, hold W to travel, [ and ] select speed, N selects target, M changes map. Use /spacesoul return to leave."), false);
+        source.sendSuccess(() -> Component.literal("Welcome to space! G guided travel, L land, V manual cosmic flight, N selects target, M changes map. Use /spacesoul return to leave."), false);
         return 1;
     }
 
@@ -111,6 +119,23 @@ public final class SpaceTravel {
         player.connection.teleport(player.getX(),player.getY(),player.getZ(),yaw,pitch);
         source.sendSuccess(()->Component.literal(String.format(java.util.Locale.ROOT,"Facing %s (altitude %.1f degrees%s).",body,altitude,phase)),false);
         return 1;
+    }
+
+    public static int landSelected(ServerPlayer p,String body){
+        if(!inSpace(p)||!SoulCoreFlight.canEnter(p))return 0;
+        if(!body.equals("moon")&&!body.equals("earth")){p.displayClientMessage(Component.literal("Only Earth and Moon have landing destinations yet."),true);return 0;}
+        if(AstroFlight.surfaceDistance(body,AstroFlight.position(p),p.level().getDayTime(),0)>350000){
+            p.displayClientMessage(Component.literal("Approach within 350 km of "+body+" before landing."),true);return 0;
+        }
+        if(body.equals("earth"))return returnToSurface(p,p.createCommandSourceStack(),true);
+        ServerLevel moon=p.getServer().getLevel(MOON);
+        if(moon==null){p.displayClientMessage(Component.literal("Moon dimension unavailable."),true);return 0;}
+        BlockPos pos=moon.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,new BlockPos(0,0,0));
+        double x=pos.getX()+.5,y=pos.getY(),z=pos.getZ()+.5;
+        if(!safeReturn(p,moon,x,y,z)){p.displayClientMessage(Component.literal("Lunar landing site obstructed."),true);return 0;}
+        SoulCoreFlight.stopForTravel(p);p.stopRiding();
+        p.teleportTo(moon,x,y,z,0,0);p.setDeltaMovement(Vec3.ZERO);p.fallDistance=0;
+        AstroFlight.clear(p);p.displayClientMessage(Component.literal("Landed on the Moon. /spacesoul space to depart."),false);return 1;
     }
 
     private static int leave(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
