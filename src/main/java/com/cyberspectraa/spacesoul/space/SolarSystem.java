@@ -16,7 +16,12 @@ public final class SolarSystem {
     public static final double EARTH_AXIS_TILT=Math.toRadians(23.44);
     public static final double LUNAR_INCLINATION=Math.toRadians(5.145);
     // Deliberate artistic override, applied only to the surface sky.
-    public static final double SURFACE_SKY_MAGNIFICATION=8.0;
+    // Gameplay compression applies to orbital distances only, never body dimensions.
+    public static final double PLANET_ORBIT_SCALE=.1;
+    public static final double MOON_ORBIT_SCALE=.25;
+    public static final double SUN_SKY_MAGNIFICATION=1.0;
+    public static final double MOON_SKY_MAGNIFICATION=1.8;
+    public static final double MAP_AU_METRES=149597870700.0*PLANET_ORBIT_SCALE;
     private static final double TAU=2*Math.PI;
     private SolarSystem(){}
 
@@ -42,7 +47,7 @@ public final class SolarSystem {
 
     public static Vec3 moonCenter(long ticks,float partial){
         return EarthPlanet.CENTER.add(ellipse(days(ticks,partial),LUNAR_ORBIT_DAYS,
-                384400*BLOCKS_PER_KM,.0549,initialMoonLongitude(),LUNAR_INCLINATION));
+                384400*BLOCKS_PER_KM*MOON_ORBIT_SCALE,.0549,initialMoonLongitude(),LUNAR_INCLINATION));
     }
 
     private static double initialMoonLongitude(){

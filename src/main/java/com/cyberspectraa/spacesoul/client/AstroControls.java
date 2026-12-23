@@ -55,9 +55,10 @@ public final class AstroControls {
         var snapshot=AstroNetwork.client();
         if(snapshot.automatic()&&mc.screen==null){
             String body=AstroFlight.BODIES.get(Math.max(0,Math.min(AstroFlight.BODIES.size()-1,snapshot.target())));
-            var d=SolarSystem.bodyCenter(body,mc.level.getDayTime(),0).subtract(mc.player.getEyePosition().add(snapshot.offset()));
+            var sample=AstroNetwork.sample(mc.level.getDayTime(),0);
+            var d=SolarSystem.bodyCenter(body,sample.day(),sample.partial()).subtract(mc.player.getEyePosition().add(sample.offset()));
             float yaw=(float)Math.toDegrees(Math.atan2(-d.x,d.z)),pitch=(float)-Math.toDegrees(Math.atan2(d.y,Math.hypot(d.x,d.z)));
-            mc.player.setYRot(mc.player.getYRot()+Mth.wrapDegrees(yaw-mc.player.getYRot())*.2f);
+            mc.player.setYRot(mc.player.getYRot()+Mth.wrapDegrees(yaw-mc.player.getYRot())*.28f);
             mc.player.setXRot(mc.player.getXRot()+(pitch-mc.player.getXRot())*.2f);
         }
         boolean thrust=snapshot.enabled()&&!snapshot.automatic()&&snapshot.eligible()&&mc.screen==null&&mc.options.keyUp.isDown();

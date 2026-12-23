@@ -77,13 +77,12 @@ final class CelestialRenderer {
         Vec3 sun=SolarSystem.sunCenter(day,partial), moon=SolarSystem.moonCenter(day,partial);
         Vec3 observer=SolarSystem.surfaceObserver(day,partial);
         Vec3 sunRelative=sun.subtract(observer), moonRelative=moon.subtract(observer);
-        double magnification=SolarSystem.SURFACE_SKY_MAGNIFICATION;
         if(transform.apply(sunRelative).normalize().y > -.04)
-            body(view,sunRelative,SolarSystem.SUN_HALF_EDGE*magnification,true,
+            body(view,sunRelative,SolarSystem.SUN_HALF_EDGE*SolarSystem.SUN_SKY_MAGNIFICATION,true,
                     SolarSystem.sunDirection(day,partial),transform,true,visibility);
         if(transform.apply(moonRelative).normalize().y > -.04 && SolarSystem.moonIlluminatedFraction(day,partial)>.005){
             SolarSystem.Frame frame=SolarSystem.moonFrame(day,partial);
-            body(view,frame.toLocal(moonRelative),SolarSystem.MOON_HALF_EDGE*magnification,false,
+            body(view,frame.toLocal(moonRelative),SolarSystem.MOON_HALF_EDGE*SolarSystem.MOON_SKY_MAGNIFICATION,false,
                     frame.toLocal(sun.subtract(moon).normalize()),v->transform.apply(frame.toSpace(v)),true,visibility);
         }
         double sunHeight=SolarSystem.surfaceSun(day,partial).y;

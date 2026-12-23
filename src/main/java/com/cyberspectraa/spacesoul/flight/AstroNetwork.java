@@ -10,15 +10,18 @@ import net.minecraftforge.network.simple.SimpleChannel;
 import java.util.Optional;
 import java.util.function.Supplier;
 
-/** Network packets have fixed direction; clients never submit positions or speeds. */
+/** Server-owned snapshots; a buffered render clock samples position and celestial time together. */
 public final class AstroNetwork {
-    private static final String VERSION="2";
+    private static final String VERSION="3";
     private static final SimpleChannel CHANNEL=NetworkRegistry.newSimpleChannel(new ResourceLocation(SpaceSoul.MOD_ID,"astro"),()->VERSION,VERSION::equals,VERSION::equals);
     public record Input(int action){}
-    public record Snapshot(Vec3 offset,boolean enabled,int gear,int target,double speed,boolean eligible,boolean automatic){}
-    private static final Snapshot EMPTY=new Snapshot(Vec3.ZERO,false,AstroFlight.DEFAULT_GEAR,0,0,false,false);
+    public record Snapshot(Vec3 offset,boolean enabled,int gear,int target,double speed,boolean eligible,boolean automatic,long day,long sequence,boolean snap){}
+    public record RenderSample(Vec3 offset,long day,float partial){}
+    private static final Snapshot EMPTY=new Snapshot(Vec3.ZERO,false,AstroFlight.DEFAULT_GEAR,0,0,false,false,0,0,true);
     private static Snapshot client=EMPTY;
-    private static Vec3 previousOffset=Vec3.ZERO;
+    private static final java.util.ArrayDeque<Snapshot> history=new java.util.ArrayDeque<>();
+    private static double renderDay=Double.NaN;
+    private static long renderNanos;
     private AstroNetwork(){}
     public static void register(){
         CHANNEL.registerMessage(0,Input.class,(m,b)->b.writeByte(m.action()),b->new Input(b.readUnsignedByte()),AstroNetwork::handleInput,Optional.of(NetworkDirection.PLAY_TO_SERVER));
@@ -31,19 +34,43 @@ public final class AstroNetwork {
     }
     private static void encode(Snapshot m,FriendlyByteBuf b){
         b.writeDouble(m.offset().x);b.writeDouble(m.offset().y);b.writeDouble(m.offset().z);
-        b.writeBoolean(m.enabled());b.writeByte(m.gear());b.writeByte(m.target());b.writeDouble(m.speed());b.writeBoolean(m.eligible());b.writeBoolean(m.automatic());
+        b.writeBoolean(m.enabled());b.writeByte(m.gear());b.writeByte(m.target());b.writeDouble(m.speed());b.writeBoolean(m.eligible());b.writeBoolean(m.automatic());b.writeLong(m.day());b.writeLong(m.sequence());b.writeBoolean(m.snap());
     }
     private static Snapshot decode(FriendlyByteBuf b){
-        return new Snapshot(new Vec3(b.readDouble(),b.readDouble(),b.readDouble()),b.readBoolean(),b.readUnsignedByte(),b.readUnsignedByte(),b.readDouble(),b.readBoolean(),b.readBoolean());
+        return new Snapshot(new Vec3(b.readDouble(),b.readDouble(),b.readDouble()),b.readBoolean(),b.readUnsignedByte(),b.readUnsignedByte(),b.readDouble(),b.readBoolean(),b.readBoolean(),b.readLong(),b.readLong(),b.readBoolean());
     }
     private static void handleSnapshot(Snapshot m,Supplier<NetworkEvent.Context> supplier){
-        NetworkEvent.Context ctx=supplier.get();ctx.enqueueWork(()->{previousOffset=client.offset();client=m;});ctx.setPacketHandled(true);
+        NetworkEvent.Context ctx=supplier.get();ctx.enqueueWork(()->accept(m));ctx.setPacketHandled(true);
     }
-    public static void sync(ServerPlayer p,Vec3 offset,boolean enabled,int gear,int target,double speed,boolean eligible,boolean automatic){
-        CHANNEL.send(PacketDistributor.PLAYER.with(()->p),new Snapshot(offset,enabled,gear,target,speed,eligible,automatic));
+    private static void accept(Snapshot m){
+        Snapshot last=history.peekLast();
+        client=m;
+        if(m.snap()||last==null||m.sequence()<last.sequence()||m.sequence()-last.sequence()>10||Math.abs(m.day()-last.day())>10){
+            history.clear();history.add(m);renderDay=m.sequence();renderNanos=System.nanoTime();return;
+        }
+        if(m.sequence()==last.sequence())history.removeLast();
+        history.add(m);while(history.size()>12)history.removeFirst();
+    }
+    public static void sync(ServerPlayer p,Vec3 offset,boolean enabled,int gear,int target,double speed,boolean eligible,boolean automatic,long day,boolean snap){
+        CHANNEL.send(PacketDistributor.PLAYER.with(()->p),new Snapshot(offset,enabled,gear,target,speed,eligible,automatic,day,p.level().getGameTime(),snap));
     }
     public static void send(int action){CHANNEL.sendToServer(new Input(action));}
     public static Snapshot client(){return client;}
-    public static Vec3 renderOffset(float partial){return client.enabled()&&client.speed()>100000?previousOffset.lerp(client.offset(),Math.max(0,Math.min(1,partial))):client.offset();}
-    public static void resetClient(){client=EMPTY;previousOffset=Vec3.ZERO;}
+    /** Hold a two-tick buffer, never extrapolate through a planet or a correction. */
+    public static RenderSample sample(long fallbackDay,float fallbackPartial){
+        if(history.isEmpty())return new RenderSample(client.offset(),fallbackDay,fallbackPartial);
+        long now=System.nanoTime();
+        double dt=Math.max(0,Math.min(.15,(now-renderNanos)/1e9));renderNanos=now;
+        Snapshot first=history.peekFirst(),last=history.peekLast();
+        double target=Math.max(first.sequence(),last.sequence()-2.0);
+        double rate=Math.max(0,Math.min(30,20+(target-renderDay)*5));
+        renderDay=Math.max(first.sequence(),Math.min(last.sequence(),renderDay+dt*rate));
+        Snapshot a=first,b=last;
+        for(Snapshot s:history){if(s.sequence()<=renderDay)a=s;else{b=s;break;}}
+        double blend=b.sequence()==a.sequence()?0:Math.max(0,Math.min(1,(renderDay-a.sequence())/(b.sequence()-a.sequence())));
+        double celestialDay=a.day()+(b.day()-a.day())*blend;
+        long day=(long)Math.floor(celestialDay);
+        return new RenderSample(a.offset().lerp(b.offset(),blend),day,(float)(celestialDay-day));
+    }
+    public static void resetClient(){client=EMPTY;history.clear();renderDay=Double.NaN;renderNanos=0;}
 }

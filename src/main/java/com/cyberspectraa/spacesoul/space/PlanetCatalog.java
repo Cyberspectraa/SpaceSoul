@@ -56,7 +56,7 @@ public enum PlanetCatalog {
         // Keep the secular elements within the published validity range.
         // Outside it, continue the mean longitude with frozen shape/orientation.
         double t=days/36525.0, bounded=Math.max(-2.0,Math.min(.499, t));
-        double a=(elements[0]+rates[0]*bounded)*AU_METRES;
+        double a=(elements[0]+rates[0]*bounded)*AU_METRES*SolarSystem.PLANET_ORBIT_SCALE;
         double e=elements[1]+rates[1]*bounded;
         double i=Math.toRadians(elements[2]+rates[2]*bounded);
         double peri=elements[4]+rates[4]*bounded;

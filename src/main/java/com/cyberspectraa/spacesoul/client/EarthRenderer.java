@@ -23,8 +23,7 @@ public final class EarthRenderer {
             new Vec3(1,0,0), new Vec3(0,-1,0), new Vec3(0,1,0)
     };
     private static final int[][] SURFACE = generateSurface();
-    private static int[][] clouds;
-    private static int lastCloudFrame = Integer.MIN_VALUE;
+    private static final int[][] CLOUDS=generateClouds(0);
 
     private EarthRenderer() {}
 
@@ -48,19 +47,14 @@ public final class EarthRenderer {
         }
         RenderSystem.disableBlend();
         double range=relative.length()/half;
-        int resolution = range > 15 ? 24 : range > 6 ? 48 : DETAIL;
+        int resolution = range > 15 ? 24 : range > 6 ? 32 : 48;
         drawShell(bodyView, localEye, light, scale, half, resolution, SURFACE, 0, 255);
 
-        // Cache the cloud field for a full second. Its direction slowly changes over time.
-        int frame = (int)(time/20);
-        if (clouds == null || frame != lastCloudFrame) {
-            clouds = generateClouds(frame);
-            lastCloudFrame = frame;
-        }
+        // Reuse the original cloud field rather than rebuilding procedural noise on the render thread.
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        drawShell(bodyView, localEye, light, scale, half+12000, resolution == 24 ? 16 : CLOUD_DETAIL,
-                clouds, 0, -1);
+        drawShell(bodyView, localEye, light, scale, half+12000, resolution == 24 ? 16 : 32,
+                CLOUDS, 0, -1);
         RenderSystem.disableBlend();
     }
 
@@ -84,7 +78,7 @@ public final class EarthRenderer {
                 if(colors!=null){
                     double illumination=.11+.89*smooth(-.24,.75,normal.dot(light));
                     rgb=shade(rgb,illumination*(.86+.14*smooth(-1,1,NORMALS[face].dot(light))));
-                    if(colors==SURFACE && illumination<.3 && field(normal,75,53)>.96 && ((colors[face][(y*sourceRes/res)*sourceRes+x*sourceRes/res]>>8)&255)>65)
+                    if(colors==SURFACE && illumination<.3 && ((x*73+y*131+face*47)&255)>245 && ((colors[face][(y*sourceRes/res)*sourceRes+x*sourceRes/res]>>8)&255)>65)
                         rgb=mix(rgb,0xffc276,.38);
                 }
                 put(buffer,shellView,face(face,u,v),rgb,a);

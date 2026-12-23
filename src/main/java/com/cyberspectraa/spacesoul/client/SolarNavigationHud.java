@@ -26,8 +26,9 @@ public final class SolarNavigationHud {
         var state=AstroNetwork.client();
         int target=Math.max(0,Math.min(AstroFlight.BODIES.size()-1,state.target()));
         int gear=Math.max(0,Math.min(AstroFlight.SPEEDS.length-1,state.gear()));
-        Vec3 pos=mc.player.position().add(AstroNetwork.renderOffset(partial));
-        long day=mc.level.getDayTime();
+        var sample=AstroNetwork.sample(mc.level.getDayTime(),partial);
+        Vec3 pos=mc.player.position().add(sample.offset());
+        long day=sample.day();partial=sample.partial();
         String id=AstroFlight.BODIES.get(target);
         Vec3 center=SolarSystem.bodyCenter(id,day,partial);
         double dist=AstroFlight.surfaceDistance(id,pos,day,partial);
@@ -42,7 +43,7 @@ public final class SolarNavigationHud {
         g.fill(cx,top,cx+1,top+mh,0xff263244);
         g.fill(x+4,cy,x+w-4,cy+1,0xff263244);
         Vec3 origin=local?pos:SolarSystem.sunCenter(day,partial);
-        double range=local?Math.max(1000000,Math.hypot(center.x-pos.x,center.z-pos.z)*1.23):5.3e12;
+        double range=local?Math.max(1000000,Math.hypot(center.x-pos.x,center.z-pos.z)*1.23):5.3e11;
         double radius=Math.min((w-14)/2.0,(mh-10)/2.0);
         for(int i=0;i<AstroFlight.BODIES.size();i++){
             String body=AstroFlight.BODIES.get(i);
@@ -81,12 +82,12 @@ public final class SolarNavigationHud {
     private static int[] project(Vec3 v,double range,double radius,int cx,int cy,boolean local){
         double d=Math.hypot(v.x,v.z);
         if(local&&d>range)return null;
-        double scale=local?radius/range:d==0?0:radius*Math.log1p(d/1e9)/Math.log1p(range/1e9)/d;
+        double scale=local?radius/range:d==0?0:radius*Math.log1p(d/1e8)/Math.log1p(range/1e8)/d;
         if(!local&&d>range)scale=radius/d;
         return new int[]{cx+(int)Math.round(v.x*scale),cy+(int)Math.round(v.z*scale)};
     }
     private static String distance(double m){
-        if(m>=1e11)return String.format(Locale.ROOT,"%.3f AU",m/PlanetCatalog.AU_METRES);
+        if(m>=SolarSystem.MAP_AU_METRES*.5)return String.format(Locale.ROOT,"%.3f sAU",m/SolarSystem.MAP_AU_METRES);
         if(m>=1000)return String.format(Locale.ROOT,"%,.0f km",m/1000);
         return String.format(Locale.ROOT,"%.0f m",m);
     }

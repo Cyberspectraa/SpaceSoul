@@ -61,7 +61,10 @@ public final class SpaceDimensionEffects extends DimensionSpecialEffects {
                     .m02((float)south.x).m12((float)south.y).m22((float)south.z);
                 Vec3 observer=SolarSystem.moonCenter(level.getDayTime(),partialTick).add(up.scale(SolarSystem.MOON_HALF_EDGE-1));
                 CelestialRenderer.space(new Matrix4f(view).mul(local),observer,level.getDayTime(),partialTick,ticks+partialTick);
-            }else CelestialRenderer.space(view,camera.getPosition().add(AstroNetwork.renderOffset(partialTick)),level.getDayTime(),partialTick,ticks+partialTick);
+            }else {
+                var sample=AstroNetwork.sample(level.getDayTime(),partialTick);
+                CelestialRenderer.space(view,camera.getPosition().add(sample.offset()),sample.day(),sample.partial(),ticks+partialTick);
+            }
         } finally {
             RenderSystem.disableBlend();
             RenderSystem.defaultBlendFunc();
