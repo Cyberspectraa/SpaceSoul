@@ -87,7 +87,7 @@ public final class SolarNavigationHud {
         return new int[]{cx+(int)Math.round(v.x*scale),cy+(int)Math.round(v.z*scale)};
     }
     private static String distance(double m){
-        if(m>=SolarSystem.MAP_AU_METRES*.5)return String.format(Locale.ROOT,"%.3f sAU",m/SolarSystem.MAP_AU_METRES);
+        if(m>=1e9)return String.format(Locale.ROOT,"%.2f M km",m/1e9);
         if(m>=1000)return String.format(Locale.ROOT,"%,.0f km",m/1000);
         return String.format(Locale.ROOT,"%.0f m",m);
     }

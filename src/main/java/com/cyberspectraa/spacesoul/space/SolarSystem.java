@@ -21,7 +21,6 @@ public final class SolarSystem {
     public static final double MOON_ORBIT_SCALE=.25;
     public static final double SUN_SKY_MAGNIFICATION=1.0;
     public static final double MOON_SKY_MAGNIFICATION=1.8;
-    public static final double MAP_AU_METRES=149597870700.0*PLANET_ORBIT_SCALE;
     private static final double TAU=2*Math.PI;
     private SolarSystem(){}
 

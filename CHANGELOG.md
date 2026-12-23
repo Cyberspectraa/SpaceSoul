@@ -2,6 +2,19 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.1.0-alpha.11] — 2026-12-23
+
+### Changed
+- Orbital distances: all planet–Sun distances compressed 10x and Earth–Moon distance compressed 4x. Body sizes, metre/block rule, orbital periods, inclinations and eccentricities preserved.
+- Guided flight uses smooth acceleration/deceleration with moving destination tracking and distance-based trip duration; manual cosmic movement ramps and brakes instead of abruptly changing displacement.
+- Server tick sequence and celestial time travel with snapshots; client uses buffered time-based interpolation shared by sky and navigation, including parked arrival frames.
+- Retuned Sun/Moon surface sky sizes and minimap scale; distances use actual in-game km or million km.
+- Cached Earth cloud material and reduced per-frame geometry/noise cost to target frame-time spikes. Cloud drift is temporarily static.
+- Migration: old unversioned astronomical offsets reset to the Earth observation point; no planetary terrain, items or saved return coordinates removed.
+
+### Verification
+- Alpha.10 CI passed (51422821847); owner reports slow/jittery travel. Alpha.11 build and runtime performance pending. Existing straight-route obstruction stop, Moon/Earth landing and local flight remain.
+
 ## [0.1.0-alpha.10] — 2026-12-23
 
 ### Fixed
@@ -9,7 +22,7 @@ All meaningful SpaceSoul changes are recorded here. Unreleased changes are not p
 - Separate version so alpha.9 build/release is never overwritten.
 
 ### Verification
-- Alpha.9 CI in progress at time of change; alpha.10 compilation and gameplay pending.
+- Alpha.10 CI passed (51422821847); owner requested improved travel speed and smoothness.
 
 ## [0.1.0-alpha.9] — 2026-12-23
 

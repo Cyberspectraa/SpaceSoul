@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.1.0-alpha.10 (build and gameplay verification pending). Alpha.4 compiled and owner screenshots showed undersized sky bodies. Alpha.3 compiled and the owner reported good visuals and working but awkward flight. The previous alpha.1 passed the owner's initial gameplay checklist and remains the tested baseline; see [Actions](https://github.com/Cyberspectraa/SpaceSoul/actions) for build status and [Releases](https://github.com/Cyberspectraa/SpaceSoul/releases) for successfully published JARs. Rockets are deferred.
+Current test version: 0.1.0-alpha.11 (build and gameplay verification pending). Alpha.4 compiled and owner screenshots showed undersized sky bodies. Alpha.3 compiled and the owner reported good visuals and working but awkward flight. The previous alpha.1 passed the owner's initial gameplay checklist and remains the tested baseline; see [Actions](https://github.com/Cyberspectraa/SpaceSoul/actions) for build status and [Releases](https://github.com/Cyberspectraa/SpaceSoul/releases) for successfully published JARs. Rockets are deferred.
 
 ## Testing the mod (once builds are available)
 
@@ -18,7 +18,15 @@ Current test version: 0.1.0-alpha.10 (build and gameplay verification pending). 
 
 You should not need to compile the mod yourself.
 
-## Alpha.10 guided travel and Moon test
+## Alpha.11 flight and scale test
+1. Back up your world, replace the old SpaceSoul JAR with alpha.11 when published. If updating while already in space, old astronomical offsets reset to the Earth observation point. Surface worlds and saved return point are unchanged.
+2. Carry a Soul Core, enter /spacesoul space, select Moon with /spacesoul look moon, press G. Check smooth start, cruise, braking and stationary relative hold. L lands on the Moon.
+3. Depart with /spacesoul space, select Mars or Neptune and press G. Typical unobstructed trips are designed to take about 4–20 seconds at 20 TPS, potentially longer for the farthest route. Routes stop when obstructed; manually steer around a body and restart G.
+4. Press V for manual cosmic travel, hold and release W, change gears using [ and ]. Check smooth acceleration/braking. M changes map; distance uses compressed-world kilometres. Try time changes and arrival hold.
+5. Earth/Moon sizes are unchanged; planet distances are 10x shorter and the lunar orbit 4x shorter. The visual Sun/Moon scale on Earth is retuned. Check frame rate and report if jitter remains, specifying local/manual/guided mode.
+6. Test Earth return, Moon landing, saved worlds and ambience with shaders disabled first.
+
+## Alpha.10 guided travel and Moon regression test
 1. Back up the world; replace SpaceSoul with alpha.10 when published. Do not install Viltrumite Flight for this test. Carry a Soul Core.
 2. Double-tap jump to toggle ordinary flight. Enter /spacesoul space. WASD, Space and Shift maneuver in local space; Ctrl boosts. Release input for assisted braking.
 3. /spacesoul look moon selects the Moon; press G to start guided flight. Watch the Moon grow and HUD distance change. G cancels. If an obstruction stops the route, manually steer around it.

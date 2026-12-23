@@ -108,7 +108,8 @@ public final class AstroFlight {
                         s.guideDirection=s.guideStart.subtract(SolarSystem.bodyCenter(body,p.level().getDayTime(),0)).normalize();
                         if(s.guideDirection.lengthSqr()<.001)s.guideDirection=new Vec3(0,0,1);
                         double distance=s.guideStart.distanceTo(approach(body,s.guideDirection,p.level().getDayTime()));
-                        s.guideDuration=(int)Math.ceil(20*Math.max(4,Math.min(20,4+distance/2.5e10)));
+                        double seconds=Math.max(Math.max(4,Math.min(20,4+distance/2.5e10)),1.875*distance/SPEEDS[SPEEDS.length-1]+.5);
+                        s.guideDuration=(int)Math.ceil(20*seconds);
                     }
                     p.displayClientMessage(Component.literal(s.automatic?"Guided flight to "+BODIES.get(s.target)+" started. G cancels.":"Guided flight cancelled."),true);
                 }
