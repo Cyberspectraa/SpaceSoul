@@ -43,43 +43,44 @@ final class CelestialRenderer {
             }
             MOON[face][y*DETAIL+x]=rgb(grey,grey*.98,grey*.95);
             double plasma=fractal(p,12,824);
-            STAR[face][y*DETAIL+x]=mix(0xe76b20,0xfff5b3,smooth(.17,.85,plasma));
+            STAR[face][y*DETAIL+x]=mix(0xffb849,0xffffe8,smooth(.04,.70,plasma));
         }
     }
     private CelestialRenderer() {}
 
     static void space(Matrix4f view, Vec3 camera, long day, float partial, float animation) {
-        Vec3 sun=SolarSystem.sunCenter(), moon=SolarSystem.moonCenter(day,partial);
+        Vec3 sun=SolarSystem.sunCenter(day,partial), moon=SolarSystem.moonCenter(day,partial);
         // Far-to-near ordering preserves opaque silhouette occlusion.
         Vec3[] bodies={sun,moon,EarthPlanet.CENTER};
         Integer[] indices={0,1,2};
         java.util.Arrays.sort(indices,(a,b)->Double.compare(bodies[b].distanceToSqr(camera),bodies[a].distanceToSqr(camera)));
         for(int i:indices){
-            if(i==2) EarthRenderer.render(view,camera,animation);
+            if(i==2) EarthRenderer.render(view,camera,day,partial,animation);
             else if(i==0) body(view,sun.subtract(camera),SolarSystem.SUN_HALF_EDGE,true,
-                    SolarSystem.SUN_DIRECTION,UnaryOperator.identity(),false,1);
-            else body(view,moon.subtract(camera),SolarSystem.MOON_HALF_EDGE,false,
-                    sun.subtract(moon).normalize(),UnaryOperator.identity(),false,1);
+                    SolarSystem.sunDirection(day,partial),UnaryOperator.identity(),false,1);
+            else {
+                SolarSystem.Frame frame=SolarSystem.moonFrame(day,partial);
+                body(view,frame.toLocal(moon.subtract(camera)),SolarSystem.MOON_HALF_EDGE,false,
+                        frame.toLocal(sun.subtract(moon).normalize()),frame::toSpace,false,1);
+            }
         }
     }
 
     static void surface(Matrix4f view, long day, float partial, double skyAngle, float visibility) {
         if(visibility<=.01f)return;
-        // Rotate the shared celestial frame into Minecraft's local east/up plane
-        // so the visible sun tracks the vanilla daylight cycle.
-        Vec3 localSun=new Vec3(Math.sin(skyAngle),Math.cos(skyAngle),0);
-        Vec3 localTangent=new Vec3(Math.cos(skyAngle),-Math.sin(skyAngle),0);
-        Vec3 localNormal=new Vec3(0,0,1);
-        UnaryOperator<Vec3> transform=v->localSun.scale(v.dot(SolarSystem.SUN_DIRECTION))
-                .add(localTangent.scale(v.dot(SolarSystem.ORBIT_TANGENT)))
-                .add(localNormal.scale(v.dot(SolarSystem.ORBIT_NORMAL)));
-        Vec3 sun=SolarSystem.sunCenter(), moon=SolarSystem.moonCenter(day,partial);
-        Vec3 sunRelative=sun.subtract(EarthPlanet.CENTER);
-        Vec3 moonRelative=moon.subtract(EarthPlanet.CENTER);
-        if(transform.apply(sunRelative).normalize().y > -.012)
-            body(view,sunRelative,SolarSystem.SUN_HALF_EDGE,true,SolarSystem.SUN_DIRECTION,transform,true,visibility);
-        if(transform.apply(moonRelative).normalize().y > -.012)
-            body(view,moonRelative,SolarSystem.MOON_HALF_EDGE,false,sun.subtract(moon).normalize(),transform,true,visibility);
+        UnaryOperator<Vec3> transform=v->SolarSystem.surfaceDirection(v,day,partial);
+        Vec3 sun=SolarSystem.sunCenter(day,partial), moon=SolarSystem.moonCenter(day,partial);
+        Vec3 observer=SolarSystem.surfaceObserver(day,partial);
+        Vec3 sunRelative=sun.subtract(observer), moonRelative=moon.subtract(observer);
+        double magnification=SolarSystem.SURFACE_SKY_MAGNIFICATION;
+        if(transform.apply(sunRelative).normalize().y > -.04)
+            body(view,sunRelative,SolarSystem.SUN_HALF_EDGE*magnification,true,
+                    SolarSystem.sunDirection(day,partial),transform,true,visibility);
+        if(transform.apply(moonRelative).normalize().y > -.04){
+            SolarSystem.Frame frame=SolarSystem.moonFrame(day,partial);
+            body(view,frame.toLocal(moonRelative),SolarSystem.MOON_HALF_EDGE*magnification,false,
+                    frame.toLocal(sun.subtract(moon).normalize()),v->transform.apply(frame.toSpace(v)),true,visibility);
+        }
     }
 
     private static void body(Matrix4f view, Vec3 relative, double half, boolean star,
@@ -116,7 +117,10 @@ final class CelestialRenderer {
                 if(!star){
                     color=shade(color,.035+.965*illumination);
                     // From the surface an unlit Moon blends with the atmospheric sky.
-                    if(surface)a=channel(a*smooth(0,.14,illumination));
+                    if(surface){
+                        a=channel(a*smooth(0,.14,illumination));
+                        color=mix(color,0xf2f4ed,illumination*.48);
+                    }
                 } else if(fixed<0) color=shade(color,.9+.1*smooth(-1,1,p.dot(eye.normalize())));
                 if(a==0)continue;
                 put(b,view,relative,face(face,u,v),half,scale,transform,color,a);

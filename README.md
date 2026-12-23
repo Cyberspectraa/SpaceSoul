@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.1.0-alpha.4 (build and gameplay verification pending). Alpha.3 compiled and the owner reported good visuals and working but awkward flight. The previous alpha.1 passed the owner's initial gameplay checklist and remains the tested baseline; see [Actions](https://github.com/Cyberspectraa/SpaceSoul/actions) for build status and [Releases](https://github.com/Cyberspectraa/SpaceSoul/releases) for successfully published JARs. Rockets are deferred.
+Current test version: 0.1.0-alpha.5 (build and gameplay verification pending). Alpha.4 compiled and owner screenshots showed undersized sky bodies. Alpha.3 compiled and the owner reported good visuals and working but awkward flight. The previous alpha.1 passed the owner's initial gameplay checklist and remains the tested baseline; see [Actions](https://github.com/Cyberspectraa/SpaceSoul/actions) for build status and [Releases](https://github.com/Cyberspectraa/SpaceSoul/releases) for successfully published JARs. Rockets are deferred.
 
 ## Testing the mod (once builds are available)
 
@@ -18,11 +18,19 @@ Current test version: 0.1.0-alpha.4 (build and gameplay verification pending). A
 
 You should not need to compile the mod yourself.
 
-## Alpha.4 celestial test
+## Alpha.5 orbit and scale test
+1. Back up the world and replace the old mod with alpha.5 once published. Use cheats and no shaders for the first test.
+2. Run `/time set noon`, then look up for the larger Sun. At a suitable lunar phase the Moon should also be visible during the day; use `/time add 24000` to advance days if needed.
+3. Enter `/spacesoul space` and view the much larger rotating Earth. Use `/spacesoul look moon` and `/spacesoul look sun` to aim at distant bodies; `/spacesoul look earth` to face Earth again. These commands do not teleport you across space.
+4. Use `/time add 6000` to check Earth rotation and `/time add 240000` to compare lunar positions. Use `/time add 2191536` for roughly a quarter-year orbital shift. These are model time, not real calendar dates.
+5. Fly down below the old void height and check flight, braking and no void damage. Return using `/spacesoul return`; confirm normal movement and surface sky.
+6. Note that accurate distances are vast. Moon and Sun are rendered beyond the Minecraft world border; physical journeys to them need a future sector/rebase system. Earth landing proximity is not practical from the initial observation point with current flight speeds.
+
+## Alpha.4 celestial regression test
 1. Replace the old JAR with alpha.4 once published. Use a backed-up or new world.
 2. In the Overworld, run `/time set noon` and look up for the new 3D glowing Sun. Run `/time set midnight` and look for stars and the Moon (it may be below the horizon depending on phase).
 3. Use `/time add 96000` and compare lunar position and illumination at the same time of day. Moon visibility depends on phase and time.
-4. Enter `/spacesoul space` and look around for Earth, Sun and Moon. The Sun and Moon look small from Earth because relative sizes and distances are preserved. Fly toward the Moon to see its apparent size increase; lunar landing is not implemented.
+4. Enter `/spacesoul space` and look around for Earth, Sun and Moon. The Sun and Moon look small from Earth because relative sizes and distances are preserved. Use the look command to inspect the distant Moon; deep-space travel and lunar landing are not implemented.
 5. Return to the Overworld; test normal daylight, clouds, rain and terrain rendering. Test with shaders disabled first.
 
 ## Alpha.3 visual regression test
@@ -42,7 +50,7 @@ You should not need to compile the mod yourself.
 6. Re-enter space and test `/spacesoul return`. Check that temporary Survival flight is removed and ordinary walking works.
 7. If possible, relog while in space and verify that momentum resets and normal space controls still work.
 
-Known limitations: temporary Earth test scale and visual mesh, no geographic landing mapping, new custom sky (shader compatibility unverified), void-height rescue, no landable Moon, other planets or rockets. Inertial movement uses existing vanilla flight packets; dedicated server and flight-mod compatibility remain unverified.
+Known limitations: metre-scale Earth with stylized visual mesh, no geographic landing mapping, new custom sky (shader compatibility unverified), extreme-height guard, no landable Moon, other planets or rockets. Inertial movement uses existing vanilla flight packets; dedicated server and flight-mod compatibility remain unverified.
 
 ## Development notes
 

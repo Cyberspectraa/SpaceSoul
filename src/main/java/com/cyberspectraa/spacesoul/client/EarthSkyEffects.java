@@ -1,6 +1,7 @@
 package com.cyberspectraa.spacesoul.client;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.cyberspectraa.spacesoul.space.SolarSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
@@ -36,7 +37,7 @@ public final class EarthSkyEffects extends DimensionSpecialEffects.OverworldEffe
             RenderSystem.disableBlend();
             Matrix4f view=poses.last().pose();
             double angle=level.getTimeOfDay(partial)*Math.PI*2;
-            Vec3 sun=new Vec3(Math.sin(angle),Math.cos(angle),0);
+            Vec3 sun=SolarSystem.surfaceSun(level.getDayTime(),partial);
             float rain=level.getRainLevel(partial);
             Vec3 sky=level.getSkyColor(camera.getPosition(),partial);
             drawAtmosphere(view,sky,sun,rain);

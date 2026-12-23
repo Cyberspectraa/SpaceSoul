@@ -2,6 +2,23 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.1.0-alpha.5] — 2026-12-23
+
+### Added
+- Metre-based astronomical coordinates (one block edge = one metre), Earth 12,742,000 m wide, Moon 3,474,800 m, Sun 1,391,400,000 m.
+- Elliptical heliocentric Earth orbit (365.25636 days), Earth rotation (23.9345 hours sidereal), 23.44-degree tilt, elliptical lunar orbit (27.321661 days) with 5.145-degree inclination, tidally facing lunar mesh.
+- Rotating Earth surface, cloud shell and landing bounds; dynamic sunlight and lunar phases from shared orbital model.
+- Surface-only 8x visual Sun/Moon magnification and brighter lit faces; both may appear during daytime where geometry permits. Operator /spacesoul look earth, moon, sun for testing.
+
+### Changed
+- Earth-following local coordinate frame avoids moving Minecraft chunks across heliocentric distances; distant bodies use camera-relative rendering. Earth entry remains at local origin, outside the maximum rotating cube extent.
+- Space-only void damage protection removes old low-altitude teleport; extreme height guard remains.
+- Flight, Overworld lighting mechanics and return behavior otherwise retained.
+- No actual deep-space rebase, Moon landing, exact ephemeris, seasonal gameplay lighting or geographic landing mapping. Surface magnification is deliberately non-physical.
+
+### Verification
+- Source prepared; CI and in-game regression pending. Alpha.4 CI passed and owner screenshots showed tiny Sun/Moon and Earth visuals.
+
 ## [0.1.0-alpha.4] — 2026-12-23
 
 ### Added
@@ -15,7 +32,7 @@ All meaningful SpaceSoul changes are recorded here. Unreleased changes are not p
 - Sun and Moon are rendered models, not yet landable worlds. No exact ephemeris, eclipses or final astronomical scale; cubical viewing angles differ from real spherical bodies.
 
 ### Verification
-- Source prepared; CI and gameplay pending. Overworld sky mod and shader compatibility unverified.
+- CI passed ([run 51400301298](https://github.com/Cyberspectraa/SpaceSoul/actions/runs/51400301298)); owner screenshots confirm rendering but bodies appear too small. Other compatibility unverified.
 
 ## [0.1.0-alpha.3] — 2026-12-23
 

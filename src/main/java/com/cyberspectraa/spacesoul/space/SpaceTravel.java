@@ -16,6 +16,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -34,7 +36,11 @@ public final class SpaceTravel {
         event.getDispatcher().register(Commands.literal("spacesoul")
                 .requires(source -> source.hasPermission(2))
                 .then(Commands.literal("space").executes(context -> enter(context.getSource())))
-                .then(Commands.literal("return").executes(context -> leave(context.getSource()))));
+                .then(Commands.literal("return").executes(context -> leave(context.getSource())))
+                .then(Commands.literal("look")
+                    .then(Commands.literal("earth").executes(context -> look(context.getSource(),0)))
+                    .then(Commands.literal("moon").executes(context -> look(context.getSource(),1)))
+                    .then(Commands.literal("sun").executes(context -> look(context.getSource(),2)))));
     }
 
     private static int enter(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
@@ -64,6 +70,21 @@ public final class SpaceTravel {
         player.setDeltaMovement(Vec3.ZERO);
         player.fallDistance = 0;
         source.sendSuccess(() -> Component.literal("Welcome to space! Earth is ahead. W/A/S/D to thrust, Ctrl to boost, X to brake. Fly toward Earth to land, or use /spacesoul return."), false);
+        return 1;
+    }
+
+    private static int look(CommandSourceStack source,int body) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerPlayer player=source.getPlayerOrException();
+        if(!inSpace(player)){
+            source.sendFailure(Component.literal("Enter space first with /spacesoul space."));
+            return 0;
+        }
+        long day=player.level().getDayTime();
+        Vec3 center=body==0?EarthPlanet.CENTER:body==1?SolarSystem.moonCenter(day,0):SolarSystem.sunCenter(day,0);
+        Vec3 direction=center.subtract(player.getEyePosition()).normalize();
+        float yaw=(float)Math.toDegrees(Math.atan2(-direction.x,direction.z));
+        float pitch=(float)-Math.toDegrees(Math.atan2(direction.y,Math.hypot(direction.x,direction.z)));
+        player.connection.teleport(player.getX(),player.getY(),player.getZ(),yaw,pitch);
         return 1;
     }
 
@@ -129,14 +150,21 @@ public final class SpaceTravel {
         enableFlight(player);
         player.fallDistance = 0;
         // The server owns landing detection. Earth is linked to the existing Overworld.
-        if (EarthPlanet.isInLandingZone(player.position()) && player.tickCount % 10 == 0) {
+        if (EarthPlanet.isInLandingZone(player.position(), player.level().getDayTime()) && player.tickCount % 10 == 0) {
             if (returnToSurface(player, player.createCommandSourceStack(), true) != 0) return;
         }
-        // Temporary void guard until actual space coordinates and gravity are designed.
-        if (player.getY() < player.level().getMinBuildHeight() + 16) {
-            player.connection.teleport(player.getX(), ENTRY_Y, player.getZ(), player.getYRot(), player.getXRot());
+        // The build height is not a physical floor in space. Stay within the
+        // vanilla packet-coordinate range while the deep-space rebase is pending.
+        if (Math.abs(player.getY()) > 15000000) {
+            player.connection.teleport(0.5,ENTRY_Y,0.5,0,0);
             player.setDeltaMovement(Vec3.ZERO);
         }
+    }
+
+    @SubscribeEvent
+    public static void protectFromVoid(LivingAttackEvent event) {
+        if(event.getEntity() instanceof ServerPlayer player && inSpace(player)
+                && event.getSource().is(DamageTypes.FELL_OUT_OF_WORLD)) event.setCanceled(true);
     }
 
     private static boolean inSpace(ServerPlayer player) {

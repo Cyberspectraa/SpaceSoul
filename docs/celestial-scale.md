@@ -1,18 +1,16 @@
-# Celestial scale (alpha.4 prototype)
-The owner requested accurate relative dimensions. Retain the existing temporary 128-block Earth edge and apply one conversion (128/12742 blocks per km) to diameters and mean distances. This is a test-scale conversion, not a final scale commitment. A cube's edge represents the astronomical diameter; apparent angular width varies with orientation and is not identical to a sphere.
+# Celestial scale (alpha.5)
+Owner confirmed: one Minecraft block is one cubic metre, i.e. a one-metre edge. The cubic model edge represents the mean spherical diameter (not equal volume).
 
-| Body | Diameter km | Edge blocks (approx) | Mean distance from Earth km | Distance blocks (approx) |
-|---|---:|---:|---:|---:|
-| Earth | 12742 | 128 | — | — |
-| Moon | 3474.8 | 34.91 | 384400 | 3861 |
-| Sun | 1391400 | 13977 | 149597870.7 | 1502804 |
+| Body | Mean diameter / edge (metres or blocks) | Orbital semimajor axis (metres) |
+|---|---:|---:|
+| Earth | 12,742,000 | 149,597,870,700 around Sun |
+| Moon | 3,474,800 | 384,400,000 around Earth |
+| Sun | 1,391,400,000 | — |
 
-Model: fixed Sun direction in an Earth-centred reference frame, circular lunar orbit with 5.145 degree inclination and 29.53059 Minecraft-day synodic cycle. The Overworld local frame tracks the vanilla daylight angle. This is an approximation, not a real-date ephemeris or full orbital dynamics simulation. No eclipses, Moon surface dimension, heat, or sunlight-based world-lighting changes. The existing void guard, movement and Earth landing are unchanged. No automatic travel to Sun/Moon. Large-scale navigation remains a later task.
+One Minecraft solar day = one simulated Earth day. Earth uses a 365.25636-day sidereal year, eccentricity 0.0167, 23.9345-hour sidereal rotation, 23.44-degree obliquity. Moon uses 27.321661-day sidereal orbit, eccentricity 0.0549, inclination 5.145 degrees, with a tidal-facing frame. Elliptical Kepler model, arbitrary starting epoch, no perturbations or actual date ephemeris. The orbital geometry is heliocentric; rendering translates to an Earth-centred inertial local frame rather than moving Minecraft chunks around the Sun. Earth centre is (0,128,12000000); entry remains (0.5,128,0.5), safely outside its rotating diagonal. Mesh and proximity use the same rotation; landing margin is 100 km.
 
-References:
-- NASA Earth facts: https://science.nasa.gov/earth/facts/
-- NASA Moon fact sheet: https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html
-- NASA Sun fact sheet: https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html
-- NASA Sun comparison: https://spaceplace.nasa.gov/sun-compare/en/
+The Sun/Moon look tiny at true angular size (~0.5 degrees for spheres). The owner requested larger sky bodies, so Overworld sky meshes have an explicit 8x apparent-radius multiplier; physical sizes and space distances are unchanged. This is an aesthetic approximation, not a physically exact angular size. Moon and Sun can share the sky when phase/time/horizon allow, not every day or every hour. Flat Overworld uses a single reference equatorial meridian, not actual observer geography, and retains vanilla lightmap and weather. No precise eclipses, seasonal gameplay, full geographic mapping or Moon landing.
 
-Owner feedback on alpha.3: visuals look good, flying works but feels awkward. Future flight refinement should preserve inertia while making braking and maneuvering easier.
+Limitations: real distances exceed vanilla world border. Current renderer can draw distant bodies with camera-relative double math but the player cannot physically travel all the way to Moon/Sun until deep-space coordinate rebasing and travel systems exist. Current flight speed is impractical over planetary distances. Do not confuse astronomical model coordinates with generated Minecraft terrain or claim deep-space traversal is implemented.
+
+References: https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html ; https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html ; https://science.nasa.gov/sun/facts/ ; https://science.nasa.gov/moon/by-the-numbers/

@@ -4,7 +4,6 @@ import net.minecraft.world.phys.Vec3;
 
 /** Original shared continuous directional fields; consistent across cube seams. */
 final class SpaceVisualMath {
-    static final Vec3 SUN = com.cyberspectraa.spacesoul.space.SolarSystem.SUN_DIRECTION;
     private SpaceVisualMath() {}
 
     static double clamp(double n, double min, double max) {

@@ -1,6 +1,7 @@
 package com.cyberspectraa.spacesoul.client;
 
 import com.cyberspectraa.spacesoul.space.EarthPlanet;
+import com.cyberspectraa.spacesoul.space.SolarSystem;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
@@ -27,23 +28,28 @@ public final class EarthRenderer {
 
     private EarthRenderer() {}
 
-    static void render(Matrix4f view, Vec3 camera, float time) {
+    static void render(Matrix4f view, Vec3 camera,long day,float partial,float time) {
+        SolarSystem.Frame frame=SolarSystem.earthFrame(day,partial);
         Vec3 relative = EarthPlanet.CENTER.subtract(camera);
+        Vec3 localEye=frame.toLocal(relative.scale(-1));
+        Vec3 light=frame.toLocal(SolarSystem.sunDirection(day,partial));
         double half = EarthPlanet.HALF_EDGE;
         double scale = Math.min(1.0, 24.0/(relative.length()+Math.sqrt(3)*half*1.06));
-        Vec3 fromCenter = relative.scale(-1);
-        if (Math.max(Math.abs(fromCenter.x), Math.max(Math.abs(fromCenter.y), Math.abs(fromCenter.z))) <= half*1.06) return;
+        if (Math.max(Math.abs(localEye.x), Math.max(Math.abs(localEye.y), Math.abs(localEye.z))) <= half) return;
+        Matrix4f bodyView=new Matrix4f(view).translate((float)(relative.x*scale),(float)(relative.y*scale),(float)(relative.z*scale))
+                .rotateX((float)SolarSystem.EARTH_AXIS_TILT).rotateY((float)SolarSystem.earthSpin(day,partial));
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         // Outer-to-inner silhouettes leave a thin blue limb around the opaque cube.
         for (int i = 8; i >= 1; i--) {
-            double extent = half * (1 + i * .006);
-            drawShell(view, relative, scale, extent, 1, null, 0x3389ec, 8 + (8-i)*4);
+            double extent = half + i*12000;
+            drawShell(bodyView, localEye, light, scale, extent, 1, null, 0x3389ec, 8 + (8-i)*4);
         }
         RenderSystem.disableBlend();
-        int resolution = relative.length() > 900 ? 24 : relative.length() > 400 ? 48 : DETAIL;
-        drawShell(view, relative, scale, half, resolution, SURFACE, 0, 255);
+        double range=relative.length()/half;
+        int resolution = range > 15 ? 24 : range > 6 ? 48 : DETAIL;
+        drawShell(bodyView, localEye, light, scale, half, resolution, SURFACE, 0, 255);
 
         // Cache the cloud field for a full second. Its direction slowly changes over time.
         int frame = (int)(time/20);
@@ -53,31 +59,38 @@ public final class EarthRenderer {
         }
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        drawShell(view, relative, scale, half*1.018, resolution == 24 ? 16 : CLOUD_DETAIL,
+        drawShell(bodyView, localEye, light, scale, half+12000, resolution == 24 ? 16 : CLOUD_DETAIL,
                 clouds, 0, -1);
         RenderSystem.disableBlend();
     }
 
-    private static void drawShell(Matrix4f view, Vec3 relative, double scale, double extent,
+    private static void drawShell(Matrix4f view, Vec3 fromCenter,Vec3 light,double scale, double extent,
                                   int res, int[][] colors, int constant, int alpha) {
         BufferBuilder buffer = Tesselator.getInstance().getBuilder();
         buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
         int emitted = 0;
-        Vec3 fromCenter = relative.scale(-1);
+        
         int sourceRes = colors == SURFACE ? DETAIL : CLOUD_DETAIL;
+        Matrix4f shellView=new Matrix4f(view).scale((float)(extent*scale));
         for (int face = 0; face < 6; face++) {
             if (NORMALS[face].dot(fromCenter) <= extent) continue;
             for (int y = 0; y < res; y++) for (int x = 0; x < res; x++) {
                 double u = -1+2.0*x/res, v = -1+2.0*y/res, step=2.0/res;
                 Vec3 normal = face(face,u+step*.5,v+step*.5).normalize();
-                int rgb = colors == null ? shade(constant,.4+.6*smooth(-.4,.8,normal.dot(SUN)))
+                int rgb = colors == null ? shade(constant,.4+.6*smooth(-.4,.8,normal.dot(light)))
                         : colors[face][(y*sourceRes/res)*sourceRes+x*sourceRes/res];
                 int a = alpha < 0 ? (rgb >>> 24) : alpha;
                 if (a == 0) continue;
-                put(buffer,view,relative,face(face,u,v),extent,scale,rgb,a);
-                put(buffer,view,relative,face(face,u+step,v),extent,scale,rgb,a);
-                put(buffer,view,relative,face(face,u+step,v+step),extent,scale,rgb,a);
-                put(buffer,view,relative,face(face,u,v+step),extent,scale,rgb,a);
+                if(colors!=null){
+                    double illumination=.11+.89*smooth(-.24,.75,normal.dot(light));
+                    rgb=shade(rgb,illumination*(.86+.14*smooth(-1,1,NORMALS[face].dot(light))));
+                    if(colors==SURFACE && illumination<.3 && field(normal,75,53)>.96 && ((colors[face][(y*sourceRes/res)*sourceRes+x*sourceRes/res]>>8)&255)>65)
+                        rgb=mix(rgb,0xffc276,.38);
+                }
+                put(buffer,shellView,face(face,u,v),rgb,a);
+                put(buffer,shellView,face(face,u+step,v),rgb,a);
+                put(buffer,shellView,face(face,u+step,v+step),rgb,a);
+                put(buffer,shellView,face(face,u,v+step),rgb,a);
                 emitted++;
             }
         }
@@ -85,9 +98,7 @@ public final class EarthRenderer {
         else buffer.end().release();
     }
 
-    private static void put(BufferBuilder b, Matrix4f view, Vec3 relative, Vec3 point,
-                            double extent, double scale, int color, int alpha) {
-        Vec3 p=relative.add(point.scale(extent)).scale(scale);
+    private static void put(BufferBuilder b, Matrix4f view, Vec3 p,int color,int alpha) {
         b.vertex(view,(float)p.x,(float)p.y,(float)p.z)
                 .color((color>>16)&255,(color>>8)&255,color&255,alpha).endVertex();
     }
@@ -112,12 +123,6 @@ public final class EarthRenderer {
                 if(mountains>.67) color=mix(color,0x9c9c90,smooth(.67,.82,mountains));
                 if(latitude>.68 && mountains>.64) color=mix(color,0xe0ebef,.65);
             }
-            double light=.16+.84*smooth(-.24,.75,p.dot(SUN));
-            // A little face-dependent shading preserves the voxel silhouette.
-            light*=.83+.17*smooth(-1,1,NORMALS[face].dot(SUN));
-            color=shade(color,light);
-            if (land>.51 && latitude<.75 && light<.35 && detail>.91 && field(p,26,12)>.62)
-                color=mix(color,0xffc276,.55);
             result[face][y*DETAIL+x]=color;
         }
         return result;
@@ -133,7 +138,7 @@ public final class EarthRenderer {
             double cover=fractal(q,12,159)+.08*field(q,37,192);
             double density=smooth(.57,.78,cover);
             int a=channel(density*188);
-            int color=shade(0xe8f4ff,.22+.78*smooth(-.25,.75,p.dot(SUN)));
+            int color=0xe8f4ff;
             result[face][y*CLOUD_DETAIL+x]=(a<<24)|color;
         }
         return result;
