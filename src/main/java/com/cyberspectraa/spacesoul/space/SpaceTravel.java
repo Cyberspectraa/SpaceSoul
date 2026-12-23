@@ -33,14 +33,18 @@ public final class SpaceTravel {
 
     @SubscribeEvent
     public static void registerCommands(RegisterCommandsEvent event) {
+        var look=Commands.literal("look");
+        look.then(Commands.literal("sun").executes(ctx->look(ctx.getSource(),"sun")));
+        look.then(Commands.literal("moon").executes(ctx->look(ctx.getSource(),"moon")));
+        for(PlanetCatalog planet:PlanetCatalog.values()){
+            String id=planet.id();
+            look.then(Commands.literal(id).executes(ctx->look(ctx.getSource(),id)));
+        }
         event.getDispatcher().register(Commands.literal("spacesoul")
                 .requires(source -> source.hasPermission(2))
                 .then(Commands.literal("space").executes(context -> enter(context.getSource())))
                 .then(Commands.literal("return").executes(context -> leave(context.getSource())))
-                .then(Commands.literal("look")
-                    .then(Commands.literal("earth").executes(context -> look(context.getSource(),0)))
-                    .then(Commands.literal("moon").executes(context -> look(context.getSource(),1)))
-                    .then(Commands.literal("sun").executes(context -> look(context.getSource(),2)))));
+                .then(look));
     }
 
     private static int enter(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
@@ -73,18 +77,31 @@ public final class SpaceTravel {
         return 1;
     }
 
-    private static int look(CommandSourceStack source,int body) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+    private static int look(CommandSourceStack source,String body) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         ServerPlayer player=source.getPlayerOrException();
-        if(!inSpace(player)){
-            source.sendFailure(Component.literal("Enter space first with /spacesoul space."));
+        boolean space=inSpace(player);
+        if(!space&&!Level.OVERWORLD.equals(player.level().dimension())){
+            source.sendFailure(Component.literal("Look commands work in space or on Earth."));
+            return 0;
+        }
+        if(!space&&body.equals("earth")){
+            source.sendFailure(Component.literal("You are standing on Earth."));
             return 0;
         }
         long day=player.level().getDayTime();
-        Vec3 center=body==0?EarthPlanet.CENTER:body==1?SolarSystem.moonCenter(day,0):SolarSystem.sunCenter(day,0);
-        Vec3 direction=center.subtract(player.getEyePosition()).normalize();
+        Vec3 center=SolarSystem.bodyCenter(body,day,0);
+        Vec3 direction=space?center.subtract(player.getEyePosition()).normalize():
+                SolarSystem.surfaceDirection(center.subtract(SolarSystem.surfaceObserver(day,0)),day,0).normalize();
+        double altitude=Math.toDegrees(Math.asin(Math.max(-1,Math.min(1,direction.y))));
+        String phase=body.equals("moon")?String.format(java.util.Locale.ROOT,", illuminated %.0f%%",SolarSystem.moonIlluminatedFraction(day,0)*100):"";
+        if(!space&&altitude<0){
+            source.sendSuccess(()->Component.literal(String.format(java.util.Locale.ROOT,"%s is %.1f degrees below the horizon%s.",body,-altitude,phase)),false);
+            return 1;
+        }
         float yaw=(float)Math.toDegrees(Math.atan2(-direction.x,direction.z));
         float pitch=(float)-Math.toDegrees(Math.atan2(direction.y,Math.hypot(direction.x,direction.z)));
         player.connection.teleport(player.getX(),player.getY(),player.getZ(),yaw,pitch);
+        source.sendSuccess(()->Component.literal(String.format(java.util.Locale.ROOT,"Facing %s (altitude %.1f degrees%s).",body,altitude,phase)),false);
         return 1;
     }
 

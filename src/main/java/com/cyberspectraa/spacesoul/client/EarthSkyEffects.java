@@ -36,7 +36,7 @@ public final class EarthSkyEffects extends DimensionSpecialEffects.OverworldEffe
             RenderSystem.disableCull();
             RenderSystem.disableBlend();
             Matrix4f view=poses.last().pose();
-            double angle=level.getTimeOfDay(partial)*Math.PI*2;
+            
             Vec3 sun=SolarSystem.surfaceSun(level.getDayTime(),partial);
             float rain=level.getRainLevel(partial);
             Vec3 sky=level.getSkyColor(camera.getPosition(),partial);
@@ -49,7 +49,7 @@ public final class EarthSkyEffects extends DimensionSpecialEffects.OverworldEffe
                 SpaceSkyRenderer.renderStars(view,projection);
                 RenderSystem.setShaderColor(1,1,1,1);
             }
-            CelestialRenderer.surface(view,level.getDayTime(),partial,angle,1-rain);
+            CelestialRenderer.surface(view,level.getDayTime(),partial,1-rain);
         }finally{
             RenderSystem.disableBlend();
             RenderSystem.defaultBlendFunc();

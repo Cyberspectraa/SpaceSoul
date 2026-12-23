@@ -51,6 +51,8 @@ jobs:
           grep -Fx 'com/cyberspectraa/spacesoul/client/SpaceDimensionEffects.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/client/SpaceSkyRenderer.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/space/SolarSystem.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/space/PlanetCatalog.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/client/PlanetRenderer.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/client/CelestialRenderer.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/client/EarthSkyEffects.class' jar-contents.txt
           cp "$RAW" "$JAR"

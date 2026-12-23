@@ -2,6 +2,25 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.1.0-alpha.6] — 2026-12-23
+
+### Added
+- All eight major planets in shared astronomical catalogue: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus and Neptune.
+- NASA/JPL approximate orbital elements and secular rates (J2000 reference); mean radii, sidereal rotation periods, approximate axis tilts and original procedural materials. Saturn ring mesh for resolved views.
+- Distance-sorted planetary rendering with unresolved light-point representation. Mercury, Venus, Mars, Jupiter and Saturn are eligible to appear from Earth around twilight/night, without giant artificial disks.
+- Extended /spacesoul look to Sun, Moon and all planets; surface altitude and lunar illumination reporting.
+
+### Fixed
+- Adjusted initial lunar orbital phase so day-zero midnight provides a useful visible Moon test. Moon is still not always above the horizon at midnight.
+- Surface Moon uses phase-based opacity with bright lunar radiance, addressing a possible dark crescent/streak reported in alpha.5. Visual confirmation pending.
+
+### Limitations
+- Approximate planetary ephemeris, synthetic lunar epoch, flat reference observer, existing 8x Sun/Moon sky-only magnification. Not a live astronomical ephemeris.
+- New planets are rendered and simulated, not yet reachable or landable; no other moons or dwarf planets, no physical ring simulation or full eclipse calculation. Flight unchanged.
+
+### Verification
+- Alpha.5 replacement CI passed (51403634824); owner reported midnight Moon and daytime streak issues. Alpha.6 build and gameplay pending.
+
 ## [0.1.0-alpha.5] — 2026-12-23
 
 ### Added
@@ -20,7 +39,7 @@ All meaningful SpaceSoul changes are recorded here. Unreleased changes are not p
 - Resolved a duplicate local variable name in EarthRenderer that prevented alpha.5 compilation.
 
 ### Verification
-- Initial alpha.5 CI failed (run 51403026151) on the duplicate variable; replacement build and in-game regression pending. Alpha.4 CI passed and owner screenshots showed tiny Sun/Moon and Earth visuals.
+- Initial alpha.5 CI failed (run 51403026151) on the duplicate variable; replacement CI passed (51403634824); owner reported Moon visibility and daytime artifact issues. Alpha.4 CI passed and owner screenshots showed tiny Sun/Moon and Earth visuals.
 
 ## [0.1.0-alpha.4] — 2026-12-23
 

@@ -2,6 +2,7 @@ package com.cyberspectraa.spacesoul.client;
 
 import com.cyberspectraa.spacesoul.space.EarthPlanet;
 import com.cyberspectraa.spacesoul.space.SolarSystem;
+import com.cyberspectraa.spacesoul.space.PlanetCatalog;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
@@ -50,23 +51,27 @@ final class CelestialRenderer {
 
     static void space(Matrix4f view, Vec3 camera, long day, float partial, float animation) {
         Vec3 sun=SolarSystem.sunCenter(day,partial), moon=SolarSystem.moonCenter(day,partial);
-        // Far-to-near ordering preserves opaque silhouette occlusion.
-        Vec3[] bodies={sun,moon,EarthPlanet.CENTER};
-        Integer[] indices={0,1,2};
-        java.util.Arrays.sort(indices,(a,b)->Double.compare(bodies[b].distanceToSqr(camera),bodies[a].distanceToSqr(camera)));
-        for(int i:indices){
-            if(i==2) EarthRenderer.render(view,camera,day,partial,animation);
-            else if(i==0) body(view,sun.subtract(camera),SolarSystem.SUN_HALF_EDGE,true,
-                    SolarSystem.sunDirection(day,partial),UnaryOperator.identity(),false,1);
-            else {
-                SolarSystem.Frame frame=SolarSystem.moonFrame(day,partial);
-                body(view,frame.toLocal(moon.subtract(camera)),SolarSystem.MOON_HALF_EDGE,false,
-                        frame.toLocal(sun.subtract(moon).normalize()),frame::toSpace,false,1);
-            }
+        record Draw(Vec3 center,Runnable action){}
+        java.util.List<Draw> bodies=new java.util.ArrayList<>();
+        bodies.add(new Draw(sun,()->body(view,sun.subtract(camera),SolarSystem.SUN_HALF_EDGE,true,
+                SolarSystem.sunDirection(day,partial),UnaryOperator.identity(),false,1)));
+        bodies.add(new Draw(EarthPlanet.CENTER,()->EarthRenderer.render(view,camera,day,partial,animation)));
+        bodies.add(new Draw(moon,()->{
+            SolarSystem.Frame frame=SolarSystem.moonFrame(day,partial);
+            body(view,frame.toLocal(moon.subtract(camera)),SolarSystem.MOON_HALF_EDGE,false,
+                    frame.toLocal(sun.subtract(moon).normalize()),frame::toSpace,false,1);
+        }));
+        for(PlanetCatalog planet:PlanetCatalog.values()){
+            if(planet==PlanetCatalog.EARTH)continue;
+            Vec3 center=planet.center(day,partial);
+            bodies.add(new Draw(center,()->PlanetRenderer.render(view,planet,center,camera,sun,
+                    day,partial,UnaryOperator.identity(),false,1)));
         }
+        bodies.sort((x,y)->Double.compare(y.center().distanceToSqr(camera),x.center().distanceToSqr(camera)));
+        bodies.forEach(d->d.action().run());
     }
 
-    static void surface(Matrix4f view, long day, float partial, double skyAngle, float visibility) {
+    static void surface(Matrix4f view, long day, float partial, float visibility) {
         if(visibility<=.01f)return;
         UnaryOperator<Vec3> transform=v->SolarSystem.surfaceDirection(v,day,partial);
         Vec3 sun=SolarSystem.sunCenter(day,partial), moon=SolarSystem.moonCenter(day,partial);
@@ -76,15 +81,28 @@ final class CelestialRenderer {
         if(transform.apply(sunRelative).normalize().y > -.04)
             body(view,sunRelative,SolarSystem.SUN_HALF_EDGE*magnification,true,
                     SolarSystem.sunDirection(day,partial),transform,true,visibility);
-        if(transform.apply(moonRelative).normalize().y > -.04){
+        if(transform.apply(moonRelative).normalize().y > -.04 && SolarSystem.moonIlluminatedFraction(day,partial)>.005){
             SolarSystem.Frame frame=SolarSystem.moonFrame(day,partial);
             body(view,frame.toLocal(moonRelative),SolarSystem.MOON_HALF_EDGE*magnification,false,
                     frame.toLocal(sun.subtract(moon).normalize()),v->transform.apply(frame.toSpace(v)),true,visibility);
+        }
+        double sunHeight=SolarSystem.surfaceSun(day,partial).y;
+        float darkness=(float)(1-smooth(-.18,.035,sunHeight));
+        if(darkness>.005f)for(PlanetCatalog planet:PlanetCatalog.values()){
+            if(planet==PlanetCatalog.EARTH||planet==PlanetCatalog.URANUS||planet==PlanetCatalog.NEPTUNE)continue;
+            Vec3 center=planet.center(day,partial);
+            if(transform.apply(center.subtract(observer)).normalize().y<=.015)continue;
+            PlanetRenderer.render(view,planet,center,observer,sun,day,partial,transform,true,visibility*darkness);
         }
     }
 
     private static void body(Matrix4f view, Vec3 relative, double half, boolean star,
                              Vec3 light, UnaryOperator<Vec3> transform, boolean surface, float visibility) {
+        body(view,relative,half,star,light,transform,surface,visibility,star?STAR:MOON);
+    }
+
+    static void body(Matrix4f view, Vec3 relative, double half, boolean star,
+                     Vec3 light, UnaryOperator<Vec3> transform, boolean surface, float visibility,int[][] material) {
         Vec3 eye=relative.scale(-1);
         if(Math.max(Math.abs(eye.x),Math.max(Math.abs(eye.y),Math.abs(eye.z)))<=half*1.02)return;
         double scale=Math.min(1,22.0/(relative.length()+half*2.1));
@@ -93,15 +111,15 @@ final class CelestialRenderer {
         RenderSystem.defaultBlendFunc();
         if(star) for(int i=5;i>=1;i--)
             shell(view,relative,half*(1+i*.10),scale,1,true,light,transform,surface,visibility,
-                    0xffad49,9+(5-i)*9);
+                    0xffad49,9+(5-i)*9,material);
         int detail=half/relative.length()>.025?DETAIL:12;
-        shell(view,relative,half,scale,detail,star,light,transform,surface,visibility,-1,255);
+        shell(view,relative,half,scale,detail,star,light,transform,surface,visibility,-1,255,material);
         RenderSystem.disableBlend();
     }
 
     private static void shell(Matrix4f view,Vec3 relative,double half,double scale,int detail,
                               boolean star,Vec3 light,UnaryOperator<Vec3> transform,boolean surface,
-                              float visibility,int fixed,int alpha) {
+                              float visibility,int fixed,int alpha,int[][] material) {
         BufferBuilder b=Tesselator.getInstance().getBuilder();
         b.begin(VertexFormat.Mode.QUADS,DefaultVertexFormat.POSITION_COLOR);
         int emitted=0;
@@ -111,16 +129,16 @@ final class CelestialRenderer {
             for(int y=0;y<detail;y++)for(int x=0;x<detail;x++){
                 double step=2.0/detail,u=-1+x*step,v=-1+y*step;
                 Vec3 p=face(face,u+step*.5,v+step*.5).normalize();
-                int color=fixed>=0?fixed:(star?STAR:MOON)[face][(y*DETAIL/detail)*DETAIL+x*DETAIL/detail];
+                int color=fixed>=0?fixed:material[face][(y*DETAIL/detail)*DETAIL+x*DETAIL/detail];
                 double illumination=star?1:smooth(-.025,.8,p.dot(light));
                 int a=channel(alpha*visibility);
                 if(!star){
-                    color=shade(color,.035+.965*illumination);
-                    // From the surface an unlit Moon blends with the atmospheric sky.
                     if(surface){
-                        a=channel(a*smooth(0,.14,illumination));
-                        color=mix(color,0xf2f4ed,illumination*.48);
-                    }
+                        // Use positive lunar radiance with phase coverage as opacity.
+                        // Never paint nearly-black fragments against a bright sky.
+                        a=channel(a*smooth(.025,.30,illumination));
+                        color=mix(color,0xf2f4ed,.72);
+                    }else color=shade(color,.045+.955*illumination);
                 } else if(fixed<0) color=shade(color,.9+.1*smooth(-1,1,p.dot(eye.normalize())));
                 if(a==0)continue;
                 put(b,view,relative,face(face,u,v),half,scale,transform,color,a);

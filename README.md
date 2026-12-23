@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.1.0-alpha.5 (build and gameplay verification pending). Alpha.4 compiled and owner screenshots showed undersized sky bodies. Alpha.3 compiled and the owner reported good visuals and working but awkward flight. The previous alpha.1 passed the owner's initial gameplay checklist and remains the tested baseline; see [Actions](https://github.com/Cyberspectraa/SpaceSoul/actions) for build status and [Releases](https://github.com/Cyberspectraa/SpaceSoul/releases) for successfully published JARs. Rockets are deferred.
+Current test version: 0.1.0-alpha.6 (build and gameplay verification pending). Alpha.4 compiled and owner screenshots showed undersized sky bodies. Alpha.3 compiled and the owner reported good visuals and working but awkward flight. The previous alpha.1 passed the owner's initial gameplay checklist and remains the tested baseline; see [Actions](https://github.com/Cyberspectraa/SpaceSoul/actions) for build status and [Releases](https://github.com/Cyberspectraa/SpaceSoul/releases) for successfully published JARs. Rockets are deferred.
 
 ## Testing the mod (once builds are available)
 
@@ -18,7 +18,14 @@ Current test version: 0.1.0-alpha.5 (build and gameplay verification pending). A
 
 You should not need to compile the mod yourself.
 
-## Alpha.5 orbit and scale test
+## Alpha.6 Solar System test
+1. Back up your test world and replace the previous JAR once alpha.6 is published. Test without shaders first.
+2. Run `/time set 18000` (day-zero midnight), then `/spacesoul look moon`. The command should report altitude and illumination and aim the camera when the Moon is above the horizon. Check that the visible Moon has no dark rendering streak.
+3. Run `/time set noon`, then `/spacesoul look sun` and `/spacesoul look moon`. The Moon can legitimately be below the horizon. Advance a few days with `/time add 24000` and compare its phase.
+4. Enter `/spacesoul space`. Use `/spacesoul look mercury`, `venus`, `earth`, `mars`, `jupiter`, `saturn`, `uranus`, or `neptune` (full command for each). The very distant planets appear as small points, not giant disks. These commands aim only; they do not teleport across astronomical distances.
+5. Return to Earth and check ordinary clouds, weather and movement. At twilight/night, the five classical naked-eye planets can be visible depending on orbital position. Report screenshots of any remaining streaks or missing above-horizon Moon.
+
+## Alpha.5 orbit and scale regression test
 1. Back up the world and replace the old mod with alpha.5 once published. Use cheats and no shaders for the first test.
 2. Run `/time set noon`, then look up for the larger Sun. At a suitable lunar phase the Moon should also be visible during the day; use `/time add 24000` to advance days if needed.
 3. Enter `/spacesoul space` and view the much larger rotating Earth. Use `/spacesoul look moon` and `/spacesoul look sun` to aim at distant bodies; `/spacesoul look earth` to face Earth again. These commands do not teleport you across space.

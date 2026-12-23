@@ -32,7 +32,7 @@ public final class SolarSystem {
 
     /** Absolute heliocentric position, with the Sun at the origin. */
     public static Vec3 earthHeliocentric(long ticks,float partial){
-        return ellipse(days(ticks,partial),EARTH_YEAR_DAYS,149597870.7*BLOCKS_PER_KM,.0167,0,0);
+        return PlanetCatalog.EARTH.heliocentric(days(ticks,partial));
     }
 
     /** Translate the inertial model into the Earth-following Minecraft frame. */
@@ -42,7 +42,14 @@ public final class SolarSystem {
 
     public static Vec3 moonCenter(long ticks,float partial){
         return EarthPlanet.CENTER.add(ellipse(days(ticks,partial),LUNAR_ORBIT_DAYS,
-                384400*BLOCKS_PER_KM,.0549,Math.PI+Math.PI/3,LUNAR_INCLINATION));
+                384400*BLOCKS_PER_KM,.0549,initialMoonLongitude(),LUNAR_INCLINATION));
+    }
+
+    private static double initialMoonLongitude(){
+        // Deliberately start with a waxing/waning gibbous-like geometry, not
+        // a live lunar ephemeris. Day-zero midnight can be tested immediately.
+        Vec3 earth=PlanetCatalog.EARTH.heliocentric(0);
+        return Math.atan2(-earth.z,earth.x)+.60;
     }
 
     public static Vec3 sunDirection(long ticks,float partial){
@@ -51,7 +58,9 @@ public final class SolarSystem {
 
     public static double earthSpin(long ticks,float partial){
         // Reference equatorial meridian faces the Sun at noon near the epoch.
-        return Math.IEEEremainder(TAU*(days(ticks,partial)-.25)/EARTH_SIDEREAL_DAY+Math.PI,TAU);
+        Vec3 noonSun=PlanetCatalog.EARTH.heliocentric(.25).scale(-1);
+        double noonSpin=Math.atan2(noonSun.y*Math.sin(EARTH_AXIS_TILT)-noonSun.z*Math.cos(EARTH_AXIS_TILT),noonSun.x);
+        return Math.IEEEremainder(TAU*(days(ticks,partial)-.25)/EARTH_SIDEREAL_DAY+noonSpin,TAU);
     }
 
     public record Frame(Vec3 x,Vec3 y,Vec3 z) {
@@ -80,6 +89,19 @@ public final class SolarSystem {
     public static Vec3 surfaceDirection(Vec3 p,long ticks,float partial){
         Vec3 q=earthFrame(ticks,partial).toLocal(p);
         return new Vec3(-q.z,q.x,-q.y);
+    }
+
+    public static Vec3 bodyCenter(String body,long ticks,float partial){
+        if(body.equals("sun"))return sunCenter(ticks,partial);
+        if(body.equals("moon"))return moonCenter(ticks,partial);
+        return PlanetCatalog.valueOf(body.toUpperCase(java.util.Locale.ROOT)).center(ticks,partial);
+    }
+
+    public static double moonIlluminatedFraction(long ticks,float partial){
+        Vec3 moon=moonCenter(ticks,partial);
+        Vec3 toSun=sunCenter(ticks,partial).subtract(moon).normalize();
+        Vec3 toEarth=EarthPlanet.CENTER.subtract(moon).normalize();
+        return (1+toSun.dot(toEarth))*.5;
     }
 
     public static Vec3 surfaceSun(long ticks,float partial){
