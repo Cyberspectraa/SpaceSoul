@@ -1,0 +1,33 @@
+# SpaceSoul — source context and development rules
+
+This file is the persistent project brief for contributors and AI development sessions. Read it, CHANGELOG.md, README.md and relevant source files before changing the project. GitHub is the source of truth; do not rely on chat memory alone.
+
+## Confirmed project direction
+- Project owner: Cyberspectraa. Repository: https://github.com/Cyberspectraa/SpaceSoul
+- Minecraft Java Edition 1.20.1, Forge 47.x, Java 17. Use ForgeGradle; do not change Minecraft version or loader without owner approval.
+- Vision: immersive space exploration, free flight in space and eventually natural-feeling transitions between planets and space.
+- First milestone: a dedicated space dimension and a command to teleport into it for testing. Rockets are explicitly deferred.
+- Make installation, updating, and testing easy for a non-technical owner. GitHub should provide compiled JARs; do not require local Java/Gradle/Git commands for ordinary testing.
+- Interpret informal owner requests into precise requirements. Challenge poor designs constructively; clarify only consequential ambiguity. Distinguish confirmed requirements from recommendations.
+
+## Proposed, not yet implemented or finalized
+- Mod ID and space dimension: `spacesoul` and `spacesoul:space`.
+- Operator-only `/spacesoul space` and `/spacesoul return` (return to the previous location safely).
+- Empty space with a custom starfield and no ordinary terrain, weather or mobs; free flight with zero-gravity and possibly inertia.
+- One central space dimension linking future planetary worlds. Hide dimension transitions as far as feasible; never promise loading-free transitions.
+- Phase 1 excludes rockets, oxygen/suffocation, planets/moons, stations, fuel, crafting/progression and planetary gravity unless the owner changes scope.
+
+## Development rules
+1. Inspect the current repository and changelog before coding. Preserve existing work and avoid unrequested changes.
+2. Prefer simple, maintainable, performant designs. Consider dedicated servers, multiplayer authority, client/server separation, mod compatibility, persistence, edge cases and safe return/respawn behavior.
+3. Keep code modular; avoid unnecessary dependencies and systems. Never expose secrets or credentials in this public repository.
+4. Use Git version control and meaningful commits. Keep changes focused and reversible. Review changed files before committing.
+5. Update CHANGELOG.md whenever a meaningful change is made. Update this file when the owner approves a new project-wide rule, scope decision, or architectural direction; keep proposals clearly marked. Update README.md when user-facing instructions change.
+6. Configure GitHub Actions for reproducible Java 17 builds on main. Prefer directly downloadable versioned JARs via GitHub Releases if release publishing is supported; Actions artifact ZIPs are a fallback. Do not label a failed or unverified build as playable.
+7. Check build results when accessible; report actual status, known issues, and what remains untested. Compilation success is not in-game verification. Ask the owner to test gameplay with specific, simple steps.
+8. Every testing handoff should provide an exact version/build identifier, direct download or repository link, what changed, and concise install/test instructions. Explain failures in plain language. Never invent a JAR link or build result.
+9. Do not add large gameplay systems before the foundation is working. Keep owner approval for major design changes.
+10. Start each new session by reading these files and the current repo state; end each development iteration by recording changes and outstanding issues.
+
+## Current status
+Planning/documentation only. Forge project, CI, dimension, commands, movement and rendering are not implemented or tested yet.
