@@ -37,6 +37,16 @@ final class SpaceSkyRenderer {
         BufferUploader.reset();
     }
 
+    static void renderStars(Matrix4f view, Matrix4f projection) {
+        if (sky == null) build();
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        BufferUploader.reset();
+        stars.bind();
+        stars.drawWithShader(view, projection, GameRenderer.getPositionColorShader());
+        VertexBuffer.unbind();
+        BufferUploader.reset();
+    }
+
     private static void build() {
         BufferBuilder buffer = Tesselator.getInstance().getBuilder();
         buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);

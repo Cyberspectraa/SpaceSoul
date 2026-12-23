@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.1.0-alpha.3 (build and gameplay verification pending). The previous alpha.1 passed the owner's initial gameplay checklist and remains the tested baseline; see [Actions](https://github.com/Cyberspectraa/SpaceSoul/actions) for build status and [Releases](https://github.com/Cyberspectraa/SpaceSoul/releases) for successfully published JARs. Rockets are deferred.
+Current test version: 0.1.0-alpha.4 (build and gameplay verification pending). Alpha.3 compiled and the owner reported good visuals and working but awkward flight. The previous alpha.1 passed the owner's initial gameplay checklist and remains the tested baseline; see [Actions](https://github.com/Cyberspectraa/SpaceSoul/actions) for build status and [Releases](https://github.com/Cyberspectraa/SpaceSoul/releases) for successfully published JARs. Rockets are deferred.
 
 ## Testing the mod (once builds are available)
 
@@ -18,12 +18,19 @@ Current test version: 0.1.0-alpha.3 (build and gameplay verification pending). T
 
 You should not need to compile the mod yourself.
 
-## Alpha.3 visual test
+## Alpha.4 celestial test
+1. Replace the old JAR with alpha.4 once published. Use a backed-up or new world.
+2. In the Overworld, run `/time set noon` and look up for the new 3D glowing Sun. Run `/time set midnight` and look for stars and the Moon (it may be below the horizon depending on phase).
+3. Use `/time add 96000` and compare lunar position and illumination at the same time of day. Moon visibility depends on phase and time.
+4. Enter `/spacesoul space` and look around for Earth, Sun and Moon. The Sun and Moon look small from Earth because relative sizes and distances are preserved. Fly toward the Moon to see its apparent size increase; lunar landing is not implemented.
+5. Return to the Overworld; test normal daylight, clouds, rain and terrain rendering. Test with shaders disabled first.
+
+## Alpha.3 visual regression test
 1. Replace the old JAR with alpha.3 when the release is published. Start with a new test world (keep your old world backed up).
 2. Enter `/spacesoul space` and look in every direction. Expect dark space, fixed distant stars and a diffuse galaxy band, not the vanilla moon, horizon or cloud plane.
 3. Fly sideways around Earth; it should stay cubic and appear larger as you approach. Look for blue atmosphere, pixel continents, cloud layer and lighting.
 4. Fly far away and test at low and normal render distances; stars should not move with translation, and Earth should remain visible at appropriate angular size.
-5. Land or run `/spacesoul return`. The Overworld's normal sky and fog should be restored.
+5. Land or run `/spacesoul return`. The Overworld's atmospheric sky, new Sun/Moon and normal terrain fog should be restored.
 6. Repeat the flight controls below. Test with shader packs disabled first; then report any compatibility issues separately.
 
 ## Alpha.2 flight regression test
@@ -35,7 +42,7 @@ You should not need to compile the mod yourself.
 6. Re-enter space and test `/spacesoul return`. Check that temporary Survival flight is removed and ordinary walking works.
 7. If possible, relog while in space and verify that momentum resets and normal space controls still work.
 
-Known limitations: temporary Earth test scale and visual mesh, no geographic landing mapping, new custom sky (shader compatibility unverified), void-height rescue, no other planets or rockets. Inertial movement uses existing vanilla flight packets; dedicated server and flight-mod compatibility remain unverified.
+Known limitations: temporary Earth test scale and visual mesh, no geographic landing mapping, new custom sky (shader compatibility unverified), void-height rescue, no landable Moon, other planets or rockets. Inertial movement uses existing vanilla flight packets; dedicated server and flight-mod compatibility remain unverified.
 
 ## Development notes
 

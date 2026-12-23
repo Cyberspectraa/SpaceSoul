@@ -29,3 +29,6 @@ SpaceSoul remains independent, with cubic procedural explorable planets and its 
 
 ## Alpha.3 implementation
 Applied the reference's separation of sky, planet surface, atmosphere and cloud layers as inspiration. SpaceSoul uses original directional noise fields and colored meshes, not Cosmic Horizons shader code or assets. Sky geometry is cached on GPU; planet surface colors and cloud fields are cached, with distance-dependent sampling. No SoulShade dependency. Full atmospheric scattering, actual Overworld terrain imagery and shader pack integration are not implemented.
+
+## Alpha.4
+Extended the shared celestial-model approach to Earth sky and space. Original cube meshes and procedural materials only; no Cosmic Horizons assets or shader code reused. The reference's Earth sky body/orbit configuration inspired sharing bodies across views; SpaceSoul uses its own physical ratio data and simplified orbital frame.

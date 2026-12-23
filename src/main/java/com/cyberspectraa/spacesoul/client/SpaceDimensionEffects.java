@@ -51,7 +51,7 @@ public final class SpaceDimensionEffects extends DimensionSpecialEffects {
             RenderSystem.disableBlend();
             Matrix4f view = poses.last().pose();
             SpaceSkyRenderer.render(view, projection);
-            EarthRenderer.render(view, camera.getPosition(), ticks + partialTick);
+            CelestialRenderer.space(view, camera.getPosition(), level.getDayTime(), partialTick, ticks + partialTick);
         } finally {
             RenderSystem.disableBlend();
             RenderSystem.defaultBlendFunc();
@@ -87,6 +87,7 @@ public final class SpaceDimensionEffects extends DimensionSpecialEffects {
         @SubscribeEvent
         public static void register(RegisterDimensionSpecialEffectsEvent event) {
             event.register(new ResourceLocation(SpaceSoul.MOD_ID, "space"), new SpaceDimensionEffects());
+            event.register(new ResourceLocation("minecraft", "overworld"), new EarthSkyEffects());
         }
     }
 

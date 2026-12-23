@@ -2,6 +2,21 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.1.0-alpha.4] — 2026-12-23
+
+### Added
+- Shared Sun and Moon model with real relative diameters and mean distances converted using the existing Earth test scale.
+- Cubic glowing Sun, cratered cubic Moon, circular inclined lunar orbit and sunlight-based lunar phases.
+- New Overworld sky rendering with the same 3D Sun and Moon, day/night atmospheric gradient and stars at night. Normal cloud, weather, terrain fog and lightmap behavior retained.
+
+### Changed
+- Earth lighting points toward the shared Sun; space bodies rendered back-to-front.
+- Owner reports alpha.3 visuals look good and flying works but feels awkward. Flight unchanged in this release.
+- Sun and Moon are rendered models, not yet landable worlds. No exact ephemeris, eclipses or final astronomical scale; cubical viewing angles differ from real spherical bodies.
+
+### Verification
+- Source prepared; CI and gameplay pending. Overworld sky mod and shader compatibility unverified.
+
 ## [0.1.0-alpha.3] — 2026-12-23
 
 ### Added
@@ -14,7 +29,7 @@ All meaningful SpaceSoul changes are recorded here. Unreleased changes are not p
 - Flight, commands, landing threshold and temporary Earth scale remain unchanged.
 
 ### Verification
-- Source committed; CI and in-game visual verification pending. Shader packs and existing-world upgrades require testing.
+- CI succeeded ([run 51398749826](https://github.com/Cyberspectraa/SpaceSoul/actions/runs/51398749826)). Owner reports visuals look good and flight works but is awkward; full regression checklist not recorded.
 
 ## [Unreleased] — documentation
 
