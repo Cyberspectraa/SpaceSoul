@@ -34,7 +34,7 @@ public final class AstroFlight {
         boolean initialized;
         Vec3 guideStart;
         int guideTicks,guideDuration;
-        Vec3 guideDirection;
+        Vec3 guideDirection,guideWaypoint;
     }
     private AstroFlight(){}
     private static boolean space(ServerPlayer p){return SpaceTravel.SPACE.equals(p.level().dimension());}
@@ -88,9 +88,44 @@ public final class AstroFlight {
         String body=BODIES.get(s.target);
         s.guideDirection=s.guideStart.subtract(SolarSystem.bodyCenter(body,p.level().getDayTime(),0)).normalize();
         if(s.guideDirection.lengthSqr()<.001)s.guideDirection=new Vec3(0,0,1);
-        double distance=s.guideStart.distanceTo(approach(body,s.guideDirection,p.level().getDayTime()));
+        long day=p.level().getDayTime();
+        Vec3 destination=approach(body,s.guideDirection,day);
+        s.guideWaypoint=null;
+        if(allowedFraction(s.guideStart,destination.subtract(s.guideStart),day)<1){
+            s.guideWaypoint=detour(s.guideStart,destination,day);
+            if(s.guideWaypoint==null){
+                s.enabled=false;s.automatic=false;
+                p.displayClientMessage(Component.literal("No safe direct or single-waypoint route. Maneuver away from the obstruction first."),true);return;
+            }
+        }
+        s.guideDuration=duration(s.guideStart.distanceTo(s.guideWaypoint==null?destination:s.guideWaypoint));
+    }
+    private static int duration(double distance){
         double seconds=Math.max(Math.max(4,Math.min(20,4+distance/2.5e10)),1.875*distance/SPEEDS[SPEEDS.length-1]+.5);
-        s.guideDuration=(int)Math.ceil(20*seconds);
+        return (int)Math.ceil(20*seconds);
+    }
+    /** Bounded single-waypoint search. Every actual step still uses swept collision checks. */
+    private static Vec3 detour(Vec3 start,Vec3 end,long day){
+        Vec3 route=end.subtract(start);
+        if(route.lengthSqr()<1)return null;
+        Vec3 forward=route.normalize();
+        Vec3 reference=Math.abs(forward.y)>.9?new Vec3(1,0,0):new Vec3(0,1,0);
+        Vec3 right=forward.cross(reference).normalize(),up=right.cross(forward).normalize();
+        double hit=allowedFraction(start,route,day);
+        Vec3 obstruction=start.add(route.scale(hit));
+        Vec3 best=null;double length=Double.POSITIVE_INFINITY;
+        for(double distance=500000;distance<=4e9;distance*=4){
+            for(int i=0;i<8;i++){
+                double angle=i*Math.PI/4;
+                Vec3 candidate=obstruction.add(right.scale(Math.cos(angle)*distance)).add(up.scale(Math.sin(angle)*distance));
+                double total=start.distanceTo(candidate)+candidate.distanceTo(end);
+                if(total>=length||!valid(candidate))continue;
+                if(allowedFraction(start,candidate.subtract(start),day)<1||allowedFraction(candidate,end.subtract(candidate),day)<1)continue;
+                best=candidate;length=total;
+            }
+            if(best!=null)break;
+        }
+        return best;
     }
     public static void input(ServerPlayer p,int action){
         if(!space(p)||!p.isAlive()||NaturalTravel.busy(p))return;
@@ -101,7 +136,7 @@ public final class AstroFlight {
         if(action>=40&&action<40+BODIES.size()){
             if(!eligible(p))return;
             s.lastControl=p.tickCount;s.target=action-40;startGuide(p,s);sync(p,s);
-            p.displayClientMessage(Component.literal("Guided flight to "+BODIES.get(s.target)+" started."),true);return;
+            if(s.automatic)p.displayClientMessage(Component.literal("Guided flight to "+BODIES.get(s.target)+(s.guideWaypoint==null?" started.":" via a safety waypoint.")),true);return;
         }
         if(action>=20&&action<20+BODIES.size()){
             s.lastControl=p.tickCount;target(p,BODIES.get(action-20));
@@ -122,7 +157,7 @@ public final class AstroFlight {
                 case 7 -> {
                     s.automatic=!s.automatic;s.enabled=s.automatic;s.thrust=false;s.parked=null;s.speed=0;s.velocity=Vec3.ZERO;
                     if(s.automatic)startGuide(p,s);
-                    p.displayClientMessage(Component.literal(s.automatic?"Guided flight to "+BODIES.get(s.target)+" started. G cancels.":"Guided flight cancelled."),true);
+                    if(s.automatic)p.displayClientMessage(Component.literal("Guided flight to "+BODIES.get(s.target)+(s.guideWaypoint==null?" started.":" via a safety waypoint.")+" G cancels."),true);
                 }
                 case 8 -> {s.automatic=false;s.enabled=false;s.thrust=false;s.velocity=Vec3.ZERO;SpaceTravel.landSelected(p,BODIES.get(s.target));return;}
                 default -> {return;}
@@ -165,13 +200,14 @@ public final class AstroFlight {
         }
         if(s.enabled){
             Vec3 start=local.add(next);
-            Vec3 step;boolean arriving=false;
+            Vec3 step;boolean arriving=false,waypointReached=false;
             if(s.automatic){
                 double t=Math.min(1,++s.guideTicks/(double)s.guideDuration);
                 double ease=t*t*t*(10+t*(-15+6*t));
-                Vec3 destination=approach(BODIES.get(s.target),s.guideDirection,p.level().getDayTime());
+                Vec3 destination=s.guideWaypoint!=null?s.guideWaypoint:approach(BODIES.get(s.target),s.guideDirection,p.level().getDayTime());
                 step=s.guideStart.lerp(destination,ease).subtract(start);
-                arriving=t>=1;
+                waypointReached=t>=1&&s.guideWaypoint!=null;
+                arriving=t>=1&&s.guideWaypoint==null;
             }else{
                 Vec3 desired=s.thrust?p.getLookAngle().normalize().scale(SPEEDS[s.gear]/20):Vec3.ZERO;
                 s.velocity=s.velocity.lerp(desired,s.thrust?.20:.32);
@@ -193,6 +229,9 @@ public final class AstroFlight {
                         &&surfaceDistance(body,here,p.level().getDayTime(),0)<=350000&&NaturalTravel.requestLanding(p,body)){
                     s.parked=body;s.parkedDay=p.level().getDayTime();
                 }else p.displayClientMessage(Component.literal("Travel stopped at a celestial safety boundary; steer around the obstruction."),true);
+            }else if(waypointReached){
+                s.guideStart=local.add(next);s.guideWaypoint=null;s.guideTicks=0;
+                s.guideDuration=duration(s.guideStart.distanceTo(approach(BODIES.get(s.target),s.guideDirection,p.level().getDayTime())));
             }else if(arriving){s.enabled=false;s.thrust=false;s.automatic=false;s.velocity=Vec3.ZERO;s.parked=BODIES.get(s.target);s.parkedDay=p.level().getDayTime();p.displayClientMessage(Component.literal("Holding near "+s.parked+". V + W toward a landable world to descend; L also lands."),true);
             }
         }
