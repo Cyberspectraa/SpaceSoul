@@ -1,0 +1,15 @@
+# SpaceSoul audio credits
+
+Owner requested existing recordings rather than generated audio (2026-12-25). No synthesized or AI-generated audio is used.
+
+The release build attempts to fetch exact, checksum-pinned originals from Wikimedia Commons. It converts them to mono Ogg Vorbis, filters extreme frequencies and fades in the beginning for comfortable game playback. The sources are marked public domain in the United States; no NASA branding or endorsement is implied.
+
+- Space, Moon and Mercury Core telemetry: [Voyager 1 plasma-wave recording](https://commons.wikimedia.org/wiki/File:Voyager_Captures_Sounds_of_Interstellar_Space.webm), NASA/JPL-Caltech/University of Iowa, 2013. Actual measured plasma oscillations made audible; not literal sound in a vacuum.
+- Cosmic travel: [Cassini RPWS Jupiter recording](https://commons.wikimedia.org/wiki/File:Cassini_RPWS_Jupiter_010104.ogg), NASA, 2001. Measured radio/plasma-wave data converted to audio.
+- Mars: [Perseverance microphone recording, rover noise filtered](https://commons.wikimedia.org/wiki/File:NASA%27s_Perseverance_Rover_Microphone_Captures_Sounds_from_Mars_without_rover_noise.ogg), NASA/JPL-Caltech, 2021. Actual Martian wind.
+- Venus: existing Minecraft basalt-deltas ambience, not an actual Venus recording.
+- UI, block and fallback environment sounds: existing Minecraft sound events, not redistributed audio assets.
+
+See [NASA media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/). The build records included recordings in assets/spacesoul/audio-manifest.json; if a source is unavailable or differs from its pinned checksum, the mod retains its existing Minecraft sound event instead. No runtime downloads. No external audio generation.
+
+Development session could not download binaries directly, so actual packaging and listening verification depend on CI and in-game tests. The script is deliberately optional for source-only local builds.

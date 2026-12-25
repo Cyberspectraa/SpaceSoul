@@ -90,7 +90,7 @@ public final class SpaceTravel {
         SoulCoreFlight.arriveInSpace(player);
         player.setDeltaMovement(Vec3.ZERO);
         player.fallDistance = 0;
-        source.sendSuccess(() -> Component.literal("Welcome to space! G guided travel, L land, V manual cosmic flight, N selects target, M changes map. Use /spacesoul return to leave."), false);
+        source.sendSuccess(() -> Component.literal("Welcome to space! G guided travel, L land, V manual cosmic flight, B opens atlas, N selects target, M changes map. Use /spacesoul return to leave."), false);
         return 1;
     }
 
@@ -163,7 +163,10 @@ public final class SpaceTravel {
                 || !safeReturn(player, destination, x, y, z)) {
             destination = source.getServer().overworld();
             BlockPos spawn = destination.getSharedSpawnPos();
-            BlockPos surface = destination.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spawn);
+            BlockPos surface = findLanding(player,destination,spawn);
+            if(surface==null){
+                source.sendFailure(Component.literal("No safe Earth spawn found; ask an operator for help."));return 0;
+            }
             x = surface.getX() + 0.5;
             y = Math.max(surface.getY(), destination.getMinBuildHeight() + 1);
             z = surface.getZ() + 0.5;

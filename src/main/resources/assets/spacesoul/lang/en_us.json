@@ -41,5 +41,6 @@
   "block.spacesoul.titanium_block": "Titanium Block",
   "block.spacesoul.habitat_panel": "Habitat Panel",
   "block.spacesoul.habitat_floor": "Habitat Floor",
-  "block.spacesoul.habitat_light": "Habitat Light"
+  "block.spacesoul.habitat_light": "Habitat Light",
+  "key.spacesoul.atlas": "Open Solar System atlas"
 }

@@ -87,6 +87,10 @@ public final class AstroFlight {
         if(action==0){s.thrust=false;s.lastInput=p.tickCount;return;}
         if(action==1){if(eligible(p)&&s.enabled){s.thrust=true;s.lastInput=p.tickCount;}return;}
         if(p.tickCount-s.lastControl<3)return;
+        if(action>=20&&action<20+BODIES.size()){
+            s.lastControl=p.tickCount;target(p,BODIES.get(action-20));
+            p.displayClientMessage(Component.literal("Destination: "+BODIES.get(action-20)+". G to guide."),true);return;
+        }
         if(action==5){s.target=(s.target+1)%BODIES.size();if(s.automatic){s.enabled=false;s.thrust=false;s.automatic=false;s.velocity=Vec3.ZERO;}}
         else if(action==6){s.target=(s.target+BODIES.size()-1)%BODIES.size();if(s.automatic){s.enabled=false;s.thrust=false;s.automatic=false;s.velocity=Vec3.ZERO;}}
         else{
@@ -100,7 +104,7 @@ public final class AstroFlight {
                 case 3 -> s.gear=Math.min(SPEEDS.length-1,s.gear+1);
                 case 4 -> s.gear=Math.max(0,s.gear-1);
                 case 7 -> {
-                    s.automatic=!s.automatic;s.enabled=s.automatic;s.thrust=false;s.parked=null;s.speed=0;
+                    s.automatic=!s.automatic;s.enabled=s.automatic;s.thrust=false;s.parked=null;s.speed=0;s.velocity=Vec3.ZERO;
                     if(s.automatic){
                         SoulCoreFlight.arriveInSpace(p);
                         s.guideStart=position(p);s.guideTicks=0;

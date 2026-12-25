@@ -26,13 +26,14 @@ public final class AstroControls {
     private static final KeyMapping MAP=new KeyMapping("key.spacesoul.map",GLFW.GLFW_KEY_M,CAT);
     private static final KeyMapping GUIDE=new KeyMapping("key.spacesoul.guide",GLFW.GLFW_KEY_G,CAT);
     private static final KeyMapping LAND=new KeyMapping("key.spacesoul.land",GLFW.GLFW_KEY_L,CAT);
+    private static final KeyMapping ATLAS=new KeyMapping("key.spacesoul.atlas",GLFW.GLFW_KEY_B,CAT);
     static int mapMode=0;
     private static boolean sent;
     private AstroControls(){}
     @Mod.EventBusSubscriber(modid=SpaceSoul.MOD_ID,value=Dist.CLIENT,bus=Mod.EventBusSubscriber.Bus.MOD)
     public static final class Keys{
         @SubscribeEvent public static void register(RegisterKeyMappingsEvent e){
-            e.register(TOGGLE);e.register(FASTER);e.register(SLOWER);e.register(TARGET);e.register(MAP);e.register(GUIDE);e.register(LAND);
+            e.register(TOGGLE);e.register(FASTER);e.register(SLOWER);e.register(TARGET);e.register(MAP);e.register(GUIDE);e.register(LAND);e.register(ATLAS);
         }
     }
     @SubscribeEvent public static void tick(TickEvent.ClientTickEvent e){
@@ -40,10 +41,11 @@ public final class AstroControls {
         Minecraft mc=Minecraft.getInstance();
         if(mc.player==null||mc.level==null||!SpaceTravel.SPACE.equals(mc.level.dimension())){
             AstroNetwork.resetClient();sent=false;
-            while(TOGGLE.consumeClick()){}while(FASTER.consumeClick()){}while(SLOWER.consumeClick()){}while(TARGET.consumeClick()){}while(MAP.consumeClick()){}while(GUIDE.consumeClick()){}while(LAND.consumeClick()){}
+            while(TOGGLE.consumeClick()){}while(FASTER.consumeClick()){}while(SLOWER.consumeClick()){}while(TARGET.consumeClick()){}while(MAP.consumeClick()){}while(GUIDE.consumeClick()){}while(LAND.consumeClick()){}while(ATLAS.consumeClick()){}
             return;
         }
         if(mc.screen==null){
+            if(ATLAS.consumeClick()){mc.setScreen(new DestinationAtlas());return;}
             while(TOGGLE.consumeClick())AstroNetwork.send(2);
             while(FASTER.consumeClick())AstroNetwork.send(3);
             while(SLOWER.consumeClick())AstroNetwork.send(4);

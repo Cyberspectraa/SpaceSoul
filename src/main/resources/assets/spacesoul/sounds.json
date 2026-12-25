@@ -22,5 +22,29 @@
         "type": "event"
       }
     ]
+  },
+  "mercury_ambience": {
+    "sounds": [
+      {
+        "name": "minecraft:ambient.soul_sand_valley.loop",
+        "type": "event"
+      }
+    ]
+  },
+  "venus_ambience": {
+    "sounds": [
+      {
+        "name": "minecraft:ambient.basalt_deltas.loop",
+        "type": "event"
+      }
+    ]
+  },
+  "mars_ambience": {
+    "sounds": [
+      {
+        "name": "minecraft:ambient.underwater.loop",
+        "type": "event"
+      }
+    ]
   }
 }

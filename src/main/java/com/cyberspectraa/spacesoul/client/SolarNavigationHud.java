@@ -76,7 +76,7 @@ public final class SolarNavigationHud {
         text(g,String.format(Locale.ROOT,"Turn %s %.0f / %s %.0f",delta<0?"L":"R",Math.abs(delta),pitch<mc.player.getXRot()?"up":"down",Math.abs(pitch-mc.player.getXRot())),x+5,base+11,0xffc3cbd6);
         text(g,"Speed: "+speed(state.speed()),x+5,base+22,0xffb8d7f1);
         text(g,(state.automatic()?"GUIDED":state.enabled()?"COSMIC ON":"LOCAL")+" | "+speed(AstroFlight.SPEEDS[gear]),x+5,base+33,state.enabled()?0xff75efc0:0xffa9b3c2);
-        text(g,"G guide  L land  N target",x+5,base+44,0xff8492a7);
+        text(g,"G guide  L land  B atlas",x+5,base+44,0xff8492a7);
         text(g,"V manual  [ ] gear  M map",x+5,base+54,0xff8492a7);
     }
     private static int[] project(Vec3 v,double range,double radius,int cx,int cy,boolean local){
