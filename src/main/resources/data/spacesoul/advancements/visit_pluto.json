@@ -1,0 +1,31 @@
+{
+  "parent": "spacesoul:first_launch",
+  "display": {
+    "icon": {
+      "item": "spacesoul:plutonian_nitrogen_ice"
+    },
+    "title": {
+      "text": "Touchdown: Pluto"
+    },
+    "description": {
+      "text": "Land on Pluto."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "spacesoul:pluto"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

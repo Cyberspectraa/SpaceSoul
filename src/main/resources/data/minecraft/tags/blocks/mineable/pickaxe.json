@@ -22,6 +22,22 @@
     "spacesoul:titanium_block",
     "spacesoul:habitat_panel",
     "spacesoul:habitat_floor",
-    "spacesoul:habitat_light"
+    "spacesoul:habitat_light",
+    "spacesoul:phobian_breccia",
+    "spacesoul:deimian_stone",
+    "spacesoul:ionian_sulfur",
+    "spacesoul:ionian_basalt",
+    "spacesoul:europan_ice",
+    "spacesoul:europan_banded_ice",
+    "spacesoul:ganymedean_ice",
+    "spacesoul:ganymedean_rock",
+    "spacesoul:callistan_breccia",
+    "spacesoul:titanian_ice",
+    "spacesoul:enceladan_frost",
+    "spacesoul:enceladan_ice",
+    "spacesoul:tritonian_nitrogen_ice",
+    "spacesoul:tritonian_rock",
+    "spacesoul:plutonian_nitrogen_ice",
+    "spacesoul:plutonian_water_ice"
   ]
 }

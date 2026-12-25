@@ -49,7 +49,7 @@ for entry in palette:
         read(ASSETS/"models/block"/(id+".json"))
         read(ASSETS/"blockstates"/(id+".json"))
         read(DATA/"loot_tables/blocks"/(id+".json"))
-for id in ("moon","mercury","venus","mars"):
+for id in ("moon","mercury","venus","mars","phobos","deimos","io","europa","ganymede","callisto","titan","enceladus","triton","pluto"):
     dim=read(DATA/"dimension"/(id+".json"))
     assert dim["type"]=="spacesoul:"+id
     dtype=read(DATA/"dimension_type"/(id+".json"))
@@ -57,13 +57,15 @@ for id in ("moon","mercury","venus","mars"):
     settings=read(DATA/"worldgen/noise_settings"/(id+".json"))
     assert settings["noise"]["height"]==dtype["height"]
     assert settings["noise"]["min_y"]==dtype["min_y"]
-    biome=dim["generator"]["biome_source"]["biome"].split(":")[1]
-    features=read(DATA/"worldgen/biome"/(biome+".json"))["features"]
-    for step in features:
-        for feature in step:
-            if feature.startswith("spacesoul:"):
-                place=read(DATA/"worldgen/placed_feature"/(feature.split(":")[1]+".json"))
-                read(DATA/"worldgen/configured_feature"/(place["feature"].split(":")[1]+".json"))
+    source=dim["generator"]["biome_source"]
+    biomes=[source["biome"]] if source["type"]=="minecraft:fixed" else [b["biome"] for b in source["biomes"]]
+    for biome in biomes:
+        features=read(DATA/"worldgen/biome"/(biome.split(":")[1]+".json"))["features"]
+        for step in features:
+            for feature in step:
+                if feature.startswith("spacesoul:"):
+                    place=read(DATA/"worldgen/placed_feature"/(feature.split(":")[1]+".json"))
+                    read(DATA/"worldgen/configured_feature"/(place["feature"].split(":")[1]+".json"))
     read(DATA/"advancements"/("visit_"+id+".json"))
 read(DATA/"recipes/soul_core.json")
 sounds=read(ASSETS/"sounds.json")
@@ -71,4 +73,4 @@ for event in sounds.values():
     for sound in event["sounds"]:
         if sound["name"].startswith("spacesoul:"):
             assert (ASSETS/"sounds"/(sound["name"].split(":")[1]+".ogg")).read_bytes().startswith(b"OggS")
-print(f"Validated four planetary surface definitions, {len(palette)} new textures and JSON assets.")
+print(f"Validated fourteen planetary surface definitions, {len(palette)} new textures and JSON assets.")

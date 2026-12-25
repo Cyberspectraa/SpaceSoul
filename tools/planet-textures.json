@@ -268,5 +268,185 @@
     ],
     "kind": "polished",
     "item": true
+  },
+  {
+    "id": "phobian_dust",
+    "c": [
+      105,
+      95,
+      87
+    ],
+    "kind": "dust"
+  },
+  {
+    "id": "phobian_breccia",
+    "c": [
+      80,
+      75,
+      71
+    ],
+    "kind": "stone"
+  },
+  {
+    "id": "deimian_dust",
+    "c": [
+      140,
+      127,
+      113
+    ],
+    "kind": "dust"
+  },
+  {
+    "id": "deimian_stone",
+    "c": [
+      104,
+      96,
+      88
+    ],
+    "kind": "stone"
+  },
+  {
+    "id": "ionian_sulfur",
+    "c": [
+      196,
+      170,
+      68
+    ],
+    "kind": "stone"
+  },
+  {
+    "id": "ionian_basalt",
+    "c": [
+      87,
+      57,
+      42
+    ],
+    "kind": "stone"
+  },
+  {
+    "id": "europan_ice",
+    "c": [
+      208,
+      205,
+      183
+    ],
+    "kind": "ice"
+  },
+  {
+    "id": "europan_banded_ice",
+    "c": [
+      161,
+      139,
+      119
+    ],
+    "kind": "ice"
+  },
+  {
+    "id": "ganymedean_ice",
+    "c": [
+      170,
+      178,
+      184
+    ],
+    "kind": "ice"
+  },
+  {
+    "id": "ganymedean_rock",
+    "c": [
+      108,
+      104,
+      98
+    ],
+    "kind": "stone"
+  },
+  {
+    "id": "callistan_regolith",
+    "c": [
+      97,
+      88,
+      81
+    ],
+    "kind": "dust"
+  },
+  {
+    "id": "callistan_breccia",
+    "c": [
+      78,
+      73,
+      70
+    ],
+    "kind": "stone"
+  },
+  {
+    "id": "titanian_sand",
+    "c": [
+      155,
+      115,
+      60
+    ],
+    "kind": "dust"
+  },
+  {
+    "id": "titanian_ice",
+    "c": [
+      122,
+      109,
+      92
+    ],
+    "kind": "ice"
+  },
+  {
+    "id": "enceladan_frost",
+    "c": [
+      218,
+      229,
+      230
+    ],
+    "kind": "ice"
+  },
+  {
+    "id": "enceladan_ice",
+    "c": [
+      164,
+      194,
+      209
+    ],
+    "kind": "ice"
+  },
+  {
+    "id": "tritonian_nitrogen_ice",
+    "c": [
+      187,
+      179,
+      183
+    ],
+    "kind": "ice"
+  },
+  {
+    "id": "tritonian_rock",
+    "c": [
+      124,
+      119,
+      129
+    ],
+    "kind": "stone"
+  },
+  {
+    "id": "plutonian_nitrogen_ice",
+    "c": [
+      196,
+      184,
+      173
+    ],
+    "kind": "ice"
+  },
+  {
+    "id": "plutonian_water_ice",
+    "c": [
+      151,
+      160,
+      170
+    ],
+    "kind": "ice"
   }
 ]

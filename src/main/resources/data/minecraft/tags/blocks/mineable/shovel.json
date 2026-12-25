@@ -5,6 +5,10 @@
     "spacesoul:lunar_dust",
     "spacesoul:mercurian_regolith",
     "spacesoul:venusian_ash",
-    "spacesoul:martian_regolith"
+    "spacesoul:martian_regolith",
+    "spacesoul:phobian_dust",
+    "spacesoul:deimian_dust",
+    "spacesoul:callistan_regolith",
+    "spacesoul:titanian_sand"
   ]
 }

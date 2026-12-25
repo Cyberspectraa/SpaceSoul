@@ -40,6 +40,26 @@ public final class LunarBlocks {
     public static final RegistryObject<Block> HABITAT_PANEL=block("habitat_panel",2.2f,SoundType.METAL,true);
     public static final RegistryObject<Block> HABITAT_FLOOR=block("habitat_floor",2.2f,SoundType.METAL,true);
     public static final RegistryObject<Block> HABITAT_LIGHT=block("habitat_light",2.2f,SoundType.METAL,true);
+    public static final RegistryObject<Block> PHOBIAN_DUST=block("phobian_dust",.65f,SoundType.GRAVEL,false);
+    public static final RegistryObject<Block> PHOBIAN_BRECCIA=block("phobian_breccia",1.8f,SoundType.STONE,true);
+    public static final RegistryObject<Block> DEIMIAN_DUST=block("deimian_dust",.65f,SoundType.GRAVEL,false);
+    public static final RegistryObject<Block> DEIMIAN_STONE=block("deimian_stone",1.8f,SoundType.STONE,true);
+    public static final RegistryObject<Block> IONIAN_SULFUR=block("ionian_sulfur",1.8f,SoundType.STONE,true);
+    public static final RegistryObject<Block> IONIAN_BASALT=block("ionian_basalt",1.8f,SoundType.STONE,true);
+    public static final RegistryObject<Block> EUROPAN_ICE=block("europan_ice",1.8f,SoundType.GLASS,true);
+    public static final RegistryObject<Block> EUROPAN_BANDED_ICE=block("europan_banded_ice",1.8f,SoundType.GLASS,true);
+    public static final RegistryObject<Block> GANYMEDEAN_ICE=block("ganymedean_ice",1.8f,SoundType.GLASS,true);
+    public static final RegistryObject<Block> GANYMEDEAN_ROCK=block("ganymedean_rock",1.8f,SoundType.STONE,true);
+    public static final RegistryObject<Block> CALLISTAN_REGOLITH=block("callistan_regolith",.65f,SoundType.GRAVEL,false);
+    public static final RegistryObject<Block> CALLISTAN_BRECCIA=block("callistan_breccia",1.8f,SoundType.STONE,true);
+    public static final RegistryObject<Block> TITANIAN_SAND=block("titanian_sand",.65f,SoundType.GRAVEL,false);
+    public static final RegistryObject<Block> TITANIAN_ICE=block("titanian_ice",1.8f,SoundType.GLASS,true);
+    public static final RegistryObject<Block> ENCELADAN_FROST=block("enceladan_frost",1.8f,SoundType.GLASS,true);
+    public static final RegistryObject<Block> ENCELADAN_ICE=block("enceladan_ice",1.8f,SoundType.GLASS,true);
+    public static final RegistryObject<Block> TRITONIAN_NITROGEN_ICE=block("tritonian_nitrogen_ice",1.8f,SoundType.GLASS,true);
+    public static final RegistryObject<Block> TRITONIAN_ROCK=block("tritonian_rock",1.8f,SoundType.STONE,true);
+    public static final RegistryObject<Block> PLUTONIAN_NITROGEN_ICE=block("plutonian_nitrogen_ice",1.8f,SoundType.GLASS,true);
+    public static final RegistryObject<Block> PLUTONIAN_WATER_ICE=block("plutonian_water_ice",1.8f,SoundType.GLASS,true);
     private static RegistryObject<Block> block(String id,float hardness,SoundType sound,boolean tool){
         RegistryObject<Block> block=BLOCKS.register(id,()->{
             var p=BlockBehaviour.Properties.of().strength(hardness,hardness*3).sound(sound);
