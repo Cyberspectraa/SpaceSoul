@@ -42,10 +42,6 @@ public final class AstroControls {
             while(TOGGLE.consumeClick()){}while(ATLAS.consumeClick()){}
             return;
         }
-        if(TransitionHud.locked()){
-            while(TOGGLE.consumeClick()){}while(ATLAS.consumeClick()){}
-            if(sent)AstroNetwork.send(0);sent=false;return;
-        }
         if(mc.screen==null){
             if(ATLAS.consumeClick())mc.setScreen(new DestinationAtlas());
             else if(TOGGLE.consumeClick())AstroNetwork.send(2);

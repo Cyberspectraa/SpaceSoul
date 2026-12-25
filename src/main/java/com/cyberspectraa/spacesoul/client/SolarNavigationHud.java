@@ -50,8 +50,11 @@ public final class SolarNavigationHud {
         right(g,line,x,y,0xffeeeeee);
         right(g,motion,x,y+11,0xffbcbcbc);
         right(g,"["+AstroControls.atlasKey()+"] Atlas",x,y+22,0xffaaaaaa);
-        if(NaturalTravel.landable(id)&&dist<=NaturalTravel.entryRange(id)&&!state.automatic())right(g,id.equals("sun")?"["+AstroControls.atlasKey()+"] Enter Sun":PlanetSurfaces.atmosphereOnly(id)?"["+AstroControls.atlasKey()+"] Enter atmosphere":"Landing available",x,y+33,0xffa6d39e);
-        var event=WorldHazards.active("space",mc.level.getGameTime());
+        if(NaturalTravel.landable(id)&&dist<=NaturalTravel.entryRange(id)&&!state.automatic())right(g,PlanetSurfaces.atmosphereOnly(id)?"["+AstroControls.atlasKey()+"] Enter atmosphere":"Landing available",x,y+33,0xffa6d39e);
+        Vec3 solar=pos.subtract(SolarSystem.sunCenter(sample.day(),sample.partial()));
+        boolean insideSun=Math.max(Math.abs(solar.x),Math.max(Math.abs(solar.y),Math.abs(solar.z)))<=SolarSystem.SUN_HALF_EDGE;
+        var event=WorldHazards.active(insideSun?"sun":"space",mc.level.getGameTime());
+        if(insideSun)right(g,"Inside Sun | Plasma",x,y+33,0xffffc078);
         if(event!=WorldHazards.Event.NONE)right(g,event.label,x,y+44,0xffffbf78);
         else if(AsteroidBelt.contains(pos,sample.day(),sample.partial()))right(g,"Asteroid belt",x,y+44,0xffbcbcbc);
         // A compact directional cue without numerical yaw/pitch instructions.

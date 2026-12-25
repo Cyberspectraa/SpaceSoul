@@ -78,13 +78,15 @@ public final class SpaceDimensionEffects extends DimensionSpecialEffects {
             }else {
                 var sample=AstroNetwork.sample(level.getDayTime(),partialTick);
                 Vec3 observer=camera.getPosition().add(sample.offset());
-                // Brief interpolation overlap or a legacy position inside an atmosphere must
-                // never leave the player looking at empty space. Real entry remains server-owned.
+                // Sun is a traversable space body; giant overlap fallback remains visual only.
                 for(var body:PlanetSurfaces.values()){
                     if(!body.atmosphereOnly())continue;
                     Vec3 local=body.frame(sample.day(),sample.partial()).toLocal(observer.subtract(SolarSystem.bodyCenter(body.id,sample.day(),sample.partial())));
                     if(Math.max(Math.abs(local.x),Math.max(Math.abs(local.y),Math.abs(local.z)))<=body.half()){
-                        InteriorRenderer.render(view,body,new Vec3(camera.getPosition().x,280,camera.getPosition().z),level.getGameTime(),partialTick);
+                        double gap=body.half()-Math.max(Math.abs(local.x),Math.max(Math.abs(local.y),Math.abs(local.z)));
+                        // Use astronomical coordinates so travel actually moves through plasma.
+                        Vec3 interior=body==PlanetSurfaces.SUN?new Vec3(local.x/100000,320-300*Math.min(1,gap/(body.half()*.16)),local.z/100000):new Vec3(camera.getPosition().x,280,camera.getPosition().z);
+                        InteriorRenderer.render(view,body,interior,level.getGameTime(),partialTick);
                         return true;
                     }
                 }

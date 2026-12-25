@@ -15,7 +15,7 @@ import static com.cyberspectraa.spacesoul.client.SolarNavigationHud.*;
 public final class DestinationAtlas extends Screen {
     private final List<String> order=List.of("sun","mercury","venus","earth","moon","mars","phobos","deimos","jupiter","io","europa","ganymede","callisto","saturn","titan","enceladus","uranus","neptune","triton","pluto");
     private int selected,page,rows,left,top,pw,ph,mx,my,mw,mh,infoY;
-    private double yaw=.2,tilt=.72,zoom=1;
+    private double yaw=.2,tilt=1.45,zoom=1;
     private boolean dragging,settings,listOpen=true,layoutInitialized;
     private final Map<String,int[]> marks=new HashMap<>();
     private final Map<String,Double> hitRadii=new HashMap<>();
@@ -41,7 +41,7 @@ public final class DestinationAtlas extends Screen {
         if(listOpen){
         for(int i=0;i<rows&&page*rows+i<order.size();i++){
             String id=order.get(page*rows+i);
-            addRenderableWidget(Button.builder(Component.literal(title(id)),b->{selected=AstroFlight.BODIES.indexOf(id);zoom=1;}).bounds(left+7,top+30+i*23,listWidth-16,20).build());
+            addRenderableWidget(Button.builder(Component.literal(title(id)),b->{String previous=parent(AstroFlight.BODIES.get(selected));selected=AstroFlight.BODIES.indexOf(id);if(!Objects.equals(previous,parent(id)))zoom=1;}).bounds(left+7,top+30+i*23,listWidth-16,20).build());
         }
         addRenderableWidget(Button.builder(Component.literal("<"),b->{if(page>0){page--;rebuild();}}).bounds(left+7,top+ph-27,22,20).build());
         addRenderableWidget(Button.builder(Component.literal(">"),b->{if((page+1)*rows<order.size()){page++;rebuild();}}).bounds(left+listWidth-17,top+ph-27,22,20).build());
@@ -72,7 +72,7 @@ public final class DestinationAtlas extends Screen {
     private boolean over(double x,double y){return x>=mx&&x<mx+mw&&y>=my&&y<my+mh;}
     private int[] project(Vec3 v,double range,boolean local){
         double d=v.length();
-        double scale=local?1/range:d<1?0:Math.log1p(d/1e8)/Math.log1p(range/1e8)/d;
+        double scale=local?1/range:d<1?0:AtlasProjection.radial(d,range)/d;
         Vec3 p=v.scale(scale);double c=Math.cos(yaw),s=Math.sin(yaw);
         double x=p.x*c-p.z*s,z=p.x*s+p.z*c,y=p.y*Math.cos(tilt)+z*Math.sin(tilt);
         double radius=Math.min(mw,mh)*.44*zoom;
@@ -119,7 +119,7 @@ public final class DestinationAtlas extends Screen {
             // Selecting a moon automatically zooms to its parent system, rather than piling markers together.
             boolean local=parent!=null;
             Vec3 origin=SolarSystem.bodyCenter(local?parent:"sun",day,pt),pos=minecraft.player.position().add(sample.offset());
-            double range=7.7e11;
+            double range=6.5e11;
             if(local){range=1e6;for(String body:order)if(parent.equals(parent(body)))range=Math.max(range,SolarSystem.bodyCenter(body,day,pt).distanceTo(origin)*1.2);}
             g.fill(mx-1,my-1,mx+mw+1,my+mh+1,0xff555555);
             g.fill(mx,my,mx+mw,my+mh,0xff12141a);
@@ -145,14 +145,20 @@ public final class DestinationAtlas extends Screen {
             }
             visible.sort((a,b)->Double.compare(AtlasModels.rotate(SolarSystem.bodyCenter(b,day,pt).subtract(origin),yaw,tilt).z,
                     AtlasModels.rotate(SolarSystem.bodyCenter(a,day,pt).subtract(origin),yaw,tilt).z));
+            for(String body:visible)marks.put(body,project(SolarSystem.bodyCenter(body,day,pt).subtract(origin),range,local));
             for(String body:visible){
-                int[] q=project(SolarSystem.bodyCenter(body,day,pt).subtract(origin),range,local);marks.put(body,q);
+                int[] q=marks.get(body);
                 double unit=Math.max(3,Math.min(7,Math.min(mw,mh)/45.0));
                 double relative=Math.max(.42,Math.min(2.15,Math.pow(SolarSystem.half(body)/SolarSystem.half("earth"),.23)));
                 double radius=Math.max(1.3,unit*relative*AstroControls.atlasBodyScale);
                 double outer=1.8;
                 for(var band:RingSystems.bands(body))outer=Math.max(outer,band.outer()/SolarSystem.half(body)*1.42);
-                hitRadii.put(body,Math.max(5,radius*outer));
+                double nearest=Double.POSITIVE_INFINITY;
+                for(String other:visible)if(!other.equals(body)){
+                    int[] o=marks.get(other);nearest=Math.min(nearest,Math.hypot(o[0]-q[0],o[1]-q[1]));
+                }
+                radius=AtlasProjection.fit(radius,outer,nearest);
+                hitRadii.put(body,Math.max(3,radius*outer));
                 if(body.equals(id)){
                     int n=(int)Math.ceil(radius*outer+2);
                     for(int sx:new int[]{-1,1})for(int sy:new int[]{-1,1}){
@@ -170,7 +176,7 @@ public final class DestinationAtlas extends Screen {
             g.disableScissor();
             double remaining=selectedDistance();
             g.drawString(font,title(id)+"  "+distance(remaining),mx,infoY,0xff404040,false);
-            g.drawString(font,(id.equals("sun")?"Solar plasma zone":PlanetSurfaces.atmosphereOnly(id)?"Atmosphere exploration":NaturalTravel.landable(id)?"Landable":"Flyby only")+"  /  "+(local?title(parent)+" system":"Solar System"),mx,infoY+10,0xff555555,false);
+            g.drawString(font,(id.equals("sun")?"Fly through in space":PlanetSurfaces.atmosphereOnly(id)?"Atmosphere exploration":NaturalTravel.landable(id)?"Landable":"Flyby only")+"  /  "+(local?title(parent)+" system":"Solar System"),mx,infoY+10,0xff555555,false);
             var risk=WorldHazards.of(id);
             String warning=risk.risk().label+" - "+risk.reason();
             g.drawString(font,font.plainSubstrByWidth(warning,mw),mx,infoY+20,0xff404040,false);
@@ -181,7 +187,7 @@ public final class DestinationAtlas extends Screen {
                 g.fill(xx+1,yy+1,xx+8,yy+8,0xff000000|level.color);
                 g.drawCenteredString(font,level==WorldHazards.Risk.LOW?"1":level==WorldHazards.Risk.HIGH?"2":"3",xx+4,yy+1,0xff202020);
             }
-            primary.setMessage(Component.literal(canLand()?(id.equals("sun")?"Enter Sun":PlanetSurfaces.atmosphereOnly(id)?"Enter atmosphere":"Land"):"Travel"));primary.active=AstroNetwork.client().eligible();
+            primary.setMessage(Component.literal(canLand()?(PlanetSurfaces.atmosphereOnly(id)?"Enter atmosphere":"Land"):"Travel"));primary.active=AstroNetwork.client().eligible();
             secondary.setMessage(Component.literal(AstroNetwork.client().automatic()?"Cancel flight":"Set target"));
             if(listOpen)g.drawString(font,(page+1)+"/"+((order.size()+rows-1)/rows),left+32,top+ph-20,0xff404040,false);
         }

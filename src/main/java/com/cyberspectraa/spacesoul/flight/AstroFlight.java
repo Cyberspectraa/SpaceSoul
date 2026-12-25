@@ -274,7 +274,7 @@ public final class AstroFlight {
                 if(changed)save(p,next);
                 boolean entering=s.enterOnArrival&&NaturalTravel.requestLanding(p,s.parked);
                 s.enterOnArrival=false;
-                if(!entering)p.displayClientMessage(Component.literal("Holding near "+s.parked+". Open the atlas to enter or resume travel."),true);
+                if(!entering)p.displayClientMessage(Component.literal(s.parked.equals("sun")?"Holding near the Sun. Enable cosmic flight and fly into the plasma.":"Holding near "+s.parked+". Open the atlas to enter or resume travel."),true);
             }
         }
         // Local space is currently empty. Rebase coordinates without changing astronomical position.
@@ -315,7 +315,7 @@ public final class AstroFlight {
         hit=Math.min(hit,entry(earth.toLocal(start.subtract(EarthPlanet.CENTER)),earth.toLocal(step),
                 EarthPlanet.HALF_EDGE+EarthPlanet.LANDING_MARGIN+100));
         hit=Math.min(hit,entry(moon.toLocal(start.subtract(SolarSystem.moonCenter(day,0))),moon.toLocal(step),SolarSystem.MOON_HALF_EDGE+100000));
-        hit=Math.min(hit,entry(start.subtract(SolarSystem.sunCenter(day,0)),step,SolarSystem.SUN_HALF_EDGE+1000000));
+        // The Sun is traversable plasma, not a solid collision or dimension-entry boundary.
         for(PlanetCatalog planet:PlanetCatalog.values()){
             if(planet==PlanetCatalog.EARTH)continue;
             SolarSystem.Frame frame=planet.frame(day,0);

@@ -39,7 +39,7 @@ public final class SpaceTravel {
     public static void registerCommands(RegisterCommandsEvent event) {
         var look=Commands.literal("look");
         var land=Commands.literal("land").then(Commands.literal("earth").executes(ctx->landSelected(ctx.getSource().getPlayerOrException(),"earth")));
-        for(var surface:PlanetSurfaces.values())land.then(Commands.literal(surface.id).executes(ctx->landSelected(ctx.getSource().getPlayerOrException(),surface.id)));
+        for(var surface:PlanetSurfaces.values())if(NaturalTravel.landable(surface.id))land.then(Commands.literal(surface.id).executes(ctx->landSelected(ctx.getSource().getPlayerOrException(),surface.id)));
         look.then(Commands.literal("sun").executes(ctx->look(ctx.getSource(),"sun")));
         look.then(Commands.literal("moon").executes(ctx->look(ctx.getSource(),"moon")));
         for(PlanetCatalog planet:PlanetCatalog.values()){
@@ -160,7 +160,7 @@ public final class SpaceTravel {
     public static int landSelected(ServerPlayer p,String body){
         if(!inSpace(p)||!SoulCoreFlight.canEnter(p))return 0;
         PlanetSurfaces surface=PlanetSurfaces.named(body);
-        if(surface==null&&!body.equals("earth")){p.displayClientMessage(Component.literal("This body has no solid landing destination."),true);return 0;}
+        if(!NaturalTravel.landable(body)){p.displayClientMessage(Component.literal("This body has no landing destination. Fly through the Sun directly in space."),true);return 0;}
         if(AstroFlight.surfaceDistance(body,AstroFlight.position(p),p.level().getDayTime(),0)>NaturalTravel.entryRange(body)){
             p.displayClientMessage(Component.literal("Approach closer to "+body+" before entry."),true);return 0;
         }
@@ -168,9 +168,9 @@ public final class SpaceTravel {
         ServerLevel destination=p.getServer().getLevel(surface.dimension);
         if(destination==null){p.displayClientMessage(Component.literal("Surface dimension unavailable."),true);return 0;}
         if(surface.atmosphereOnly()){
-            p.stopRiding();p.teleportTo(destination,.5,surface==PlanetSurfaces.SUN?280:245,.5,0,0);
+            p.stopRiding();p.teleportTo(destination,.5,245,.5,0,0);
             AstroFlight.clear(p);SoulCoreFlight.arriveInSpace(p);p.fallDistance=0;
-            p.displayClientMessage(Component.literal(surface==PlanetSurfaces.SUN?"Entered solar plasma. Fly upward to escape; avoid deep heat layers.":"Entered "+surface.title()+"'s atmosphere. Fly upward to escape; avoid deep pressure layers."),false);return 1;
+            p.displayClientMessage(Component.literal("Entered "+surface.title()+"'s atmosphere. Fly upward to escape; avoid deep pressure layers."),false);return 1;
         }
         CompoundTag saved=p.getPersistentData().getCompound(SITES).getCompound(body);
         BlockPos pos=null;
