@@ -4,6 +4,7 @@ import com.cyberspectraa.spacesoul.flight.*;
 import com.cyberspectraa.spacesoul.space.*;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.Vec3;
@@ -17,6 +18,7 @@ public final class DestinationAtlas extends Screen {
     private double yaw=.2,tilt=.72,zoom=1;
     private boolean dragging,settings,listOpen=true,layoutInitialized;
     private final Map<String,int[]> marks=new HashMap<>();
+    private final Map<String,Double> hitRadii=new HashMap<>();
     private final Map<String,List<Vec3>> paths=new HashMap<>();
     private long pathDay=Long.MIN_VALUE;
     private Button primary,secondary,gear,map;
@@ -32,6 +34,7 @@ public final class DestinationAtlas extends Screen {
             addRenderableWidget(Button.builder(Component.literal("Back"),b->{settings=false;rebuild();}).bounds(left+8,top+ph-26,70,20).build());
             gear=addRenderableWidget(Button.builder(Component.literal(""),b->AstroNetwork.send(80+(AstroNetwork.client().gear()+1)%AstroFlight.SPEEDS.length)).bounds(left+12,top+34,pw-24,20).build());
             map=addRenderableWidget(Button.builder(Component.literal(""),b->AstroControls.showMinimap=!AstroControls.showMinimap).bounds(left+12,top+59,pw-24,20).build());
+            addRenderableWidget(new BodySizeSlider(left+12,top+84,pw-24,20));
             return;
         }
         if(listOpen){
@@ -52,6 +55,11 @@ public final class DestinationAtlas extends Screen {
         addRenderableWidget(Button.builder(Component.literal(listOpen?"Hide list":"Destinations"),b->{listOpen=!listOpen;rebuild();}).bounds(left+pw-190,top+5,82,19).build());
         addRenderableWidget(Button.builder(Component.literal("Options..."),b->{settings=true;rebuild();}).bounds(left+pw-104,top+5,60,19).build());
         addRenderableWidget(Button.builder(Component.literal("Done"),b->onClose()).bounds(left+pw-40,top+5,34,19).build());
+    }
+    private static final class BodySizeSlider extends AbstractSliderButton{
+        BodySizeSlider(int x,int y,int w,int h){super(x,y,w,h,Component.empty(),(AstroControls.atlasBodyScale-.35)/1.65);updateMessage();}
+        @Override protected void updateMessage(){setMessage(Component.literal("Planet model size: "+Math.round((.35+value*1.65)*100)+"%"));}
+        @Override protected void applyValue(){AstroControls.atlasBodyScale=.35+value*1.65;}
     }
     private void rebuild(){clearWidgets();init();}
     private double selectedDistance(){
@@ -100,7 +108,7 @@ public final class DestinationAtlas extends Screen {
             gear.setMessage(Component.literal("Cosmic speed: "+speed(AstroFlight.SPEEDS[Math.max(0,Math.min(6,AstroNetwork.client().gear()))])));
             gear.active=AstroNetwork.client().eligible();
             map.setMessage(Component.literal("Minimap: "+(AstroControls.showMinimap?"On":"Off")));
-            g.drawString(font,"["+AstroControls.flightKey()+"] Toggle cosmic flight / cancel guide",left+12,top+88,0xff404040,false);
+            g.drawString(font,"["+AstroControls.flightKey()+"] Toggle cosmic flight / cancel guide",left+12,top+113,0xff404040,false);
             super.render(g,mouseX,mouseY,partial);return;
         }
         if(minecraft!=null&&minecraft.player!=null&&minecraft.level!=null){
@@ -115,7 +123,7 @@ public final class DestinationAtlas extends Screen {
             g.fill(mx-1,my-1,mx+mw+1,my+mh+1,0xff555555);
             g.fill(mx,my,mx+mw,my+mh,0xff12141a);
             g.enableScissor(mx,my,mx+mw,my+mh);
-            marks.clear();
+            marks.clear();hitRadii.clear();
             if(!local){
                 for(int k=0;k<128;k++){
                     double angle=k*2*Math.PI/128,rad=AsteroidBelt.INNER+(AsteroidBelt.OUTER-AsteroidBelt.INNER)*((k*47%127)/126.0);
@@ -138,10 +146,14 @@ public final class DestinationAtlas extends Screen {
                     AtlasModels.rotate(SolarSystem.bodyCenter(a,day,pt).subtract(origin),yaw,tilt).z));
             for(String body:visible){
                 int[] q=project(SolarSystem.bodyCenter(body,day,pt).subtract(origin),range,local);marks.put(body,q);
-                double unit=Math.max(3,Math.min(8,Math.min(mw,mh)/35.0));
-                double radius=body.equals("sun")?unit*1.45:body.equals(parent)?unit*1.5:body.equals(id)?unit*1.2:unit*.72;
+                double unit=Math.max(3,Math.min(7,Math.min(mw,mh)/45.0));
+                double relative=Math.max(.42,Math.min(2.15,Math.pow(SolarSystem.half(body)/SolarSystem.half("earth"),.23)));
+                double radius=Math.max(1.3,unit*relative*AstroControls.atlasBodyScale);
+                double outer=1.8;
+                for(var band:RingSystems.bands(body))outer=Math.max(outer,band.outer()/SolarSystem.half(body)*1.42);
+                hitRadii.put(body,Math.max(5,radius*outer));
                 if(body.equals(id)){
-                    int n=(int)Math.ceil(radius*1.8);
+                    int n=(int)Math.ceil(radius*outer+2);
                     g.fill(q[0]-n,q[1]-n,q[0]+n+1,q[1]-n+1,0xffdddddd);
                     g.fill(q[0]-n,q[1]+n,q[0]+n+1,q[1]+n+1,0xffdddddd);
                 }
@@ -187,12 +199,13 @@ public final class DestinationAtlas extends Screen {
     }
     @Override public boolean mouseClicked(double x,double y,int button){
         if(!settings&&button==0&&over(x,y)){
-            dragging=true;double best=81;String hit=null;
+            dragging=true;double best=Double.POSITIVE_INFINITY;String hit=null;
             for(var entry:marks.entrySet()){
                 int[] q=entry.getValue();double dx=q[0]-x,dy=q[1]-y,d=dx*dx+dy*dy;
-                if(d<best){best=d;hit=entry.getKey();}
+                double radius=hitRadii.getOrDefault(entry.getKey(),5.0);
+                if(d<=radius*radius&&d<best){best=d;hit=entry.getKey();}
             }
-            if(hit!=null){selected=AstroFlight.BODIES.indexOf(hit);zoom=1;}
+            if(hit!=null){String oldParent=parent(AstroFlight.BODIES.get(selected));selected=AstroFlight.BODIES.indexOf(hit);if(!Objects.equals(oldParent,parent(hit)))zoom=1;}
             return true;
         }
         return super.mouseClicked(x,y,button);

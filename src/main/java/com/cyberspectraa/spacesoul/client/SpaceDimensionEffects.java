@@ -68,7 +68,7 @@ public final class SpaceDimensionEffects extends DimensionSpecialEffects {
                 Matrix4f worldView=new Matrix4f(view).mul(local);
                 SpaceSkyRenderer.render(worldView,projection);
                 CelestialRenderer.space(worldView,observer,level.getDayTime(),partialTick,ticks+partialTick);
-                if(surface.haze>0)drawHaze(view,surface,WorldHazards.active(surface.id,level.getGameTime()));
+                if(surface.haze>0)drawHaze(view,surface,WorldHazards.sample(surface.id,level.getGameTime(),partialTick),level.getGameTime()+partialTick);
                 if(surface.atmosphereOnly())AtmosphereClouds.render(view,surface,camera.getPosition(),level.getGameTime(),partialTick);
             }else {
                 SpaceSkyRenderer.render(view,projection);
@@ -90,7 +90,7 @@ public final class SpaceDimensionEffects extends DimensionSpecialEffects {
         return true;
     }
 
-    private static void drawHaze(Matrix4f view,PlanetSurfaces surface,WorldHazards.Event weather){
+    private static void drawHaze(Matrix4f view,PlanetSurfaces surface,WorldHazards.Weather weather,double time){
         RenderSystem.enableBlend();RenderSystem.defaultBlendFunc();
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
         BufferBuilder b=Tesselator.getInstance().getBuilder();
@@ -98,19 +98,22 @@ public final class SpaceDimensionEffects extends DimensionSpecialEffects {
         int grid=12;
         for(int f=0;f<6;f++)for(int y=0;y<grid;y++)for(int x=0;x<grid;x++){
             double step=2.0/grid,u=-1+x*step,v=-1+y*step;
-            hazeVertex(b,view,face(f,u,v).normalize(),surface,weather);
-            hazeVertex(b,view,face(f,u+step,v).normalize(),surface,weather);
-            hazeVertex(b,view,face(f,u+step,v+step).normalize(),surface,weather);
-            hazeVertex(b,view,face(f,u,v+step).normalize(),surface,weather);
+            hazeVertex(b,view,face(f,u,v).normalize(),surface,weather,time);
+            hazeVertex(b,view,face(f,u+step,v).normalize(),surface,weather,time);
+            hazeVertex(b,view,face(f,u+step,v+step).normalize(),surface,weather,time);
+            hazeVertex(b,view,face(f,u,v+step).normalize(),surface,weather,time);
         }
         BufferUploader.drawWithShader(b.end());RenderSystem.disableBlend();
     }
-    private static void hazeVertex(BufferBuilder b,Matrix4f view,Vec3 p,PlanetSurfaces surface,WorldHazards.Event weather){
+    private static void hazeVertex(BufferBuilder b,Matrix4f view,Vec3 p,PlanetSurfaces surface,WorldHazards.Weather weather,double time){
         double horizon=Math.exp(-Math.abs(p.y)*4);
         int c=mix(surface.skyColor,0xe9bd98,horizon*.35);
-        boolean storm=weather==WorldHazards.Event.DUST||weather==WorldHazards.Event.GIANT_STORM||weather==WorldHazards.Event.HAZE;
-        if(storm)c=mix(c,weather==WorldHazards.Event.GIANT_STORM?surface.skyColor:weather.color,.38);
-        int a=channel(255*Math.min(1,surface.haze*(.72+.45*horizon)+(storm?.27:0)));
+        var kind=weather.event();
+        boolean storm=kind==WorldHazards.Event.DUST||kind==WorldHazards.Event.GIANT_STORM||kind==WorldHazards.Event.HAZE||kind==WorldHazards.Event.METHANE;
+        double intensity=storm?weather.strength():0;
+        double bands=field(new Vec3(p.x+time*.0015,p.y*5,p.z),3,928+surface.ordinal());
+        c=mix(c,kind==WorldHazards.Event.GIANT_STORM?shade(surface.skyColor,.62):shade(kind.color,.78),intensity*(.24+.48*bands));
+        int a=channel(255*Math.min(1,surface.haze*(.72+.45*horizon)+intensity*(.18+.28*bands)));
         Vec3 q=p.scale(32);
         b.vertex(view,(float)q.x,(float)q.y,(float)q.z).color((c>>16)&255,(c>>8)&255,c&255,a).endVertex();
     }
@@ -154,7 +157,7 @@ public final class SpaceDimensionEffects extends DimensionSpecialEffects {
         public static void color(ViewportEvent.ComputeFogColor event) {
             var level=Minecraft.getInstance().level;
             var surface=level==null?null:PlanetSurfaces.of(level.dimension());
-            if(surface!=null&&surface.haze>0&&event.getCamera().getFluidInCamera()==FogType.NONE){var weather=WorldHazards.active(surface.id,level.getGameTime());int c=weather==WorldHazards.Event.NONE?surface.skyColor:mix(surface.skyColor,weather.color,.45);event.setRed(((c>>16)&255)/255f);event.setGreen(((c>>8)&255)/255f);event.setBlue((c&255)/255f);return;}
+            if(surface!=null&&surface.haze>0&&event.getCamera().getFluidInCamera()==FogType.NONE){var weather=WorldHazards.sample(surface.id,level.getGameTime(),0);int c=mix(surface.skyColor,weather.event().color,.45*weather.strength());event.setRed(((c>>16)&255)/255f);event.setGreen(((c>>8)&255)/255f);event.setBlue((c&255)/255f);return;}
             if (!inSpace(event.getCamera())) return;
             event.setRed(0);
             event.setGreen(0);
@@ -166,11 +169,16 @@ public final class SpaceDimensionEffects extends DimensionSpecialEffects {
             var level=Minecraft.getInstance().level;
             var surface=level==null?null:PlanetSurfaces.of(level.dimension());
             if(surface!=null&&event.getCamera().getFluidInCamera()==FogType.NONE){
-                var weather=WorldHazards.active(surface.id,level.getGameTime());
-                if(surface.atmosphereOnly()||weather==WorldHazards.Event.DUST||weather==WorldHazards.Event.HAZE||weather==WorldHazards.Event.METHANE){
+                var weather=WorldHazards.sample(surface.id,level.getGameTime(),0);
+                var kind=weather.event();
+                double strength=weather.strength();
+                if(surface.atmosphereOnly()||strength>0&&(kind==WorldHazards.Event.DUST||kind==WorldHazards.Event.HAZE||kind==WorldHazards.Event.METHANE)){
                     if(event.getMode()==net.minecraft.client.renderer.FogRenderer.FogMode.FOG_TERRAIN){
-                        float far=surface.atmosphereOnly()?Math.max(18,Math.min(130,(float)event.getCamera().getPosition().y*.45f)):weather==WorldHazards.Event.DUST?27:45;
-                        event.setNearPlaneDistance(3f);event.setFarPlaneDistance(far);event.setCanceled(true);
+                        float clear=surface.atmosphereOnly()?Math.max(18,Math.min(130,(float)event.getCamera().getPosition().y*.45f)):event.getFarPlaneDistance();
+                        float storm=kind==WorldHazards.Event.DUST?24:kind==WorldHazards.Event.GIANT_STORM?20:42;
+                        float far=(float)(clear+(Math.min(clear,storm)-clear)*strength);
+                        float near=surface.atmosphereOnly()?3:(float)(event.getNearPlaneDistance()+(Math.min(3,far*.25)-event.getNearPlaneDistance())*strength);
+                        event.setNearPlaneDistance(Math.min(near,far*.8f));event.setFarPlaneDistance(far);event.setCanceled(true);
                     }
                     return;
                 }

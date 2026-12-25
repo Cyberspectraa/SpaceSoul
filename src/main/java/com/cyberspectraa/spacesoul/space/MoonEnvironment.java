@@ -31,9 +31,9 @@ public final class MoonEnvironment {
         int ticks=data.getInt(EXPOSURE)+1;data.putInt(EXPOSURE,ticks);
         if(ticks==1||ticks%100==0)p.displayClientMessage(Component.literal("Core shield offline! Recover your Soul Core or use /spacesoul return."),true);
         if(ticks>=200&&ticks%40==0){
-            var event=WorldHazards.active(space?"space":surface.id,p.level().getGameTime());
+            var weather=WorldHazards.sample(space?"space":surface.id,p.level().getGameTime(),0);
             boolean exposed=space||p.level().canSeeSky(p.blockPosition());
-            float damage=exposed&&event!=WorldHazards.Event.NONE?3f:2f;
+            float damage=2f+(exposed?(float)weather.strength():0f);
             p.hurt(p.damageSources().magic(),damage);
         }
     }

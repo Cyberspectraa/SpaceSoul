@@ -38,14 +38,24 @@ public final class WorldHazards {
             default -> new Profile(Risk.HIGH,"Vacuum and impacts",Event.IMPACTS);
         };
     }
-    /** Shared deterministic time windows, independent of daylight-cycle setting. */
-    public static Event active(String id,long tick){
+    public record Weather(Event event,double strength){}
+    /** Smooth deterministic envelopes, shared by client visual effects and server hazard logic. */
+    public static Weather sample(String id,long tick,float partial){
         Event e=of(id).event();
-        if(id.equals("space")&&Math.floorMod(Math.floorDiv(tick,9000),2)==1)e=Event.IMPACTS;
-        if(e==Event.NONE)return e;
+        if(e==Event.NONE)return new Weather(e,0);
         long cycle=6000+Math.floorMod(id.hashCode(),3000);
         long shifted=tick+Math.floorMod(id.hashCode()*31L,cycle);
-        return Math.floorMod(shifted,cycle)<e.duration?e:Event.NONE;
+        if(id.equals("space")&&Math.floorMod(Math.floorDiv(shifted,cycle),2)==1)e=Event.IMPACTS;
+        double phase=Math.floorMod(shifted,cycle)+Math.max(0,Math.min(1,partial));
+        if(phase>=e.duration)return new Weather(Event.NONE,0);
+        double fade=Math.min(120,e.duration/3.0);
+        double strength=smooth(Math.min(phase,e.duration-phase)/fade);
+        return new Weather(e,strength);
+    }
+    private static double smooth(double t){t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);}
+    public static Event active(String id,long tick){
+        var weather=sample(id,tick,0);
+        return weather.strength()>.01?weather.event():Event.NONE;
     }
     private WorldHazards(){}
 }

@@ -15,6 +15,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraftforge.network.NetworkHooks;
+import com.cyberspectraa.spacesoul.space.PlanetSurfaces;
+import com.cyberspectraa.spacesoul.space.SpaceTravel;
 
 /** Server-authoritative shallow-angle water skips with velocity loss and finite bounce count. */
 public final class RockProjectile extends ThrowableItemProjectile {
@@ -23,7 +25,12 @@ public final class RockProjectile extends ThrowableItemProjectile {
     public RockProjectile(Level level,LivingEntity owner){super(SoulEntities.ROCK.get(),owner,level);}
     @Override protected Item getDefaultItem(){return SoulItems.ROCK.get();}
     @Override public Packet<ClientGamePacketListener> getAddEntityPacket(){return NetworkHooks.getEntitySpawningPacket(this);}
-    @Override protected float getGravity(){return .045f;}
+    private double relativeGravity(){
+        if(SpaceTravel.SPACE.equals(level().dimension()))return 0;
+        var surface=PlanetSurfaces.of(level().dimension());
+        return surface==null?1:surface.gravity;
+    }
+    @Override protected float getGravity(){return (float)RockPhysics.gravity(relativeGravity());}
     @Override public void tick(){
         Vec3 start=position(),v=getDeltaMovement();
         if(level() instanceof ServerLevel level&&v.y<0&&skips<8){
@@ -34,7 +41,7 @@ public final class RockProjectile extends ThrowableItemProjectile {
                     &&h>.40&&-v.y/h<.47){
                 Vec3 q=hit.getLocation();skips++;
                 setPos(q.x,q.y+.06,q.z);
-                setDeltaMovement(v.x*.79,Math.max(.09,Math.min(.26,-v.y*.52+.045)),v.z*.79);
+                setDeltaMovement(v.x*.79,RockPhysics.rebound(-v.y,relativeGravity()),v.z*.79);
                 hasImpulse=true;hurtMarked=true;
                 level.sendParticles(ParticleTypes.SPLASH,q.x,q.y+.04,q.z,8,.16,.035,.16,.08);
                 level.playSound(null,q.x,q.y,q.z,SoundEvents.GENERIC_SPLASH,SoundSource.PLAYERS,.4f,1.3f);
@@ -42,7 +49,7 @@ public final class RockProjectile extends ThrowableItemProjectile {
             }
         }
         super.tick();
-        if(!level().isClientSide&&(tickCount>160||isInWater()&&getDeltaMovement().lengthSqr()<.02))discard();
+        if(!level().isClientSide&&(tickCount> (relativeGravity()<.05?600:240)||isInWater()&&getDeltaMovement().lengthSqr()<.02))discard();
     }
     @Override protected void onHit(HitResult hit){
         super.onHit(hit);
