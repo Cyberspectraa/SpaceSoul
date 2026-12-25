@@ -2,6 +2,12 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.3.0-alpha.12] — 2026-12-25 — Close celestial visibility
+
+- Fix padded exterior culling that hid the Sun well before the guided approach point. Use fixed-radius angular ray projection near cube faces, avoiding scaled near-plane clipping. Original cube materials and lighting retained.
+- Show atmospheric interior fallback when interpolated space observer is inside an atmospheric cube. Actual dimension entry remains server-owned; make orbit/entry labels clearer and hold near approached body if entry fails.
+- Add deterministic close-body math tests covering solar arrival, safety boundary, six faces, parallel rays and corner hits. Alpha.11 CI passed (51854520249); alpha.12 compilation and client rendering verification pending.
+
 ## [0.3.0-alpha.11] — 2026-12-25 — Cinematic packet compilation fix
 
 - Fix AstroNetwork.clearCue to use the five-field Transition record. Initial and reset state share an immutable empty cue.

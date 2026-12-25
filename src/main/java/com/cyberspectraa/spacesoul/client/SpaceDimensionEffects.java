@@ -76,9 +76,19 @@ public final class SpaceDimensionEffects extends DimensionSpecialEffects {
                 if(surface.haze>0)drawHaze(view,surface,WorldHazards.sample(surface.id,level.getGameTime(),partialTick),level.getGameTime()+partialTick);
 
             }else {
-                SpaceSkyRenderer.render(view,projection);
                 var sample=AstroNetwork.sample(level.getDayTime(),partialTick);
                 Vec3 observer=camera.getPosition().add(sample.offset());
+                // Brief interpolation overlap or a legacy position inside an atmosphere must
+                // never leave the player looking at empty space. Real entry remains server-owned.
+                for(var body:PlanetSurfaces.values()){
+                    if(!body.atmosphereOnly())continue;
+                    Vec3 local=body.frame(sample.day(),sample.partial()).toLocal(observer.subtract(SolarSystem.bodyCenter(body.id,sample.day(),sample.partial())));
+                    if(Math.max(Math.abs(local.x),Math.max(Math.abs(local.y),Math.abs(local.z)))<=body.half()){
+                        InteriorRenderer.render(view,body,new Vec3(camera.getPosition().x,280,camera.getPosition().z),level.getGameTime(),partialTick);
+                        return true;
+                    }
+                }
+                SpaceSkyRenderer.render(view,projection);
                 CelestialRenderer.space(view,observer,sample.day(),sample.partial(),ticks+partialTick);
                 AsteroidRenderer.render(view,observer,sample.day(),sample.partial(),AstroNetwork.client().speed());
             }

@@ -22,7 +22,7 @@ public final class EnvironmentHud {
             if(surface==null&&(!Level.OVERWORLD.equals(mc.level.dimension())||!SoulCoreFlight.hasCore(mc.player)||!mc.player.getAbilities().flying))return;
             boolean shield=SoulCoreFlight.hasCore(mc.player)||mc.player.isCreative()||mc.player.isSpectator();
             int x=8,y=8;
-            g.drawString(mc.font,(surface==null?"Earth":surface.title())+" | "+String.format(Locale.ROOT,"%.2fg",surface==null?1:surface.gravity),x+5,y+5,0xffeeeeee,true);
+            g.drawString(mc.font,(surface==null?"Earth":surface.atmosphereOnly()?(surface==PlanetSurfaces.SUN?"Inside Sun": "Inside "+surface.title()):surface.title())+" | "+String.format(Locale.ROOT,"%.2fg",surface==null?1:surface.gravity),x+5,y+5,0xffeeeeee,true);
             if(!shield)g.drawString(mc.font,"Unprotected",x+5,y+17,0xffff7777,true);
             String hint=surface==PlanetSurfaces.SUN?(mc.player.getY()<150?"Extreme heat | Ascend":"Solar plasma | Ascend to escape"):surface!=null&&surface.atmosphereOnly()?(mc.player.getY()<85?"Deep pressure layer":"Cloud layer | Ascend to escape"):"Launch at Y "+NaturalTravel.launchAltitude(mc.level);
             if(mc.player.getAbilities().flying)g.drawString(mc.font,hint,x+5,y+(shield?17:28),0xffbcbcbc,true);

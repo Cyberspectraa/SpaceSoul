@@ -4,6 +4,7 @@ import com.cyberspectraa.spacesoul.space.EarthPlanet;
 import com.cyberspectraa.spacesoul.space.SolarSystem;
 import com.cyberspectraa.spacesoul.space.PlanetCatalog;
 import com.cyberspectraa.spacesoul.space.ExtendedBodies;
+import com.cyberspectraa.spacesoul.space.CloseBodyGeometry;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
@@ -130,7 +131,12 @@ final class CelestialRenderer {
     static void body(Matrix4f view, Vec3 relative, double half, boolean star,
                      Vec3 light, UnaryOperator<Vec3> transform, boolean surface, float visibility,int[][] material) {
         Vec3 eye=relative.scale(-1);
-        if(Math.max(Math.abs(eye.x),Math.max(Math.abs(eye.y),Math.abs(eye.z)))<=half*1.02)return;
+        if(CloseBodyGeometry.gap(eye.x,eye.y,eye.z,half)<=0)return;
+        // Close faces are projected on a fixed angular shell, avoiding the near-plane clip
+        // produced when an astronomical cube is shrunk into the ordinary sky radius.
+        if(!surface&&CloseBodyGeometry.near(eye.x,eye.y,eye.z,half)){
+            CloseBodyRenderer.render(view,eye,half,star,light,transform,visibility,material,DETAIL);return;
+        }
         double scale=Math.min(1,22.0/(relative.length()+half*2.1));
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
         RenderSystem.enableBlend();

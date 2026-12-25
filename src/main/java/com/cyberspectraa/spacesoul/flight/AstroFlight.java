@@ -261,8 +261,10 @@ public final class AstroFlight {
                 if(changed)save(p,next);
                 Vec3 here=local.add(next);
                 String body=manual?entryBody(here,step,p.level().getDayTime()):null;
-                if(body!=null&&NaturalTravel.requestLanding(p,body)){
-                    s.target=BODIES.indexOf(body);s.parked=body;s.parkedDay=p.level().getDayTime();
+                if(body!=null){
+                    s.target=BODIES.indexOf(body);holdNear(p,body);
+                    if(!NaturalTravel.requestLanding(p,body))
+                        p.displayClientMessage(Component.literal("Holding near "+body+". Open the atlas to enter."),true);
                 }else p.displayClientMessage(Component.literal("Travel stopped at a celestial safety boundary; steer around the obstruction."),true);
             }else if(waypointReached){
                 s.guideStart=local.add(next);s.guideWaypoint=null;s.guideTicks=0;

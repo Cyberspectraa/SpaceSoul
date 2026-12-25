@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.3.0-alpha.11 Cinematic Transit & Planet Interiors (packet compilation fix; verification pending). Alpha.9 and alpha.10 failed compilation. Alpha.8 passed compilation and dedicated-server checks.
+Current test version: 0.3.0-alpha.12 Close Celestial Visibility (verification pending). Alpha.11 passed CI; owner reported Sun vanishing during approach.
 
 ## Testing the mod (once builds are available)
 
@@ -18,7 +18,13 @@ Current test version: 0.3.0-alpha.11 Cinematic Transit & Planet Interiors (packe
 
 You should not need to compile the mod yourself.
 
-## 0.3.0-alpha.11 interior and cinematic test
+## 0.3.0-alpha.12 solar approach regression test
+1. Install matching JAR after CI. In space use B atlas, select Sun, Travel. The Sun must remain visible at guided arrival, including when looking away and back.
+2. Open B again and select Enter Sun (or set Options > On arrival: Enter destination before travel). Confirm cinematic completes and HUD says Inside Sun, not just Solar entry available. Check plasma visuals when turning and descending. F3 dimension should be spacesoul:sun.
+3. Test manual cosmic approach, Jupiter and Saturn close views and atmosphere entry. Report whether the Sun disappears before or after the transition, and screenshots/graphics settings if still broken.
+4. No orbital scale or existing world changes. Close angular projection is schematic at its pixel boundaries; CI tests math and server, not client rendering.
+
+## 0.3.0-alpha.11 interior and cinematic regression test
 1. Back up world; install matching client/server JAR after CI. Use no shaders first.
 2. Launch naturally above Y344. Watch player-skin flight scene during departure and receiving-level loading; ensure movement and camera control return afterward. Repeat landing on Moon and Mars, then relog.
 3. Travel to Jupiter, enter atmosphere from atlas, descend through cloud layers. Check visible moving cloud fields and colour/depth differences. Repeat Saturn, Uranus and Neptune.
