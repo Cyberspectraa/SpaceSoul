@@ -17,12 +17,14 @@ public final class DestinationAtlas extends Screen {
     private double yaw=.2,tilt=.72,zoom=1;
     private boolean dragging,settings;
     private final Map<String,int[]> marks=new HashMap<>();
+    private final Map<String,List<Vec3>> paths=new HashMap<>();
+    private long pathDay=Long.MIN_VALUE;
     private Button primary,secondary,gear,map;
     public DestinationAtlas(){super(Component.literal("Solar System"));selected=Math.max(0,Math.min(AstroFlight.BODIES.size()-1,AstroNetwork.client().target()));}
     @Override protected void init(){
         pw=Math.min(440,width-12);ph=Math.min(260,height-12);left=(width-pw)/2;top=(height-ph)/2;
         int listWidth=Math.min(100,pw/3);
-        mx=left+listWidth+12;my=top+22;mw=pw-listWidth-20;mh=Math.max(30,ph-94);infoY=my+mh+5;
+        mx=left+listWidth+12;my=top+22;mw=pw-listWidth-20;mh=Math.max(30,ph-107);infoY=my+mh+5;
         rows=Math.max(1,(ph-53)/19);
         page=Math.min(page,(order.size()-1)/rows);
         if(settings){
@@ -33,7 +35,7 @@ public final class DestinationAtlas extends Screen {
         }
         for(int i=0;i<rows&&page*rows+i<order.size();i++){
             String id=order.get(page*rows+i);
-            addRenderableWidget(Button.builder(Component.literal(title(id)),b->{selected=AstroFlight.BODIES.indexOf(id);zoom=1;}).bounds(left+7,top+22+i*19,listWidth-2,18).build());
+            addRenderableWidget(Button.builder(Component.literal(title(id)),b->{selected=AstroFlight.BODIES.indexOf(id);zoom=1;}).bounds(left+7,top+22+i*19,listWidth-16,18).build());
         }
         addRenderableWidget(Button.builder(Component.literal("<"),b->{if(page>0){page--;rebuild();}}).bounds(left+7,top+ph-27,22,20).build());
         addRenderableWidget(Button.builder(Component.literal(">"),b->{if((page+1)*rows<order.size()){page++;rebuild();}}).bounds(left+listWidth-17,top+ph-27,22,20).build());
@@ -62,6 +64,22 @@ public final class DestinationAtlas extends Screen {
         double x=p.x*c-p.z*s,z=p.x*s+p.z*c,y=p.y*Math.cos(tilt)+z*Math.sin(tilt);
         double radius=Math.min(mw,mh)*.44*zoom;
         return new int[]{mx+mw/2+(int)Math.round(x*radius),my+mh/2+(int)Math.round(y*radius)};
+    }
+    private List<Vec3> orbit(String id,long day){
+        long bucket=Math.floorDiv(day,24000);
+        if(bucket!=pathDay){paths.clear();pathDay=bucket;}
+        return paths.computeIfAbsent(id,key->{
+            var extra=ExtendedBodies.named(key);
+            double period=extra!=null?extra.period:key.equals("moon")?SolarSystem.LUNAR_ORBIT_DAYS:
+                switch(key){case "mercury"->87.969;case "venus"->224.701;case "earth"->365.256;case "mars"->686.98;case "jupiter"->4332.59;case "saturn"->10759.22;case "uranus"->30688.5;default->60182;};
+            String host=parent(key);if(host==null)host="sun";
+            List<Vec3> points=new ArrayList<>();
+            for(int k=0;k<=128;k++){
+                long when=day+Math.round(period*24000*k/128.0);
+                points.add(SolarSystem.bodyCenter(key,when,0).subtract(SolarSystem.bodyCenter(host,when,0)));
+            }
+            return points;
+        });
     }
     private String parent(String id){
         if(id.equals("moon"))return "earth";
@@ -94,23 +112,29 @@ public final class DestinationAtlas extends Screen {
             g.fill(mx,my,mx+mw,my+mh,0xff12141a);
             g.enableScissor(mx,my,mx+mw,my+mh);
             marks.clear();
+            List<String> visible=new ArrayList<>();
             for(String body:order){
                 if(local&&!body.equals(parent)&&!parent.equals(parent(body)))continue;
                 if(!local&&parent(body)!=null)continue;
-                Vec3 relative=SolarSystem.bodyCenter(body,day,pt).subtract(origin);
-                if(relative.length()>1){
-                    double radius=relative.length();
-                    for(int k=0;k<64;k++){
-                        double angle=k*Math.PI*2/64;
-                        int[] q=project(new Vec3(radius*Math.cos(angle),0,radius*Math.sin(angle)),range,local);
-                        g.fill(q[0],q[1],q[0]+1,q[1]+1,0xff3a3d46);
-                    }
+                visible.add(body);
+                if(body.equals(local?parent:"sun"))continue;
+                for(Vec3 v:orbit(body,day)){
+                    int[] q=project(v,range,local);
+                    g.fill(q[0],q[1],q[0]+1,q[1]+1,0xff3a3d46);
                 }
-                int[] q=project(relative,range,local);marks.put(body,q);
-                int radius=body.equals("sun")?4:3;
-                if(body.equals(id))g.fill(q[0]-radius-2,q[1]-radius-2,q[0]+radius+3,q[1]+radius+3,0xffeeeeee);
-                g.fill(q[0]-radius,q[1]-radius,q[0]+radius+1,q[1]+radius+1,0xff000000|color(body));
-                if(body.equals(id)||body.equals(parent)||body.equals("sun"))g.drawString(font,title(body),q[0]+radius+4,q[1]-4,0xffeeeeee,false);
+            }
+            visible.sort((a,b)->Double.compare(AtlasModels.rotate(SolarSystem.bodyCenter(b,day,pt).subtract(origin),yaw,tilt).z,
+                    AtlasModels.rotate(SolarSystem.bodyCenter(a,day,pt).subtract(origin),yaw,tilt).z));
+            for(String body:visible){
+                int[] q=project(SolarSystem.bodyCenter(body,day,pt).subtract(origin),range,local);marks.put(body,q);
+                double radius=body.equals("sun")?6:body.equals(parent)?7:body.equals(id)?5:3.5;
+                if(body.equals(id)){
+                    int n=(int)Math.ceil(radius*1.8);
+                    g.fill(q[0]-n,q[1]-n,q[0]+n+1,q[1]-n+1,0xffdddddd);
+                    g.fill(q[0]-n,q[1]+n,q[0]+n+1,q[1]+n+1,0xffdddddd);
+                }
+                AtlasModels.draw(g,body,q[0],q[1],radius,day,pt,yaw,tilt);
+                if(body.equals(id)||body.equals(parent)||body.equals("sun"))g.drawString(font,title(body),q[0]+(int)(radius*2)+3,q[1]-4,0xffeeeeee,false);
             }
             if(!local||pos.distanceTo(origin)<=range*1.2){
                 int[] you=project(pos.subtract(origin),range,local);g.fill(you[0]-1,you[1]-1,you[0]+2,you[1]+2,0xffa7df9a);
@@ -119,6 +143,16 @@ public final class DestinationAtlas extends Screen {
             double remaining=selectedDistance();
             g.drawString(font,title(id)+"  "+distance(remaining),mx,infoY,0xff404040,false);
             g.drawString(font,(NaturalTravel.landable(id)?"Landable":"Flyby only")+"  /  "+(local?title(parent)+" system":"Solar System"),mx,infoY+10,0xff555555,false);
+            var risk=WorldHazards.of(id);
+            String warning=risk.risk().label+" - "+risk.reason();
+            g.drawString(font,font.plainSubstrByWidth(warning,mw),mx,infoY+20,0xff404040,false);
+            for(int i=0;i<rows&&page*rows+i<order.size();i++){
+                var level=WorldHazards.of(order.get(page*rows+i)).risk();
+                int xx=mx-23,yy=top+22+i*19+5;
+                g.fill(xx,yy,xx+9,yy+9,0xff404040);
+                g.fill(xx+1,yy+1,xx+8,yy+8,0xff000000|level.color);
+                g.drawCenteredString(font,level==WorldHazards.Risk.LOW?"1":level==WorldHazards.Risk.HIGH?"2":"3",xx+4,yy+1,0xff202020);
+            }
             primary.setMessage(Component.literal(canLand()?"Land":"Travel"));primary.active=AstroNetwork.client().eligible();
             secondary.setMessage(Component.literal(AstroNetwork.client().automatic()?"Cancel flight":"Set target"));
             g.drawString(font,(page+1)+"/"+((order.size()+rows-1)/rows),left+32,top+ph-20,0xff404040,false);
