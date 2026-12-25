@@ -31,9 +31,9 @@ public final class NaturalTravel {
         if(!SpaceTravel.SPACE.equals(p.level().dimension())||!allowed(p)||!landable(body)||busy(p))return false;
         if(AstroFlight.surfaceDistance(body,AstroFlight.position(p),p.level().getDayTime(),0)>entryRange(body))return false;
         State s=state(p);if(s.cooldown>0)return false;
-        s.dimension=p.level().dimension();s.destination=body;s.remaining=18;
+        s.dimension=p.level().dimension();s.destination=body;s.remaining=36;
         p.displayClientMessage(Component.literal((PlanetSurfaces.atmosphereOnly(body)?"Entering atmosphere of ":"Descending to ")+body+"..."),true);
-        AstroNetwork.transition(p,(PlanetSurfaces.atmosphereOnly(body)?"Entering atmosphere of ":"Descending to ")+body,18,false);
+        AstroNetwork.beginTransition(p,(PlanetSurfaces.atmosphereOnly(body)?"Entering atmosphere of ":"Descending to ")+body,36,body,false);
         return true;
     }
     public static boolean tick(ServerPlayer p){
@@ -49,6 +49,7 @@ public final class NaturalTravel {
             if(!allowed(p)||(launch&&(!p.getAbilities().flying||p.getY()<launchAltitude(p.level())-16))){
                 s.destination=null;s.cooldown=40;AstroNetwork.transition(p,"Transition cancelled",10,true);return false;
             }
+            p.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
             if(!launch)AstroFlight.tick(p);
             if(--s.remaining>0)return true;
             String destination=s.destination;s.destination=null;s.cooldown=60;
@@ -56,16 +57,17 @@ public final class NaturalTravel {
             try{
                 result=launch?SpaceTravel.enterNatural(p.createCommandSourceStack()):SpaceTravel.landSelected(p,destination);
             }catch(com.mojang.brigadier.exceptions.CommandSyntaxException ignored){}
-            AstroNetwork.transition(p,result==0?"Transition cancelled":launch?"Outer space":(PlanetSurfaces.atmosphereOnly(destination)?"Atmosphere of ":"Surface of ")+destination,24,true);
+            AstroNetwork.transition(p,result==0?"Transition cancelled":launch?"Outer space":(PlanetSurfaces.atmosphereOnly(destination)?"Atmosphere of ":"Surface of ")+destination,30,true);
             s.dimension=p.level().dimension();s.lastY=p.getY();
             return true;
         }
         boolean surface=Level.OVERWORLD.equals(dim)||PlanetSurfaces.of(dim)!=null;
         if(surface&&s.cooldown==0&&allowed(p)&&p.getAbilities().flying
                 &&p.getY()>=launchAltitude(p.level())&&climb>.035){
-            s.destination="space";s.remaining=18;
+            s.destination="space";s.remaining=36;
             p.displayClientMessage(Component.literal("Leaving surface..."),true);
-            AstroNetwork.transition(p,"Ascending to space",18,false);return true;
+            var from=PlanetSurfaces.of(dim);
+            AstroNetwork.beginTransition(p,"Ascending to space",36,from==null?"earth":from.id,true);return true;
         }
         return false;
     }

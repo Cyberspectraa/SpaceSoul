@@ -12,18 +12,23 @@ import java.util.function.Supplier;
 
 /** Server-owned snapshots; a buffered render clock samples position and celestial time together. */
 public final class AstroNetwork {
-    private static final String VERSION="5";
+    private static final String VERSION="6";
     private static final SimpleChannel CHANNEL=NetworkRegistry.newSimpleChannel(new ResourceLocation(SpaceSoul.MOD_ID,"astro"),()->VERSION,VERSION::equals,VERSION::equals);
     public record Input(int action){}
     public record Snapshot(Vec3 offset,boolean enabled,int gear,int target,double speed,boolean eligible,boolean automatic,long day,long sequence,boolean snap){}
-    public record Transition(String title,int ticks,boolean finished){}
-    private static Transition cue=new Transition("",0,true);
-    private static long cueStart;
+    public record Transition(String title,int ticks,boolean finished,String body,boolean departing){}
+    private static Transition cue=new Transition("",0,true,"earth",false);
+    private static long cueStart,sequenceStart;
+    public static double sequenceAge(){return (System.nanoTime()-sequenceStart)/1e9;}
+    public static boolean cinematic(){return cue.ticks()>0&&cueAge()<60;}
+    public static void beginTransition(ServerPlayer p,String title,int ticks,String body,boolean departing){
+        CHANNEL.send(PacketDistributor.PLAYER.with(()->p),new Transition(title,ticks,false,body,departing));
+    }
     public static Transition cue(){return cue;}
     public static double cueAge(){return (System.nanoTime()-cueStart)/1e9;}
-    public static void clearCue(){cue=new Transition("",0,true);cueStart=0;}
+    public static void clearCue(){cue=new Transition("",0,true);cueStart=0;sequenceStart=0;}
     public static void transition(ServerPlayer p,String title,int ticks,boolean finished){
-        CHANNEL.send(PacketDistributor.PLAYER.with(()->p),new Transition(title,ticks,finished));
+        CHANNEL.send(PacketDistributor.PLAYER.with(()->p),new Transition(title,ticks,finished,"",false));
     }
     public record RenderSample(Vec3 offset,long day,float partial){}
     private static final Snapshot EMPTY=new Snapshot(Vec3.ZERO,false,AstroFlight.DEFAULT_GEAR,0,0,false,false,0,0,true);
@@ -35,9 +40,14 @@ public final class AstroNetwork {
     public static void register(){
         CHANNEL.registerMessage(0,Input.class,(m,b)->b.writeByte(m.action()),b->new Input(b.readUnsignedByte()),AstroNetwork::handleInput,Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(1,Snapshot.class,AstroNetwork::encode,AstroNetwork::decode,AstroNetwork::handleSnapshot,Optional.of(NetworkDirection.PLAY_TO_CLIENT));
-        CHANNEL.registerMessage(2,Transition.class,(m,b)->{b.writeUtf(m.title(),80);b.writeVarInt(m.ticks());b.writeBoolean(m.finished());},
-                b->new Transition(b.readUtf(80),b.readVarInt(),b.readBoolean()),(m,supplier)->{
-                    var ctx=supplier.get();ctx.enqueueWork(()->{cue=m;cueStart=System.nanoTime();});ctx.setPacketHandled(true);
+        CHANNEL.registerMessage(2,Transition.class,(m,b)->{b.writeUtf(m.title(),80);b.writeVarInt(m.ticks());b.writeBoolean(m.finished());b.writeUtf(m.body(),32);b.writeBoolean(m.departing());},
+                b->new Transition(b.readUtf(80),b.readVarInt(),b.readBoolean(),b.readUtf(32),b.readBoolean()),(m,supplier)->{
+                    var ctx=supplier.get();ctx.enqueueWork(()->{
+                        long now=System.nanoTime();
+                        if(!m.finished()||sequenceStart==0){sequenceStart=now;cue=m;}
+                        else cue=new Transition(m.title(),m.ticks(),true,cue.body(),cue.departing());
+                        cueStart=now;
+                    });ctx.setPacketHandled(true);
                 },Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
     private static void handleInput(Input m,Supplier<NetworkEvent.Context> supplier){

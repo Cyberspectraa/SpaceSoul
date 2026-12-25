@@ -21,12 +21,13 @@ final class AtlasModels {
         for(int f=0;f<6;f++){
             Vec3 n=face(f,0,0);
             if(rotate(frame.toSpace(n),yaw,tilt).z>0)continue;
-            int cells=3;
+            int cells=radius>90?18:radius>35?9:3;
             for(int j=0;j<cells;j++)for(int i=0;i<cells;i++){
                 double step=2.0/cells,u=-1+i*step,v=-1+j*step;
                 Vec3 local=face(f,u+step/2,v+step/2);
                 int c=color;
-                if(id.equals("earth"))c=fractal(local.normalize(),4,31)>.52?0x729858:0x4b84c4;
+                if(id.equals("sun"))c=mix(0xe88c32,0xffefb7,smooth(.12,.9,fractal(local.normalize(),8,824)));
+                else if(id.equals("earth"))c=fractal(local.normalize(),4,31)>.52?0x729858:0x4b84c4;
                 else if(id.equals("jupiter")||id.equals("saturn")||id.equals("neptune")||id.equals("uranus"))c=mix(color,0xeee0c9,.18+.19*Math.sin(local.y*13));
                 else c=shade(color,.88+.18*fractal(local.normalize(),8,67));
                 double lit=id.equals("sun")?1:.48+.52*Math.max(0,frame.toSpace(n).dot(light));
