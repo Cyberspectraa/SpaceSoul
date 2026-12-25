@@ -94,6 +94,12 @@ jobs:
           grep -Fx 'com/cyberspectraa/spacesoul/space/SolarSystem.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/space/PlanetCatalog.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/space/ExtendedBodies.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/space/RingSystems.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/space/WorldHazards.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/space/AsteroidBelt.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/client/AtlasModels.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/client/PlanetWeather.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/client/AsteroidRenderer.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/client/PlanetRenderer.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/client/CelestialRenderer.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/client/EarthSkyEffects.class' jar-contents.txt

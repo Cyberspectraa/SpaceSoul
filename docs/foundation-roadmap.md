@@ -18,3 +18,6 @@ Owner approved seamless exploration, improved flight/camera, interactive atlas a
 
 ## Expanded exploration brought forward (0.3.0-alpha.3)
 Owner requested 0.5 Solar System expansion alongside next 0.3 milestone and clean uncluttered vanilla-like UI. Implemented source for nine additional moons plus Pluto, twenty new materials, twenty new regional biomes for those worlds and four additional existing-world regions. Two registered custom controls (B/V), native atlas with contextual Travel/Land, optional minimap/speed. Keep 0.3 version because the full 0.4 technology and 0.5 expansion are not complete. Next validate all worlds/transition/UI, improve actual geological features, asteroid belt mining and gas giant atmospheric travel. Six-face mapping, complete multiplayer isolation, stations, real methane lakes, volcanoes, geysers, underground oceans remain unimplemented. No additional overlapping control or survival systems.
+
+## Living universe UI
+Use small coloured square hazard icons with numeric I/II/III equivalents and concise text/hover explanations. Shaded cube glyphs use actual model orientation and live position, not generated art; size exaggerated for readability and ring bands match the shared geometry. No new keybinds or permanent alert panels. Keep event warnings contextual and unobtrusive.

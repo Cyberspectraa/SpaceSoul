@@ -155,7 +155,7 @@ public final class DestinationAtlas extends Screen {
             g.drawString(font,font.plainSubstrByWidth(warning,mw),mx,infoY+20,0xff404040,false);
             for(int i=0;i<rows&&page*rows+i<order.size();i++){
                 var level=WorldHazards.of(order.get(page*rows+i)).risk();
-                int xx=mx-23,yy=top+22+i*19+5;
+                int xx=mx-21,yy=top+22+i*19+5;
                 g.fill(xx,yy,xx+9,yy+9,0xff404040);
                 g.fill(xx+1,yy+1,xx+8,yy+8,0xff000000|level.color);
                 g.drawCenteredString(font,level==WorldHazards.Risk.LOW?"1":level==WorldHazards.Risk.HIGH?"2":"3",xx+4,yy+1,0xff202020);
@@ -165,6 +165,20 @@ public final class DestinationAtlas extends Screen {
             g.drawString(font,(page+1)+"/"+((order.size()+rows-1)/rows),left+32,top+ph-20,0xff404040,false);
         }
         super.render(g,mouseX,mouseY,partial);
+        if(!settings){
+            for(int i=0;i<rows&&page*rows+i<order.size();i++){
+                int xx=mx-21,yy=top+22+i*19+5;
+                if(mouseX>=xx-2&&mouseX<xx+11&&mouseY>=yy-2&&mouseY<yy+11){
+                    var risk=WorldHazards.of(order.get(page*rows+i));
+                    g.renderTooltip(font,Component.literal(risk.risk().label+": "+risk.reason()),mouseX,mouseY);
+                    return;
+                }
+            }
+            if(mouseX>=mx&&mouseX<mx+mw&&mouseY>=infoY+18&&mouseY<infoY+30){
+                var risk=WorldHazards.of(AstroFlight.BODIES.get(selected));
+                g.renderTooltip(font,Component.literal(risk.risk().label+": "+risk.reason()),mouseX,mouseY);
+            }
+        }
     }
     @Override public boolean mouseClicked(double x,double y,int button){
         if(!settings&&button==0&&over(x,y)){

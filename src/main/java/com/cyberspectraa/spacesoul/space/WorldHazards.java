@@ -30,6 +30,10 @@ public final class WorldHazards {
             case "enceladus" -> new Profile(Risk.HIGH,"Vacuum and icy plumes",Event.ICE);
             case "triton" -> new Profile(Risk.HIGH,"Extreme cold and geysers",Event.NITROGEN);
             case "pluto" -> new Profile(Risk.HIGH,"Extreme cold and frost",Event.FROST);
+            case "moon" -> new Profile(Risk.HIGH,"Vacuum and meteoroids",Event.IMPACTS);
+            case "phobos","deimos" -> new Profile(Risk.HIGH,"Microgravity and impacts",Event.IMPACTS);
+            case "ganymede" -> new Profile(Risk.HIGH,"Cold, vacuum and radiation",Event.IMPACTS);
+            case "callisto" -> new Profile(Risk.HIGH,"Vacuum and cratered terrain",Event.IMPACTS);
             case "space" -> new Profile(Risk.HIGH,"Vacuum and solar radiation",Event.SOLAR);
             default -> new Profile(Risk.HIGH,"Vacuum and impacts",Event.IMPACTS);
         };

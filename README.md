@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.3.0-alpha.3 Expanded Exploration (build and gameplay verification pending). Previous alpha.2 passed and owner reports improved experience. Rockets remain deferred.
+Current test version: 0.3.0-alpha.4 Living Solar System (build and gameplay verification pending). Alpha.3 compiled successfully. Rockets remain deferred.
 
 ## Testing the mod (once builds are available)
 
@@ -18,7 +18,15 @@ Current test version: 0.3.0-alpha.3 Expanded Exploration (build and gameplay ver
 
 You should not need to compile the mod yourself.
 
-## 0.3.0-alpha.3 Expanded Exploration test
+## 0.3.0-alpha.4 Living Solar System test
+1. Back up world, install alpha.4 after CI passes. B atlas and V cosmic toggle/cancel remain the only custom keys.
+2. Open atlas, rotate/zoom, select a moon. Check live shaded cube models, moving positions, ring geometry, orbital path alignment, danger icons and hover explanations. Glyph sizes are schematic.
+3. Travel near Saturn, Jupiter, Uranus and Neptune; check square bands, tilt, front/back drawing. Visit Titan/Enceladus and Galilean moons for parent ring sky views where geometry permits.
+4. Visit Mars, Venus, Titan, Io, Enceladus, Triton and other worlds. Events recur on game-time windows (~5–7.5 min cycles at normal tick rate, duration varies); watch conditional HUD, particles and atmospheric fog. Existing Core shield protects. Do not drop Core in Survival unless testing emergency return.
+5. Fly manually through the main belt between Mars and Jupiter, near ecliptic, slow below 20,000 km/s; sparse blocky asteroid visuals appear in encounter cells. They are not collidable or mineable yet.
+6. Existing worlds and audio retained. Report GUI scale problems, rendering/fog bugs, particle performance and logs. No actual physical eruptions or fluid rain yet.
+
+## 0.3.0-alpha.3 Expanded Exploration regression test
 1. Back up your world; install the new JAR with matching client/server versions. Try a fresh test world for new dimension/biome registration. Carry the Soul Core.
 2. Fly upwards above Y344 to launch naturally. B opens the atlas; V toggles manual cosmic flight or cancels guided travel. Normal Minecraft movement keys are unchanged.
 3. Select a destination from the paged list or map. Drag to rotate, scroll to zoom, choose Travel; near the target the button becomes Land. Options contains speed selection and optional minimap. Set target is for manual travel; Cancel flight stops active guidance.

@@ -2,6 +2,19 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.3.0-alpha.4] — 2026-12-25 — Living Solar System
+
+### Added
+- Shared square equatorial ring geometry for Jupiter, Saturn, Uranus, Neptune; parent rings rendered in surface skies via existing shared celestial renderer when visible.
+- Shaded three-dimensional cube atlas models with actual simulated orientations/positions, sampled elliptical paths, square rings and schematic asteroid belt. Compact three-level expedition risk icons and hover explanations.
+- Planet-specific event profiles and deterministic event windows: Mars dust storms, Venus dense cloud haze, Titan methane showers, Io volcanic plume activity, ice/nitrogen plume effects, frost, impact activity and solar radiation alerts. Bounded particles, atmospheric fog and conditional HUD warnings.
+- Sparse deterministic blocky asteroid encounter visuals within scaled main belt. Existing exposure system also applies in space; active outdoor events increase unshielded damage. Core continues to protect.
+- Research and implementation roadmap for future physical phenomena.
+
+### Limitations
+- Square rings and event timing are artistic adaptations, not exact physical simulations. No landable ringed giant yet. Atlas glyph sizes intentionally exaggerated for readability. Asteroids are non-collidable/non-mineable visuals, not persistent structures; no direct belt travel button. Weather and plume effects are initial local visuals, not actual precipitation fluids, craters, volcanic vents, or erupting terrain. No new controls or generated audio. Existing worlds/scales unchanged.
+- Alpha.3 CI passed (51820395392). Alpha.4 compilation and runtime verification pending.
+
 ## [0.3.0-alpha.3] — 2026-12-25 — Expanded Exploration
 
 ### Added
@@ -19,7 +32,7 @@ All meaningful SpaceSoul changes are recorded here. Unreleased changes are not p
 - First expansion milestone, not completed 0.5 roadmap: asteroid belt mining, gas/ice giant atmospheres, true impact craters, methane lakes, volcanic activity, geysers and subsurface oceans deferred. New biomes are noise regions, not physically simulated geology. Existing coordinate isolation and reference-face limitations remain.
 
 ### Verification
-- Alpha.2 CI passed (51817170204), owner reports markedly improved experience. Alpha.3 compilation, resource validation and gameplay pending.
+- Alpha.2 CI passed (51817170204), owner reports markedly improved experience. Alpha.3 CI passed (51820395392); gameplay pending.
 
 ## [0.3.0-alpha.2] — 2026-12-25
 
