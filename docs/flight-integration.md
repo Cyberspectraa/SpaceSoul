@@ -16,3 +16,6 @@ Quintic smoothstep guided trajectory to a moving approach point; duration genera
 
 ## 0.2 foundation navigation
 Soul Core now craftable and usable without commands: sneak-use departs from Earth or a supported surface, returns from space; /spacesoul return is an emergency rescue from supported surfaces even without a Core. B opens destination atlas, selecting a body with a validated index; G starts guided travel and L requests landing. Exposure protection is Core-based rather than consumable oxygen. Habitat materials are not life support machinery. Existing per-player astronomical offsets and interpolation remain.
+
+## 0.3 natural transitions
+Natural launch is server-controlled when climbing above max build height +24 with a Soul Core and active local flight; launch cancels if player descends below threshold or loses entitlement. Guided travel still parks near destination. To descend, use manual cosmic flight toward the selected solid world until swept safety boundary; the server holds relative to moving body during 18-tick entry and then uses safe landing. L and existing commands remain. Atlas can send a validated direct select+guide action; route planner attempts a single waypoint for blocked straight routes. All motion checks remain server-side. Client transition fade and local particles are cosmetic. No absolute multiplayer coordinate isolation yet.

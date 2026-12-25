@@ -30,6 +30,12 @@ def png(p):
     raise AssertionError(f"Missing IEND: {p}")
 for p in RES.rglob("*.json"):
     read(p)
+sprites = read(ROOT/"tools/item-sprites.json")
+for sprite in sprites:
+    assert len(sprite["rows"]) == 16
+    assert all(len(row) == 16 for row in sprite["rows"])
+    assert all(c == "." or c in sprite["pal"] for row in sprite["rows"] for c in row)
+    png(ASSETS/"textures/item"/(sprite["id"]+".png"))
 palette = read(ROOT/"tools/planet-textures.json")
 lang = read(ASSETS/"lang/en_us.json")
 for entry in palette:

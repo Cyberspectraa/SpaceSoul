@@ -1,7 +1,7 @@
 {
   "item.spacesoul.soul_core": "Soul Core",
   "item.spacesoul.soul_core.desc": "Carry to unlock flight and environmental protection.",
-  "item.spacesoul.soul_core.controls": "Sneak + use to depart or return; G guides space travel.",
+  "item.spacesoul.soul_core.controls": "Fly upward to launch; B opens the atlas. Sneak-use for emergency travel.",
   "key.categories.spacesoul": "SpaceSoul",
   "key.spacesoul.cosmic": "Toggle cosmic flight",
   "key.spacesoul.faster": "Increase cosmic speed",

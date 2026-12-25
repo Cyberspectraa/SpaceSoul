@@ -2,6 +2,22 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.3.0-alpha.1] — 2026-12-25 — Seamless exploration milestone 1
+
+### Added
+- Natural surface launch above Y344 while climbing with Core flight, departure in nearby reference orbit with transformed camera direction, server-owned transition timing and fading visual cue.
+- Intentional descent by manual cosmic flight toward selected solid body, short fade and moving-body hold during entry. G parks in orbit, V+W or L lands. Existing emergency return and sneak-use shortcuts retained.
+- Remember previous safe planetary departure sites; Earth airborne departure resolves to nearby safe ground. Removed forced landing on Earth flyby.
+- Interactive Solar System atlas with rotating/zoomable logarithmic projection of actual 3D body positions, click/list selection, distance, landing availability and direct guided Travel button.
+- Bounded one-waypoint route detour attempt and continued swept safety checks. Small local third-person vanilla energy particles.
+- Soul Core and titanium ingot redrawn with explicit 16x16 pixel grids and restricted vanilla-style palettes. Art source and contributor rules documented.
+
+### Limitations
+- Actual dimension loading is not eliminated. Single reference landing region per world, no six-face geographic traversal. Detours cannot guarantee routes around moving/multiple bodies; still stop safely. New terrain generation, custom flight poses, fully isolated multiplayer coordinates and stations not included in this first milestone. No changes to existing terrain or orbital scale. Client/server must match protocol v4.
+
+### Verification
+- Foundation alpha.2 build passed (51814496461), all three recorded audio files included. This milestone awaits CI and runtime tests.
+
 ## [0.2.0-alpha.2] — 2026-12-25
 
 ### Fixed
@@ -10,7 +26,7 @@ All meaningful SpaceSoul changes are recorded here. Unreleased changes are not p
 - No gameplay changes. Alpha.1 release remains intact.
 
 ### Verification
-- Alpha.1 build and structural resource validation passed (51814235639); audio fetch checksums passed but conversion was unavailable, so it used vanilla fallback sounds. Alpha.2 build and actual recording inclusion pending.
+- Alpha.1 build and structural resource validation passed (51814235639); audio fetch checksums passed but conversion was unavailable, so it used vanilla fallback sounds. Alpha.2 CI passed (51814496461); all three recordings packaged, four surface definitions and 21 textures validated. Gameplay pending.
 
 ## [0.2.0-alpha.1] — 2026-12-25 — Foundation
 

@@ -12,3 +12,6 @@ Priority after runtime validation:
 6. Expand accessibility, configuration, documentation, compatibility, automated Forge runtime tests and release polish.
 
 No generated audio. Use recorded/public-domain or appropriately licensed sound effects with original attribution, never assume third-party reuse rights. See audio-credits.md. No new dependency beyond Forge for players.
+
+## Approved 0.3 plan
+Owner approved seamless exploration, improved flight/camera, interactive atlas and advanced terrain. Milestone 1 implements natural departure/descent, transition fades, remembered sites, projected atlas, single-waypoint routing and cosmetic trail. This is a deliberately testable first release, not all of 0.3. After owner verifies flight and transitions, next milestones focus on multi-biome planetary terrain with crater/canyon features, six-face coordinate architecture, reliable multiplayer isolation and player pose/visual refinement. Preserve existing surface IDs; do not overwrite generated chunks. True seamless dimension loading is not claimed.

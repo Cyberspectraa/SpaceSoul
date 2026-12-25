@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.2.0-alpha.2 Foundation (audio packaging fix; build and gameplay verification pending). Alpha.1 compiled and resource checks passed; it used Minecraft fallback sounds because FFmpeg was absent. Alpha.11 compiled successfully; see [Actions](https://github.com/Cyberspectraa/SpaceSoul/actions) and [Releases](https://github.com/Cyberspectraa/SpaceSoul/releases). Rockets remain deferred.
+Current test version: 0.3.0-alpha.1 Seamless Exploration milestone 1 (build and gameplay verification pending). Foundation alpha.2 compiled, all three recorded audio files included. Rockets remain deferred.
 
 ## Testing the mod (once builds are available)
 
@@ -18,7 +18,16 @@ Current test version: 0.2.0-alpha.2 Foundation (audio packaging fix; build and g
 
 You should not need to compile the mod yourself.
 
-## 0.2.0-alpha.2 Foundation test
+## 0.3.0-alpha.1 natural exploration test
+1. Back up your test world; install the new JAR with matching version on server/client. Use no shaders first. Carry a Soul Core.
+2. Double-tap Space to fly. Hold Space and climb above Y344; after the short departure cue, you should appear near Earth, looking in the equivalent direction. Existing /spacesoul space and sneak-use remain shortcuts.
+3. Press B in space. Drag the map to rotate, scroll to zoom, select Moon via marker or list. Travel starts guided flight directly; Set target only changes selection. Try G to cancel, V for manual, M for minimap.
+4. On guided arrival, remain in orbit. Aim at the selected body (/spacesoul look moon), press V and hold W until the natural descent cue appears. L remains an instant landing fallback. No forced landing from a flyby.
+5. Explore Moon, Mercury, Venus or Mars, build a marker, fly up above Y344 and depart. Return to the same body and check that its last safe departure site is used if available.
+6. Try a route that crosses a planet: the planner attempts a single waypoint, with a safe stop if no path or moving obstruction. Check third-person energy particles and recorded ambience. Test the new Soul Core and titanium item textures.
+7. Check Earth return, losing the Core, canceling launch by descending, relog and any blocked landing sites. Do not treat astronomical offsets as multiplayer structure support. Report crashes/logs; actual dimension loading and reference-face terrain remain.
+
+## 0.2.0-alpha.2 Foundation regression test
 1. Back up your world and replace the old JAR. Use Forge 47.4.10, Minecraft 1.20.1, Java 17 and no shader pack for first testing.
 2. Craft the Soul Core: amethyst/gold/amethyst; diamond/ender pearl/diamond; amethyst/gold/amethyst. Or use the existing Creative item.
 3. Hold Core and sneak-right-click on Earth to depart, or /spacesoul space. No operator permission needed with a Core.
