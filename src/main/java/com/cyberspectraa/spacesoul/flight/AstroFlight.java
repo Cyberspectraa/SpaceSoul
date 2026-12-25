@@ -15,7 +15,7 @@ import java.util.*;
 /** Server-owned travel in metres, independent of vanilla chunk coordinates. */
 @Mod.EventBusSubscriber(modid=SpaceSoul.MOD_ID)
 public final class AstroFlight {
-    public static final List<String> BODIES=List.of("earth","moon","sun","mercury","venus","mars","jupiter","saturn","uranus","neptune");
+    public static final List<String> BODIES=List.of("earth","moon","sun","mercury","venus","mars","jupiter","saturn","uranus","neptune","phobos","deimos","io","europa","ganymede","callisto","titan","enceladus","triton","pluto");
     public static final double[] SPEEDS={10000,100000,1000000,10000000,299792458,2997924580.0,29979245800.0};
     public static final int DEFAULT_GEAR=2;
     private static final String OFFSET="spacesoul_astro_offset";
@@ -67,12 +67,7 @@ public final class AstroFlight {
         if(!space(p)||!BODIES.contains(body))return;
         Session s=session(p);s.parked=body;s.parkedDay=p.level().getDayTime();
     }
-    private static SolarSystem.Frame bodyFrame(String body,long day){
-        if(body.equals("earth"))return SolarSystem.earthFrame(day,0);
-        if(body.equals("moon"))return SolarSystem.moonFrame(day,0);
-        if(body.equals("sun"))return new SolarSystem.Frame(new Vec3(1,0,0),new Vec3(0,1,0),new Vec3(0,0,1));
-        return PlanetCatalog.valueOf(body.toUpperCase(Locale.ROOT)).frame(day,0);
-    }
+    private static SolarSystem.Frame bodyFrame(String body,long day){return SolarSystem.frame(body,day,0);}
     public static void target(ServerPlayer p,String body){
         int i=BODIES.indexOf(body);
         if(space(p)&&i>=0){Session s=session(p);s.target=i;if(s.automatic){s.enabled=false;s.thrust=false;s.automatic=false;s.velocity=Vec3.ZERO;}sync(p,s);}
@@ -133,6 +128,20 @@ public final class AstroFlight {
         if(action==0){s.thrust=false;s.lastInput=p.tickCount;return;}
         if(action==1){if(eligible(p)&&s.enabled){s.thrust=true;s.lastInput=p.tickCount;}return;}
         if(p.tickCount-s.lastControl<3)return;
+        if(action>=80&&action<80+SPEEDS.length){
+            if(!eligible(p))return;
+            s.gear=action-80;s.lastControl=p.tickCount;sync(p,s);return;
+        }
+        if(action>=60&&action<60+BODIES.size()){
+            if(!eligible(p))return;
+            String id=BODIES.get(action-60);
+            if(!NaturalTravel.landable(id)||surfaceDistance(id,position(p),p.level().getDayTime(),0)>350000)return;
+            if(NaturalTravel.requestLanding(p,id)){
+                s.enabled=false;s.thrust=false;s.automatic=false;s.velocity=Vec3.ZERO;s.target=action-60;
+                holdNear(p,id);s.lastControl=p.tickCount;sync(p,s);
+            }
+            return;
+        }
         if(action>=40&&action<40+BODIES.size()){
             if(!eligible(p))return;
             s.lastControl=p.tickCount;s.target=action-40;startGuide(p,s);sync(p,s);
@@ -140,7 +149,7 @@ public final class AstroFlight {
         }
         if(action>=20&&action<20+BODIES.size()){
             s.lastControl=p.tickCount;target(p,BODIES.get(action-20));
-            p.displayClientMessage(Component.literal("Destination: "+BODIES.get(action-20)+". G to guide."),true);return;
+            p.displayClientMessage(Component.literal("Destination: "+BODIES.get(action-20)+". Open the atlas to travel."),true);return;
         }
         if(action==5){s.target=(s.target+1)%BODIES.size();if(s.automatic){s.enabled=false;s.thrust=false;s.automatic=false;s.velocity=Vec3.ZERO;}}
         else if(action==6){s.target=(s.target+BODIES.size()-1)%BODIES.size();if(s.automatic){s.enabled=false;s.thrust=false;s.automatic=false;s.velocity=Vec3.ZERO;}}
@@ -148,7 +157,7 @@ public final class AstroFlight {
             if(!eligible(p))return;
             switch(action){
                 case 2 -> {
-                    s.enabled=!s.enabled;s.thrust=false;s.automatic=false;s.parked=null;s.speed=0;s.velocity=Vec3.ZERO;
+                    s.enabled=!s.enabled;s.thrust=false;s.automatic=false;if(s.enabled)s.parked=null;s.speed=0;s.velocity=Vec3.ZERO;
                     if(s.enabled)SoulCoreFlight.arriveInSpace(p);
                     p.displayClientMessage(Component.literal(s.enabled?"Cosmic flight enabled. Hold W to travel.":"Cosmic flight disabled."),true);
                 }
@@ -157,7 +166,7 @@ public final class AstroFlight {
                 case 7 -> {
                     s.automatic=!s.automatic;s.enabled=s.automatic;s.thrust=false;s.parked=null;s.speed=0;s.velocity=Vec3.ZERO;
                     if(s.automatic)startGuide(p,s);
-                    if(s.automatic)p.displayClientMessage(Component.literal("Guided flight to "+BODIES.get(s.target)+(s.guideWaypoint==null?" started.":" via a safety waypoint.")+" G cancels."),true);
+                    if(s.automatic)p.displayClientMessage(Component.literal("Guided flight to "+BODIES.get(s.target)+(s.guideWaypoint==null?" started.":" via a safety waypoint.")+" Press flight toggle to cancel."),true);
                 }
                 case 8 -> {s.automatic=false;s.enabled=false;s.thrust=false;s.velocity=Vec3.ZERO;SpaceTravel.landSelected(p,BODIES.get(s.target));return;}
                 default -> {return;}
@@ -232,7 +241,7 @@ public final class AstroFlight {
             }else if(waypointReached){
                 s.guideStart=local.add(next);s.guideWaypoint=null;s.guideTicks=0;
                 s.guideDuration=duration(s.guideStart.distanceTo(approach(BODIES.get(s.target),s.guideDirection,p.level().getDayTime())));
-            }else if(arriving){s.enabled=false;s.thrust=false;s.automatic=false;s.velocity=Vec3.ZERO;s.parked=BODIES.get(s.target);s.parkedDay=p.level().getDayTime();p.displayClientMessage(Component.literal("Holding near "+s.parked+". V + W toward a landable world to descend; L also lands."),true);
+            }else if(arriving){s.enabled=false;s.thrust=false;s.automatic=false;s.velocity=Vec3.ZERO;s.parked=BODIES.get(s.target);s.parkedDay=p.level().getDayTime();p.displayClientMessage(Component.literal("Holding near "+s.parked+". Open the atlas to land or resume travel."),true);
             }
         }
         // Local space is currently empty. Rebase coordinates without changing astronomical position.
@@ -252,11 +261,7 @@ public final class AstroFlight {
     private static Vec3 approach(String body,Vec3 dir,long day){
         Vec3 center=SolarSystem.bodyCenter(body,day,0);
         if(dir.lengthSqr()<.0001)dir=new Vec3(0,0,1);
-        double half;Vec3 local=dir;
-        if(body.equals("earth")){half=EarthPlanet.HALF_EDGE;local=SolarSystem.earthFrame(day,0).toLocal(dir);}
-        else if(body.equals("moon")){half=SolarSystem.MOON_HALF_EDGE;local=SolarSystem.moonFrame(day,0).toLocal(dir);}
-        else if(body.equals("sun"))half=SolarSystem.SUN_HALF_EDGE;
-        else{PlanetCatalog planet=PlanetCatalog.valueOf(body.toUpperCase(Locale.ROOT));half=planet.halfEdge;local=planet.frame(day,0).toLocal(dir);}
+        double half=SolarSystem.half(body);Vec3 local=SolarSystem.frame(body,day,0).toLocal(dir);
         double max=Math.max(Math.abs(local.x),Math.max(Math.abs(local.y),Math.abs(local.z)));
         return center.add(dir.scale((half+(body.equals("sun")?3000000:165000))/Math.max(.1,max)));
     }
@@ -271,6 +276,10 @@ public final class AstroFlight {
             if(planet==PlanetCatalog.EARTH)continue;
             SolarSystem.Frame frame=planet.frame(day,0);
             hit=Math.min(hit,entry(frame.toLocal(start.subtract(planet.center(day,0))),frame.toLocal(step),planet.halfEdge+100000));
+        }
+        for(ExtendedBodies body:ExtendedBodies.values()){
+            var frame=body.frame(day,0);
+            hit=Math.min(hit,entry(frame.toLocal(start.subtract(body.center(day,0))),frame.toLocal(step),body.halfEdge+100000));
         }
         return hit<1?Math.max(0,hit-10/Math.max(1,step.length())):1;
     }
@@ -293,11 +302,8 @@ public final class AstroFlight {
     }
     public static double surfaceDistance(String body,Vec3 position,long day,float partial){
         Vec3 relative=position.subtract(SolarSystem.bodyCenter(body,day,partial));
-        double half;
-        if(body.equals("sun"))half=SolarSystem.SUN_HALF_EDGE;
-        else if(body.equals("moon")){half=SolarSystem.MOON_HALF_EDGE;relative=SolarSystem.moonFrame(day,partial).toLocal(relative);}
-        else if(body.equals("earth")){half=EarthPlanet.HALF_EDGE;relative=SolarSystem.earthFrame(day,partial).toLocal(relative);}
-        else{PlanetCatalog p=PlanetCatalog.valueOf(body.toUpperCase(Locale.ROOT));half=p.halfEdge;relative=p.frame(day,partial).toLocal(relative);}
+        double half=SolarSystem.half(body);
+        relative=SolarSystem.frame(body,day,partial).toLocal(relative);
         return Math.sqrt(Math.pow(Math.max(0,Math.abs(relative.x)-half),2)+Math.pow(Math.max(0,Math.abs(relative.y)-half),2)+Math.pow(Math.max(0,Math.abs(relative.z)-half),2));
     }
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event){SESSIONS.remove(event.getEntity().getUUID());}

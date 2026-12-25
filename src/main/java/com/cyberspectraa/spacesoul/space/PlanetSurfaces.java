@@ -12,7 +12,17 @@ public enum PlanetSurfaces {
     MOON("moon",.165,0x000000,0f,"Vacuum"),
     MERCURY("mercury",.38,0x000000,0f,"Vacuum / extreme temperature"),
     VENUS("venus",.904,0xc58a47,.94f,"Dense hostile atmosphere"),
-    MARS("mars",.38,0xb47c63,.52f,"Thin hostile atmosphere");
+    MARS("mars",.38,0xb47c63,.52f,"Thin hostile atmosphere"),
+    PHOBOS("phobos",0.00059,0x0,0f,"Rocky moon"),
+    DEIMOS("deimos",0.00025,0x0,0f,"Rocky moon"),
+    IO("io",0.183,0x0,0f,"Volcanic moon"),
+    EUROPA("europa",0.134,0x0,0f,"Icy moon"),
+    GANYMEDE("ganymede",0.146,0x0,0f,"Rock and ice"),
+    CALLISTO("callisto",0.126,0x0,0f,"Cratered moon"),
+    TITAN("titan",0.138,0xc39852,0.86f,"Dense nitrogen atmosphere"),
+    ENCELADUS("enceladus",0.0115,0x0,0f,"Icy moon"),
+    TRITON("triton",0.079,0x0,0f,"Frozen nitrogen terrain"),
+    PLUTO("pluto",0.063,0x0,0f,"Dwarf planet");
 
     public final String id,environment;
     public final double gravity;
@@ -30,8 +40,8 @@ public enum PlanetSurfaces {
         for(var s:values())if(s.id.equals(id))return s;return null;
     }
     public String title(){return id.substring(0,1).toUpperCase(Locale.ROOT)+id.substring(1);}
-    public double half(){return this==MOON?SolarSystem.MOON_HALF_EDGE:PlanetCatalog.valueOf(name()).halfEdge;}
-    public SolarSystem.Frame frame(long day,float partial){return this==MOON?SolarSystem.moonFrame(day,partial):PlanetCatalog.valueOf(name()).frame(day,partial);}
+    public double half(){return SolarSystem.half(id);}
+    public SolarSystem.Frame frame(long day,float partial){return SolarSystem.frame(id,day,partial);}
     public Vec3 up(long day,float partial){return frame(day,partial).x().scale(-1);}
     public Vec3 observer(long day,float partial,double altitude){
         return SolarSystem.bodyCenter(id,day,partial).add(up(day,partial).scale(half()+altitude));

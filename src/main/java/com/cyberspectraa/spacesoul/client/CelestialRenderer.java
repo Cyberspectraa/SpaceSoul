@@ -3,6 +3,7 @@ package com.cyberspectraa.spacesoul.client;
 import com.cyberspectraa.spacesoul.space.EarthPlanet;
 import com.cyberspectraa.spacesoul.space.SolarSystem;
 import com.cyberspectraa.spacesoul.space.PlanetCatalog;
+import com.cyberspectraa.spacesoul.space.ExtendedBodies;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
@@ -47,6 +48,21 @@ final class CelestialRenderer {
             STAR[face][y*DETAIL+x]=mix(0xffb849,0xffffe8,smooth(.04,.70,plasma));
         }
     }
+    private static final java.util.EnumMap<ExtendedBodies,int[][]> EXTRA_MATERIALS=new java.util.EnumMap<>(ExtendedBodies.class);
+    private static int[][] extraMaterial(ExtendedBodies extra){
+        int[][] map=new int[6][DETAIL*DETAIL];
+        for(int f=0;f<6;f++)for(int y=0;y<DETAIL;y++)for(int x=0;x<DETAIL;x++){
+            Vec3 p=face(f,-1+2.0*(x+.5)/DETAIL,-1+2.0*(y+.5)/DETAIL).normalize();
+            double n=fractal(p,5,721+extra.ordinal()*97);
+            int c=mix(extra.tint,0xf2e9d8,smooth(.45,.80,n)*.40);
+            if(extra==ExtendedBodies.EUROPA||extra==ExtendedBodies.ENCELADUS||extra==ExtendedBodies.TRITON){
+                double crack=Math.abs(field(p,9,55)-.5);c=mix(c,0x655c57,(1-smooth(.012,.06,crack))*.55);
+            }else if(extra==ExtendedBodies.IO)c=mix(c,0x8c5131,smooth(.52,.8,field(p,13,21))*.8);
+            else c=shade(c,.72+.28*((MOON[f][y*DETAIL+x]&255)/255.0));
+            map[f][y*DETAIL+x]=c;
+        }
+        return map;
+    }
     private CelestialRenderer() {}
 
     static void space(Matrix4f view, Vec3 camera, long day, float partial, float animation) {
@@ -66,6 +82,17 @@ final class CelestialRenderer {
             Vec3 center=planet.center(day,partial);
             bodies.add(new Draw(center,()->PlanetRenderer.render(view,planet,center,camera,sun,
                     day,partial,UnaryOperator.identity(),false,1)));
+        }
+        for(ExtendedBodies extra:ExtendedBodies.values()){
+            Vec3 center=extra.center(day,partial);
+            // Tiny unresolved moons do not need a mesh; their atlas marker remains available.
+            if(extra.halfEdge/Math.max(1,center.distanceTo(camera))<.00012)continue;
+            bodies.add(new Draw(center,()->{
+                var frame=extra.frame(day,partial);
+                body(view,frame.toLocal(center.subtract(camera)),extra.halfEdge,false,
+                    frame.toLocal(sun.subtract(center).normalize()),frame::toSpace,false,1,
+                    EXTRA_MATERIALS.computeIfAbsent(extra,CelestialRenderer::extraMaterial));
+            }));
         }
         bodies.sort((x,y)->Double.compare(y.center().distanceToSqr(camera),x.center().distanceToSqr(camera)));
         bodies.forEach(d->d.action().run());

@@ -46,6 +46,7 @@ public final class SpaceTravel {
             String id=planet.id();
             look.then(Commands.literal(id).executes(ctx->look(ctx.getSource(),id)));
         }
+        for(ExtendedBodies body:ExtendedBodies.values())look.then(Commands.literal(body.id()).executes(ctx->look(ctx.getSource(),body.id())));
         event.getDispatcher().register(Commands.literal("spacesoul")
                 .then(Commands.literal("space").executes(context -> enter(context.getSource())))
                 .then(Commands.literal("return").executes(context -> leave(context.getSource())))
@@ -120,7 +121,7 @@ public final class SpaceTravel {
         SoulCoreFlight.arriveInSpace(player);
         player.setDeltaMovement(Vec3.ZERO);
         player.fallDistance = 0;
-        source.sendSuccess(() -> Component.literal("Welcome to space! G guided travel, L land, V manual cosmic flight, B opens atlas, N selects target, M changes map. Use /spacesoul return to leave."), false);
+        source.sendSuccess(() -> Component.literal("Open the Solar System atlas to choose a destination, or use cosmic flight to travel manually."), false);
         return 1;
     }
 
