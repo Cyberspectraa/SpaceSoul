@@ -2,6 +2,11 @@ package com.cyberspectraa.spacesoul.item;
 
 import com.cyberspectraa.spacesoul.SpaceSoul;
 import net.minecraft.ChatFormatting;
+import com.cyberspectraa.spacesoul.space.SpaceTravel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.Level;
@@ -16,6 +21,18 @@ public final class SoulItems {
     public static final DeferredRegister<Item> ITEMS=DeferredRegister.create(ForgeRegistries.ITEMS,SpaceSoul.MOD_ID);
     public static final RegistryObject<Item> SOUL_CORE=ITEMS.register("soul_core",()->new Item(
             new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)){
+        @Override public InteractionResultHolder<ItemStack> use(Level level,Player player,InteractionHand hand){
+            ItemStack stack=player.getItemInHand(hand);
+            if(!player.isShiftKeyDown())return InteractionResultHolder.pass(stack);
+            if(player instanceof ServerPlayer server){
+                try{
+                    if(SpaceTravel.SPACE.equals(level.dimension()))SpaceTravel.leave(server.createCommandSourceStack());
+                    else SpaceTravel.enter(server.createCommandSourceStack());
+                    player.getCooldowns().addCooldown(this,20);
+                }catch(com.mojang.brigadier.exceptions.CommandSyntaxException ignored){return InteractionResultHolder.fail(stack);}
+            }
+            return InteractionResultHolder.sidedSuccess(stack,level.isClientSide);
+        }
         @Override public boolean isFoil(ItemStack stack){return true;}
         @Override public void appendHoverText(ItemStack stack,Level level,List<Component> tooltip,TooltipFlag flag){
             tooltip.add(Component.translatable("item.spacesoul.soul_core.desc").withStyle(ChatFormatting.AQUA));

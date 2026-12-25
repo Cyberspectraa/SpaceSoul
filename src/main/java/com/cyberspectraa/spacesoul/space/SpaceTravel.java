@@ -37,6 +37,8 @@ public final class SpaceTravel {
     @SubscribeEvent
     public static void registerCommands(RegisterCommandsEvent event) {
         var look=Commands.literal("look");
+        var land=Commands.literal("land").then(Commands.literal("earth").executes(ctx->landSelected(ctx.getSource().getPlayerOrException(),"earth")));
+        for(var surface:PlanetSurfaces.values())land.then(Commands.literal(surface.id).executes(ctx->landSelected(ctx.getSource().getPlayerOrException(),surface.id)));
         look.then(Commands.literal("sun").executes(ctx->look(ctx.getSource(),"sun")));
         look.then(Commands.literal("moon").executes(ctx->look(ctx.getSource(),"moon")));
         for(PlanetCatalog planet:PlanetCatalog.values()){
@@ -44,14 +46,13 @@ public final class SpaceTravel {
             look.then(Commands.literal(id).executes(ctx->look(ctx.getSource(),id)));
         }
         event.getDispatcher().register(Commands.literal("spacesoul")
-                .requires(source -> source.hasPermission(2))
                 .then(Commands.literal("space").executes(context -> enter(context.getSource())))
                 .then(Commands.literal("return").executes(context -> leave(context.getSource())))
-                .then(Commands.literal("land").then(Commands.literal("moon").executes(ctx->landSelected(ctx.getSource().getPlayerOrException(),"moon"))).then(Commands.literal("earth").executes(ctx->landSelected(ctx.getSource().getPlayerOrException(),"earth"))))
+                .then(land)
                 .then(look));
     }
 
-    private static int enter(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+    public static int enter(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
         if (inSpace(player)) {
             source.sendFailure(Component.literal("You are already in space."));
@@ -66,7 +67,8 @@ public final class SpaceTravel {
             source.sendFailure(Component.literal("Space dimension is unavailable."));
             return 0;
         }
-        boolean fromMoon=MOON.equals(player.level().dimension());
+        PlanetSurfaces from=PlanetSurfaces.of(player.level().dimension());
+        if(from==null&&!Level.OVERWORLD.equals(player.level().dimension())){source.sendFailure(Component.literal("Depart from Earth or a SpaceSoul surface."));return 0;}
         // Preserve the original departure point across a Moon visit.
         restoreFlight(player);
         CompoundTag data = new CompoundTag();
@@ -76,14 +78,14 @@ public final class SpaceTravel {
         data.putDouble("z", player.getZ());
         data.putFloat("yaw", player.getYRot());
         data.putFloat("pitch", player.getXRot());
-        if(!fromMoon||!player.getPersistentData().contains(DATA))player.getPersistentData().put(DATA, data);
+        if(from==null||!player.getPersistentData().contains(DATA))player.getPersistentData().put(DATA, data);
         player.stopRiding();
         player.teleportTo(destination, 0.5, ENTRY_Y, 0.5, 0.0F, 0.0F);
         AstroFlight.clear(player);
-        if(fromMoon){
+        if(from!=null){
             long day=destination.getDayTime();
-            Vec3 near=SolarSystem.moonCenter(day,0).subtract(SolarSystem.moonFrame(day,0).x().scale(SolarSystem.MOON_HALF_EDGE+200000));
-            AstroFlight.place(player,near);AstroFlight.holdNear(player,"moon");AstroFlight.target(player,"earth");
+            Vec3 near=from.observer(day,0,200000);
+            AstroFlight.place(player,near);AstroFlight.holdNear(player,from.id);AstroFlight.target(player,"earth");
         }
         SoulCoreFlight.arriveInSpace(player);
         player.setDeltaMovement(Vec3.ZERO);
@@ -95,18 +97,20 @@ public final class SpaceTravel {
     private static int look(CommandSourceStack source,String body) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         ServerPlayer player=source.getPlayerOrException();
         boolean space=inSpace(player);
-        if(!space&&!Level.OVERWORLD.equals(player.level().dimension())){
+        PlanetSurfaces surface=PlanetSurfaces.of(player.level().dimension());
+        if(!space&&surface==null&&!Level.OVERWORLD.equals(player.level().dimension())){
             source.sendFailure(Component.literal("Look commands work in space or on Earth."));
             return 0;
         }
-        if(!space&&body.equals("earth")){
-            source.sendFailure(Component.literal("You are standing on Earth."));
+        if(!space&&body.equals(surface==null?"earth":surface.id)){
+            source.sendFailure(Component.literal("You are standing on this body."));
             return 0;
         }
         long day=player.level().getDayTime();
         Vec3 center=SolarSystem.bodyCenter(body,day,0);
         if(space)AstroFlight.target(player,body);
         Vec3 direction=space?center.subtract(player.getEyePosition().add(AstroFlight.offset(player))).normalize():
+                surface!=null?surface.direction(center.subtract(surface.observer(day,0,0)),day,0).normalize():
                 SolarSystem.surfaceDirection(center.subtract(SolarSystem.surfaceObserver(day,0)),day,0).normalize();
         double altitude=Math.toDegrees(Math.asin(Math.max(-1,Math.min(1,direction.y))));
         String phase=body.equals("moon")?String.format(java.util.Locale.ROOT,", illuminated %.0f%%",SolarSystem.moonIlluminatedFraction(day,0)*100):"";
@@ -123,28 +127,28 @@ public final class SpaceTravel {
 
     public static int landSelected(ServerPlayer p,String body){
         if(!inSpace(p)||!SoulCoreFlight.canEnter(p))return 0;
-        if(!body.equals("moon")&&!body.equals("earth")){p.displayClientMessage(Component.literal("Only Earth and Moon have landing destinations yet."),true);return 0;}
+        PlanetSurfaces surface=PlanetSurfaces.named(body);
+        if(surface==null&&!body.equals("earth")){p.displayClientMessage(Component.literal("This body has no solid landing destination."),true);return 0;}
         if(AstroFlight.surfaceDistance(body,AstroFlight.position(p),p.level().getDayTime(),0)>350000){
             p.displayClientMessage(Component.literal("Approach within 350 km of "+body+" before landing."),true);return 0;
         }
         if(body.equals("earth"))return returnToSurface(p,p.createCommandSourceStack(),true);
-        ServerLevel moon=p.getServer().getLevel(MOON);
-        if(moon==null){p.displayClientMessage(Component.literal("Moon dimension unavailable."),true);return 0;}
-        BlockPos pos=moon.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,new BlockPos(0,0,0));
-        double x=pos.getX()+.5,y=pos.getY(),z=pos.getZ()+.5;
-        if(!safeReturn(p,moon,x,y,z)){p.displayClientMessage(Component.literal("Lunar landing site obstructed."),true);return 0;}
+        ServerLevel destination=p.getServer().getLevel(surface.dimension);
+        if(destination==null){p.displayClientMessage(Component.literal("Surface dimension unavailable."),true);return 0;}
+        BlockPos pos=findLanding(p,destination,new BlockPos(0,0,0));
+        if(pos==null){p.displayClientMessage(Component.literal("Landing site obstructed."),true);return 0;}
         SoulCoreFlight.stopForTravel(p);p.stopRiding();
-        p.teleportTo(moon,x,y,z,0,0);p.setDeltaMovement(Vec3.ZERO);p.fallDistance=0;
-        AstroFlight.clear(p);p.displayClientMessage(Component.literal("Landed on the Moon. /spacesoul space to depart."),false);return 1;
+        p.teleportTo(destination,pos.getX()+.5,pos.getY(),pos.getZ()+.5,0,0);p.setDeltaMovement(Vec3.ZERO);p.fallDistance=0;
+        AstroFlight.clear(p);p.displayClientMessage(Component.literal("Landed on "+surface.title()+". Sneak-use the Soul Core to depart."),false);return 1;
     }
 
-    private static int leave(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+    public static int leave(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         return returnToSurface(source.getPlayerOrException(), source, false);
     }
 
     private static int returnToSurface(ServerPlayer player, CommandSourceStack source, boolean earthLanding) {
-        if (!inSpace(player)) {
-            source.sendFailure(Component.literal("You are not in the SpaceSoul space dimension."));
+        if (!inSpace(player)&&PlanetSurfaces.of(player.level().dimension())==null) {
+            source.sendFailure(Component.literal("You are already on Earth or outside SpaceSoul."));
             return 0;
         }
         CompoundTag data = player.getPersistentData().getCompound(DATA);
@@ -155,7 +159,7 @@ public final class SpaceTravel {
         float yaw = data.getFloat("yaw"), pitch = data.getFloat("pitch");
         // A missing or obstructed departure point falls back to the Overworld spawn area.
         if (destination == null || destination.dimension().equals(SPACE)
-                || (earthLanding && !destination.dimension().equals(Level.OVERWORLD))
+                || !destination.dimension().equals(Level.OVERWORLD)
                 || !safeReturn(player, destination, x, y, z)) {
             destination = source.getServer().overworld();
             BlockPos spawn = destination.getSharedSpawnPos();
@@ -179,6 +183,17 @@ public final class SpaceTravel {
         SoulCoreFlight.update(player);
         source.sendSuccess(() -> Component.literal(earthLanding ? "Landed on Earth (Overworld)." : "Returned from space."), false);
         return 1;
+    }
+
+    private static BlockPos findLanding(ServerPlayer p,ServerLevel level,BlockPos center){
+        for(int radius=0;radius<=16;radius+=4){
+            for(int x=-radius;x<=radius;x+=4)for(int z=-radius;z<=radius;z+=4){
+                if(radius>0&&Math.max(Math.abs(x),Math.abs(z))!=radius)continue;
+                BlockPos pos=level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,center.offset(x,0,z));
+                if(safeReturn(p,level,pos.getX()+.5,pos.getY(),pos.getZ()+.5))return pos;
+            }
+        }
+        return null;
     }
 
     private static boolean safeReturn(ServerPlayer player, ServerLevel level, double x, double y, double z) {

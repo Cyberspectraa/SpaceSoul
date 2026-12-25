@@ -3,6 +3,10 @@ package com.cyberspectraa.spacesoul.client;
 import com.cyberspectraa.spacesoul.SpaceSoul;
 import com.cyberspectraa.spacesoul.space.SpaceTravel;
 import com.cyberspectraa.spacesoul.space.SolarSystem;
+import com.cyberspectraa.spacesoul.space.PlanetSurfaces;
+import com.mojang.blaze3d.vertex.*;
+import net.minecraft.client.renderer.GameRenderer;
+import static com.cyberspectraa.spacesoul.client.SpaceVisualMath.*;
 import com.cyberspectraa.spacesoul.flight.AstroNetwork;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -52,16 +56,20 @@ public final class SpaceDimensionEffects extends DimensionSpecialEffects {
             RenderSystem.disableCull();
             RenderSystem.disableBlend();
             Matrix4f view = poses.last().pose();
-            SpaceSkyRenderer.render(view, projection);
-            if(SpaceTravel.MOON.equals(level.dimension())){
-                var frame=SolarSystem.moonFrame(level.getDayTime(),partialTick);
+            var surface=PlanetSurfaces.of(level.dimension());
+            if(surface!=null){
+                var frame=surface.frame(level.getDayTime(),partialTick);
                 Vec3 up=frame.x().scale(-1),east=frame.z(),south=east.cross(up).normalize();
                 Matrix4f local=new Matrix4f().m00((float)east.x).m10((float)east.y).m20((float)east.z)
                     .m01((float)up.x).m11((float)up.y).m21((float)up.z)
                     .m02((float)south.x).m12((float)south.y).m22((float)south.z);
-                Vec3 observer=SolarSystem.moonCenter(level.getDayTime(),partialTick).add(up.scale(SolarSystem.MOON_HALF_EDGE-1));
-                CelestialRenderer.space(new Matrix4f(view).mul(local),observer,level.getDayTime(),partialTick,ticks+partialTick);
+                Vec3 observer=surface.observer(level.getDayTime(),partialTick,-1);
+                Matrix4f worldView=new Matrix4f(view).mul(local);
+                SpaceSkyRenderer.render(worldView,projection);
+                CelestialRenderer.space(worldView,observer,level.getDayTime(),partialTick,ticks+partialTick);
+                if(surface.haze>0)drawHaze(view,surface);
             }else {
+                SpaceSkyRenderer.render(view,projection);
                 var sample=AstroNetwork.sample(level.getDayTime(),partialTick);
                 CelestialRenderer.space(view,camera.getPosition().add(sample.offset()),sample.day(),sample.partial(),ticks+partialTick);
             }
@@ -76,6 +84,29 @@ public final class SpaceDimensionEffects extends DimensionSpecialEffects {
             RenderSystem.setShaderFogEnd(oldEnd);
         }
         return true;
+    }
+
+    private static void drawHaze(Matrix4f view,PlanetSurfaces surface){
+        RenderSystem.enableBlend();RenderSystem.defaultBlendFunc();
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        BufferBuilder b=Tesselator.getInstance().getBuilder();
+        b.begin(VertexFormat.Mode.QUADS,DefaultVertexFormat.POSITION_COLOR);
+        int grid=12;
+        for(int f=0;f<6;f++)for(int y=0;y<grid;y++)for(int x=0;x<grid;x++){
+            double step=2.0/grid,u=-1+x*step,v=-1+y*step;
+            hazeVertex(b,view,face(f,u,v).normalize(),surface);
+            hazeVertex(b,view,face(f,u+step,v).normalize(),surface);
+            hazeVertex(b,view,face(f,u+step,v+step).normalize(),surface);
+            hazeVertex(b,view,face(f,u,v+step).normalize(),surface);
+        }
+        BufferUploader.drawWithShader(b.end());RenderSystem.disableBlend();
+    }
+    private static void hazeVertex(BufferBuilder b,Matrix4f view,Vec3 p,PlanetSurfaces surface){
+        double horizon=Math.exp(-Math.abs(p.y)*4);
+        int c=mix(surface.skyColor,0xe9bd98,horizon*.35);
+        int a=channel(255*Math.min(1,surface.haze*(.72+.45*horizon)));
+        Vec3 q=p.scale(32);
+        b.vertex(view,(float)q.x,(float)q.y,(float)q.z).color((c>>16)&255,(c>>8)&255,c&255,a).endVertex();
     }
 
     @Override
@@ -100,7 +131,7 @@ public final class SpaceDimensionEffects extends DimensionSpecialEffects {
         @SubscribeEvent
         public static void register(RegisterDimensionSpecialEffectsEvent event) {
             event.register(new ResourceLocation(SpaceSoul.MOD_ID, "space"), new SpaceDimensionEffects());
-            event.register(new ResourceLocation(SpaceSoul.MOD_ID, "moon"), new SpaceDimensionEffects());
+            for(var surface:PlanetSurfaces.values())event.register(new ResourceLocation(SpaceSoul.MOD_ID,surface.id),new SpaceDimensionEffects());
             event.register(new ResourceLocation("minecraft", "overworld"), new EarthSkyEffects());
         }
     }
@@ -115,6 +146,9 @@ public final class SpaceDimensionEffects extends DimensionSpecialEffects {
 
         @SubscribeEvent
         public static void color(ViewportEvent.ComputeFogColor event) {
+            var level=Minecraft.getInstance().level;
+            var surface=level==null?null:PlanetSurfaces.of(level.dimension());
+            if(surface!=null&&surface.haze>0&&event.getCamera().getFluidInCamera()==FogType.NONE){int c=surface.skyColor;event.setRed(((c>>16)&255)/255f);event.setGreen(((c>>8)&255)/255f);event.setBlue((c&255)/255f);return;}
             if (!inSpace(event.getCamera())) return;
             event.setRed(0);
             event.setGreen(0);

@@ -175,7 +175,7 @@ public final class AstroFlight {
             if(fraction<1){
                 s.enabled=false;s.thrust=false;s.automatic=false;s.velocity=Vec3.ZERO;
                 p.displayClientMessage(Component.literal("Travel stopped at a celestial safety boundary; steer around the obstruction."),true);
-            }else if(arriving){s.enabled=false;s.thrust=false;s.automatic=false;s.velocity=Vec3.ZERO;s.parked=BODIES.get(s.target);s.parkedDay=p.level().getDayTime();p.displayClientMessage(Component.literal("Holding near "+s.parked+". L to land on Earth or Moon; G or V to depart."),true);
+            }else if(arriving){s.enabled=false;s.thrust=false;s.automatic=false;s.velocity=Vec3.ZERO;s.parked=BODIES.get(s.target);s.parkedDay=p.level().getDayTime();p.displayClientMessage(Component.literal("Holding near "+s.parked+". L to land on a solid world; G or V to depart."),true);
             }
         }
         // Local space is currently empty. Rebase coordinates without changing astronomical position.
