@@ -82,7 +82,7 @@ public final class AstroFlight {
         AstroNetwork.sync(p,offset(p),s.enabled,s.gear,s.target,s.speed,eligible(p),s.automatic,p.level().getDayTime(),snap);
     }
     public static void input(ServerPlayer p,int action){
-        if(!space(p)||!p.isAlive())return;
+        if(!space(p)||!p.isAlive()||NaturalTravel.busy(p))return;
         Session s=session(p);
         if(action==0){s.thrust=false;s.lastInput=p.tickCount;return;}
         if(action==1){if(eligible(p)&&s.enabled){s.thrust=true;s.lastInput=p.tickCount;}return;}
@@ -177,9 +177,16 @@ public final class AstroFlight {
             if(valid(candidate)){next=candidate;changed=advance.lengthSqr()>0;travelSpeed=advance.length()*20;}
             else fraction=0;
             if(fraction<1){
+                boolean manual=!s.automatic&&s.thrust;
+                String body=BODIES.get(s.target);
                 s.enabled=false;s.thrust=false;s.automatic=false;s.velocity=Vec3.ZERO;
-                p.displayClientMessage(Component.literal("Travel stopped at a celestial safety boundary; steer around the obstruction."),true);
-            }else if(arriving){s.enabled=false;s.thrust=false;s.automatic=false;s.velocity=Vec3.ZERO;s.parked=BODIES.get(s.target);s.parkedDay=p.level().getDayTime();p.displayClientMessage(Component.literal("Holding near "+s.parked+". L to land on a solid world; G or V to depart."),true);
+                if(changed)save(p,next);
+                Vec3 here=local.add(next),toward=SolarSystem.bodyCenter(body,p.level().getDayTime(),0).subtract(here).normalize();
+                if(manual&&NaturalTravel.landable(body)&&step.normalize().dot(toward)>.25
+                        &&surfaceDistance(body,here,p.level().getDayTime(),0)<=350000&&NaturalTravel.requestLanding(p,body)){
+                    s.parked=body;s.parkedDay=p.level().getDayTime();
+                }else p.displayClientMessage(Component.literal("Travel stopped at a celestial safety boundary; steer around the obstruction."),true);
+            }else if(arriving){s.enabled=false;s.thrust=false;s.automatic=false;s.velocity=Vec3.ZERO;s.parked=BODIES.get(s.target);s.parkedDay=p.level().getDayTime();p.displayClientMessage(Component.literal("Holding near "+s.parked+". V + W toward a landable world to descend; L also lands."),true);
             }
         }
         // Local space is currently empty. Rebase coordinates without changing astronomical position.

@@ -30,6 +30,7 @@ public final class SpaceTravel {
             Registries.DIMENSION, new ResourceLocation(SpaceSoul.MOD_ID, "space"));
     public static final ResourceKey<Level> MOON=ResourceKey.create(Registries.DIMENSION,new ResourceLocation(SpaceSoul.MOD_ID,"moon"));
     private static final String DATA = "spacesoul_travel";
+    private static final String SITES="spacesoul_surface_sites";
     private static final double ENTRY_Y = 128.0;
 
     private SpaceTravel() {}
@@ -53,6 +54,12 @@ public final class SpaceTravel {
     }
 
     public static int enter(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        return enter(source,false);
+    }
+    public static int enterNatural(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        return enter(source,true);
+    }
+    private static int enter(CommandSourceStack source,boolean natural) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
         if (inSpace(player)) {
             source.sendFailure(Component.literal("You are already in space."));
@@ -78,14 +85,37 @@ public final class SpaceTravel {
         data.putDouble("z", player.getZ());
         data.putFloat("yaw", player.getYRot());
         data.putFloat("pitch", player.getXRot());
+        if(natural||!safeReturn(player,player.serverLevel(),player.getX(),player.getY(),player.getZ())){
+            BlockPos safe=findLanding(player,player.serverLevel(),player.blockPosition());
+            if(safe!=null){data.putDouble("x",safe.getX()+.5);data.putDouble("y",safe.getY());data.putDouble("z",safe.getZ()+.5);}
+        }
+        if(from!=null){CompoundTag sites=player.getPersistentData().getCompound(SITES);sites.put(from.id,data.copy());player.getPersistentData().put(SITES,sites);}
         if(from==null||!player.getPersistentData().contains(DATA))player.getPersistentData().put(DATA, data);
+        long day=destination.getDayTime();
+        Vec3 near=null,look=player.getLookAngle();
+        float yaw=0,pitch=0;
+        if(from!=null||natural){
+            Vec3 up,east,south;
+            if(from==null){
+                var frame=SolarSystem.earthFrame(day,0);
+                up=frame.x();east=frame.z().scale(-1);south=frame.y().scale(-1);
+                near=SolarSystem.surfaceObserver(day,0).add(up.scale(200000));
+            }else{
+                var frame=from.frame(day,0);
+                up=frame.x().scale(-1);east=frame.z();south=east.cross(up).normalize();
+                near=from.observer(day,0,200000);
+            }
+            Vec3 worldLook=east.scale(look.x).add(up.scale(look.y)).add(south.scale(look.z));
+            yaw=(float)Math.toDegrees(Math.atan2(-worldLook.x,worldLook.z));
+            pitch=(float)-Math.toDegrees(Math.atan2(worldLook.y,Math.hypot(worldLook.x,worldLook.z)));
+        }
         player.stopRiding();
-        player.teleportTo(destination, 0.5, ENTRY_Y, 0.5, 0.0F, 0.0F);
+        player.teleportTo(destination,.5,ENTRY_Y,.5,yaw,pitch);
         AstroFlight.clear(player);
-        if(from!=null){
-            long day=destination.getDayTime();
-            Vec3 near=from.observer(day,0,200000);
-            AstroFlight.place(player,near);AstroFlight.holdNear(player,from.id);AstroFlight.target(player,"earth");
+        if(near!=null){
+            AstroFlight.place(player,near);
+            AstroFlight.holdNear(player,from==null?"earth":from.id);
+            AstroFlight.target(player,"earth");
         }
         SoulCoreFlight.arriveInSpace(player);
         player.setDeltaMovement(Vec3.ZERO);
@@ -135,7 +165,11 @@ public final class SpaceTravel {
         if(body.equals("earth"))return returnToSurface(p,p.createCommandSourceStack(),true);
         ServerLevel destination=p.getServer().getLevel(surface.dimension);
         if(destination==null){p.displayClientMessage(Component.literal("Surface dimension unavailable."),true);return 0;}
-        BlockPos pos=findLanding(p,destination,new BlockPos(0,0,0));
+        CompoundTag saved=p.getPersistentData().getCompound(SITES).getCompound(body);
+        BlockPos pos=null;
+        if(saved.contains("x")&&safeReturn(p,destination,saved.getDouble("x"),saved.getDouble("y"),saved.getDouble("z")))pos=BlockPos.containing(saved.getDouble("x"),saved.getDouble("y"),saved.getDouble("z"));
+        if(pos==null)pos=findLanding(p,destination,saved.contains("x")?BlockPos.containing(saved.getDouble("x"),0,saved.getDouble("z")):BlockPos.ZERO);
+        if(pos==null)pos=findLanding(p,destination,BlockPos.ZERO);
         if(pos==null){p.displayClientMessage(Component.literal("Landing site obstructed."),true);return 0;}
         SoulCoreFlight.stopForTravel(p);p.stopRiding();
         p.teleportTo(destination,pos.getX()+.5,pos.getY(),pos.getZ()+.5,0,0);p.setDeltaMovement(Vec3.ZERO);p.fallDistance=0;
@@ -217,6 +251,7 @@ public final class SpaceTravel {
         // Restore pre-alpha.7 managed flight state once when upgrading.
         restoreFlight(player);
         SoulCoreFlight.update(player);
+        if(NaturalTravel.tick(player))return;
         AstroFlight.tick(player);
         if (!inSpace(player)) return;
         // Recover a player who loses their core in space when a safe return exists.
@@ -224,10 +259,7 @@ public final class SpaceTravel {
             if(returnToSurface(player,player.createCommandSourceStack(),false)!=0)return;
         }
         player.fallDistance = 0;
-        // The server owns landing detection. Earth is linked to the existing Overworld.
-        if (EarthPlanet.isInLandingZone(AstroFlight.position(player), player.level().getDayTime()) && player.tickCount % 10 == 0) {
-            if (returnToSurface(player, player.createCommandSourceStack(), true) != 0) return;
-        }
+        // NaturalTravel handles deliberate descent; a nearby Earth flyby does not force landing.
         // The build height is not a physical floor in space. Stay within the
         // vanilla packet-coordinate range while the deep-space rebase is pending.
         if (Math.abs(player.getY()) > 15000000) {
