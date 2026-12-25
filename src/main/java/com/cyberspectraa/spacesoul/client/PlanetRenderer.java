@@ -2,6 +2,7 @@ package com.cyberspectraa.spacesoul.client;
 
 import com.cyberspectraa.spacesoul.space.PlanetCatalog;
 import com.cyberspectraa.spacesoul.space.SolarSystem;
+import com.cyberspectraa.spacesoul.space.RingSystems;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import net.minecraft.client.renderer.GameRenderer;
@@ -35,10 +36,11 @@ final class PlanetRenderer {
         SolarSystem.Frame frame=planet.frame(day,partial);
         UnaryOperator<Vec3> rotation=v->transform.apply(frame.toSpace(v));
         // Render ring before the planet so the opaque cube masks the far ring.
-        if(planet==PlanetCatalog.SATURN)rings(view,relative,rotation,frame,visibility);
+        rings(view,planet,relative,rotation,frame,visibility,false);
         CelestialRenderer.body(view,frame.toLocal(relative),planet.halfEdge,false,
                 frame.toLocal(light),rotation,surface,visibility,
                 MATERIALS.computeIfAbsent(planet,PlanetRenderer::material));
+        rings(view,planet,relative,rotation,frame,visibility,true);
     }
 
     private static void point(Matrix4f view,Vec3 dir,int color,double size,float brightness){
@@ -58,30 +60,30 @@ final class PlanetRenderer {
         BufferUploader.drawWithShader(b.end());RenderSystem.disableBlend();
     }
 
-    private static void rings(Matrix4f view,Vec3 relative,UnaryOperator<Vec3> rotation,
-                              SolarSystem.Frame frame,float visibility){
+    private static void rings(Matrix4f view,PlanetCatalog planet,Vec3 relative,UnaryOperator<Vec3> rotation,
+                              SolarSystem.Frame frame,float visibility,boolean front){
+        var bands=RingSystems.bands(planet.id());
+        if(bands.isEmpty())return;
         Vec3 center=frame.toLocal(relative);
-        double scale=Math.min(1,22/(relative.length()+150000000*2.1));
+        double scale=Math.min(1,22.0/(relative.length()+planet.halfEdge*2.1));
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
         RenderSystem.enableBlend();RenderSystem.defaultBlendFunc();
         BufferBuilder b=Tesselator.getInstance().getBuilder();
         b.begin(VertexFormat.Mode.QUADS,DefaultVertexFormat.POSITION_COLOR);
-        double[] edges={74500000,92000000,117500000,122000000,140220000};
-        int[] colors={0xb6a98b,0xe2d1ad,0x655b4c,0xc8b38e};
-        int[] alphas={95,185,45,155};
-        for(int ring=0;ring<4;ring++)for(int k=0;k<96;k++){
-            double a=k*Math.PI*2/96,d=(k+1)*Math.PI*2/96;
-            int alpha=channel(alphas[ring]*visibility);
-            put(b,view,rotation.apply(center.add(ringPoint(edges[ring],a))).scale(scale),colors[ring],alpha);
-            put(b,view,rotation.apply(center.add(ringPoint(edges[ring+1],a))).scale(scale),colors[ring],alpha);
-            put(b,view,rotation.apply(center.add(ringPoint(edges[ring+1],d))).scale(scale),colors[ring],alpha);
-            put(b,view,rotation.apply(center.add(ringPoint(edges[ring],d))).scale(scale),colors[ring],alpha);
+        int count=0;
+        for(var band:bands)for(int k=0;k<48;k++){
+            double a=k/12.0,d=(k+1)/12.0;
+            Vec3 mid=RingSystems.point((band.inner()+band.outer())*.5,(a+d)*.5);
+            if((mid.dot(center)<0)!=front)continue;
+            int alpha=channel(band.alpha()*visibility*(.88+.12*Math.cos(k*2.1)));
+            put(b,view,rotation.apply(center.add(RingSystems.point(band.inner(),a))).scale(scale),band.color(),alpha);
+            put(b,view,rotation.apply(center.add(RingSystems.point(band.outer(),a))).scale(scale),band.color(),alpha);
+            put(b,view,rotation.apply(center.add(RingSystems.point(band.outer(),d))).scale(scale),band.color(),alpha);
+            put(b,view,rotation.apply(center.add(RingSystems.point(band.inner(),d))).scale(scale),band.color(),alpha);
+            count++;
         }
-        BufferUploader.drawWithShader(b.end());RenderSystem.disableBlend();
-    }
-
-    private static Vec3 ringPoint(double radius,double angle){
-        return new Vec3(radius*Math.cos(angle),0,radius*Math.sin(angle));
+        if(count>0)BufferUploader.drawWithShader(b.end());else b.end().release();
+        RenderSystem.disableBlend();
     }
 
     private static void put(BufferBuilder b,Matrix4f view,Vec3 p,int color,int alpha){
