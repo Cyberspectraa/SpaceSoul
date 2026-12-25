@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SS",
+    "SS"
+  ],
+  "key": {
+    "S": {
+      "item": "spacesoul:mercurian_stone"
+    }
+  },
+  "result": {
+    "item": "spacesoul:polished_mercurian_stone",
+    "count": 4
+  }
+}

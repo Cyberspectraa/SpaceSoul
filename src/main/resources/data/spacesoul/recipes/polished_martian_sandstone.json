@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SS",
+    "SS"
+  ],
+  "key": {
+    "S": {
+      "item": "spacesoul:martian_sandstone"
+    }
+  },
+  "result": {
+    "item": "spacesoul:polished_martian_sandstone",
+    "count": 4
+  }
+}

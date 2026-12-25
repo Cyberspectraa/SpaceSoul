@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "spacesoul:titanium_block"
+    }
+  ],
+  "result": {
+    "item": "spacesoul:titanium_ingot",
+    "count": 9
+  }
+}

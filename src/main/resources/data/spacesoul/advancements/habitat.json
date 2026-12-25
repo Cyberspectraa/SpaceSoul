@@ -1,0 +1,37 @@
+{
+  "display": {
+    "icon": {
+      "item": "spacesoul:habitat_panel"
+    },
+    "title": {
+      "text": "Build Beyond Earth"
+    },
+    "description": {
+      "text": "Obtain a habitat panel."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "spacesoul:habitat_panel"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "parent": "spacesoul:titanium"
+}

@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "spacesoul:mercurian_gold_ore",
+    "spacesoul:venusian_copper_ore",
+    "spacesoul:martian_iron_ore",
+    "spacesoul:lunar_ilmenite_ore"
+  ]
+}

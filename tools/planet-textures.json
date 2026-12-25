@@ -1,0 +1,272 @@
+[
+  {
+    "id": "mercurian_regolith",
+    "c": [
+      117,
+      108,
+      104
+    ],
+    "kind": "dust",
+    "oreColor": [
+      238,
+      192,
+      72
+    ]
+  },
+  {
+    "id": "mercurian_stone",
+    "c": [
+      96,
+      91,
+      89
+    ],
+    "kind": "stone",
+    "oreColor": [
+      238,
+      192,
+      72
+    ]
+  },
+  {
+    "id": "mercurian_metallic_rock",
+    "c": [
+      75,
+      75,
+      80
+    ],
+    "kind": "stone",
+    "oreColor": [
+      238,
+      192,
+      72
+    ]
+  },
+  {
+    "id": "mercurian_gold_ore",
+    "c": [
+      103,
+      94,
+      83
+    ],
+    "kind": "ore",
+    "oreColor": [
+      238,
+      192,
+      72
+    ]
+  },
+  {
+    "id": "polished_mercurian_stone",
+    "c": [
+      130,
+      124,
+      122
+    ],
+    "kind": "polished",
+    "oreColor": [
+      238,
+      192,
+      72
+    ]
+  },
+  {
+    "id": "venusian_ash",
+    "c": [
+      145,
+      113,
+      67
+    ],
+    "kind": "dust",
+    "oreColor": [
+      204,
+      117,
+      67
+    ]
+  },
+  {
+    "id": "venusian_basalt",
+    "c": [
+      75,
+      63,
+      53
+    ],
+    "kind": "stone",
+    "oreColor": [
+      204,
+      117,
+      67
+    ]
+  },
+  {
+    "id": "venusian_sulfur_rock",
+    "c": [
+      171,
+      145,
+      65
+    ],
+    "kind": "stone",
+    "oreColor": [
+      204,
+      117,
+      67
+    ]
+  },
+  {
+    "id": "venusian_copper_ore",
+    "c": [
+      92,
+      76,
+      57
+    ],
+    "kind": "ore",
+    "oreColor": [
+      204,
+      117,
+      67
+    ]
+  },
+  {
+    "id": "polished_venusian_basalt",
+    "c": [
+      108,
+      88,
+      68
+    ],
+    "kind": "polished",
+    "oreColor": [
+      204,
+      117,
+      67
+    ]
+  },
+  {
+    "id": "martian_regolith",
+    "c": [
+      170,
+      91,
+      54
+    ],
+    "kind": "dust",
+    "oreColor": [
+      192,
+      161,
+      137
+    ]
+  },
+  {
+    "id": "martian_sandstone",
+    "c": [
+      134,
+      75,
+      51
+    ],
+    "kind": "stone",
+    "oreColor": [
+      192,
+      161,
+      137
+    ]
+  },
+  {
+    "id": "martian_hematite",
+    "c": [
+      98,
+      48,
+      37
+    ],
+    "kind": "stone",
+    "oreColor": [
+      192,
+      161,
+      137
+    ]
+  },
+  {
+    "id": "martian_iron_ore",
+    "c": [
+      141,
+      73,
+      50
+    ],
+    "kind": "ore",
+    "oreColor": [
+      192,
+      161,
+      137
+    ]
+  },
+  {
+    "id": "polished_martian_sandstone",
+    "c": [
+      186,
+      112,
+      72
+    ],
+    "kind": "polished",
+    "oreColor": [
+      192,
+      161,
+      137
+    ]
+  },
+  {
+    "id": "lunar_ilmenite_ore",
+    "c": [
+      96,
+      96,
+      103
+    ],
+    "kind": "ore",
+    "oreColor": [
+      110,
+      142,
+      169
+    ]
+  },
+  {
+    "id": "titanium_block",
+    "c": [
+      146,
+      163,
+      176
+    ],
+    "kind": "polished"
+  },
+  {
+    "id": "habitat_panel",
+    "c": [
+      196,
+      203,
+      208
+    ],
+    "kind": "panel"
+  },
+  {
+    "id": "habitat_floor",
+    "c": [
+      80,
+      94,
+      108
+    ],
+    "kind": "panel"
+  },
+  {
+    "id": "habitat_light",
+    "c": [
+      65,
+      126,
+      159
+    ],
+    "kind": "light"
+  },
+  {
+    "id": "titanium_ingot",
+    "c": [
+      164,
+      188,
+      207
+    ],
+    "kind": "polished",
+    "item": true
+  }
+]

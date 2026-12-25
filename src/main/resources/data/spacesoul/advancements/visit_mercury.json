@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "item": "spacesoul:mercurian_regolith"
+    },
+    "title": {
+      "text": "Touchdown: Mercury"
+    },
+    "description": {
+      "text": "Land on Mercury."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "spacesoul:mercury"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "parent": "spacesoul:first_launch"
+}

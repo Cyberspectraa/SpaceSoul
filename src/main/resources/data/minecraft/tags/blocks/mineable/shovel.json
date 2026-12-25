@@ -2,6 +2,9 @@
   "replace": false,
   "values": [
     "spacesoul:lunar_regolith",
-    "spacesoul:lunar_dust"
+    "spacesoul:lunar_dust",
+    "spacesoul:mercurian_regolith",
+    "spacesoul:venusian_ash",
+    "spacesoul:martian_regolith"
   ]
 }

@@ -20,10 +20,31 @@ public final class LunarBlocks {
     public static final RegistryObject<Block> BRECCIA=block("lunar_breccia",1.8f,SoundType.STONE,true);
     public static final RegistryObject<Block> POLISHED=block("polished_lunar_stone",1.6f,SoundType.STONE,true);
     public static final RegistryObject<Block> BRICKS=block("lunar_bricks",1.8f,SoundType.STONE,true);
+    public static final RegistryObject<Block> MERCURIAN_REGOLITH=block("mercurian_regolith",.65f,SoundType.GRAVEL,false);
+    public static final RegistryObject<Block> MERCURIAN_STONE=block("mercurian_stone",2.2f,SoundType.STONE,true);
+    public static final RegistryObject<Block> MERCURIAN_METALLIC_ROCK=block("mercurian_metallic_rock",2.2f,SoundType.STONE,true);
+    public static final RegistryObject<Block> MERCURIAN_GOLD_ORE=block("mercurian_gold_ore",2.2f,SoundType.STONE,true);
+    public static final RegistryObject<Block> POLISHED_MERCURIAN_STONE=block("polished_mercurian_stone",2.2f,SoundType.STONE,true);
+    public static final RegistryObject<Block> VENUSIAN_ASH=block("venusian_ash",.65f,SoundType.GRAVEL,false);
+    public static final RegistryObject<Block> VENUSIAN_BASALT=block("venusian_basalt",2.2f,SoundType.STONE,true);
+    public static final RegistryObject<Block> VENUSIAN_SULFUR_ROCK=block("venusian_sulfur_rock",2.2f,SoundType.STONE,true);
+    public static final RegistryObject<Block> VENUSIAN_COPPER_ORE=block("venusian_copper_ore",2.2f,SoundType.STONE,true);
+    public static final RegistryObject<Block> POLISHED_VENUSIAN_BASALT=block("polished_venusian_basalt",2.2f,SoundType.STONE,true);
+    public static final RegistryObject<Block> MARTIAN_REGOLITH=block("martian_regolith",.65f,SoundType.GRAVEL,false);
+    public static final RegistryObject<Block> MARTIAN_SANDSTONE=block("martian_sandstone",2.2f,SoundType.STONE,true);
+    public static final RegistryObject<Block> MARTIAN_HEMATITE=block("martian_hematite",2.2f,SoundType.STONE,true);
+    public static final RegistryObject<Block> MARTIAN_IRON_ORE=block("martian_iron_ore",2.2f,SoundType.STONE,true);
+    public static final RegistryObject<Block> POLISHED_MARTIAN_SANDSTONE=block("polished_martian_sandstone",2.2f,SoundType.STONE,true);
+    public static final RegistryObject<Block> LUNAR_ILMENITE_ORE=block("lunar_ilmenite_ore",2.2f,SoundType.STONE,true);
+    public static final RegistryObject<Block> TITANIUM_BLOCK=block("titanium_block",2.2f,SoundType.METAL,true);
+    public static final RegistryObject<Block> HABITAT_PANEL=block("habitat_panel",2.2f,SoundType.METAL,true);
+    public static final RegistryObject<Block> HABITAT_FLOOR=block("habitat_floor",2.2f,SoundType.METAL,true);
+    public static final RegistryObject<Block> HABITAT_LIGHT=block("habitat_light",2.2f,SoundType.METAL,true);
     private static RegistryObject<Block> block(String id,float hardness,SoundType sound,boolean tool){
         RegistryObject<Block> block=BLOCKS.register(id,()->{
             var p=BlockBehaviour.Properties.of().strength(hardness,hardness*3).sound(sound);
             if(tool)p.requiresCorrectToolForDrops();
+            if(id.equals("habitat_light"))p.lightLevel(state->15);
             return new Block(p);
         });
         ITEMS.add(SoulItems.ITEMS.register(id,()->new BlockItem(block.get(),new Item.Properties())));

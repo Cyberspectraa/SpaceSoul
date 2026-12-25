@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PP"
+  ],
+  "key": {
+    "P": {
+      "item": "spacesoul:habitat_panel"
+    }
+  },
+  "result": {
+    "item": "spacesoul:habitat_floor",
+    "count": 2
+  }
+}

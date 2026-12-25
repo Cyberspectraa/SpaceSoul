@@ -5,6 +5,23 @@
     "spacesoul:lunar_basalt",
     "spacesoul:lunar_breccia",
     "spacesoul:polished_lunar_stone",
-    "spacesoul:lunar_bricks"
+    "spacesoul:lunar_bricks",
+    "spacesoul:mercurian_stone",
+    "spacesoul:mercurian_metallic_rock",
+    "spacesoul:mercurian_gold_ore",
+    "spacesoul:polished_mercurian_stone",
+    "spacesoul:venusian_basalt",
+    "spacesoul:venusian_sulfur_rock",
+    "spacesoul:venusian_copper_ore",
+    "spacesoul:polished_venusian_basalt",
+    "spacesoul:martian_sandstone",
+    "spacesoul:martian_hematite",
+    "spacesoul:martian_iron_ore",
+    "spacesoul:polished_martian_sandstone",
+    "spacesoul:lunar_ilmenite_ore",
+    "spacesoul:titanium_block",
+    "spacesoul:habitat_panel",
+    "spacesoul:habitat_floor",
+    "spacesoul:habitat_light"
   ]
 }

@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "item": "spacesoul:martian_regolith"
+    },
+    "title": {
+      "text": "Touchdown: Mars"
+    },
+    "description": {
+      "text": "Land on Mars."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "spacesoul:mars"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "parent": "spacesoul:first_launch"
+}

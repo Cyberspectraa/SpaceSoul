@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ITI",
+    "TIT"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "T": {
+      "item": "spacesoul:titanium_ingot"
+    }
+  },
+  "result": {
+    "item": "spacesoul:habitat_panel",
+    "count": 6
+  }
+}

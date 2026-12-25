@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SS",
+    "SS"
+  ],
+  "key": {
+    "S": {
+      "item": "spacesoul:venusian_basalt"
+    }
+  },
+  "result": {
+    "item": "spacesoul:polished_venusian_basalt",
+    "count": 4
+  }
+}

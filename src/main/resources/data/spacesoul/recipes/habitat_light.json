@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PGP",
+    "PRP"
+  ],
+  "key": {
+    "P": {
+      "item": "spacesoul:habitat_panel"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "item": "spacesoul:habitat_light",
+    "count": 4
+  }
+}
