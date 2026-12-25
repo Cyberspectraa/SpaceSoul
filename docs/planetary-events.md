@@ -21,3 +21,6 @@ Square rings for four giants shared with atlas and celestial sky. Shaded cube at
 3. Persistent asteroid clusters, mining/resources and stable coordinate sectors. Add belt travel waypoint through atlas once typed actions replace numeric target slots. Comets, Kuiper belt, Ceres/Charon and more moons afterwards.
 4. Atmospheric exploration of giant planets: clouds, wind, lightning, pressure layers and escape boundaries; no fake solid ground. Ring debris as a physical region only with coordinate isolation.
 5. Solar storms, radiation belts, auroras, eclipses and Core shield upgrade balance; use existing recordings or clearly licensed sourced effects only. No continuous forced damage to protected explorers or additional clutter.
+
+## Alpha.7 visual transitions
+WorldHazards.sample returns smooth event strength based on deterministic game time (120-tick ramps or one third duration if shorter). Sky, fog, custom local effect opacity/density and unshielded event damage share the envelope. Custom meshes replace generic particle calls; visuals remain illustrative, no actual meteor impacts, eruptions, fluids or terrain destruction. Effect caps 192/96/36 by particle quality; shelter and high-cosmic-speed guards. No generated audio. Client tests needed.

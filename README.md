@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.3.0-alpha.6 Atmospheric Exploration (weather compilation fix; build and gameplay verification pending). Alpha.5 failed compilation. Alpha.4 compiled successfully. Rockets remain deferred.
+Current test version: 0.3.0-alpha.7 Weather and Atlas Polish (build and gameplay verification pending). Alpha.6 compiled and passed dedicated server checks. Rockets remain deferred.
 
 ## Testing the mod (once builds are available)
 
@@ -18,7 +18,13 @@ Current test version: 0.3.0-alpha.6 Atmospheric Exploration (weather compilation
 
 You should not need to compile the mod yourself.
 
-## 0.3.0-alpha.6 Atmospheric Exploration test
+## 0.3.0-alpha.7 polish test
+1. Back up the world; install matching client/server JAR after CI. Compare equal-angle rock throws on Earth, Moon, Mars and Jupiter; in space they should not drop due to gravity. Test shallow-angle water skips. Lifetime and drag remain bounded.
+2. Open B atlas, Options, adjust Planet model size from 35% to 200%. It changes only cube/ring size, not orbital positions or travel distance. Check selection markers, labels, zoom and click targets.
+3. Observe Mars storms, Titan showers and Io plumes through onset and clearing. Check low particle settings, shelter and performance. Effects are custom meshes and haze, not precipitation fluids or collisions.
+4. Report visual problems with screenshots and GUI/graphics settings. Dedicated server smoke and mathematical checks are not client render tests.
+
+## 0.3.0-alpha.6 Atmospheric Exploration regression test
 1. Back up your world, replace the JAR after CI passes; matching client/server versions. B atlas and V cosmic flight remain the only new keys.
 2. Open atlas at your usual GUI scale; hide/show destination list, rotate, zoom and select a body. The screen now uses nearly the whole window.
 3. Guide to Saturn or Jupiter and choose Enter atmosphere or fly inward with manual cosmic flight. Fly through cloud layers, descend below Y85 to see pressure warning, then below Y8 to test emergency ascent. Fly up above Y344 to depart. No solid ground. Repeat for Uranus and Neptune.

@@ -2,6 +2,15 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.3.0-alpha.7] — 2026-12-25 — Weather and atlas polish
+
+- Rock projectile gravity follows local planetary gravity, including zero gravity in space. Water rebound is gravity-aware and energy-losing; low-gravity rocks have longer bounded lifetimes.
+- Replace vanilla weather particles with original world-space mesh effects: layered wind ribbons, plume wisps, methane streaks, frost crystals and stylized meteoroid/radiation traces. Respect particle settings and shelter.
+- Smooth six-second event onset and clearing, gradual atmospheric haze/fog transitions and intensity-scaled outdoor exposure. Space event type alternates per full cycle.
+- Atlas Options model-size slider (35–200%, session preference), smaller defaults based on compressed physical radius ratios, no orbital-distance changes, ring-aware selection, corner highlights and preserve zoom within system.
+- Alpha.6 CI passed (51833200822), including dedicated-server startup and representative chunks. Alpha.7 adds independent math checks for gravity/rebound and event continuity, retains server smoke gate. Client visual and gameplay tests pending.
+- Effects are stylized local visuals, not physically simulated weather/meteor impacts. Rock keeps vanilla projectile drag and bounded lifetime. Atlas uses schematic size, not exact real-world scale.
+
 ## [0.3.0-alpha.6] — 2026-12-25
 
 ### Fixed
@@ -9,7 +18,7 @@ All meaningful SpaceSoul changes are recorded here. Unreleased changes are not p
 - No intended gameplay changes; dedicated-server startup and dimension smoke gate retained.
 
 ### Verification
-- Alpha.5 resource validation passed (51832805234); compileJava failed, dedicated-server test skipped, no release published. Alpha.6 verification pending.
+- Alpha.5 resource validation passed (51832805234); compileJava failed, dedicated-server test skipped, no release published. Alpha.6 CI passed (51833200822), including dedicated-server smoke.
 
 ## [0.3.0-alpha.5] — 2026-12-25 — Atmospheric Exploration
 

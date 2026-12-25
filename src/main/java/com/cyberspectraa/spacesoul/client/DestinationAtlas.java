@@ -154,11 +154,14 @@ public final class DestinationAtlas extends Screen {
                 hitRadii.put(body,Math.max(5,radius*outer));
                 if(body.equals(id)){
                     int n=(int)Math.ceil(radius*outer+2);
-                    g.fill(q[0]-n,q[1]-n,q[0]+n+1,q[1]-n+1,0xffdddddd);
-                    g.fill(q[0]-n,q[1]+n,q[0]+n+1,q[1]+n+1,0xffdddddd);
+                    for(int sx:new int[]{-1,1})for(int sy:new int[]{-1,1}){
+                        int x=q[0]+sx*n,y=q[1]+sy*n,dx=x-sx*3,dy=y-sy*3;
+                        g.fill(Math.min(x,dx),y,Math.max(x,dx)+1,y+1,0xffc4c4c4);
+                        g.fill(x,Math.min(y,dy),x+1,Math.max(y,dy)+1,0xffc4c4c4);
+                    }
                 }
                 AtlasModels.draw(g,body,q[0],q[1],radius,day,pt,yaw,tilt);
-                if(body.equals(id)||body.equals(parent)||body.equals("sun"))g.drawString(font,title(body),q[0]+(int)(radius*2)+3,q[1]-4,0xffeeeeee,false);
+                if(body.equals(id)||body.equals(parent)||body.equals("sun"))g.drawString(font,title(body),q[0]+(int)(radius*outer)+4,q[1]-4,0xffeeeeee,false);
             }
             if(!local||pos.distanceTo(origin)<=range*1.2){
                 int[] you=project(pos.subtract(origin),range,local);g.fill(you[0]-1,you[1]-1,you[0]+2,you[1]+2,0xffa7df9a);

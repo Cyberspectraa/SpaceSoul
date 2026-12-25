@@ -14,3 +14,6 @@ Use vanilla Minecraft's native font, native buttons, simple inventory-like bevel
 
 ## Living Solar System (alpha.4)
 Owner requested square ring geometry, more accurate live 3D atlas, hazard icons, planetary weather and space events. Initial implementation: four giant ring systems, shared celestial sky rendering, sampled orbital tracks, relative risk rating, timed atmospheric/geological/space events, particles/fog/conditional warnings and visual main belt encounters. Next prioritize runtime testing, actual geological vents and meteor sites, persistent asteroid mining and safe sector architecture, true weather cycles, atmospheric exploration and shield progression. See planetary-events.md. No extra custom keybinds or generated audio.
+
+## Alpha.7 visual polish
+Original stepped world-space pixel/mesh weather shapes, restrained palettes and no ordinary dust/smoke placeholders. Fade event intensity and individual lifetimes; respect particle settings. Native atlas model-size slider, independent of orbit position/zoom, smaller default glyphs and corner markers.

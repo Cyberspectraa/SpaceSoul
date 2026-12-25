@@ -157,7 +157,7 @@ public final class SpaceDimensionEffects extends DimensionSpecialEffects {
         public static void color(ViewportEvent.ComputeFogColor event) {
             var level=Minecraft.getInstance().level;
             var surface=level==null?null:PlanetSurfaces.of(level.dimension());
-            if(surface!=null&&surface.haze>0&&event.getCamera().getFluidInCamera()==FogType.NONE){var weather=WorldHazards.sample(surface.id,level.getGameTime(),0);int c=mix(surface.skyColor,weather.event().color,.45*weather.strength());event.setRed(((c>>16)&255)/255f);event.setGreen(((c>>8)&255)/255f);event.setBlue((c&255)/255f);return;}
+            if(surface!=null&&surface.haze>0&&event.getCamera().getFluidInCamera()==FogType.NONE){var weather=WorldHazards.sample(surface.id,level.getGameTime(),0);int c=mix(surface.skyColor,weather.event()==WorldHazards.Event.GIANT_STORM?shade(surface.skyColor,.62):weather.event().color,.45*weather.strength());event.setRed(((c>>16)&255)/255f);event.setGreen(((c>>8)&255)/255f);event.setBlue((c&255)/255f);return;}
             if (!inSpace(event.getCamera())) return;
             event.setRed(0);
             event.setGreen(0);
