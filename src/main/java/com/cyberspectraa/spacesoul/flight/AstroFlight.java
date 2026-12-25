@@ -125,7 +125,7 @@ public final class AstroFlight {
     private static void detachSite(ServerPlayer p,Session s){
         if(s.site==null)return;
         Vec3 absolute=position(p);
-        s.site=null;p.getPersistentData().remove(SITE);
+        s.site=null;s.parked=null;p.getPersistentData().remove(SITE);
         Vec3 anchor=anchor(s);
         save(p,absolute.subtract(anchor));
         p.connection.teleport(anchor.x,anchor.y,anchor.z,p.getYRot(),p.getXRot());
