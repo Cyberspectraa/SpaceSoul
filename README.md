@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.3.0-alpha.12 Close Celestial Visibility (verification pending). Alpha.11 passed CI; owner reported Sun vanishing during approach.
+Current test version: 0.3.0-alpha.13 Direct Solar Flight & Atlas Clarity (verification pending). Alpha.12 passed CI.
 
 ## Testing the mod (once builds are available)
 
@@ -18,7 +18,15 @@ Current test version: 0.3.0-alpha.12 Close Celestial Visibility (verification pe
 
 You should not need to compile the mod yourself.
 
-## 0.3.0-alpha.12 solar approach regression test
+## 0.3.0-alpha.13 regression test
+1. Install matching client/server JAR after CI. Back up world.
+2. Open atlas and verify nearly overhead default, live orbit positions, model size slider and automatic shrinking at crowded positions. Drag to rotate; select planets and moons. Planets move at actual model rates, not accelerated preview rates.
+3. Guide to Sun, then V and W to fly into and through it. No Enter Sun option, no dimension transition. F3 stays spacesoul:space; HUD says Inside Sun and plasma should surround player. Fly out and confirm exterior returns.
+4. If saved in old sun dimension, log in and confirm evacuation. Old registry retained for compatibility.
+5. Launch from Earth and land on Moon or enter Jupiter. No scripted player cutscene or input lock; vanilla dimension loading remains. 
+6. CI validates projection math and server startup, not actual client visuals.
+
+## 0.3.0-alpha.12 historical solar approach test (superseded)
 1. Install matching JAR after CI. In space use B atlas, select Sun, Travel. The Sun must remain visible at guided arrival, including when looking away and back.
 2. Open B again and select Enter Sun (or set Options > On arrival: Enter destination before travel). Confirm cinematic completes and HUD says Inside Sun, not just Solar entry available. Check plasma visuals when turning and descending. F3 dimension should be spacesoul:sun.
 3. Test manual cosmic approach, Jupiter and Saturn close views and atmosphere entry. Report whether the Sun disappears before or after the transition, and screenshots/graphics settings if still broken.

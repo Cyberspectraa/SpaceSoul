@@ -2,6 +2,13 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.3.0-alpha.13] — 2026-12-25 — Direct solar flight and atlas clarity
+
+- Sun is traversable within the space dimension: no solar landing or automatic dimension entry, no solar swept-collision barrier. Interior plasma uses astronomical position and depth. Old solar dimension is retained only for save compatibility and existing visitors are evacuated.
+- Remove scripted player cutscene and client input lock, shorten natural transition prelude, restore ordinary Minecraft loading for real dimension changes. No new cinematic until approved.
+- Atlas uses live shared simulation time, near-top-down default view, revised radial spacing and adaptive model sizing around neighbouring centers. Positions remain accurate to simulation; no orbit time acceleration or artificial relocation. Ring-aware size cap and zoom preservation.
+- Add atlas projection math tests. Alpha.12 CI passed (51855507074). Alpha.13 compile/server/client verification pending.
+
 ## [0.3.0-alpha.12] — 2026-12-25 — Close celestial visibility
 
 - Fix padded exterior culling that hid the Sun well before the guided approach point. Use fixed-radius angular ray projection near cube faces, avoiding scaled near-plane clipping. Original cube materials and lighting retained.

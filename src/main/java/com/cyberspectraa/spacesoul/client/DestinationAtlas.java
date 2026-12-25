@@ -75,7 +75,7 @@ public final class DestinationAtlas extends Screen {
         double scale=local?1/range:d<1?0:AtlasProjection.radial(d,range)/d;
         Vec3 p=v.scale(scale);double c=Math.cos(yaw),s=Math.sin(yaw);
         double x=p.x*c-p.z*s,z=p.x*s+p.z*c,y=p.y*Math.cos(tilt)+z*Math.sin(tilt);
-        double radius=Math.min(mw,mh)*.44*zoom;
+        double radius=Math.min(mw,mh)*.47*zoom;
         return new int[]{mx+mw/2+(int)Math.round(x*radius),my+mh/2+(int)Math.round(y*radius)};
     }
     private List<Vec3> orbit(String id,long day){
@@ -119,7 +119,7 @@ public final class DestinationAtlas extends Screen {
             // Selecting a moon automatically zooms to its parent system, rather than piling markers together.
             boolean local=parent!=null;
             Vec3 origin=SolarSystem.bodyCenter(local?parent:"sun",day,pt),pos=minecraft.player.position().add(sample.offset());
-            double range=6.5e11;
+            double range=7.7e11;
             if(local){range=1e6;for(String body:order)if(parent.equals(parent(body)))range=Math.max(range,SolarSystem.bodyCenter(body,day,pt).distanceTo(origin)*1.2);}
             g.fill(mx-1,my-1,mx+mw+1,my+mh+1,0xff555555);
             g.fill(mx,my,mx+mw,my+mh,0xff12141a);

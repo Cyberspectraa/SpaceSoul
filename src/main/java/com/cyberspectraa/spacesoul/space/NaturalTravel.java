@@ -32,14 +32,13 @@ public final class NaturalTravel {
         if(AstroFlight.surfaceDistance(body,AstroFlight.position(p),p.level().getDayTime(),0)>entryRange(body))return false;
         State s=state(p);if(s.cooldown>0)return false;
         s.dimension=p.level().dimension();s.destination=body;s.remaining=4;
-        p.displayClientMessage(Component.literal((body.equals("sun")?"Entering solar plasma: ":PlanetSurfaces.atmosphereOnly(body)?"Entering atmosphere of ":"Descending to ")+body+"..."),true);
+        p.displayClientMessage(Component.literal((PlanetSurfaces.atmosphereOnly(body)?"Entering atmosphere of ":"Descending to ")+body+"..."),true);
 
         return true;
     }
     public static boolean tick(ServerPlayer p){
         State s=state(p);var dim=p.level().dimension();
         if(s.dimension==null||!s.dimension.equals(dim)){
-            
             s.dimension=dim;s.lastY=p.getY();s.destination=null;s.cooldown=40;
         }
         double climb=p.getY()-s.lastY;s.lastY=p.getY();
@@ -66,8 +65,7 @@ public final class NaturalTravel {
                 &&p.getY()>=launchAltitude(p.level())&&climb>.035){
             s.destination="space";s.remaining=4;
             p.displayClientMessage(Component.literal("Leaving surface..."),true);
-            var from=PlanetSurfaces.of(dim);
-
+            return true;
         }
         return false;
     }

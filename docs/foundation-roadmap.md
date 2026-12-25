@@ -27,3 +27,6 @@ Owner requested roomier atlas, meaningful giant interiors, transition cutscenes,
 
 ## Alpha.9 cinematic transit and interiors
 Owner approved dedicated giant and Sun interiors, actual player-flight cinematic during dimension loading and contextual autopilot arrival. Sun protected plasma zone, depth-based interior renderer for five bodies, third-person skin surrogate scene, optional automatic entry, five advancements and new CI checks. Preserve two keys, cube bodies, original art and sourced audio. Further improve client visuals after owner testing; shared-space multiplayer, persistent asteroids, realistic atmospheric physics, true live-camera transition and six-face mapping remain future work.
+
+## Alpha.13 owner direction
+Sun directly traversable in space, not a separate gameplay dimension; old registry is migration-only. Remove rejected scripted cutscene, use ordinary dimension loading until a better in-world approach is approved. Atlas uses live positions with less obstructive schematic spacing. Candidate next milestones: shared space-sector rendezvous, persistent asteroid mining, comets, geological discoveries, Core upgrades. No commitment until owner chooses.
