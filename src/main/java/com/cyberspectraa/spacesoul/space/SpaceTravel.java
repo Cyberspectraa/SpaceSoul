@@ -116,7 +116,7 @@ public final class SpaceTravel {
         if(near!=null){
             AstroFlight.place(player,near);
             AstroFlight.holdNear(player,from==null?"earth":from.id);
-            AstroFlight.target(player,"earth");
+            AstroFlight.target(player,from==null?"earth":from.id);
         }
         SoulCoreFlight.arriveInSpace(player);
         player.setDeltaMovement(Vec3.ZERO);

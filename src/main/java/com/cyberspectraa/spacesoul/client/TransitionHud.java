@@ -2,25 +2,58 @@ package com.cyberspectraa.spacesoul.client;
 import com.cyberspectraa.spacesoul.SpaceSoul;
 import com.cyberspectraa.spacesoul.flight.AstroNetwork;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
+import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-@Mod.EventBusSubscriber(modid=SpaceSoul.MOD_ID,value=Dist.CLIENT,bus=Mod.EventBusSubscriber.Bus.MOD)
+/** Replace only the drawing of vanilla's receiving screen. Its normal tick/loading logic stays intact. */
+@Mod.EventBusSubscriber(modid=SpaceSoul.MOD_ID,value=Dist.CLIENT)
 public final class TransitionHud {
-    @SubscribeEvent public static void register(RegisterGuiOverlaysEvent e){
-        e.registerAboveAll("transition",(gui,g,partial,w,h)->{
-            var mc=Minecraft.getInstance();
-            if(mc.player==null||mc.level==null)return;
-            var cue=AstroNetwork.cue();if(cue.ticks()<=0)return;
-            double age=AstroNetwork.cueAge(),duration=cue.ticks()/20.0;
-            if(age>Math.max(6,duration+2)){AstroNetwork.clearCue();return;}
-            double t=Math.max(0,Math.min(1,age/duration)),a=cue.finished()?1-t:t;
-            int alpha=(int)(240*a*a*(3-2*a));
-            if(alpha<3)return;
-            g.fill(0,0,w,h,(alpha<<24)|0x080e20);
-            if(alpha>55)g.drawCenteredString(mc.font,cue.title(),w/2,h/2-5,0xffdceaff);
-        });
+    @SubscribeEvent public static void loading(ScreenEvent.Render.Pre e){
+        if(!(e.getScreen() instanceof ReceivingLevelScreen))return;
+        var cue=AstroNetwork.cue();
+        if(cue.ticks()<=0||AstroNetwork.cueAge()>60)return;
+        e.setCanceled(true);
+        var mc=Minecraft.getInstance();
+        draw(e.getGuiGraphics(),mc.getWindow().getGuiScaledWidth(),mc.getWindow().getGuiScaledHeight(),1,true);
+    }
+    @Mod.EventBusSubscriber(modid=SpaceSoul.MOD_ID,value=Dist.CLIENT,bus=Mod.EventBusSubscriber.Bus.MOD)
+    public static final class Overlay{
+        @SubscribeEvent public static void register(RegisterGuiOverlaysEvent e){
+            e.registerAboveAll("transition",(gui,g,partial,w,h)->{
+                var mc=Minecraft.getInstance();if(mc.player==null||mc.level==null||mc.screen instanceof ReceivingLevelScreen)return;
+                var cue=AstroNetwork.cue();if(cue.ticks()<=0)return;
+                double age=AstroNetwork.cueAge(),duration=cue.ticks()/20.0;
+                if(age>Math.max(8,duration+3)){AstroNetwork.clearCue();return;}
+                double t=Math.max(0,Math.min(1,age/duration)),a=cue.finished()?1-t:t;
+                if(a>.01)draw(g,w,h,a*a*(3-2*a),false);
+            });
+        }
+    }
+    private static void draw(GuiGraphics g,int w,int h,double alpha,boolean loading){
+        var mc=Minecraft.getInstance();
+        double age=AstroNetwork.cueAge();
+        int a=(int)(alpha*255);
+        g.fill(0,0,w,h,(a<<24)|0x080d18);
+        int cx=w/2,cy=h/2;
+        for(int i=0;i<100;i++){
+            double angle=i*2.39996323,phase=(i*.173+age*.32)%1;
+            double r=phase*phase*Math.hypot(w,h)*.58;
+            int x=cx+(int)(Math.cos(angle)*r),y=cy+(int)(Math.sin(angle)*r);
+            int size=phase>.85?2:1;
+            int opacity=(int)(a*phase*.85);
+            g.fill(x,y,x+size,y+size,(opacity<<24)|0xc9d9eb);
+        }
+        // A restrained stepped atmosphere horizon, no progress percentages or artificial loading delay.
+        for(int i=0;i<12;i++){
+            int y=h*3/4+i*Math.max(1,h/48);
+            int opacity=(int)(a*(12+i*3)/255.0);
+            g.fill(0,y,w,Math.min(h,y+Math.max(1,h/48)),(opacity<<24)|0x70a3dc);
+        }
+        if(a>80)g.drawCenteredString(mc.font,AstroNetwork.cue().title(),cx,cy-6,(a<<24)|0xe0e8f1);
     }
 }

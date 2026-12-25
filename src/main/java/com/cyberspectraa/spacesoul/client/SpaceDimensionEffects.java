@@ -68,7 +68,7 @@ public final class SpaceDimensionEffects extends DimensionSpecialEffects {
                 Matrix4f worldView=new Matrix4f(view).mul(local);
                 SpaceSkyRenderer.render(worldView,projection);
                 CelestialRenderer.space(worldView,observer,level.getDayTime(),partialTick,ticks+partialTick);
-                if(surface.haze>0)drawHaze(view,surface);
+                if(surface.haze>0)drawHaze(view,surface,WorldHazards.active(surface.id,level.getGameTime()));
                 if(surface.atmosphereOnly())AtmosphereClouds.render(view,surface,camera.getPosition(),level.getGameTime(),partialTick);
             }else {
                 SpaceSkyRenderer.render(view,projection);
@@ -90,7 +90,7 @@ public final class SpaceDimensionEffects extends DimensionSpecialEffects {
         return true;
     }
 
-    private static void drawHaze(Matrix4f view,PlanetSurfaces surface){
+    private static void drawHaze(Matrix4f view,PlanetSurfaces surface,WorldHazards.Event weather){
         RenderSystem.enableBlend();RenderSystem.defaultBlendFunc();
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
         BufferBuilder b=Tesselator.getInstance().getBuilder();
@@ -98,17 +98,19 @@ public final class SpaceDimensionEffects extends DimensionSpecialEffects {
         int grid=12;
         for(int f=0;f<6;f++)for(int y=0;y<grid;y++)for(int x=0;x<grid;x++){
             double step=2.0/grid,u=-1+x*step,v=-1+y*step;
-            hazeVertex(b,view,face(f,u,v).normalize(),surface);
+            hazeVertex(b,view,face(f,u,v).normalize(),surface,weather);
             hazeVertex(b,view,face(f,u+step,v).normalize(),surface);
             hazeVertex(b,view,face(f,u+step,v+step).normalize(),surface);
             hazeVertex(b,view,face(f,u,v+step).normalize(),surface);
         }
         BufferUploader.drawWithShader(b.end());RenderSystem.disableBlend();
     }
-    private static void hazeVertex(BufferBuilder b,Matrix4f view,Vec3 p,PlanetSurfaces surface){
+    private static void hazeVertex(BufferBuilder b,Matrix4f view,Vec3 p,PlanetSurfaces surface,WorldHazards.Event weather){
         double horizon=Math.exp(-Math.abs(p.y)*4);
         int c=mix(surface.skyColor,0xe9bd98,horizon*.35);
-        int a=channel(255*Math.min(1,surface.haze*(.72+.45*horizon)));
+        boolean storm=weather==WorldHazards.Event.DUST||weather==WorldHazards.Event.GIANT_STORM||weather==WorldHazards.Event.HAZE;
+        if(storm)c=mix(c,weather==WorldHazards.Event.GIANT_STORM?surface.skyColor:weather.color,.38);
+        int a=channel(255*Math.min(1,surface.haze*(.72+.45*horizon)+(storm?.27:0)));
         Vec3 q=p.scale(32);
         b.vertex(view,(float)q.x,(float)q.y,(float)q.z).color((c>>16)&255,(c>>8)&255,c&255,a).endVertex();
     }

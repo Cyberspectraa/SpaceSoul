@@ -24,7 +24,7 @@ public final class EnvironmentHud {
             int x=8,y=8;
             g.drawString(mc.font,(surface==null?"Earth":surface.title())+" | "+String.format(Locale.ROOT,"%.2fg",surface==null?1:surface.gravity),x+5,y+5,0xffeeeeee,true);
             if(!shield)g.drawString(mc.font,"Unprotected",x+5,y+17,0xffff7777,true);
-            String hint=mc.player.getAbilities().flying?"Launch at Y "+NaturalTravel.launchAltitude(mc.level):"Fly up to depart";
+            String hint=surface!=null&&surface.atmosphereOnly()?(mc.player.getY()<85?"Deep pressure layer":"Cloud layer | Ascend to escape"):"Launch at Y "+NaturalTravel.launchAltitude(mc.level);
             if(mc.player.getAbilities().flying)g.drawString(mc.font,hint,x+5,y+(shield?17:28),0xffbcbcbc,true);
             if(surface!=null){var event=WorldHazards.active(surface.id,mc.level.getGameTime());
                 if(event!=WorldHazards.Event.NONE)g.drawString(mc.font,event.label,x+5,y+39,0xffffbf78,true);}

@@ -26,7 +26,7 @@ public final class AstroFlight {
     private static final class Session {
         boolean enabled,thrust,automatic;
         int gear=DEFAULT_GEAR,target=0,lastInput=-10000,lastControl=-10000;
-        Vec3 previous;
+        Vec3 previous,anchor;
         String parked;
         long parkedDay;
         double speed;
@@ -41,6 +41,17 @@ public final class AstroFlight {
     private static boolean eligible(ServerPlayer p){return space(p)&&p.isAlive()&&!p.isSpectator()&&!p.isPassenger()&&SoulCoreFlight.hasCore(p);}
     private static Session session(ServerPlayer p){return SESSIONS.computeIfAbsent(p.getUUID(),id->new Session());}
 
+    // Local empty-space sectors are isolated by 65,536 blocks. Astronomical position stays unchanged.
+    private static Vec3 anchor(Session s){
+        if(s.anchor!=null)return s.anchor;
+        for(int i=0;i<65536;i++){
+            Vec3 candidate=new Vec3((i%256-128)*65536+.5,128,(i/256-128)*65536+.5);
+            boolean used=false;
+            for(Session other:SESSIONS.values())if(candidate.equals(other.anchor)){used=true;break;}
+            if(!used){s.anchor=candidate;return candidate;}
+        }
+        throw new IllegalStateException("SpaceSoul local sectors exhausted");
+    }
     public static Vec3 offset(ServerPlayer p){
         CompoundTag t=p.getPersistentData().getCompound(OFFSET);
         Vec3 v=new Vec3(t.getDouble("x"),t.getDouble("y"),t.getDouble("z"));
@@ -61,7 +72,7 @@ public final class AstroFlight {
     }
     public static void place(ServerPlayer p,Vec3 position){
         Vec3 next=position.subtract(p.position());if(!valid(next))return;
-        save(p,next);Session s=session(p);s.previous=p.position();s.initialized=true;sync(p,s,true);
+        save(p,next);Session s=session(p);s.previous=p.position();sync(p,s,true);
     }
     public static void holdNear(ServerPlayer p,String body){
         if(!space(p)||!BODIES.contains(body))return;
@@ -182,15 +193,20 @@ public final class AstroFlight {
             return;
         }
         Session s=session(p);
+        Vec3 anchor=anchor(s);
         if(!s.initialized){
             s.initialized=true;
             CompoundTag stored=p.getPersistentData().getCompound(OFFSET);
             if(p.getPersistentData().contains(OFFSET)&&stored.getInt("version")!=COORDINATE_VERSION){
-                p.connection.teleport(ANCHOR.x,ANCHOR.y,ANCHOR.z,p.getYRot(),p.getXRot());
-                p.setDeltaMovement(Vec3.ZERO);save(p,Vec3.ZERO);
+                save(p,ANCHOR.subtract(p.position()));
                 p.displayClientMessage(Component.literal("Solar System scale updated; returned to the Earth observation point."),false);
             }
+            Vec3 absolute=position(p);
+            save(p,absolute.subtract(anchor));
+            p.connection.teleport(anchor.x,anchor.y,anchor.z,p.getYRot(),p.getXRot());
+            p.setDeltaMovement(Vec3.ZERO);s.previous=anchor;
             sync(p,s,true);
+            return;
         }
         Vec3 local=p.position();
         double localSpeed=s.previous==null?0:Math.min(100000,local.distanceTo(s.previous)*20);
@@ -245,12 +261,12 @@ public final class AstroFlight {
             }
         }
         // Local space is currently empty. Rebase coordinates without changing astronomical position.
-        if(Math.max(Math.abs(local.x),Math.max(Math.abs(local.y-128),Math.abs(local.z)))>16384){
-            Vec3 shifted=next.add(local.subtract(ANCHOR));
+        if(Math.max(Math.abs(local.x-anchor.x),Math.max(Math.abs(local.y-anchor.y),Math.abs(local.z-anchor.z)))>8192){
+            Vec3 shifted=next.add(local.subtract(anchor));
             if(valid(shifted)){
                 next=shifted;changed=true;rebased=true;
-                p.connection.teleport(ANCHOR.x,ANCHOR.y,ANCHOR.z,p.getYRot(),p.getXRot());
-                p.setDeltaMovement(Vec3.ZERO);s.previous=ANCHOR;
+                p.connection.teleport(anchor.x,anchor.y,anchor.z,p.getYRot(),p.getXRot());
+                p.setDeltaMovement(Vec3.ZERO);s.previous=anchor;
             }
         }
         if(changed)save(p,next);
