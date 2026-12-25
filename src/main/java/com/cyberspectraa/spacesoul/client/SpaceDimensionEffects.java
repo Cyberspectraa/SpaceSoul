@@ -4,6 +4,7 @@ import com.cyberspectraa.spacesoul.SpaceSoul;
 import com.cyberspectraa.spacesoul.space.SpaceTravel;
 import com.cyberspectraa.spacesoul.space.SolarSystem;
 import com.cyberspectraa.spacesoul.space.PlanetSurfaces;
+import com.cyberspectraa.spacesoul.space.WorldHazards;
 import com.mojang.blaze3d.vertex.*;
 import net.minecraft.client.renderer.GameRenderer;
 import static com.cyberspectraa.spacesoul.client.SpaceVisualMath.*;
@@ -71,7 +72,9 @@ public final class SpaceDimensionEffects extends DimensionSpecialEffects {
             }else {
                 SpaceSkyRenderer.render(view,projection);
                 var sample=AstroNetwork.sample(level.getDayTime(),partialTick);
-                CelestialRenderer.space(view,camera.getPosition().add(sample.offset()),sample.day(),sample.partial(),ticks+partialTick);
+                Vec3 observer=camera.getPosition().add(sample.offset());
+                CelestialRenderer.space(view,observer,sample.day(),sample.partial(),ticks+partialTick);
+                AsteroidRenderer.render(view,observer,sample.day(),sample.partial(),AstroNetwork.client().speed());
             }
         } finally {
             RenderSystem.disableBlend();
@@ -148,7 +151,7 @@ public final class SpaceDimensionEffects extends DimensionSpecialEffects {
         public static void color(ViewportEvent.ComputeFogColor event) {
             var level=Minecraft.getInstance().level;
             var surface=level==null?null:PlanetSurfaces.of(level.dimension());
-            if(surface!=null&&surface.haze>0&&event.getCamera().getFluidInCamera()==FogType.NONE){int c=surface.skyColor;event.setRed(((c>>16)&255)/255f);event.setGreen(((c>>8)&255)/255f);event.setBlue((c&255)/255f);return;}
+            if(surface!=null&&surface.haze>0&&event.getCamera().getFluidInCamera()==FogType.NONE){var weather=WorldHazards.active(surface.id,level.getGameTime());int c=weather==WorldHazards.Event.NONE?surface.skyColor:mix(surface.skyColor,weather.color,.45);event.setRed(((c>>16)&255)/255f);event.setGreen(((c>>8)&255)/255f);event.setBlue((c&255)/255f);return;}
             if (!inSpace(event.getCamera())) return;
             event.setRed(0);
             event.setGreen(0);
@@ -157,6 +160,17 @@ public final class SpaceDimensionEffects extends DimensionSpecialEffects {
 
         @SubscribeEvent
         public static void distance(ViewportEvent.RenderFog event) {
+            var level=Minecraft.getInstance().level;
+            var surface=level==null?null:PlanetSurfaces.of(level.dimension());
+            if(surface!=null&&event.getCamera().getFluidInCamera()==FogType.NONE){
+                var weather=WorldHazards.active(surface.id,level.getGameTime());
+                if(weather==WorldHazards.Event.DUST||weather==WorldHazards.Event.HAZE||weather==WorldHazards.Event.METHANE){
+                    if(event.getMode()==net.minecraft.client.renderer.FogRenderer.FogMode.FOG_TERRAIN){
+                        event.setNearPlaneDistance(4f);event.setFarPlaneDistance(45f);event.setCanceled(true);
+                    }
+                    return;
+                }
+            }
             if (!inSpace(event.getCamera())) return;
             event.setNearPlaneDistance(10000f);
             event.setFarPlaneDistance(20000f);

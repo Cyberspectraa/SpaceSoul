@@ -37,6 +37,7 @@ public final class WorldHazards {
     /** Shared deterministic time windows, independent of daylight-cycle setting. */
     public static Event active(String id,long tick){
         Event e=of(id).event();
+        if(id.equals("space")&&Math.floorMod(Math.floorDiv(tick,9000),2)==1)e=Event.IMPACTS;
         if(e==Event.NONE)return e;
         long cycle=6000+Math.floorMod(id.hashCode(),3000);
         long shifted=tick+Math.floorMod(id.hashCode()*31L,cycle);

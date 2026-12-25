@@ -51,6 +51,9 @@ public final class SolarNavigationHud {
         right(g,motion,x,y+11,0xffbcbcbc);
         right(g,"["+AstroControls.atlasKey()+"] Atlas",x,y+22,0xffaaaaaa);
         if(NaturalTravel.landable(id)&&dist<=350000&&!state.automatic())right(g,"Landing available",x,y+33,0xffa6d39e);
+        var event=WorldHazards.active("space",mc.level.getGameTime());
+        if(event!=WorldHazards.Event.NONE)right(g,event.label,x,y+44,0xffffbf78);
+        else if(AsteroidBelt.contains(pos,sample.day(),sample.partial()))right(g,"Asteroid belt",x,y+44,0xffbcbcbc);
         // A compact directional cue without numerical yaw/pitch instructions.
         Vec3 d=center.subtract(pos);
         double yaw=net.minecraft.util.Mth.wrapDegrees(Math.toDegrees(Math.atan2(-d.x,d.z))-mc.player.getYRot());
@@ -59,7 +62,7 @@ public final class SolarNavigationHud {
         int px=cx+(int)Math.round(Math.max(-30,Math.min(30,yaw/3))),py=cy+(int)Math.round(Math.max(-8,Math.min(8,pitch/5)));
         g.fill(px-1,py-1,px+2,py+2,0xff000000|color(id));
         if(AstroControls.showMinimap&&w>=220&&h>=170){
-            int size=72,left=w-size-7,top=52,midX=left+size/2,midY=top+size/2;
+            int size=72,left=w-size-7,top=65,midX=left+size/2,midY=top+size/2;
             g.fill(left,top,left+size,top+size,0x99000000);
             g.fill(left,top,left+size,top+1,0xff777777);
             double range=Math.max(1e6,Math.hypot(d.x,d.z)*1.3);

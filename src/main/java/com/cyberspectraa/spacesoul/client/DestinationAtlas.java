@@ -112,6 +112,13 @@ public final class DestinationAtlas extends Screen {
             g.fill(mx,my,mx+mw,my+mh,0xff12141a);
             g.enableScissor(mx,my,mx+mw,my+mh);
             marks.clear();
+            if(!local){
+                for(int k=0;k<128;k++){
+                    double angle=k*2*Math.PI/128,rad=AsteroidBelt.INNER+(AsteroidBelt.OUTER-AsteroidBelt.INNER)*((k*47%127)/126.0);
+                    int[] q=project(new Vec3(rad*Math.cos(angle),0,rad*Math.sin(angle)),range,false);
+                    g.fill(q[0],q[1],q[0]+1,q[1]+1,0xff68635c);
+                }
+            }
             List<String> visible=new ArrayList<>();
             for(String body:order){
                 if(local&&!body.equals(parent)&&!parent.equals(parent(body)))continue;
