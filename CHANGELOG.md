@@ -2,6 +2,16 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.2.0-alpha.2] — 2026-12-25
+
+### Fixed
+- Explicitly install FFmpeg in CI before converting sourced recordings.
+- Preserve the original Cassini Ogg Vorbis file without re-encoding. Voyager and Mars wind remain format-converted recordings, not synthesized audio.
+- No gameplay changes. Alpha.1 release remains intact.
+
+### Verification
+- Alpha.1 build and structural resource validation passed (51814235639); audio fetch checksums passed but conversion was unavailable, so it used vanilla fallback sounds. Alpha.2 build and actual recording inclusion pending.
+
 ## [0.2.0-alpha.1] — 2026-12-25 — Foundation
 
 ### Added
@@ -18,7 +28,7 @@ All meaningful SpaceSoul changes are recorded here. Unreleased changes are not p
 - Habitat blocks are construction materials, not pressurized rooms. Atmospheric haze and terrain lighting are simplified; gas/ice giants remain flyby only. No claim of multiplayer isolation, complete planetary simulation or seamless loading.
 
 ### Verification
-- Alpha.11 compiled successfully (51424936030); performance not yet confirmed. Foundation source committed; CI, recorded-audio retrieval and gameplay pending.
+- Alpha.11 compiled successfully (51424936030); performance not yet confirmed. Foundation alpha.1 CI passed (51814235639), including 21 textures and four surface definitions. Original recordings were fetched, but FFmpeg was missing; existing game sounds packaged instead. Gameplay pending.
 
 ## [0.1.0-alpha.11] — 2026-12-23
 

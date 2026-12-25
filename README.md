@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.2.0-alpha.1 Foundation (build and gameplay verification pending). Alpha.11 compiled successfully; see [Actions](https://github.com/Cyberspectraa/SpaceSoul/actions) and [Releases](https://github.com/Cyberspectraa/SpaceSoul/releases). Rockets remain deferred.
+Current test version: 0.2.0-alpha.2 Foundation (audio packaging fix; build and gameplay verification pending). Alpha.1 compiled and resource checks passed; it used Minecraft fallback sounds because FFmpeg was absent. Alpha.11 compiled successfully; see [Actions](https://github.com/Cyberspectraa/SpaceSoul/actions) and [Releases](https://github.com/Cyberspectraa/SpaceSoul/releases). Rockets remain deferred.
 
 ## Testing the mod (once builds are available)
 
@@ -18,7 +18,7 @@ Current test version: 0.2.0-alpha.1 Foundation (build and gameplay verification 
 
 You should not need to compile the mod yourself.
 
-## 0.2.0-alpha.1 Foundation test
+## 0.2.0-alpha.2 Foundation test
 1. Back up your world and replace the old JAR. Use Forge 47.4.10, Minecraft 1.20.1, Java 17 and no shader pack for first testing.
 2. Craft the Soul Core: amethyst/gold/amethyst; diamond/ender pearl/diamond; amethyst/gold/amethyst. Or use the existing Creative item.
 3. Hold Core and sneak-right-click on Earth to depart, or /spacesoul space. No operator permission needed with a Core.

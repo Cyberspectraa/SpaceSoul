@@ -32,9 +32,13 @@ def main():
                     raise ValueError("Original recording checksum mismatch")
                 source = pathlib.Path(tmp) / (id + ".media")
                 source.write_bytes(data)
-                subprocess.run(["ffmpeg","-v","error","-y","-i",str(source),"-map","0:a:0","-vn","-ac","1","-ar","44100",
-                                "-af","highpass=f=30,lowpass=f=6500,afade=t=in:st=0:d=0.35",
-                                "-c:a","libvorbis","-q:a","4",str(dest)],check=True,timeout=60)
+                if id == "cassini":
+                    # The pinned original is already Ogg Vorbis; keep its bytes unchanged.
+                    dest.write_bytes(data)
+                else:
+                    subprocess.run(["ffmpeg","-v","error","-y","-i",str(source),"-map","0:a:0","-vn","-ac","1","-ar","44100",
+                                    "-af","highpass=f=30,lowpass=f=6500,afade=t=in:st=0:d=0.35",
+                                    "-c:a","libvorbis","-q:a","4",str(dest)],check=True,timeout=60)
                 if dest.stat().st_size<512:
                     raise ValueError("Empty audio output")
                 for event in events:
