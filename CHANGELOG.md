@@ -2,6 +2,14 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.3.0-alpha.8] — 2026-12-25 — Weather Rendering Polish
+
+- Replace camera-facing ribbons with fixed world-aligned soft texture sections and continuous view-angle weights. No orientation flips from velocity projection onto camera plane.
+- Original four-mask weather texture atlas with soft alpha, dedicated dust/plume/streak/crystal shapes, smaller near-field wisps, distance/fog fades and restrained glints. Keep event timing, performance caps and protection rules.
+- Smooth giant-atmosphere cloud sheet densities, world-coordinate continuity, altitude fade and far-to-near ordering. No hard thresholded square cloud tiles.
+- Keep existing item/block art, controls, audio, planet dimensions and server gameplay unchanged.
+- Alpha.7 CI passed (51849871303); user reported camera-turn visual issue. Alpha.8 build checks include atlas dimensions, alpha variation and borders. Client rendering and shader-pack compatibility pending. Not true volumetric raymarching.
+
 ## [0.3.0-alpha.7] — 2026-12-25 — Weather and atlas polish
 
 - Rock projectile gravity follows local planetary gravity, including zero gravity in space. Water rebound is gravity-aware and energy-losing; low-gravity rocks have longer bounded lifetimes.

@@ -6,7 +6,6 @@ import com.cyberspectraa.spacesoul.flight.AstroNetwork;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.ParticleStatus;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.core.BlockPos;
@@ -135,7 +134,6 @@ public final class PlanetWeather {
         RenderSystem.setShaderColor(1,1,1,1);
         BufferBuilder buffer=Tesselator.getInstance().getBuilder();
         buffer.begin(VertexFormat.Mode.QUADS,DefaultVertexFormat.POSITION_TEX_COLOR);
-        int count=0;
         try{
             for(Effect fx:effects){
                 if(fx.kind!=weather.event())continue;
@@ -145,6 +143,10 @@ public final class PlanetWeather {
                 double distance=center.length(),size=fx.size;
                 // Fade out large shapes before their edges intersect the near plane.
                 opacity*=smooth(Math.max(.5,size*.8),Math.max(2,size*2.8),distance)*(1-smooth(32,65,distance));
+                if(!space){
+                    double far=RenderSystem.getShaderFogEnd();
+                    if(far>1&&far<65)opacity*=1-smooth(far*.60,far,distance);
+                }
                 if(storm(fx.kind))opacity*=1-smooth(13,38,distance);
                 if(opacity<.008)continue;
                 // World-aligned basis: only velocity determines orientation, never camera yaw/pitch.
@@ -174,9 +176,9 @@ public final class PlanetWeather {
                 }else{
                     volume(buffer,view,center,axis,side,vertical,size*.45,size*.45,size*.45,0xc5dce5,opacity*.76,3,eyeDirection);
                 }
-                count++;
             }
-            if(count>0)BufferUploader.drawWithShader(buffer.end());else buffer.end().release();
+            var rendered=buffer.endOrDiscardIfEmpty();
+            if(rendered!=null)BufferUploader.drawWithShader(rendered);
         }finally{
             RenderSystem.depthMask(true);RenderSystem.enableCull();RenderSystem.disableBlend();RenderSystem.defaultBlendFunc();
             RenderSystem.setShaderColor(1,1,1,1);

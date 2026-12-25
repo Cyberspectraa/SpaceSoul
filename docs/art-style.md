@@ -17,3 +17,6 @@ Owner requested square ring geometry, more accurate live 3D atlas, hazard icons,
 
 ## Alpha.7 visual polish
 Original stepped world-space pixel/mesh weather shapes, restrained palettes and no ordinary dust/smoke placeholders. Fade event intensity and individual lifetimes; respect particle settings. Native atlas model-size slider, independent of orbit position/zoom, smaller default glyphs and corner markers.
+
+## Alpha.8 weather rendering direction
+Atmospheric effects may use soft-edged original alpha textures rather than rigid pixel squares; retain vanilla-style pixel art for items/blocks. Keep weather anchored to world coordinates, not camera-facing directional ribbons. Use fixed texture sections with angle-dependent opacity, subtle variation, near/far fades, and depth-tested rendering. Texture source in tools/weather-texture-source.js; no third-party image assets or external renderer dependency.

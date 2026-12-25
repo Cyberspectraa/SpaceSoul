@@ -117,6 +117,8 @@ jobs:
             grep -Fx "data/spacesoul/dimension_type/$BODY.json" jar-contents.txt
           done
           grep -Fx 'com/cyberspectraa/spacesoul/client/PlanetWeather.class' jar-contents.txt
+          grep -Fx 'assets/spacesoul/textures/effect/weather.png' jar-contents.txt
+          grep -Fx 'assets/spacesoul/textures/effect/weather.png.mcmeta' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/client/AsteroidRenderer.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/client/PlanetRenderer.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/client/CelestialRenderer.class' jar-contents.txt

@@ -11,7 +11,7 @@ ASSETS = RES / "assets/spacesoul"
 def read(p):
     assert p.is_file(), f"Missing {p}"
     return json.loads(p.read_text(encoding="utf-8"))
-def png(p):
+def png(p, expected=(16,16)):
     raw = p.read_bytes()
     assert raw[:8] == b"\x89PNG\r\n\x1a\n", p
     offset = 8
@@ -22,7 +22,7 @@ def png(p):
         crc = struct.unpack(">I",raw[offset+8+size:offset+12+size])[0]
         assert zlib.crc32(name+payload)&0xffffffff == crc, p
         if name == b"IHDR":
-            assert struct.unpack(">II",payload[:8]) == (16,16), p
+            assert struct.unpack(">II",payload[:8]) == expected, p
         offset += size+12
         if name == b"IEND":
             assert offset == len(raw), p
@@ -36,6 +36,31 @@ for sprite in sprites:
     assert all(len(row) == 16 for row in sprite["rows"])
     assert all(c == "." or c in sprite["pal"] for row in sprite["rows"] for c in row)
     png(ASSETS/"textures/item"/(sprite["id"]+".png"))
+weather = ASSETS/"textures/effect/weather.png"
+png(weather,(128,32))
+read(ASSETS/"textures/effect/weather.png.mcmeta")
+# Validate original alpha atlas: each tile has transparent borders and real soft coverage.
+raw=weather.read_bytes()
+offset=8
+compressed=bytearray()
+while offset<len(raw):
+    size=struct.unpack(">I",raw[offset:offset+4])[0]
+    if raw[offset+4:offset+8]==b"IDAT":
+        compressed.extend(raw[offset+8:offset+8+size])
+    offset+=size+12
+pixels=zlib.decompress(compressed)
+assert len(pixels)==32*(1+128*4)
+for tile in range(4):
+    alpha=[]
+    for y in range(32):
+        assert pixels[y*(1+128*4)]==0
+        for x in range(32):
+            a=pixels[y*(1+128*4)+1+(tile*32+x)*4+3]
+            if x in (0,31) or y in (0,31):
+                assert a==0, "Weather tile border must be transparent"
+            alpha.append(a)
+    assert max(alpha)>128 and len(set(alpha))>20, "Weather mask lacks soft alpha detail"
+print("Validated four original weather alpha masks.")
 palette = read(ROOT/"tools/planet-textures.json")
 lang = read(ASSETS/"lang/en_us.json")
 for entry in palette:

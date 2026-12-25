@@ -24,3 +24,6 @@ Square rings for four giants shared with atlas and celestial sky. Shaded cube at
 
 ## Alpha.7 visual transitions
 WorldHazards.sample returns smooth event strength based on deterministic game time (120-tick ramps or one third duration if shorter). Sky, fog, custom local effect opacity/density and unshielded event damage share the envelope. Custom meshes replace generic particle calls; visuals remain illustrative, no actual meteor impacts, eruptions, fluids or terrain destruction. Effect caps 192/96/36 by particle quality; shelter and high-cosmic-speed guards. No generated audio. Client tests needed.
+
+## Alpha.8 rendering revision
+Owner reported strange visuals when turning camera in alpha.7. Replace camera-derived billboard orientation with velocity/world axes and continuous view-angle opacity. Four original alpha masks for dust/plumes/streaks/crystals, gentle near/distance/fog fading and smooth giant cloud sheets. Keep synchronized six-second event ramps and hazard rules. This is a low-cost textured volume approximation, not raymarched volumetric clouds. Actual client render tests remain necessary.

@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.3.0-alpha.7 Weather and Atlas Polish (build and gameplay verification pending). Alpha.6 compiled and passed dedicated server checks. Rockets remain deferred.
+Current test version: 0.3.0-alpha.8 Weather Rendering Polish (build and gameplay verification pending). Alpha.7 passed compilation and dedicated server checks.
 
 ## Testing the mod (once builds are available)
 
@@ -18,7 +18,14 @@ Current test version: 0.3.0-alpha.7 Weather and Atlas Polish (build and gameplay
 
 You should not need to compile the mod yourself.
 
-## 0.3.0-alpha.7 polish test
+## 0.3.0-alpha.8 weather visual test
+1. Install matching alpha.8 client/server JAR after CI; use no shader packs for the initial comparison.
+2. Observe Mars dust storm while standing still and slowly turning 360 degrees, then rapidly look up/down and fly through it. Dust shapes should retain their world orientation, fade close to the camera and blend into fog.
+3. Compare Titan rain, Io plumes, lunar meteoroids and Pluto frost. Check first/third-person views, particle quality, shelter, event onset/clearing and graphics modes.
+4. Enter Jupiter/Saturn and fly across cloud layers, including negative X/Z, to check smooth cloud edges and altitude fading. Report any strange camera movement with screenshot/video and shader settings.
+5. Existing worlds, controls, rock physics and flight unchanged. No full volumetric simulation, and client visual testing is still required.
+
+## 0.3.0-alpha.7 polish regression test
 1. Back up the world; install matching client/server JAR after CI. Compare equal-angle rock throws on Earth, Moon, Mars and Jupiter; in space they should not drop due to gravity. Test shallow-angle water skips. Lifetime and drag remain bounded.
 2. Open B atlas, Options, adjust Planet model size from 35% to 200%. It changes only cube/ring size, not orbital positions or travel distance. Check selection markers, labels, zoom and click targets.
 3. Observe Mars storms, Titan showers and Io plumes through onset and clearing. Check low particle settings, shelter and performance. Effects are custom meshes and haze, not precipitation fluids or collisions.
