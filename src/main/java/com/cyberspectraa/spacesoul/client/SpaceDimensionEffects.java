@@ -5,6 +5,7 @@ import com.cyberspectraa.spacesoul.space.SpaceTravel;
 import com.cyberspectraa.spacesoul.space.SolarSystem;
 import com.cyberspectraa.spacesoul.space.PlanetSurfaces;
 import com.cyberspectraa.spacesoul.space.WorldHazards;
+import com.cyberspectraa.spacesoul.space.InteriorProfile;
 import com.mojang.blaze3d.vertex.*;
 import net.minecraft.client.renderer.GameRenderer;
 import static com.cyberspectraa.spacesoul.client.SpaceVisualMath.*;
@@ -58,6 +59,10 @@ public final class SpaceDimensionEffects extends DimensionSpecialEffects {
             RenderSystem.disableBlend();
             Matrix4f view = poses.last().pose();
             var surface=PlanetSurfaces.of(level.dimension());
+            if(surface!=null&&surface.atmosphereOnly()){
+                InteriorRenderer.render(view,surface,camera.getPosition(),level.getGameTime(),partialTick);
+                return true;
+            }
             if(surface!=null){
                 var frame=surface.frame(level.getDayTime(),partialTick);
                 Vec3 up=frame.x().scale(-1),east=frame.z(),south=east.cross(up).normalize();
@@ -69,7 +74,7 @@ public final class SpaceDimensionEffects extends DimensionSpecialEffects {
                 SpaceSkyRenderer.render(worldView,projection);
                 CelestialRenderer.space(worldView,observer,level.getDayTime(),partialTick,ticks+partialTick);
                 if(surface.haze>0)drawHaze(view,surface,WorldHazards.sample(surface.id,level.getGameTime(),partialTick),level.getGameTime()+partialTick);
-                if(surface.atmosphereOnly())AtmosphereClouds.render(view,surface,camera.getPosition(),level.getGameTime(),partialTick);
+
             }else {
                 SpaceSkyRenderer.render(view,projection);
                 var sample=AstroNetwork.sample(level.getDayTime(),partialTick);
@@ -157,7 +162,7 @@ public final class SpaceDimensionEffects extends DimensionSpecialEffects {
         public static void color(ViewportEvent.ComputeFogColor event) {
             var level=Minecraft.getInstance().level;
             var surface=level==null?null:PlanetSurfaces.of(level.dimension());
-            if(surface!=null&&surface.haze>0&&event.getCamera().getFluidInCamera()==FogType.NONE){var weather=WorldHazards.sample(surface.id,level.getGameTime(),0);int c=mix(surface.skyColor,weather.event()==WorldHazards.Event.GIANT_STORM?shade(surface.skyColor,.62):weather.event().color,.45*weather.strength());event.setRed(((c>>16)&255)/255f);event.setGreen(((c>>8)&255)/255f);event.setBlue((c&255)/255f);return;}
+            if(surface!=null&&surface.haze>0&&event.getCamera().getFluidInCamera()==FogType.NONE){var weather=WorldHazards.sample(surface.id,level.getGameTime(),0);int base=surface.atmosphereOnly()?InteriorProfile.color(surface.id,event.getCamera().getPosition().y):surface.skyColor;int c=mix(base,weather.event()==WorldHazards.Event.GIANT_STORM?shade(base,.62):weather.event().color,.30*weather.strength());event.setRed(((c>>16)&255)/255f);event.setGreen(((c>>8)&255)/255f);event.setBlue((c&255)/255f);return;}
             if (!inSpace(event.getCamera())) return;
             event.setRed(0);
             event.setGreen(0);
