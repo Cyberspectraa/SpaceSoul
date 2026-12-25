@@ -92,7 +92,8 @@ public final class SpaceDimensionEffects extends DimensionSpecialEffects {
                 }
                 SpaceSkyRenderer.render(view,projection);
                 CelestialRenderer.space(view,observer,sample.day(),sample.partial(),ticks+partialTick);
-                AsteroidRenderer.render(view,observer,sample.day(),sample.partial(),AstroNetwork.client().speed());
+                if(camera.getPosition().distanceTo(com.cyberspectraa.spacesoul.space.AsteroidSites.anchor(com.cyberspectraa.spacesoul.space.MinorBodies.BELT))>=512)
+                    AsteroidRenderer.render(view,observer,sample.day(),sample.partial(),AstroNetwork.client().speed());
                 MinorBodyRenderer.render(view,observer,camera.getPosition(),sample.day(),sample.partial());
             }
         } finally {

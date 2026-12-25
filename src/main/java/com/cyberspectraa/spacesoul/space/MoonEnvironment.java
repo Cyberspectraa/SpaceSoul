@@ -2,6 +2,7 @@ package com.cyberspectraa.spacesoul.space;
 
 import com.cyberspectraa.spacesoul.SpaceSoul;
 import com.cyberspectraa.spacesoul.flight.SoulCoreFlight;
+import com.cyberspectraa.spacesoul.flight.AstroFlight;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.network.chat.Component;
@@ -27,6 +28,15 @@ public final class MoonEnvironment {
         }
         var data=p.getPersistentData();
         boolean space=SpaceTravel.SPACE.equals(p.level().dimension());
+        if(space&&p.isAlive()&&!p.isCreative()&&!p.isSpectator()){
+            var q=AstroFlight.position(p).subtract(SolarSystem.sunCenter(p.level().getDayTime(),0));
+            double gap=CloseBodyGeometry.gap(q.x,q.y,q.z,SolarSystem.SUN_HALF_EDGE);
+            double heat=SolarHeat.intensity(gap);
+            if(heat>0){
+                if(p.tickCount%20==0)p.hurt(p.damageSources().onFire(),SolarHeat.damage(gap,SoulCoreFlight.hasCore(p)));
+                if(p.tickCount%60==0)p.displayClientMessage(Component.literal("Solar heat! Move away from the Sun."),true);
+            }
+        }
         if((surface==null&&!space)||SoulCoreFlight.canEnter(p)){data.remove(EXPOSURE);return;}
         int ticks=data.getInt(EXPOSURE)+1;data.putInt(EXPOSURE,ticks);
         if(ticks==1||ticks%100==0)p.displayClientMessage(Component.literal("Core shield offline! Recover your Soul Core or use /spacesoul return."),true);

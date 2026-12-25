@@ -55,8 +55,10 @@ public final class SolarNavigationHud {
         Vec3 solar=pos.subtract(SolarSystem.sunCenter(sample.day(),sample.partial()));
         boolean insideSun=Math.max(Math.abs(solar.x),Math.max(Math.abs(solar.y),Math.abs(solar.z)))<=SolarSystem.SUN_HALF_EDGE;
         var event=WorldHazards.active(insideSun?"sun":"space",mc.level.getGameTime());
-        if(insideSun)right(g,"Inside Sun | Plasma",x,y+33,0xffffc078);
+        double heat=SolarHeat.intensity(CloseBodyGeometry.gap(solar.x,solar.y,solar.z,SolarSystem.SUN_HALF_EDGE));
+        if(heat>0)right(g,insideSun?"Inside Sun | Extreme heat":"Solar heat warning",x,y+33,0xffffa36b);
         if(event!=WorldHazards.Event.NONE)right(g,event.label,x,y+44,0xffffbf78);
+        else if(mc.player.position().distanceTo(AsteroidSites.anchor(MinorBodies.BELT))<512)right(g,"Asteroid field | V to leave",x,y+44,0xffbcbcbc);
         else if(AsteroidBelt.contains(pos,sample.day(),sample.partial()))right(g,"Asteroid belt",x,y+44,0xffbcbcbc);
         // A compact directional cue without numerical yaw/pitch instructions.
         Vec3 d=center.subtract(pos);
