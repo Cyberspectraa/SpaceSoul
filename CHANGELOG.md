@@ -2,6 +2,15 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.3.0-alpha.2] — 2026-12-25
+
+### Fixed
+- Close the client logout event handler in AstroControls.java correctly. Alpha.1 failed Java parsing at line 72; recorded audio and resource validation passed.
+- No intended gameplay or asset changes.
+
+### Verification
+- Alpha.1 CI failed (51816813350); alpha.2 compilation and gameplay pending.
+
 ## [0.3.0-alpha.1] — 2026-12-25 — Seamless exploration milestone 1
 
 ### Added
@@ -16,7 +25,7 @@ All meaningful SpaceSoul changes are recorded here. Unreleased changes are not p
 - Actual dimension loading is not eliminated. Single reference landing region per world, no six-face geographic traversal. Detours cannot guarantee routes around moving/multiple bodies; still stop safely. New terrain generation, custom flight poses, fully isolated multiplayer coordinates and stations not included in this first milestone. No changes to existing terrain or orbital scale. Client/server must match protocol v4.
 
 ### Verification
-- Foundation alpha.2 build passed (51814496461), all three recorded audio files included. This milestone awaits CI and runtime tests.
+- Foundation alpha.2 build passed (51814496461), all three recorded audio files included. Alpha.1 resource validation passed but compilation failed (51816813350) due to a missing closing brace in AstroControls.java; no release published.
 
 ## [0.2.0-alpha.2] — 2026-12-25
 

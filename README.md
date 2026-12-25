@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.3.0-alpha.1 Seamless Exploration milestone 1 (build and gameplay verification pending). Foundation alpha.2 compiled, all three recorded audio files included. Rockets remain deferred.
+Current test version: 0.3.0-alpha.2 Seamless Exploration milestone 1 (compile fix; build and gameplay verification pending). Alpha.1 failed Java parsing and was not published. Foundation alpha.2 compiled, all three recorded audio files included. Rockets remain deferred.
 
 ## Testing the mod (once builds are available)
 
@@ -18,7 +18,7 @@ Current test version: 0.3.0-alpha.1 Seamless Exploration milestone 1 (build and 
 
 You should not need to compile the mod yourself.
 
-## 0.3.0-alpha.1 natural exploration test
+## 0.3.0-alpha.2 natural exploration test
 1. Back up your test world; install the new JAR with matching version on server/client. Use no shaders first. Carry a Soul Core.
 2. Double-tap Space to fly. Hold Space and climb above Y344; after the short departure cue, you should appear near Earth, looking in the equivalent direction. Existing /spacesoul space and sneak-use remain shortcuts.
 3. Press B in space. Drag the map to rotate, scroll to zoom, select Moon via marker or list. Travel starts guided flight directly; Set target only changes selection. Try G to cancel, V for manual, M for minimap.

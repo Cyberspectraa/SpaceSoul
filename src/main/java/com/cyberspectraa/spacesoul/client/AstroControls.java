@@ -68,5 +68,9 @@ public final class AstroControls {
         else if(sent)AstroNetwork.send(0);
         sent=thrust;
     }
-    @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event){AstroNetwork.resetClient();AstroNetwork.clearCue();sent=false;
+    @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event){
+        AstroNetwork.resetClient();
+        AstroNetwork.clearCue();
+        sent=false;
+    }
 }
