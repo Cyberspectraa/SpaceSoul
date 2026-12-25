@@ -76,5 +76,9 @@
   "block.spacesoul.tritonian_nitrogen_ice": "Tritonian Nitrogen Ice",
   "block.spacesoul.tritonian_rock": "Tritonian Rock",
   "block.spacesoul.plutonian_nitrogen_ice": "Plutonian Nitrogen Ice",
-  "block.spacesoul.plutonian_water_ice": "Plutonian Water Ice"
+  "block.spacesoul.plutonian_water_ice": "Plutonian Water Ice",
+  "biome.spacesoul.lunar_maria": "Lunar Maria",
+  "biome.spacesoul.mercurian_basins": "Mercurian Basins",
+  "biome.spacesoul.venusian_highlands": "Venusian Highlands",
+  "biome.spacesoul.martian_canyons": "Martian Canyons"
 }
