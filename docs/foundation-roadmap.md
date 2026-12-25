@@ -33,3 +33,6 @@ Sun directly traversable in space, not a separate gameplay dimension; old regist
 
 ## 0.4.0-alpha.1: Small Bodies & Underground Discoveries
 Owner selected physical asteroids, comets and alien cave systems. Initial shared asteroid chunk frames, three mineable compositions, moving fictional comet flyby, caves on eight worlds. Use existing materials until new resource progression is designed. Physical belt field, persistent comet excavation, natural asteroid approach/collision, shared free-flight sectors and cave-specific formations/resources remain follow-up work. Do not imply full asteroid mining across the decorative belt.
+
+## 0.4.0-alpha.2 onward
+Owner expands scope to No Man's Sky-inspired procedural universe with accurate Milky Way starting location, comfortable travel, survival and deep-space life. See [universe roadmap](universe-roadmap.md) for current authoritative architecture and gameplay direction. First named mineable asteroid belt field, solar heat and nominal Sol address implemented; full procedural universe is not implemented. Prioritize address and travel architecture, then life support and region-based generation; avoid per-planet runtime dimension registration.

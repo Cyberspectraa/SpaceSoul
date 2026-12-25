@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.4.0-alpha.1 Small Bodies & Underground Discoveries (verification pending). Alpha.13 passed CI.
+Current test version: 0.4.0-alpha.2 Asteroid Belt & Universe Foundations (verification pending). Alpha.1 passed CI.
 
 ## Testing the mod (once builds are available)
 
@@ -18,7 +18,13 @@ Current test version: 0.4.0-alpha.1 Small Bodies & Underground Discoveries (veri
 
 You should not need to compile the mod yourself.
 
-## 0.4.0-alpha.1 exploration test
+## 0.4.0-alpha.2 exploration test
+1. Back up the world; install matching client/server after CI. B atlas > Asteroid Belt > Visit field. Explore ten separate physical rocks, mine and return; V leaves. Two players should meet in the same field. Test close manual cosmic approach to its atlas marker. The rest of the belt is still decorative.
+2. Guide to the Sun; approach manually to trigger heat warning and damage in survival. Core mitigates but does not eliminate damage; creative is exempt. Guided arrival should be safe. No Sun dimension entry.
+3. Check atlas Orion Spur region label; no galaxy travel yet. See [universe roadmap](docs/universe-roadmap.md) for the owner-approved long-term direction.
+4. CI tests asteroid non-refill and heat math, not actual client flight. Report visual, multiplayer and restart problems.
+
+## 0.4.0-alpha.1 exploration regression test
 1. Back up world; install matching client/server after successful CI. B atlas, select Carbon asteroid, Metal asteroid or Ice asteroid from the destination list, Travel. Guided arrival places you by real mineable blocks in space; mine some and leave with V, return and check they remain mined. Do not rely on ordinary fly-through to dock.
 2. Two players guide to the same asteroid, check mutual visibility and shared mining; reconnect and confirm position. This is not shared free-space flight.
 3. Select Comet Ember and Travel for a flyby. Observe moving orbit and tail; no mining.

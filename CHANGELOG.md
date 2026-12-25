@@ -2,6 +2,14 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.4.0-alpha.2] — 2026-12-25 — Asteroid Belt & Universe Foundations
+
+- New shared mineable asteroid belt field, ten separate rock bodies with carbon/metal/ice resources, stable orbit, real blocks and persistent mining. Guided arrival or manual cosmic flight close to the named field enters local shared space; V leaves. Existing isolated asteroid sites remain compatible. This is one physical field, not the entire belt.
+- Solar heat warning and increasing fire damage near the Sun, reduced but not eliminated by Soul Core. Guided arrival remains safe; Sun remains a direct fly-through object.
+- Add nominal real-world galactic reference anchor for Sol in the Orion Spur of the Milky Way, approximately 26,000 light-years from centre; atlas region label. No procedural galaxy generation or galaxy travel yet.
+- Document owner's long-term universe, survival, exploration, multiplayer, travel and life direction in docs/universe-roadmap.md. No new keybinds or cutscenes.
+- Protocol v8; matching versions required. Alpha.1 CI passed (51864008817); alpha.2 CI pending with solar heat math and belt preparation/non-refill smoke checks. Client tests, shared flight and restart persistence remain outstanding.
+
 ## [0.4.0-alpha.1] — 2026-12-25 — Small Bodies & Underground Discoveries
 
 - Add three shared physical asteroid destinations: Carbon, Metal and Ice. Guided arrival joins a stable shared chunk frame with actual mineable blocks. Orbital offset follows the moving body; ordinary chunk saves preserve mining and building. V detaches to free flight, and relog restores the site. Existing resources reused.
