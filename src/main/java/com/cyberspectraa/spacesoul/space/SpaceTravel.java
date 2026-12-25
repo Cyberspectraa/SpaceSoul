@@ -104,7 +104,7 @@ public final class SpaceTravel {
             }else{
                 var frame=from.frame(day,0);
                 up=frame.x().scale(-1);east=frame.z();south=east.cross(up).normalize();
-                near=from.observer(day,0,200000);
+                near=from.observer(day,0,from==PlanetSurfaces.SUN?3000000:200000);
             }
             Vec3 worldLook=east.scale(look.x).add(up.scale(look.y)).add(south.scale(look.z));
             yaw=(float)Math.toDegrees(Math.atan2(-worldLook.x,worldLook.z));
@@ -161,14 +161,14 @@ public final class SpaceTravel {
         if(!inSpace(p)||!SoulCoreFlight.canEnter(p))return 0;
         PlanetSurfaces surface=PlanetSurfaces.named(body);
         if(surface==null&&!body.equals("earth")){p.displayClientMessage(Component.literal("This body has no solid landing destination."),true);return 0;}
-        if(AstroFlight.surfaceDistance(body,AstroFlight.position(p),p.level().getDayTime(),0)>350000){
-            p.displayClientMessage(Component.literal("Approach within 350 km of "+body+" before landing."),true);return 0;
+        if(AstroFlight.surfaceDistance(body,AstroFlight.position(p),p.level().getDayTime(),0)>NaturalTravel.entryRange(body)){
+            p.displayClientMessage(Component.literal("Approach closer to "+body+" before landing."),true);return 0;
         }
         if(body.equals("earth"))return returnToSurface(p,p.createCommandSourceStack(),true);
         ServerLevel destination=p.getServer().getLevel(surface.dimension);
         if(destination==null){p.displayClientMessage(Component.literal("Surface dimension unavailable."),true);return 0;}
         if(surface.atmosphereOnly()){
-            p.stopRiding();p.teleportTo(destination,.5,245,.5,0,0);
+            p.stopRiding();p.teleportTo(destination,.5,surface==PlanetSurfaces.SUN?280:245,.5,0,0);
             AstroFlight.clear(p);SoulCoreFlight.arriveInSpace(p);p.fallDistance=0;
             p.displayClientMessage(Component.literal("Entered "+surface.title()+"'s atmosphere. Fly upward to escape; avoid deep pressure layers."),false);return 1;
         }

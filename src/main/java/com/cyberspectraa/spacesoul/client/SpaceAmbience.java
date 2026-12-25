@@ -27,7 +27,7 @@ public final class SpaceAmbience {
         int next=0;boolean nowGuided=false;
         if(mc.level!=null&&mc.player!=null){
             var surface=PlanetSurfaces.of(mc.level.dimension());
-            if(surface!=null)next=switch(surface){case MOON->2;case MERCURY->4;case VENUS->5;case MARS->6;case TITAN,JUPITER,SATURN,URANUS,NEPTUNE->5;default->2;};
+            if(surface!=null)next=switch(surface){case MOON->2;case MERCURY->4;case VENUS->5;case MARS->6;case TITAN,JUPITER,SATURN,URANUS,NEPTUNE->5;case SUN->3;default->2;};
             else if(SpaceTravel.SPACE.equals(mc.level.dimension())){
                 var state=AstroNetwork.client();nowGuided=state.automatic();
                 next=state.enabled()&&state.speed()>10000?3:1;

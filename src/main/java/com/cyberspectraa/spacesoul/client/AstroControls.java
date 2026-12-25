@@ -23,6 +23,7 @@ public final class AstroControls {
     private static final KeyMapping ATLAS=new KeyMapping("key.spacesoul.atlas",GLFW.GLFW_KEY_B,CAT);
     static boolean showMinimap=false;
     static double atlasBodyScale=1;
+    static boolean autoEntry=false;
     static String atlasKey(){return ATLAS.getTranslatedKeyMessage().getString();}
     static String flightKey(){return TOGGLE.getTranslatedKeyMessage().getString();}
     private static boolean sent;

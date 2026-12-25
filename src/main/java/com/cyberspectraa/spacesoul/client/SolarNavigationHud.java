@@ -50,7 +50,7 @@ public final class SolarNavigationHud {
         right(g,line,x,y,0xffeeeeee);
         right(g,motion,x,y+11,0xffbcbcbc);
         right(g,"["+AstroControls.atlasKey()+"] Atlas",x,y+22,0xffaaaaaa);
-        if(NaturalTravel.landable(id)&&dist<=350000&&!state.automatic())right(g,PlanetSurfaces.atmosphereOnly(id)?"Atmosphere entry available":"Landing available",x,y+33,0xffa6d39e);
+        if(NaturalTravel.landable(id)&&dist<=NaturalTravel.entryRange(id)&&!state.automatic())right(g,id.equals("sun")?"Solar entry available":PlanetSurfaces.atmosphereOnly(id)?"Atmosphere entry available":"Landing available",x,y+33,0xffa6d39e);
         var event=WorldHazards.active("space",mc.level.getGameTime());
         if(event!=WorldHazards.Event.NONE)right(g,event.label,x,y+44,0xffffbf78);
         else if(AsteroidBelt.contains(pos,sample.day(),sample.partial()))right(g,"Asteroid belt",x,y+44,0xffbcbcbc);

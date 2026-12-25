@@ -24,7 +24,7 @@ public final class AstroFlight {
     private static final Vec3 ANCHOR=new Vec3(.5,128,.5);
     private static final Map<UUID,Session> SESSIONS=new HashMap<>();
     private static final class Session {
-        boolean enabled,thrust,automatic;
+        boolean enabled,thrust,automatic,enterOnArrival;
         int gear=DEFAULT_GEAR,target=0,lastInput=-10000,lastControl=-10000;
         Vec3 previous,anchor;
         String parked;
@@ -89,7 +89,7 @@ public final class AstroFlight {
         AstroNetwork.sync(p,offset(p),s.enabled,s.gear,s.target,s.speed,eligible(p),s.automatic,p.level().getDayTime(),snap);
     }
     private static void startGuide(ServerPlayer p,Session s){
-        s.enabled=true;s.automatic=true;s.thrust=false;s.parked=null;s.speed=0;s.velocity=Vec3.ZERO;
+        s.enterOnArrival=false;s.enabled=true;s.automatic=true;s.thrust=false;s.parked=null;s.speed=0;s.velocity=Vec3.ZERO;
         SoulCoreFlight.arriveInSpace(p);
         s.guideStart=position(p);s.guideTicks=0;
         String body=BODIES.get(s.target);
@@ -140,6 +140,16 @@ public final class AstroFlight {
         if(action==0){s.thrust=false;s.lastInput=p.tickCount;return;}
         if(action==1){if(eligible(p)&&s.enabled){s.thrust=true;s.lastInput=p.tickCount;}return;}
         if(p.tickCount-s.lastControl<3)return;
+        if(action>=100&&action<100+BODIES.size()){
+            if(!eligible(p))return;
+            String id=BODIES.get(action-100);
+            if(!NaturalTravel.landable(id))return;
+            s.lastControl=p.tickCount;s.target=action-100;
+            if(surfaceDistance(id,position(p),p.level().getDayTime(),0)<=NaturalTravel.entryRange(id)&&NaturalTravel.requestLanding(p,id)){
+                s.enabled=false;s.automatic=false;s.thrust=false;s.velocity=Vec3.ZERO;holdNear(p,id);
+            }else{startGuide(p,s);s.enterOnArrival=s.automatic;}
+            sync(p,s);return;
+        }
         if(action>=80&&action<80+SPEEDS.length){
             if(!eligible(p))return;
             s.gear=action-80;s.lastControl=p.tickCount;sync(p,s);return;
@@ -147,7 +157,7 @@ public final class AstroFlight {
         if(action>=60&&action<60+BODIES.size()){
             if(!eligible(p))return;
             String id=BODIES.get(action-60);
-            if(!NaturalTravel.landable(id)||surfaceDistance(id,position(p),p.level().getDayTime(),0)>350000)return;
+            if(!NaturalTravel.landable(id)||surfaceDistance(id,position(p),p.level().getDayTime(),0)>NaturalTravel.entryRange(id))return;
             if(NaturalTravel.requestLanding(p,id)){
                 s.enabled=false;s.thrust=false;s.automatic=false;s.velocity=Vec3.ZERO;s.target=action-60;
                 holdNear(p,id);s.lastControl=p.tickCount;sync(p,s);
@@ -180,7 +190,7 @@ public final class AstroFlight {
                     if(s.automatic)startGuide(p,s);
                     if(s.automatic)p.displayClientMessage(Component.literal("Guided flight to "+BODIES.get(s.target)+(s.guideWaypoint==null?" started.":" via a safety waypoint.")+" Press flight toggle to cancel."),true);
                 }
-                case 8 -> {s.automatic=false;s.enabled=false;s.thrust=false;s.velocity=Vec3.ZERO;SpaceTravel.landSelected(p,BODIES.get(s.target));return;}
+                case 8 -> {String id=BODIES.get(s.target);if(NaturalTravel.requestLanding(p,id)){s.automatic=false;s.enabled=false;s.thrust=false;s.velocity=Vec3.ZERO;holdNear(p,id);}return;}
                 default -> {return;}
             }
         }
@@ -257,7 +267,13 @@ public final class AstroFlight {
             }else if(waypointReached){
                 s.guideStart=local.add(next);s.guideWaypoint=null;s.guideTicks=0;
                 s.guideDuration=duration(s.guideStart.distanceTo(approach(BODIES.get(s.target),s.guideDirection,p.level().getDayTime())));
-            }else if(arriving){s.enabled=false;s.thrust=false;s.automatic=false;s.velocity=Vec3.ZERO;s.parked=BODIES.get(s.target);s.parkedDay=p.level().getDayTime();p.displayClientMessage(Component.literal("Holding near "+s.parked+". Open the atlas to land or resume travel."),true);
+            }else if(arriving){
+                s.enabled=false;s.thrust=false;s.automatic=false;s.velocity=Vec3.ZERO;s.parked=BODIES.get(s.target);s.parkedDay=p.level().getDayTime();
+                if(changed)save(p,next);
+                boolean entering=s.enterOnArrival&&NaturalTravel.requestLanding(p,s.parked);
+                s.enterOnArrival=false;
+                if(!entering)p.displayClientMessage(Component.literal("Holding near "+s.parked+". Open the atlas to enter or resume travel."),true);
+            }
             }
         }
         // Local space is currently empty. Rebase coordinates without changing astronomical position.
@@ -275,12 +291,12 @@ public final class AstroFlight {
         sync(p,s,rebased);
     }
     private static String entryBody(Vec3 position,Vec3 step,long day){
-        String best=null;double distance=350000;
+        String best=null;double distance=Double.POSITIVE_INFINITY;
         Vec3 direction=step.normalize();
         for(String id:BODIES){
             if(!NaturalTravel.landable(id))continue;
             double d=surfaceDistance(id,position,day,0);
-            if(d>distance||direction.dot(SolarSystem.bodyCenter(id,day,0).subtract(position).normalize())<.25)continue;
+            if(d>NaturalTravel.entryRange(id)||d>distance||direction.dot(SolarSystem.bodyCenter(id,day,0).subtract(position).normalize())<.25)continue;
             best=id;distance=d;
         }
         return best;

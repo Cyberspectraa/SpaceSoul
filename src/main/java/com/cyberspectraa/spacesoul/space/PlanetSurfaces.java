@@ -26,7 +26,8 @@ public enum PlanetSurfaces {
     JUPITER("jupiter",2.53,0xa78d73,0.97f,"Giant atmosphere"),
     SATURN("saturn",1.07,0xc7b28b,0.96f,"Giant atmosphere"),
     URANUS("uranus",0.89,0x8fbcc2,0.96f,"Giant atmosphere"),
-    NEPTUNE("neptune",1.14,0x5279b1,0.97f,"Giant atmosphere");
+    NEPTUNE("neptune",1.14,0x5279b1,0.97f,"Giant atmosphere"),
+    SUN("sun",27.94,0xffb648,1f,"Solar plasma");
 
     public final String id,environment;
     public final double gravity;
@@ -43,7 +44,7 @@ public enum PlanetSurfaces {
     public static PlanetSurfaces named(String id){
         for(var s:values())if(s.id.equals(id))return s;return null;
     }
-    public boolean atmosphereOnly(){return this==JUPITER||this==SATURN||this==URANUS||this==NEPTUNE;}
+    public boolean atmosphereOnly(){return this==JUPITER||this==SATURN||this==URANUS||this==NEPTUNE||this==SUN;}
     public static boolean atmosphereOnly(String id){var s=named(id);return s!=null&&s.atmosphereOnly();}
     public String title(){return id.substring(0,1).toUpperCase(Locale.ROOT)+id.substring(1);}
     public double half(){return SolarSystem.half(id);}

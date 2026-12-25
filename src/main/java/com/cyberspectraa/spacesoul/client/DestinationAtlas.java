@@ -21,7 +21,7 @@ public final class DestinationAtlas extends Screen {
     private final Map<String,Double> hitRadii=new HashMap<>();
     private final Map<String,List<Vec3>> paths=new HashMap<>();
     private long pathDay=Long.MIN_VALUE;
-    private Button primary,secondary,gear,map;
+    private Button primary,secondary,gear,map,arrival;
     public DestinationAtlas(){super(Component.literal("Solar System"));selected=Math.max(0,Math.min(AstroFlight.BODIES.size()-1,AstroNetwork.client().target()));}
     @Override protected void init(){
         pw=width-12;ph=height-12;left=(width-pw)/2;top=(height-ph)/2;
@@ -35,6 +35,7 @@ public final class DestinationAtlas extends Screen {
             gear=addRenderableWidget(Button.builder(Component.literal(""),b->AstroNetwork.send(80+(AstroNetwork.client().gear()+1)%AstroFlight.SPEEDS.length)).bounds(left+12,top+34,pw-24,20).build());
             map=addRenderableWidget(Button.builder(Component.literal(""),b->AstroControls.showMinimap=!AstroControls.showMinimap).bounds(left+12,top+59,pw-24,20).build());
             addRenderableWidget(new BodySizeSlider(left+12,top+84,pw-24,20));
+            arrival=addRenderableWidget(Button.builder(Component.literal(""),button->AstroControls.autoEntry=!AstroControls.autoEntry).bounds(left+12,top+109,pw-24,20).build());
             return;
         }
         if(listOpen){
@@ -66,8 +67,8 @@ public final class DestinationAtlas extends Screen {
         if(minecraft==null||minecraft.player==null||minecraft.level==null)return Double.POSITIVE_INFINITY;
         return AstroFlight.surfaceDistance(AstroFlight.BODIES.get(selected),minecraft.player.position().add(AstroNetwork.client().offset()),minecraft.level.getDayTime(),0);
     }
-    private boolean canLand(){return NaturalTravel.landable(AstroFlight.BODIES.get(selected))&&selectedDistance()<=350000&&!AstroNetwork.client().automatic();}
-    private void choosePrimary(){AstroNetwork.send((canLand()?60:40)+selected);onClose();}
+    private boolean canLand(){return NaturalTravel.landable(AstroFlight.BODIES.get(selected))&&selectedDistance()<=NaturalTravel.entryRange(AstroFlight.BODIES.get(selected))&&!AstroNetwork.client().automatic();}
+    private void choosePrimary(){AstroNetwork.send((canLand()?60:AstroControls.autoEntry&&NaturalTravel.landable(AstroFlight.BODIES.get(selected))?100:40)+selected);onClose();}
     private boolean over(double x,double y){return x>=mx&&x<mx+mw&&y>=my&&y<my+mh;}
     private int[] project(Vec3 v,double range,boolean local){
         double d=v.length();
@@ -108,7 +109,7 @@ public final class DestinationAtlas extends Screen {
             gear.setMessage(Component.literal("Cosmic speed: "+speed(AstroFlight.SPEEDS[Math.max(0,Math.min(6,AstroNetwork.client().gear()))])));
             gear.active=AstroNetwork.client().eligible();
             map.setMessage(Component.literal("Minimap: "+(AstroControls.showMinimap?"On":"Off")));
-            g.drawString(font,"["+AstroControls.flightKey()+"] Toggle cosmic flight / cancel guide",left+12,top+113,0xff404040,false);
+            arrival.setMessage(Component.literal("On arrival: "+(AstroControls.autoEntry?"Enter destination":"Hold in orbit")));
             super.render(g,mouseX,mouseY,partial);return;
         }
         if(minecraft!=null&&minecraft.player!=null&&minecraft.level!=null){
@@ -169,7 +170,7 @@ public final class DestinationAtlas extends Screen {
             g.disableScissor();
             double remaining=selectedDistance();
             g.drawString(font,title(id)+"  "+distance(remaining),mx,infoY,0xff404040,false);
-            g.drawString(font,(PlanetSurfaces.atmosphereOnly(id)?"Atmosphere exploration":NaturalTravel.landable(id)?"Landable":"Flyby only")+"  /  "+(local?title(parent)+" system":"Solar System"),mx,infoY+10,0xff555555,false);
+            g.drawString(font,(id.equals("sun")?"Solar plasma zone":PlanetSurfaces.atmosphereOnly(id)?"Atmosphere exploration":NaturalTravel.landable(id)?"Landable":"Flyby only")+"  /  "+(local?title(parent)+" system":"Solar System"),mx,infoY+10,0xff555555,false);
             var risk=WorldHazards.of(id);
             String warning=risk.risk().label+" - "+risk.reason();
             g.drawString(font,font.plainSubstrByWidth(warning,mw),mx,infoY+20,0xff404040,false);
@@ -180,7 +181,7 @@ public final class DestinationAtlas extends Screen {
                 g.fill(xx+1,yy+1,xx+8,yy+8,0xff000000|level.color);
                 g.drawCenteredString(font,level==WorldHazards.Risk.LOW?"1":level==WorldHazards.Risk.HIGH?"2":"3",xx+4,yy+1,0xff202020);
             }
-            primary.setMessage(Component.literal(canLand()?(PlanetSurfaces.atmosphereOnly(id)?"Enter atmosphere":"Land"):"Travel"));primary.active=AstroNetwork.client().eligible();
+            primary.setMessage(Component.literal(canLand()?(id.equals("sun")?"Enter Sun":PlanetSurfaces.atmosphereOnly(id)?"Enter atmosphere":"Land"):"Travel"));primary.active=AstroNetwork.client().eligible();
             secondary.setMessage(Component.literal(AstroNetwork.client().automatic()?"Cancel flight":"Set target"));
             if(listOpen)g.drawString(font,(page+1)+"/"+((order.size()+rows-1)/rows),left+32,top+ph-20,0xff404040,false);
         }

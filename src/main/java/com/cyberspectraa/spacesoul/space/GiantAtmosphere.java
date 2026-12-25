@@ -14,13 +14,14 @@ public final class GiantAtmosphere {
         if(e.phase!=TickEvent.Phase.END||!(e.player instanceof ServerPlayer p)||!p.isAlive()||p.isSpectator())return;
         var surface=PlanetSurfaces.of(p.level().dimension());
         if(surface==null||!surface.atmosphereOnly())return;
-        if(p.getY()<8){
+        double boundary=surface==PlanetSurfaces.SUN?85:8;
+        if(p.getY()<boundary){
             if(SoulCoreFlight.canEnter(p)){
-                p.connection.teleport(p.getX(),160,p.getZ(),p.getYRot(),p.getXRot());
+                p.connection.teleport(p.getX(),surface==PlanetSurfaces.SUN?245:160,p.getZ(),p.getYRot(),p.getXRot());
                 SoulCoreFlight.arriveInSpace(p);
-                p.displayClientMessage(Component.literal("Core emergency ascent: deep pressure limit reached."),true);
+                p.displayClientMessage(Component.literal(surface==PlanetSurfaces.SUN?"Core emergency ascent: plasma heat limit reached.":"Core emergency ascent: deep pressure limit reached."),true);
             }else try{SpaceTravel.leave(p.createCommandSourceStack());}catch(com.mojang.brigadier.exceptions.CommandSyntaxException ignored){}
-        }else if(p.getY()<85&&p.tickCount%60==0)p.displayClientMessage(Component.literal("Deep pressure layer — ascend to escape"),true);
+        }else if(p.getY()<(surface==PlanetSurfaces.SUN?150:85)&&p.tickCount%60==0)p.displayClientMessage(Component.literal(surface==PlanetSurfaces.SUN?"Extreme plasma heat — ascend to escape":"Deep pressure layer — ascend to escape"),true);
         p.fallDistance=0;
     }
 }

@@ -24,11 +24,12 @@ public final class NaturalTravel {
     private static State state(ServerPlayer p){return STATES.computeIfAbsent(p.getUUID(),id->new State());}
     public static boolean busy(ServerPlayer p){State s=STATES.get(p.getUUID());return s!=null&&s.destination!=null;}
     public static boolean landable(String id){return id.equals("earth")||PlanetSurfaces.named(id)!=null;}
+    public static double entryRange(String id){return id.equals("sun")?6000000:350000;}
     public static int launchAltitude(Level level){return level.getMaxBuildHeight()+24;}
     private static boolean allowed(ServerPlayer p){return p.isAlive()&&!p.isSpectator()&&!p.isPassenger()&&SoulCoreFlight.hasCore(p);}
     public static boolean requestLanding(ServerPlayer p,String body){
         if(!SpaceTravel.SPACE.equals(p.level().dimension())||!allowed(p)||!landable(body)||busy(p))return false;
-        if(AstroFlight.surfaceDistance(body,AstroFlight.position(p),p.level().getDayTime(),0)>350000)return false;
+        if(AstroFlight.surfaceDistance(body,AstroFlight.position(p),p.level().getDayTime(),0)>entryRange(body))return false;
         State s=state(p);if(s.cooldown>0)return false;
         s.dimension=p.level().dimension();s.destination=body;s.remaining=18;
         p.displayClientMessage(Component.literal((PlanetSurfaces.atmosphereOnly(body)?"Entering atmosphere of ":"Descending to ")+body+"..."),true);
