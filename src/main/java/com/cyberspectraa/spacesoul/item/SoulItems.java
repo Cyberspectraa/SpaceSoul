@@ -40,9 +40,10 @@ public final class SoulItems {
         }
     });
     public static final RegistryObject<Item> TITANIUM_INGOT=ITEMS.register("titanium_ingot",()->new Item(new Item.Properties()));
+    public static final RegistryObject<Item> ROCK=ITEMS.register("rock",()->new SkippingRock(new Item.Properties()));
     private SoulItems(){}
     @SubscribeEvent public static void creativeTab(BuildCreativeModeTabContentsEvent event){
         if(event.getTabKey().equals(CreativeModeTabs.TOOLS_AND_UTILITIES)) event.accept(SOUL_CORE.get());
-        if(event.getTabKey().equals(CreativeModeTabs.INGREDIENTS))event.accept(TITANIUM_INGOT.get());
+        if(event.getTabKey().equals(CreativeModeTabs.INGREDIENTS)){event.accept(TITANIUM_INGOT.get());event.accept(ROCK.get());}
     }
 }

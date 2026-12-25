@@ -80,5 +80,7 @@
   "biome.spacesoul.lunar_maria": "Lunar Maria",
   "biome.spacesoul.mercurian_basins": "Mercurian Basins",
   "biome.spacesoul.venusian_highlands": "Venusian Highlands",
-  "biome.spacesoul.martian_canyons": "Martian Canyons"
+  "biome.spacesoul.martian_canyons": "Martian Canyons",
+  "item.spacesoul.rock": "Rock",
+  "entity.spacesoul.rock": "Rock"
 }

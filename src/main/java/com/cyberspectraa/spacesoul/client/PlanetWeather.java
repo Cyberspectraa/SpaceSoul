@@ -28,12 +28,13 @@ public final class PlanetWeather {
         int count=storm?18:6;
         if(mc.options.particles().get()==net.minecraft.client.ParticleStatus.MINIMAL)count=Math.min(count,3);
         double wind=(level.getGameTime()/1800.0)%6.28;
+        int color=event==WorldHazards.Event.GIANT_STORM&&surface!=null?surface.skyColor:event.color;
         for(int i=0;i<count;i++){
             double x=p.getX()+(random.nextDouble()-.5)*24,z=p.getZ()+(random.nextDouble()-.5)*24;
             double y=p.getY()+random.nextDouble()*9;
             if(!space&&!level.canSeeSky(BlockPos.containing(x,y,z)))continue;
             ParticleOptions particle=switch(event){
-                case DUST,HAZE,FROST,GIANT_STORM -> new DustParticleOptions(new Vector3f((((event==WorldHazards.Event.GIANT_STORM&&surface!=null?surface.skyColor:event.color)>>16)&255)/255f,((event.color>>8)&255)/255f,(event.color&255)/255f),1.3f);
+                case DUST,HAZE,FROST,GIANT_STORM -> new DustParticleOptions(new Vector3f(((color>>16)&255)/255f,((color>>8)&255)/255f,(color&255)/255f),1.3f);
                 case VOLCANIC -> ParticleTypes.CAMPFIRE_COSY_SMOKE;
                 case ICE,NITROGEN -> ParticleTypes.SNOWFLAKE;
                 case METHANE -> ParticleTypes.FALLING_DRIPSTONE_WATER;

@@ -9,5 +9,5 @@ import com.cyberspectraa.spacesoul.flight.AstroNetwork;
 @Mod(SpaceSoul.MOD_ID)
 public final class SpaceSoul {
     public static final String MOD_ID = "spacesoul";
-    public SpaceSoul(){ LunarBlocks.BLOCKS.register(FMLJavaModLoadingContext.get().getModEventBus()); SoulItems.ITEMS.register(FMLJavaModLoadingContext.get().getModEventBus()); AstroNetwork.register(); }
+    public SpaceSoul(){ LunarBlocks.BLOCKS.register(FMLJavaModLoadingContext.get().getModEventBus()); SoulItems.ITEMS.register(FMLJavaModLoadingContext.get().getModEventBus()); com.cyberspectraa.spacesoul.item.SoulEntities.TYPES.register(FMLJavaModLoadingContext.get().getModEventBus()); AstroNetwork.register(); }
 }

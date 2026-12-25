@@ -45,7 +45,7 @@ public final class AstroFlight {
     private static Vec3 anchor(Session s){
         if(s.anchor!=null)return s.anchor;
         for(int i=0;i<65536;i++){
-            Vec3 candidate=new Vec3((i%256-128)*65536+.5,128,(i/256-128)*65536+.5);
+            Vec3 candidate=new Vec3((i%256)*65536+.5,128,(i/256)*65536+.5);
             boolean used=false;
             for(Session other:SESSIONS.values())if(candidate.equals(other.anchor)){used=true;break;}
             if(!used){s.anchor=candidate;return candidate;}
