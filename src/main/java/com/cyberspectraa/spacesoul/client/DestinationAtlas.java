@@ -171,7 +171,7 @@ public final class DestinationAtlas extends Screen {
         }
         super.render(g,mouseX,mouseY,partial);
         if(!settings){
-            for(int i=0;i<rows&&page*rows+i<order.size();i++){
+            if(listOpen)for(int i=0;i<rows&&page*rows+i<order.size();i++){
                 int xx=mx-25,yy=top+30+i*23+5;
                 if(mouseX>=xx-2&&mouseX<xx+11&&mouseY>=yy-2&&mouseY<yy+11){
                     var risk=WorldHazards.of(order.get(page*rows+i));

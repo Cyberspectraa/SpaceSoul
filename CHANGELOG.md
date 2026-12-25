@@ -2,6 +2,26 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.3.0-alpha.5] — 2026-12-25 — Atmospheric Exploration
+
+### Added
+- Full-window atlas with collapsible destination list and larger adaptive 3D models; atmospheric entry action for giants.
+- Flight-only atmosphere dimensions for Jupiter, Saturn, Uranus and Neptune: layered cloud visuals, planetary haze, storms, pressure-layer warning and safe Core emergency ascent. Fly upward to depart. No invented solid surface.
+- Natural approach detects the actual nearest inward-travelled-to body. Animated transition presentation replaces the rendering of vanilla's receiving-level screen while retaining loading logic, with post-load reveal.
+- Craftable rock (one cobblestone yields four), native 16x16 sprite, server-owned projectile with shallow-angle water skipping, bounded bounces, splashes and existing sounds.
+- Custom analytic impact crater density with bowls and raised rims on nine bodies, more distinct relief on Mars, Venus, Io, Europa, Enceladus and Titan. Existing chunks retained.
+- Stronger storm particles, directional wind presentation, sky haze and reduced visibility.
+- Separate local empty-space player sectors, allocated server-side at entry and rejoin, preserving astronomical coordinates; local rebases keep players within their own sectors.
+- Dedicated Forge server startup and representative dimension chunk smoke test in CI.
+
+### Limitations
+- Loading is masked, not removed; animation is a transition screen, not a full camera cutscene. Gas giant cloud/pressure layers are simplified, no physical deep interior. Rock skips depend on angle/speed; no new generated audio.
+- Crater placement is body-salted rather than world-seed-specific; original terrain varies with seed. Not actual mapped planetary topography. Old/new chunk seams possible.
+- Space sectors prevent unrelated players sharing the same local collision space but do not enable shared-flight rendezvous, persistent stations or astronomical entity replication. Two-client tests pending. Normal surface multiplayer unchanged.
+
+### Verification
+- Alpha.4 CI passed (51824103606). Alpha.5 compilation, dedicated server smoke and gameplay verification pending.
+
 ## [0.3.0-alpha.4] — 2026-12-25 — Living Solar System
 
 ### Added
@@ -13,7 +33,7 @@ All meaningful SpaceSoul changes are recorded here. Unreleased changes are not p
 
 ### Limitations
 - Square rings and event timing are artistic adaptations, not exact physical simulations. No landable ringed giant yet. Atlas glyph sizes intentionally exaggerated for readability. Asteroids are non-collidable/non-mineable visuals, not persistent structures; no direct belt travel button. Weather and plume effects are initial local visuals, not actual precipitation fluids, craters, volcanic vents, or erupting terrain. No new controls or generated audio. Existing worlds/scales unchanged.
-- Alpha.3 CI passed (51820395392). Alpha.4 compilation and runtime verification pending.
+- Alpha.3 CI passed (51820395392). Alpha.4 CI passed (51824103606); runtime verification pending.
 
 ## [0.3.0-alpha.3] — 2026-12-25 — Expanded Exploration
 

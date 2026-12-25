@@ -21,3 +21,6 @@ Owner requested 0.5 Solar System expansion alongside next 0.3 milestone and clea
 
 ## Living universe UI
 Use small coloured square hazard icons with numeric I/II/III equivalents and concise text/hover explanations. Shaded cube glyphs use actual model orientation and live position, not generated art; size exaggerated for readability and ring bands match the shared geometry. No new keybinds or permanent alert panels. Keep event warnings contextual and unobtrusive.
+
+## Alpha.5 atmospheric exploration milestone
+Owner requested roomier atlas, meaningful giant interiors, transition cutscenes, throwable rock, terrain/event improvements and multiplayer. Implemented flight-only atmospheres, cinematic receiving-screen render, analytic craters and revised terrain, wind/haze effects, rock skipping, isolated local space sectors and dedicated startup/chunk smoke test. Future work: shared astronomical sector rendezvous and persistent space entities/stations; actual altitude pressure model, moving cloud/wind fields, fluid methane lakes, geology/vent blocks, six-face surface mapping, better camera animation and new gameplay progression. Existing audio/vanilla visual rules and two keybinds retained.

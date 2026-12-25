@@ -13,6 +13,7 @@ final class AtmosphereClouds {
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
         BufferBuilder b=Tesselator.getInstance().getBuilder();
         b.begin(VertexFormat.Mode.QUADS,DefaultVertexFormat.POSITION_COLOR);
+        int quads=0;
         double drift=(time+partial)*.018;
         for(int l=0;l<4;l++){
             double altitude=65+l*64,delta=altitude-camera.y;
@@ -24,6 +25,7 @@ final class AtmosphereClouds {
                 if(n<.34)continue;
                 int c=mix(surface.skyColor,0xf5e3c8,.22+n*.5);
                 int a=channel(30+125*smooth(.34,.82,n));
+                quads++;
                 for(int k=0;k<4;k++){
                     float px=(float)((x+(k==1||k==2?1:0))*3.6-camera.x%32*.1125);
                     float pz=(float)((z+(k>=2?1:0))*3.6-camera.z%32*.1125);
@@ -31,6 +33,6 @@ final class AtmosphereClouds {
                 }
             }
         }
-        BufferUploader.drawWithShader(b.end());RenderSystem.disableBlend();
+        if(quads>0)BufferUploader.drawWithShader(b.end());else b.end().release();RenderSystem.disableBlend();
     }
 }

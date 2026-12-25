@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.3.0-alpha.4 Living Solar System (build and gameplay verification pending). Alpha.3 compiled successfully. Rockets remain deferred.
+Current test version: 0.3.0-alpha.5 Atmospheric Exploration (build and gameplay verification pending). Alpha.4 compiled successfully. Rockets remain deferred.
 
 ## Testing the mod (once builds are available)
 
@@ -18,7 +18,17 @@ Current test version: 0.3.0-alpha.4 Living Solar System (build and gameplay veri
 
 You should not need to compile the mod yourself.
 
-## 0.3.0-alpha.4 Living Solar System test
+## 0.3.0-alpha.5 Atmospheric Exploration test
+1. Back up your world, replace the JAR after CI passes; matching client/server versions. B atlas and V cosmic flight remain the only new keys.
+2. Open atlas at your usual GUI scale; hide/show destination list, rotate, zoom and select a body. The screen now uses nearly the whole window.
+3. Guide to Saturn or Jupiter and choose Enter atmosphere or fly inward with manual cosmic flight. Fly through cloud layers, descend below Y85 to see pressure warning, then below Y8 to test emergency ascent. Fly up above Y344 to depart. No solid ground. Repeat for Uranus and Neptune.
+4. Test natural Earth/Moon/giant launch and entry. A cinematic star/horizon animation replaces the standard receiving-level drawing while chunks load; long loads can fall back to vanilla. No claim of instant loading.
+5. Craft four Rocks from one cobblestone. Right-click toward water at a shallow downward angle from the shore; steep throws sink, shallow fast throws can bounce up to eight times. Check splash sounds and multiplayer visibility.
+6. Generate fresh Moon/Mercury/Callisto/Mars chunks or use a new test world to inspect crater bowls/rims and relief. Old terrain is not regenerated. Watch a Martian storm and giant storm; check particle settings.
+7. On a dedicated server with two players, launch to separate planets, confirm no false player collisions/co-location, reconnect and confirm astronomical positions remain correct. Meet on Moon/Mars to verify ordinary surface multiplayer. Joint space flight and structures are not supported yet.
+8. CI now tests dedicated startup plus representative Moon, Mars, Jupiter chunks; this does not replace two-client or visual testing.
+
+## 0.3.0-alpha.4 Living Solar System regression test
 1. Back up world, install alpha.4 after CI passes. B atlas and V cosmic toggle/cancel remain the only custom keys.
 2. Open atlas, rotate/zoom, select a moon. Check live shaded cube models, moving positions, ring geometry, orbital path alignment, danger icons and hover explanations. Glyph sizes are schematic.
 3. Travel near Saturn, Jupiter, Uranus and Neptune; check square bands, tilt, front/back drawing. Visit Titan/Enceladus and Galilean moons for parent ring sky views where geometry permits.

@@ -1,0 +1,68 @@
+"""Disposable dedicated-server launch; exercises registry decoding and representative chunks."""
+import pathlib
+import queue
+import re
+import subprocess
+import threading
+import time
+import os
+import signal
+
+root = pathlib.Path(__file__).resolve().parents[1]
+run = root / "run"
+run.mkdir(exist_ok=True)
+(run / "eula.txt").write_text("eula=true\n")
+(run / "server.properties").write_text(
+    "level-name=spacesoul-ci-test\nview-distance=3\nsimulation-distance=3\n"
+    "server-port=25566\nmax-tick-time=120000\nspawn-protection=0\n"
+)
+process = subprocess.Popen(["gradle", "--no-daemon", "runServer"], cwd=root,
+    stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+    text=True, bufsize=1, start_new_session=True)
+lines = queue.Queue()
+def read_output():
+    for line in process.stdout:
+        print(line.rstrip(), flush=True)
+        lines.put(line)
+threading.Thread(target=read_output, daemon=True).start()
+def send(command):
+    process.stdin.write(command + "\n")
+    process.stdin.flush()
+def wait_for(predicate, timeout):
+    end=time.monotonic()+timeout
+    while time.monotonic()<end:
+        if process.poll() is not None:
+            raise RuntimeError("Dedicated server exited before expected checkpoint")
+        try:
+            line=lines.get(timeout=1)
+        except queue.Empty:
+            continue
+        if predicate(line):
+            return
+    raise TimeoutError("Dedicated server did not reach checkpoint")
+try:
+    wait_for(lambda line: "Done (" in line and "For help" in line, 720)
+    for body in ("moon", "mars", "jupiter"):
+        send(f"execute in spacesoul:{body} run forceload add 0 0")
+        marker=f"SPACESOUL_{body.upper()}_READY"
+        end=time.monotonic()+90
+        while True:
+            send(f"execute in spacesoul:{body} if loaded 0 100 0 run say {marker}")
+            try:
+                wait_for(lambda line: marker in line and "[Server]" in line, 5)
+                break
+            except TimeoutError:
+                if time.monotonic()>end:
+                    raise
+        print("Representative dimension chunk ready:", body, flush=True)
+    send("stop")
+    if process.wait(timeout=120)!=0:
+        raise RuntimeError("Dedicated server stopped with a nonzero exit")
+    print("Dedicated Forge startup and representative chunk smoke test passed.",flush=True)
+finally:
+    if process.poll() is None:
+        os.killpg(process.pid,signal.SIGTERM)
+        try:
+            process.wait(timeout=15)
+        except subprocess.TimeoutExpired:
+            os.killpg(process.pid,signal.SIGKILL)
