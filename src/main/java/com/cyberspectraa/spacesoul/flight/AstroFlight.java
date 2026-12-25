@@ -15,7 +15,7 @@ import java.util.*;
 /** Server-owned travel in metres, independent of vanilla chunk coordinates. */
 @Mod.EventBusSubscriber(modid=SpaceSoul.MOD_ID)
 public final class AstroFlight {
-    public static final List<String> BODIES=List.of("earth","moon","sun","mercury","venus","mars","jupiter","saturn","uranus","neptune","phobos","deimos","io","europa","ganymede","callisto","titan","enceladus","triton","pluto","minor_carbon","minor_metal","minor_ice","minor_comet");
+    public static final List<String> BODIES=List.of("earth","moon","sun","mercury","venus","mars","jupiter","saturn","uranus","neptune","phobos","deimos","io","europa","ganymede","callisto","titan","enceladus","triton","pluto","minor_carbon","minor_metal","minor_ice","minor_comet","minor_belt");
     public static final double[] SPEEDS={10000,100000,1000000,10000000,299792458,2997924580.0,29979245800.0};
     public static final int DEFAULT_GEAR=2;
     private static final String SITE="spacesoul_asteroid_site";
@@ -29,6 +29,7 @@ public final class AstroFlight {
         int gear=DEFAULT_GEAR,target=0,lastInput=-10000,lastControl=-10000;
         Vec3 previous,anchor;
         MinorBodies site;
+        boolean suppressBelt;
         String parked;
         long parkedDay;
         double speed;
@@ -116,7 +117,9 @@ public final class AstroFlight {
         Vec3 center=AsteroidSites.anchor(body);
         s.site=body;s.parked=null;s.anchor=null;s.initialized=true;
         p.getPersistentData().putString(SITE,body.id());
-        Vec3 spawn=center.add(0,body.half+8,0);
+        s.enabled=false;s.automatic=false;s.thrust=false;s.velocity=Vec3.ZERO;s.enterOnArrival=false;
+        s.target=BODIES.indexOf(body.id());
+        Vec3 spawn=center.add(0,body==MinorBodies.BELT?0:body.half+8,0);
         save(p,body.center(p.level().getDayTime(),0).subtract(center));
         p.connection.teleport(spawn.x,spawn.y,spawn.z,p.getYRot(),p.getXRot());
         p.setDeltaMovement(Vec3.ZERO);s.previous=spawn;s.speed=0;
@@ -125,6 +128,7 @@ public final class AstroFlight {
     private static void detachSite(ServerPlayer p,Session s){
         if(s.site==null)return;
         Vec3 absolute=position(p);
+        if(s.site==MinorBodies.BELT)s.suppressBelt=true;
         s.site=null;s.parked=null;p.getPersistentData().remove(SITE);
         Vec3 anchor=anchor(s);
         save(p,absolute.subtract(anchor));
@@ -291,6 +295,12 @@ public final class AstroFlight {
             }
             double fraction=step.lengthSqr()<.01?1:allowedFraction(start,step,p.level().getDayTime());
             Vec3 advance=step.scale(fraction);
+            long day=p.level().getDayTime();
+            if(s.suppressBelt&&start.distanceTo(MinorBodies.BELT.center(day,0))>AsteroidBelt.ENTRY_RADIUS*1.2)s.suppressBelt=false;
+            if(!s.automatic&&s.thrust&&!s.suppressBelt&&AsteroidBelt.reachesField(start,advance,day)){
+                dockSite(p,s,MinorBodies.BELT);
+                p.displayClientMessage(Component.literal("Asteroid field reached. Explore and mine; press V to leave."),true);return;
+            }
             Vec3 candidate=next.add(advance);
             if(valid(candidate)){next=candidate;changed=advance.lengthSqr()>0;travelSpeed=advance.length()*20;}
             else fraction=0;
@@ -314,7 +324,7 @@ public final class AstroFlight {
                 MinorBodies minor=MinorBodies.named(s.parked);
                 if(minor!=null&&minor.mineable()){
                     dockSite(p,s,minor);
-                    p.displayClientMessage(Component.literal("Asteroid reached. Mine the real blocks; V to depart."),true);return;
+                    p.displayClientMessage(Component.literal(minor==MinorBodies.BELT?"Asteroid field reached. Explore and mine; V to leave.":"Asteroid reached. Mine the real blocks; V to depart."),true);return;
                 }
                 boolean entering=s.enterOnArrival&&NaturalTravel.requestLanding(p,s.parked);
                 s.enterOnArrival=false;
@@ -352,7 +362,7 @@ public final class AstroFlight {
         double half=SolarSystem.half(body);Vec3 local=SolarSystem.frame(body,day,0).toLocal(dir);
         double max=Math.max(Math.abs(local.x),Math.max(Math.abs(local.y),Math.abs(local.z)));
         var minor=MinorBodies.named(body);
-        double margin=minor!=null?(minor.mineable()?60:350):body.equals("sun")?3000000:165000;
+        double margin=minor!=null?(minor==MinorBodies.BELT?1000:minor.mineable()?60:350):body.equals("sun")?3000000:165000;
         return center.add(dir.scale((half+margin)/Math.max(.1,max)));
     }
     private static double allowedFraction(Vec3 start,Vec3 step,long day){

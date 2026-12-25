@@ -40,6 +40,20 @@ final class MinorBodyRenderer {
                 }
             }
             double half=body.half;
+            if(body==MinorBodies.BELT){
+                // A small group of silhouettes identifies the field, not a fictional planet cube.
+                for(int k=0;k<9;k++){
+                    double angle=k*2.39996323;Vec3 rock=rel.add(Math.cos(angle)*half*.8,Math.sin(k*3.3)*22,Math.sin(angle)*half*.8);
+                    double h=5+k%5;
+                    for(int f=0;f<6;f++){
+                        Vec3 normal=face(f,0,0);if(normal.dot(rock)>=0)continue;
+                        int color=shade(body.tint,.28+.72*Math.max(0,normal.dot(light)));
+                        for(Vec3 v:new Vec3[]{face(f,-1,-1),face(f,1,-1),face(f,1,1),face(f,-1,1)})put(b,view,rock.add(v.scale(h)).scale(scale),color,255);
+                    }
+                }
+                var mesh=b.endOrDiscardIfEmpty();if(mesh!=null)BufferUploader.drawWithShader(mesh);
+                RenderSystem.disableBlend();continue;
+            }
             for(int face=0;face<6;face++){
                 Vec3 normal=face(face,0,0);if(normal.dot(rel)>=0)continue;
                 int color=shade(body.tint,.28+.72*Math.max(0,normal.dot(light)));

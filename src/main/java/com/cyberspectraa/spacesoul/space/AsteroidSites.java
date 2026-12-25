@@ -21,7 +21,12 @@ public final class AsteroidSites extends SavedData {
         if(!body.mineable())return;
         AsteroidSites sites=level.getDataStorage().computeIfAbsent(AsteroidSites::load,AsteroidSites::new,"spacesoul_asteroids");
         int mask=1<<body.ordinal();if((sites.generated&mask)!=0)return;
-        BlockPos center=BlockPos.containing(anchor(body));int h=body.half;
+        BlockPos center=BlockPos.containing(anchor(body));
+        if(body==MinorBodies.BELT){
+            prepareField(level,center);
+            sites.generated|=mask;sites.setDirty();return;
+        }
+        int h=body.half;
         Random random=new Random(level.getSeed()^((long)body.ordinal()*0x9e3779b97f4a7c15L));
         for(int x=-h;x<=h;x++)for(int z=-h;z<=h;z++)for(int y=-h;y<=h;y++){
             double shape=Math.pow(Math.abs(x)/(double)h,4)+Math.pow(Math.abs(y)/(h*.83),4)+Math.pow(Math.abs(z)/(h*.91),4);
@@ -37,6 +42,32 @@ public final class AsteroidSites extends SavedData {
             level.setBlock(pos,state,2);
         }
         sites.generated|=mask;sites.setDirty();
+    }
+    private static void prepareField(ServerLevel level,BlockPos center){
+        Random random=new Random(level.getSeed()^0x5a17be17L);
+        // Stable, separated clusters with a clear central arrival lane. No giant solid platform.
+        for(int i=0;i<9;i++){
+            double angle=i*2*Math.PI/9+.12*random.nextDouble();
+            int radius=45+random.nextInt(53),h=5+random.nextInt(5);
+            BlockPos c=center.offset((int)Math.round(Math.cos(angle)*radius),random.nextInt(39)-19,(int)Math.round(Math.sin(angle)*radius));
+            generateRock(level,c,h,i%3,random);
+        }
+        // A small guaranteed mining target close to the safe arrival point.
+        generateRock(level,center.offset(22,0,0),5,1,random);
+    }
+    private static void generateRock(ServerLevel level,BlockPos center,int h,int kind,Random random){
+        for(int x=-h;x<=h;x++)for(int z=-h;z<=h;z++)for(int y=-h;y<=h;y++){
+            double shape=Math.pow(Math.abs(x)/(double)h,4)+Math.pow(Math.abs(y)/(h*.76),4)+Math.pow(Math.abs(z)/(h*.91),4);
+            if(shape>1+random.nextDouble()*.12)continue;
+            BlockPos pos=center.offset(x,y,z);if(!level.getBlockState(pos).isAir())continue;
+            double ore=random.nextDouble();
+            BlockState state=switch(kind){
+                case 0 -> ore<.035?Blocks.COAL_ORE.defaultBlockState():ore<.13?LunarBlocks.BRECCIA.get().defaultBlockState():LunarBlocks.STONE.get().defaultBlockState();
+                case 1 -> ore<.04?LunarBlocks.LUNAR_ILMENITE_ORE.get().defaultBlockState():ore<.14?LunarBlocks.MARTIAN_IRON_ORE.get().defaultBlockState():LunarBlocks.MERCURIAN_METALLIC_ROCK.get().defaultBlockState();
+                default -> ore<.06?Blocks.BLUE_ICE.defaultBlockState():ore<.20?Blocks.PACKED_ICE.defaultBlockState():LunarBlocks.ENCELADAN_ICE.get().defaultBlockState();
+            };
+            level.setBlock(pos,state,2);
+        }
     }
     public AsteroidSites(){}
 }

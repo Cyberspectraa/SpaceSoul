@@ -6,7 +6,8 @@ public enum MinorBodies {
     CARBON("Carbon asteroid",14,2.35,.08,1315,.60,.06,0x716965),
     METAL("Metal asteroid",18,2.78,.10,1693,2.45,.10,0x9a9286),
     ICE("Ice asteroid",12,3.17,.07,2060,4.80,.13,0xa3c4d0),
-    COMET("Comet Ember",8,5.1,.78,4207,1.2,.35,0xc0d5d8);
+    COMET("Comet Ember",8,5.1,.78,4207,1.2,.35,0xc0d5d8),
+    BELT("Asteroid Belt",110,2.65,.02,1576,3.65,.01,0x999087);
     public final String title;
     public final int half,tint;
     public final double au,eccentricity,period,phase,tilt;

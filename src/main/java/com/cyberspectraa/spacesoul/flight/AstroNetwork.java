@@ -12,7 +12,7 @@ import java.util.function.Supplier;
 
 /** Server-owned snapshots; a buffered render clock samples position and celestial time together. */
 public final class AstroNetwork {
-    private static final String VERSION="7";
+    private static final String VERSION="8";
     private static final SimpleChannel CHANNEL=NetworkRegistry.newSimpleChannel(new ResourceLocation(SpaceSoul.MOD_ID,"astro"),()->VERSION,VERSION::equals,VERSION::equals);
     public record Input(int action){}
     public record Snapshot(Vec3 offset,boolean enabled,int gear,int target,double speed,boolean eligible,boolean automatic,long day,long sequence,boolean snap){}

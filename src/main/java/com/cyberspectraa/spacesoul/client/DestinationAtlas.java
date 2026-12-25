@@ -13,7 +13,7 @@ import static com.cyberspectraa.spacesoul.client.SolarNavigationHud.*;
 
 /** A single native Minecraft screen for travel, landing and optional flight preferences. */
 public final class DestinationAtlas extends Screen {
-    private final List<String> order=List.of("sun","mercury","venus","earth","moon","mars","phobos","deimos","jupiter","io","europa","ganymede","callisto","saturn","titan","enceladus","uranus","neptune","triton","pluto","minor_carbon","minor_metal","minor_ice","minor_comet");
+    private final List<String> order=List.of("sun","mercury","venus","earth","moon","mars","phobos","deimos","jupiter","io","europa","ganymede","callisto","saturn","titan","enceladus","uranus","neptune","triton","pluto","minor_carbon","minor_metal","minor_ice","minor_comet","minor_belt");
     private int selected,page,rows,left,top,pw,ph,mx,my,mw,mh,infoY;
     private double yaw=.2,tilt=1.45,zoom=1;
     private boolean dragging,settings,listOpen=true,layoutInitialized;
@@ -186,7 +186,7 @@ public final class DestinationAtlas extends Screen {
             g.disableScissor();
             double remaining=selectedDistance();
             g.drawString(font,title(id)+"  "+distance(remaining),mx,infoY,0xff404040,false);
-            g.drawString(font,(MinorBodies.named(id)!=null?(MinorBodies.named(id).mineable()?"Shared mineable asteroid":"Comet flyby"):id.equals("sun")?"Fly through in space":PlanetSurfaces.atmosphereOnly(id)?"Atmosphere exploration":NaturalTravel.landable(id)?"Landable":"Flyby only")+"  /  "+(local?title(parent)+" system":"Solar System"),mx,infoY+10,0xff555555,false);
+            g.drawString(font,(MinorBodies.named(id)!=null?(id.equals("minor_belt")?"Shared mineable field":MinorBodies.named(id).mineable()?"Shared mineable asteroid":"Comet flyby"):id.equals("sun")?"Fly through in space":PlanetSurfaces.atmosphereOnly(id)?"Atmosphere exploration":NaturalTravel.landable(id)?"Landable":"Flyby only")+"  /  "+(local?title(parent)+" system":"Solar System"),mx,infoY+10,0xff555555,false);
             var risk=WorldHazards.of(id);
             String warning=risk.risk().label+" - "+risk.reason();
             g.drawString(font,font.plainSubstrByWidth(warning,mw),mx,infoY+20,0xff404040,false);
@@ -197,7 +197,7 @@ public final class DestinationAtlas extends Screen {
                 g.fill(xx+1,yy+1,xx+8,yy+8,0xff000000|level.color);
                 g.drawCenteredString(font,level==WorldHazards.Risk.LOW?"1":level==WorldHazards.Risk.HIGH?"2":"3",xx+4,yy+1,0xff202020);
             }
-            primary.setMessage(Component.literal(canLand()?(PlanetSurfaces.atmosphereOnly(id)?"Enter atmosphere":"Land"):"Travel"));primary.active=AstroNetwork.client().eligible();
+            primary.setMessage(Component.literal(canLand()?(PlanetSurfaces.atmosphereOnly(id)?"Enter atmosphere":"Land"):id.equals("minor_belt")?"Visit field":"Travel"));primary.active=AstroNetwork.client().eligible();
             secondary.setMessage(Component.literal(AstroNetwork.client().automatic()?"Cancel flight":"Set target"));
             if(listOpen)g.drawString(font,(page+1)+"/"+((order.size()+rows-1)/rows),left+32,top+ph-20,0xff404040,false);
         }

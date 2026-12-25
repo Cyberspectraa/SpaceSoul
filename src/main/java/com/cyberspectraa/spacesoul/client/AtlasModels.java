@@ -14,6 +14,15 @@ final class AtlasModels {
         return new Vec3(x,p.y*Math.cos(tilt)+z*Math.sin(tilt),-p.y*Math.sin(tilt)+z*Math.cos(tilt));
     }
     static void draw(GuiGraphics g,String id,int x,int y,double radius,long day,float partial,double yaw,double tilt){
+        if(id.equals("minor_belt")){
+            for(int i=0;i<9;i++){
+                double angle=i*2.39996323,r=radius*(.5+.1*(i%4));
+                int px=x+(int)Math.round(Math.cos(angle)*r),py=y+(int)Math.round(Math.sin(angle)*r);
+                int size=Math.max(1,(int)Math.round(radius*.20));
+                g.fill(px,py,px+size,py+size,0xff999087);
+            }
+            return;
+        }
         var frame=SolarSystem.frame(id,day,partial);
         Vec3 light=SolarSystem.sunCenter(day,partial).subtract(SolarSystem.bodyCenter(id,day,partial)).normalize();
         List<Face> faces=new ArrayList<>();

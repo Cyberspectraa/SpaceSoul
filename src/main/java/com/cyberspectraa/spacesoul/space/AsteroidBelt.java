@@ -9,5 +9,13 @@ public final class AsteroidBelt {
         double r=Math.hypot(p.x,p.z);
         return r>=INNER&&r<=OUTER&&Math.abs(p.y)<1.5e9;
     }
+    /** One initial named field; the broad annulus remains an astronomical overview. */
+    public static final double ENTRY_RADIUS=250000;
+    public static boolean reachesField(Vec3 start,Vec3 advance,long day){
+        Vec3 relative=MinorBodies.BELT.center(day,0).subtract(start);
+        double length=advance.lengthSqr();
+        double t=length<1e-9?0:Math.max(0,Math.min(1,relative.dot(advance)/length));
+        return relative.subtract(advance.scale(t)).lengthSqr()<=ENTRY_RADIUS*ENTRY_RADIUS;
+    }
     private AsteroidBelt(){}
 }
