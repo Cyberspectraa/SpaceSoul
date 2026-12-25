@@ -12,9 +12,9 @@ import java.util.function.Supplier;
 
 /** Server-owned snapshots; a buffered render clock samples position and celestial time together. */
 public final class AstroNetwork {
-    private static final String VERSION="8";
+    private static final String VERSION="9";
     private static final SimpleChannel CHANNEL=NetworkRegistry.newSimpleChannel(new ResourceLocation(SpaceSoul.MOD_ID,"astro"),()->VERSION,VERSION::equals,VERSION::equals);
-    public record Input(int action){}
+    public record Input(TravelIntent intent){}
     public record Snapshot(Vec3 offset,boolean enabled,int gear,int target,double speed,boolean eligible,boolean automatic,long day,long sequence,boolean snap){}
     public record Transition(String title,int ticks,boolean finished,String body,boolean departing){}
     private static final Transition EMPTY_CUE=new Transition("",0,true,"earth",false);
@@ -39,7 +39,7 @@ public final class AstroNetwork {
     private static long renderNanos;
     private AstroNetwork(){}
     public static void register(){
-        CHANNEL.registerMessage(0,Input.class,(m,b)->b.writeByte(m.action()),b->new Input(b.readUnsignedByte()),AstroNetwork::handleInput,Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(0,Input.class,(m,b)->{b.writeEnum(m.intent().kind());b.writeUtf(m.intent().destination(),64);b.writeVarInt(m.intent().value());},b->new Input(new TravelIntent(b.readEnum(TravelIntent.Kind.class),b.readUtf(64),b.readVarInt())),AstroNetwork::handleInput,Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(1,Snapshot.class,AstroNetwork::encode,AstroNetwork::decode,AstroNetwork::handleSnapshot,Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(2,Transition.class,(m,b)->{b.writeUtf(m.title(),80);b.writeVarInt(m.ticks());b.writeBoolean(m.finished());b.writeUtf(m.body(),32);b.writeBoolean(m.departing());},
                 b->new Transition(b.readUtf(80),b.readVarInt(),b.readBoolean(),b.readUtf(32),b.readBoolean()),(m,supplier)->{
@@ -53,7 +53,7 @@ public final class AstroNetwork {
     }
     private static void handleInput(Input m,Supplier<NetworkEvent.Context> supplier){
         NetworkEvent.Context ctx=supplier.get();
-        ctx.enqueueWork(()->{ServerPlayer p=ctx.getSender();if(p!=null)AstroFlight.input(p,m.action());});
+        ctx.enqueueWork(()->{ServerPlayer p=ctx.getSender();if(p!=null)AstroFlight.input(p,m.intent());});
         ctx.setPacketHandled(true);
     }
     private static void encode(Snapshot m,FriendlyByteBuf b){
@@ -78,7 +78,7 @@ public final class AstroNetwork {
     public static void sync(ServerPlayer p,Vec3 offset,boolean enabled,int gear,int target,double speed,boolean eligible,boolean automatic,long day,boolean snap){
         CHANNEL.send(PacketDistributor.PLAYER.with(()->p),new Snapshot(offset,enabled,gear,target,speed,eligible,automatic,day,p.level().getGameTime(),snap));
     }
-    public static void send(int action){CHANNEL.sendToServer(new Input(action));}
+    public static void send(TravelIntent intent){CHANNEL.sendToServer(new Input(intent));}
     public static Snapshot client(){return client;}
     /** Hold a two-tick buffer, never extrapolate through a planet or a correction. */
     public static RenderSample sample(long fallbackDay,float fallbackPartial){

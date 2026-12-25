@@ -46,7 +46,7 @@ public final class SolarNavigationHud {
         if(id.equals("minor_belt"))center=AsteroidBelt.nearest(pos,sample.day(),sample.partial());
         double dist=AstroFlight.surfaceDistance(id,pos,sample.day(),sample.partial());
         String line=title(id)+"  "+distance(dist);
-        String mode=state.automatic()?"Guided":state.enabled()?"Cosmic":"Local";
+        String mode=state.automatic()?"Guided":state.enabled()?"Cruise":"Local";
         String motion=mode+"  "+speed(state.speed());
         int x=w-7,y=7;
         right(g,line,x,y,0xffeeeeee);
@@ -58,8 +58,8 @@ public final class SolarNavigationHud {
         var event=WorldHazards.active(insideSun?"sun":"space",mc.level.getGameTime());
         double heat=SolarHeat.intensity(CloseBodyGeometry.gap(solar.x,solar.y,solar.z,SolarSystem.SUN_HALF_EDGE));
         if(heat>0)right(g,insideSun?"Inside Sun | Extreme heat":"Solar heat warning",x,y+33,0xffffa36b);
-        if(event!=WorldHazards.Event.NONE)right(g,event.label,x,y+44,0xffffbf78);
-        else if(AsteroidSites.beltCell(mc.player.position())>=0)right(g,"Asteroid field | V to leave",x,y+44,0xffbcbcbc);
+        if(AsteroidSites.beltCell(mc.player.position())>=0)right(g,"Belt region "+(AsteroidSites.beltCell(mc.player.position())+1)+" | V to leave",x,y+44,0xffbcbcbc);
+        else if(event!=WorldHazards.Event.NONE)right(g,event.label,x,y+44,0xffffbf78);
         else if(AsteroidBelt.contains(pos,sample.day(),sample.partial()))right(g,"Asteroid belt",x,y+44,0xffbcbcbc);
         // A compact directional cue without numerical yaw/pitch instructions.
         Vec3 d=center.subtract(pos);

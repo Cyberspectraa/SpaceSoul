@@ -5,6 +5,7 @@ import com.cyberspectraa.spacesoul.flight.AstroNetwork;
 import com.cyberspectraa.spacesoul.space.SpaceTravel;
 import com.cyberspectraa.spacesoul.space.SolarSystem;
 import com.cyberspectraa.spacesoul.flight.AstroFlight;
+import com.cyberspectraa.spacesoul.flight.TravelIntent;
 import net.minecraft.util.Mth;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -44,7 +45,7 @@ public final class AstroControls {
         }
         if(mc.screen==null){
             if(ATLAS.consumeClick())mc.setScreen(new DestinationAtlas());
-            else if(TOGGLE.consumeClick())AstroNetwork.send(2);
+            else if(TOGGLE.consumeClick())AstroNetwork.send(TravelIntent.control(TravelIntent.Kind.TOGGLE));
         }
         var snapshot=AstroNetwork.client();
         if(snapshot.automatic()&&mc.screen==null){
@@ -57,8 +58,8 @@ public final class AstroControls {
             mc.player.setXRot(mc.player.getXRot()+(pitch-mc.player.getXRot())*.2f);
         }
         boolean thrust=snapshot.enabled()&&!snapshot.automatic()&&snapshot.eligible()&&mc.screen==null&&mc.options.keyUp.isDown();
-        if(thrust){if(!sent||mc.player.tickCount%3==0)AstroNetwork.send(1);}
-        else if(sent)AstroNetwork.send(0);
+        if(thrust){if(!sent||mc.player.tickCount%3==0)AstroNetwork.send(TravelIntent.control(TravelIntent.Kind.THRUST_ON));}
+        else if(sent)AstroNetwork.send(TravelIntent.control(TravelIntent.Kind.THRUST_OFF));
         sent=thrust;
     }
     @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event){

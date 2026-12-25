@@ -32,7 +32,7 @@ public final class DestinationAtlas extends Screen {
         page=Math.min(page,(order.size()-1)/rows);
         if(settings){
             addRenderableWidget(Button.builder(Component.literal("Back"),b->{settings=false;rebuild();}).bounds(left+8,top+ph-26,70,20).build());
-            gear=addRenderableWidget(Button.builder(Component.literal(""),b->AstroNetwork.send(115+(AstroNetwork.client().gear()+1)%AstroFlight.SPEEDS.length)).bounds(left+12,top+34,pw-24,20).build());
+            gear=addRenderableWidget(Button.builder(Component.literal(""),b->AstroNetwork.send(TravelIntent.gear((AstroNetwork.client().gear()+1)%AstroFlight.SPEEDS.length))).bounds(left+12,top+34,pw-24,20).build());
             map=addRenderableWidget(Button.builder(Component.literal(""),b->AstroControls.showMinimap=!AstroControls.showMinimap).bounds(left+12,top+59,pw-24,20).build());
             addRenderableWidget(new BodySizeSlider(left+12,top+84,pw-24,20));
             arrival=addRenderableWidget(Button.builder(Component.literal(""),button->AstroControls.autoEntry=!AstroControls.autoEntry).bounds(left+12,top+109,pw-24,20).build());
@@ -49,8 +49,8 @@ public final class DestinationAtlas extends Screen {
         int bw=(mw-6)/2;
         primary=addRenderableWidget(Button.builder(Component.literal("Travel"),b->choosePrimary()).bounds(mx,top+ph-27,bw,20).build());
         secondary=addRenderableWidget(Button.builder(Component.literal("Set target"),b->{
-            if(AstroNetwork.client().automatic())AstroNetwork.send(2);
-            else AstroNetwork.send(20+selected);
+            if(AstroNetwork.client().automatic())AstroNetwork.send(TravelIntent.control(TravelIntent.Kind.TOGGLE));
+            else AstroNetwork.send(TravelIntent.target(TravelIntent.Kind.TARGET,AstroFlight.BODIES.get(selected)));
             onClose();
         }).bounds(mx+bw+6,top+ph-27,bw,20).build());
         addRenderableWidget(Button.builder(Component.literal(listOpen?"Hide list":"Destinations"),b->{listOpen=!listOpen;rebuild();}).bounds(left+pw-190,top+5,82,19).build());
@@ -68,7 +68,7 @@ public final class DestinationAtlas extends Screen {
         return AstroFlight.surfaceDistance(AstroFlight.BODIES.get(selected),minecraft.player.position().add(AstroNetwork.client().offset()),minecraft.level.getDayTime(),0);
     }
     private boolean canLand(){return NaturalTravel.landable(AstroFlight.BODIES.get(selected))&&selectedDistance()<=NaturalTravel.entryRange(AstroFlight.BODIES.get(selected))&&!AstroNetwork.client().automatic();}
-    private void choosePrimary(){AstroNetwork.send((canLand()?85:AstroControls.autoEntry&&NaturalTravel.landable(AstroFlight.BODIES.get(selected))?140:55)+selected);onClose();}
+    private void choosePrimary(){String id=AstroFlight.BODIES.get(selected);AstroNetwork.send(TravelIntent.target(canLand()?TravelIntent.Kind.ENTER:AstroControls.autoEntry&&NaturalTravel.landable(id)?TravelIntent.Kind.GUIDE_ENTER:TravelIntent.Kind.GUIDE,id));onClose();}
     private boolean over(double x,double y){return x>=mx&&x<mx+mw&&y>=my&&y<my+mh;}
     private int[] project(Vec3 v,double range,boolean local){
         double d=v.length();
@@ -107,7 +107,7 @@ public final class DestinationAtlas extends Screen {
         g.fill(left,top+ph-2,left+pw,top+ph,0xff555555);g.fill(left+pw-2,top,left+pw,top+ph,0xff555555);
         g.drawString(font,settings?"Flight options":"Solar System",left+8,top+8,0xff404040,false);
         if(settings){
-            gear.setMessage(Component.literal("Cosmic speed: "+speed(AstroFlight.SPEEDS[Math.max(0,Math.min(6,AstroNetwork.client().gear()))])));
+            gear.setMessage(Component.literal("Maximum cruise speed: "+speed(AstroFlight.SPEEDS[Math.max(0,Math.min(6,AstroNetwork.client().gear()))])));
             gear.active=AstroNetwork.client().eligible();
             map.setMessage(Component.literal("Minimap: "+(AstroControls.showMinimap?"On":"Off")));
             arrival.setMessage(Component.literal("On arrival: "+(AstroControls.autoEntry?"Enter destination":"Hold in orbit")));
