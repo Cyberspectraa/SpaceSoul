@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.3.0-alpha.13 Direct Solar Flight & Atlas Clarity (verification pending). Alpha.12 passed CI.
+Current test version: 0.4.0-alpha.1 Small Bodies & Underground Discoveries (verification pending). Alpha.13 passed CI.
 
 ## Testing the mod (once builds are available)
 
@@ -17,6 +17,14 @@ Current test version: 0.3.0-alpha.13 Direct Solar Flight & Atlas Clarity (verifi
 5. If something breaks, share the SpaceSoul build version, what you did, and any crash report or latest.log (remove sensitive information before sharing publicly).
 
 You should not need to compile the mod yourself.
+
+## 0.4.0-alpha.1 exploration test
+1. Back up world; install matching client/server after successful CI. B atlas, select Carbon asteroid, Metal asteroid or Ice asteroid from the destination list, Travel. Guided arrival places you by real mineable blocks in space; mine some and leave with V, return and check they remain mined. Do not rely on ordinary fly-through to dock.
+2. Two players guide to the same asteroid, check mutual visibility and shared mining; reconnect and confirm position. This is not shared free-space flight.
+3. Select Comet Ember and Travel for a flyby. Observe moving orbit and tail; no mining.
+4. Generate new Moon, Mercury, Mars, Io, Titan, Europa, Enceladus and Ganymede chunks; dig underground to find tunnels. Existing chunks retained and natural entrances are not guaranteed.
+5. Check Sun direct fly-through, atlas size, ordinary transitions. No new keys or audio.
+6. CI checks representative chunks and first asteroid generation/non-refill; actual client and restart tests still needed.
 
 ## 0.3.0-alpha.13 regression test
 1. Install matching client/server JAR after CI. Back up world.

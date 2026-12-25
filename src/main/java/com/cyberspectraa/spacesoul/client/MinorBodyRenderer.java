@@ -9,13 +9,13 @@ import static com.cyberspectraa.spacesoul.client.SpaceVisualMath.*;
 
 /** Distant small-body cues and a comet tail, based on the same positions as the atlas. */
 final class MinorBodyRenderer {
-    static void render(Matrix4f view,Vec3 observer,long day,float partial){
+    static void render(Matrix4f view,Vec3 observer,Vec3 localEye,long day,float partial){
         Vec3 sun=SolarSystem.sunCenter(day,partial);
         for(var body:MinorBodies.values()){
             Vec3 center=body.center(day,partial),rel=center.subtract(observer);
             double distance=rel.length();
             // Real chunks are visible at docked asteroid sites. Do not double-render them.
-            if(body.mineable()&&distance<600)continue;
+            if(body.mineable()&&localEye.distanceTo(AsteroidSites.anchor(body))<600)continue;
             if(distance>12000000)continue;
             double scale=Math.min(1,20/(distance+body.half*3));
             Vec3 light=sun.subtract(center).normalize();
@@ -33,10 +33,10 @@ final class MinorBodyRenderer {
                     Vec3 c=rel.add(away.scale(length*a)),e=rel.add(away.scale(length*d));
                     double w=body.half+length*.055*a,v=body.half+length*.055*d;
                     int alpha=channel(85*(1-a)*(1-a)),end=channel(85*(1-d)*(1-d));
-                    put(b,view,c.subtract(side.scale(w)).scale(scale),0x96d4e6,alpha);
-                    put(b,view,c.add(side.scale(w)).scale(scale),0x96d4e6,alpha);
-                    put(b,view,e.add(side.scale(v)).scale(scale),0xa7c8d8,end);
-                    put(b,view,e.subtract(side.scale(v)).scale(scale),0xa7c8d8,end);
+                    put(b,view,c.subtract(side.scale(w)).normalize().scale(24),0x96d4e6,alpha);
+                    put(b,view,c.add(side.scale(w)).normalize().scale(24),0x96d4e6,alpha);
+                    put(b,view,e.add(side.scale(v)).normalize().scale(24),0xa7c8d8,end);
+                    put(b,view,e.subtract(side.scale(v)).normalize().scale(24),0xa7c8d8,end);
                 }
             }
             double half=body.half;

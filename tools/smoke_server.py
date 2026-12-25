@@ -42,7 +42,7 @@ def wait_for(predicate, timeout):
     raise TimeoutError("Dedicated server did not reach checkpoint")
 try:
     wait_for(lambda line: "Done (" in line and "For help" in line, 720)
-    for body in ("moon", "mars", "jupiter", "sun"):
+    for body in ("moon", "mars", "europa", "jupiter", "sun"):
         send(f"execute in spacesoul:{body} run forceload add 0 0")
         marker=f"SPACESOUL_{body.upper()}_READY"
         end=time.monotonic()+90
@@ -55,6 +55,17 @@ try:
                 if time.monotonic()>end:
                     raise
         print("Representative dimension chunk ready:", body, flush=True)
+    # Exercise actual server block generation, then ensure preparing again does not replenish mining.
+    send("execute in spacesoul:space run forceload add -65536 -65536")
+    send("spacesoul prepare_asteroid minor_carbon")
+    wait_for(lambda line: "Asteroid site ready: minor_carbon" in line, 180)
+    send("execute in spacesoul:space unless block -65536 128 -65536 minecraft:air run say SPACESOUL_ASTEROID_BLOCK_READY")
+    wait_for(lambda line: "SPACESOUL_ASTEROID_BLOCK_READY" in line and "[Server]" in line, 20)
+    send("execute in spacesoul:space run setblock -65536 128 -65536 minecraft:air")
+    send("spacesoul prepare_asteroid minor_carbon")
+    wait_for(lambda line: "Asteroid site ready: minor_carbon" in line, 30)
+    send("execute in spacesoul:space if block -65536 128 -65536 minecraft:air run say SPACESOUL_ASTEROID_MINING_PERSISTED")
+    wait_for(lambda line: "SPACESOUL_ASTEROID_MINING_PERSISTED" in line and "[Server]" in line, 20)
     send("stop")
     if process.wait(timeout=120)!=0:
         raise RuntimeError("Dedicated server stopped with a nonzero exit")

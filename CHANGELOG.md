@@ -2,6 +2,15 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.4.0-alpha.1] — 2026-12-25 — Small Bodies & Underground Discoveries
+
+- Add three shared physical asteroid destinations: Carbon, Metal and Ice. Guided arrival joins a stable shared chunk frame with actual mineable blocks. Orbital offset follows the moving body; ordinary chunk saves preserve mining and building. V detaches to free flight, and relog restores the site. Existing resources reused.
+- Add fictional Comet Ember with eccentric inclined orbit, anti-solar tail, atlas position and guided flyby. No mineable comet yet.
+- Add distinct 3-D tunnel density carving on Moon, Mercury, Mars, Io, Titan, Europa, Enceladus and Ganymede. Fresh chunks only; no guaranteed natural entrances or exact terrain mapping.
+- Expand atlas to 24 destinations, network protocol v7; matching client/server required. Keep two keys, no scripted cutscene, Sun remains direct fly-through.
+- Dedicated server smoke now checks Europa and prepares carbon asteroid, removes its center block and verifies preparation does not refill it. Operator-only preparation command for diagnostics.
+- Limitations: three small shared asteroid sites only; other belt rocks decorative, guided arrival required, no free-space shared flight/manual asteroid collision. Comet tail is visual only. Client and two-player/restart tests pending. Alpha.13 CI passed (51863341890).
+
 ## [0.3.0-alpha.13] — 2026-12-25 — Direct solar flight and atlas clarity
 
 - Sun is traversable within the space dimension: no solar landing or automatic dimension entry, no solar swept-collision barrier. Interior plasma uses astronomical position and depth. Old solar dimension is retained only for save compatibility and existing visitors are evacuated.

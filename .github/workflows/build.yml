@@ -133,6 +133,9 @@ jobs:
           grep -Fx 'assets/spacesoul/textures/effect/weather.png' jar-contents.txt
           grep -Fx 'assets/spacesoul/textures/effect/weather.png.mcmeta' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/client/AsteroidRenderer.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/client/MinorBodyRenderer.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/space/MinorBodies.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/space/AsteroidSites.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/client/PlanetRenderer.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/client/CelestialRenderer.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/client/CloseBodyRenderer.class' jar-contents.txt

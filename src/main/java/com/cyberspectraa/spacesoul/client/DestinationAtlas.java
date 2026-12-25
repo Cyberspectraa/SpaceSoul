@@ -41,7 +41,7 @@ public final class DestinationAtlas extends Screen {
         if(listOpen){
         for(int i=0;i<rows&&page*rows+i<order.size();i++){
             String id=order.get(page*rows+i);
-            addRenderableWidget(Button.builder(Component.literal(title(id)),b->{String previous=parent(AstroFlight.BODIES.get(selected));selected=AstroFlight.BODIES.indexOf(id);if(!Objects.equals(previous,parent(id)))zoom=1;}).bounds(left+7,top+30+i*23,listWidth-16,20).build());
+            addRenderableWidget(Button.builder(Component.literal(font.plainSubstrByWidth(title(id),Math.max(20,listWidth-24))),b->{String previous=parent(AstroFlight.BODIES.get(selected));selected=AstroFlight.BODIES.indexOf(id);if(!Objects.equals(previous,parent(id)))zoom=1;}).bounds(left+7,top+30+i*23,listWidth-16,20).build());
         }
         addRenderableWidget(Button.builder(Component.literal("<"),b->{if(page>0){page--;rebuild();}}).bounds(left+7,top+ph-27,22,20).build());
         addRenderableWidget(Button.builder(Component.literal(">"),b->{if((page+1)*rows<order.size()){page++;rebuild();}}).bounds(left+listWidth-17,top+ph-27,22,20).build());
@@ -166,6 +166,15 @@ public final class DestinationAtlas extends Screen {
                         int x=q[0]+sx*n,y=q[1]+sy*n,dx=x-sx*3,dy=y-sy*3;
                         g.fill(Math.min(x,dx),y,Math.max(x,dx)+1,y+1,0xffc4c4c4);
                         g.fill(x,Math.min(y,dy),x+1,Math.max(y,dy)+1,0xffc4c4c4);
+                    }
+                }
+                if(body.equals("minor_comet")){
+                    Vec3 v=SolarSystem.bodyCenter(body,day,pt).subtract(origin);
+                    int[] tip=project(v.scale(1.30),range,local);
+                    double dx=tip[0]-q[0],dy=tip[1]-q[1],length=Math.hypot(dx,dy);
+                    if(length>.1)for(int k=1;k<=12;k++){
+                        int x=q[0]+(int)Math.round(dx/length*k),y=q[1]+(int)Math.round(dy/length*k);
+                        g.fill(x,y,x+1,y+1,((180-k*10)<<24)|0x91cddd);
                     }
                 }
                 AtlasModels.draw(g,body,q[0],q[1],radius,day,pt,yaw,tilt);
