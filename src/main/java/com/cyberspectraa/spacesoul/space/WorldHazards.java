@@ -34,6 +34,8 @@ public final class WorldHazards {
             case "phobos","deimos" -> new Profile(Risk.HIGH,"Microgravity and impacts",Event.IMPACTS);
             case "ganymede" -> new Profile(Risk.HIGH,"Cold, vacuum and radiation",Event.IMPACTS);
             case "callisto" -> new Profile(Risk.HIGH,"Vacuum and cratered terrain",Event.IMPACTS);
+            case "minor_carbon","minor_metal","minor_ice" -> new Profile(Risk.HIGH,"Vacuum; mineable asteroid",Event.IMPACTS);
+            case "minor_comet" -> new Profile(Risk.HIGH,"Vacuum and comet debris",Event.IMPACTS);
             case "space" -> new Profile(Risk.HIGH,"Vacuum and solar radiation",Event.SOLAR);
             default -> new Profile(Risk.HIGH,"Vacuum and impacts",Event.IMPACTS);
         };

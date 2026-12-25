@@ -15,9 +15,10 @@ import java.util.*;
 /** Server-owned travel in metres, independent of vanilla chunk coordinates. */
 @Mod.EventBusSubscriber(modid=SpaceSoul.MOD_ID)
 public final class AstroFlight {
-    public static final List<String> BODIES=List.of("earth","moon","sun","mercury","venus","mars","jupiter","saturn","uranus","neptune","phobos","deimos","io","europa","ganymede","callisto","titan","enceladus","triton","pluto");
+    public static final List<String> BODIES=List.of("earth","moon","sun","mercury","venus","mars","jupiter","saturn","uranus","neptune","phobos","deimos","io","europa","ganymede","callisto","titan","enceladus","triton","pluto","minor_carbon","minor_metal","minor_ice","minor_comet");
     public static final double[] SPEEDS={10000,100000,1000000,10000000,299792458,2997924580.0,29979245800.0};
     public static final int DEFAULT_GEAR=2;
+    private static final String SITE="spacesoul_asteroid_site";
     private static final String OFFSET="spacesoul_astro_offset";
     private static final int COORDINATE_VERSION=2;
     private static final double LIMIT=1e14;
@@ -27,6 +28,7 @@ public final class AstroFlight {
         boolean enabled,thrust,automatic,enterOnArrival;
         int gear=DEFAULT_GEAR,target=0,lastInput=-10000,lastControl=-10000;
         Vec3 previous,anchor;
+        MinorBodies site;
         String parked;
         long parkedDay;
         double speed;
@@ -68,7 +70,7 @@ public final class AstroFlight {
     }
     public static Vec3 position(ServerPlayer p){return p.position().add(offset(p));}
     public static void clear(ServerPlayer p){
-        p.getPersistentData().remove(OFFSET);SESSIONS.remove(p.getUUID());
+        p.getPersistentData().remove(OFFSET);p.getPersistentData().remove(SITE);SESSIONS.remove(p.getUUID());
         AstroNetwork.sync(p,Vec3.ZERO,false,DEFAULT_GEAR,0,0,false,false,p.level().getDayTime(),true);
     }
     public static void place(ServerPlayer p,Vec3 position){
@@ -89,6 +91,7 @@ public final class AstroFlight {
         AstroNetwork.sync(p,offset(p),s.enabled,s.gear,s.target,s.speed,eligible(p),s.automatic,p.level().getDayTime(),snap);
     }
     private static void startGuide(ServerPlayer p,Session s){
+        detachSite(p,s);
         s.enterOnArrival=false;s.enabled=true;s.automatic=true;s.thrust=false;s.parked=null;s.speed=0;s.velocity=Vec3.ZERO;
         SoulCoreFlight.arriveInSpace(p);
         s.guideStart=position(p);s.guideTicks=0;
@@ -106,6 +109,28 @@ public final class AstroFlight {
             }
         }
         s.guideDuration=duration(s.guideStart.distanceTo(s.guideWaypoint==null?destination:s.guideWaypoint));
+    }
+    /** Join the shared physical asteroid chunk frame, preserving the orbital coordinate system. */
+    private static void dockSite(ServerPlayer p,Session s,MinorBodies body){
+        AsteroidSites.prepare(p.serverLevel(),body);
+        Vec3 center=AsteroidSites.anchor(body);
+        s.site=body;s.parked=null;s.anchor=null;s.initialized=true;
+        p.getPersistentData().putString(SITE,body.id());
+        Vec3 spawn=center.add(0,body.half+8,0);
+        save(p,body.center(p.level().getDayTime(),0).subtract(center));
+        p.connection.teleport(spawn.x,spawn.y,spawn.z,p.getYRot(),p.getXRot());
+        p.setDeltaMovement(Vec3.ZERO);s.previous=spawn;s.speed=0;
+        sync(p,s,true);
+    }
+    private static void detachSite(ServerPlayer p,Session s){
+        if(s.site==null)return;
+        Vec3 absolute=position(p);
+        s.site=null;p.getPersistentData().remove(SITE);
+        Vec3 anchor=anchor(s);
+        save(p,absolute.subtract(anchor));
+        p.connection.teleport(anchor.x,anchor.y,anchor.z,p.getYRot(),p.getXRot());
+        p.setDeltaMovement(Vec3.ZERO);s.previous=anchor;
+        sync(p,s,true);
     }
     private static int duration(double distance){
         double seconds=Math.max(Math.max(4,Math.min(20,4+distance/2.5e10)),1.875*distance/SPEEDS[SPEEDS.length-1]+.5);
@@ -140,33 +165,33 @@ public final class AstroFlight {
         if(action==0){s.thrust=false;s.lastInput=p.tickCount;return;}
         if(action==1){if(eligible(p)&&s.enabled){s.thrust=true;s.lastInput=p.tickCount;}return;}
         if(p.tickCount-s.lastControl<3)return;
-        if(action>=100&&action<100+BODIES.size()){
+        if(action>=140&&action<140+BODIES.size()){
             if(!eligible(p))return;
-            String id=BODIES.get(action-100);
+            String id=BODIES.get(action-140);
             if(!NaturalTravel.landable(id))return;
-            s.lastControl=p.tickCount;s.target=action-100;
+            s.lastControl=p.tickCount;s.target=action-140;
             if(surfaceDistance(id,position(p),p.level().getDayTime(),0)<=NaturalTravel.entryRange(id)&&NaturalTravel.requestLanding(p,id)){
                 s.enabled=false;s.automatic=false;s.thrust=false;s.velocity=Vec3.ZERO;holdNear(p,id);
             }else{startGuide(p,s);s.enterOnArrival=s.automatic;}
             sync(p,s);return;
         }
-        if(action>=80&&action<80+SPEEDS.length){
+        if(action>=115&&action<115+SPEEDS.length){
             if(!eligible(p))return;
-            s.gear=action-80;s.lastControl=p.tickCount;sync(p,s);return;
+            s.gear=action-115;s.lastControl=p.tickCount;sync(p,s);return;
         }
-        if(action>=60&&action<60+BODIES.size()){
+        if(action>=85&&action<85+BODIES.size()){
             if(!eligible(p))return;
-            String id=BODIES.get(action-60);
+            String id=BODIES.get(action-85);
             if(!NaturalTravel.landable(id)||surfaceDistance(id,position(p),p.level().getDayTime(),0)>NaturalTravel.entryRange(id))return;
             if(NaturalTravel.requestLanding(p,id)){
-                s.enabled=false;s.thrust=false;s.automatic=false;s.velocity=Vec3.ZERO;s.target=action-60;
+                s.enabled=false;s.thrust=false;s.automatic=false;s.velocity=Vec3.ZERO;s.target=action-85;
                 holdNear(p,id);s.lastControl=p.tickCount;sync(p,s);
             }
             return;
         }
-        if(action>=40&&action<40+BODIES.size()){
+        if(action>=55&&action<55+BODIES.size()){
             if(!eligible(p))return;
-            s.lastControl=p.tickCount;s.target=action-40;startGuide(p,s);sync(p,s);
+            s.lastControl=p.tickCount;s.target=action-55;startGuide(p,s);sync(p,s);
             if(s.automatic)p.displayClientMessage(Component.literal("Guided flight to "+BODIES.get(s.target)+(s.guideWaypoint==null?" started.":" via a safety waypoint.")),true);return;
         }
         if(action>=20&&action<20+BODIES.size()){
@@ -179,6 +204,7 @@ public final class AstroFlight {
             if(!eligible(p))return;
             switch(action){
                 case 2 -> {
+                    if(!s.enabled)detachSite(p,s);
                     s.enabled=!s.enabled;s.thrust=false;s.automatic=false;if(s.enabled)s.parked=null;s.speed=0;s.velocity=Vec3.ZERO;
                     if(s.enabled)SoulCoreFlight.arriveInSpace(p);
                     p.displayClientMessage(Component.literal(s.enabled?"Cosmic flight enabled. Hold W to travel.":"Cosmic flight disabled."),true);
@@ -204,6 +230,19 @@ public final class AstroFlight {
             return;
         }
         Session s=session(p);
+        if(!s.initialized){
+            MinorBodies saved=MinorBodies.named(p.getPersistentData().getString(SITE));
+            if(saved!=null&&saved.mineable()&&p.position().distanceTo(AsteroidSites.anchor(saved))<512){
+                s.site=saved;s.initialized=true;s.target=BODIES.indexOf(saved.id());
+            }else p.getPersistentData().remove(SITE);
+        }
+        if(s.site!=null){
+            Vec3 center=AsteroidSites.anchor(s.site);
+            save(p,s.site.center(p.level().getDayTime(),0).subtract(center));
+            if(p.position().distanceTo(center)>512){detachSite(p,s);return;}
+            s.speed=s.previous==null?0:p.position().distanceTo(s.previous)*20;s.previous=p.position();
+            sync(p,s);return;
+        }
         Vec3 anchor=anchor(s);
         if(!s.initialized){
             s.initialized=true;
@@ -272,6 +311,11 @@ public final class AstroFlight {
             }else if(arriving){
                 s.enabled=false;s.thrust=false;s.automatic=false;s.velocity=Vec3.ZERO;s.parked=BODIES.get(s.target);s.parkedDay=p.level().getDayTime();
                 if(changed)save(p,next);
+                MinorBodies minor=MinorBodies.named(s.parked);
+                if(minor!=null&&minor.mineable()){
+                    dockSite(p,s,minor);
+                    p.displayClientMessage(Component.literal("Asteroid reached. Mine the real blocks; V to depart."),true);return;
+                }
                 boolean entering=s.enterOnArrival&&NaturalTravel.requestLanding(p,s.parked);
                 s.enterOnArrival=false;
                 if(!entering)p.displayClientMessage(Component.literal(s.parked.equals("sun")?"Holding near the Sun. Enable cosmic flight and fly into the plasma.":"Holding near "+s.parked+". Open the atlas to enter or resume travel."),true);
@@ -307,7 +351,9 @@ public final class AstroFlight {
         if(dir.lengthSqr()<.0001)dir=new Vec3(0,0,1);
         double half=SolarSystem.half(body);Vec3 local=SolarSystem.frame(body,day,0).toLocal(dir);
         double max=Math.max(Math.abs(local.x),Math.max(Math.abs(local.y),Math.abs(local.z)));
-        return center.add(dir.scale((half+(body.equals("sun")?3000000:165000))/Math.max(.1,max)));
+        var minor=MinorBodies.named(body);
+        double margin=minor!=null?(minor.mineable()?60:350):body.equals("sun")?3000000:165000;
+        return center.add(dir.scale((half+margin)/Math.max(.1,max)));
     }
     private static double allowedFraction(Vec3 start,Vec3 step,long day){
         double hit=1;

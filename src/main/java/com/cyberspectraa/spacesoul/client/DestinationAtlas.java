@@ -13,7 +13,7 @@ import static com.cyberspectraa.spacesoul.client.SolarNavigationHud.*;
 
 /** A single native Minecraft screen for travel, landing and optional flight preferences. */
 public final class DestinationAtlas extends Screen {
-    private final List<String> order=List.of("sun","mercury","venus","earth","moon","mars","phobos","deimos","jupiter","io","europa","ganymede","callisto","saturn","titan","enceladus","uranus","neptune","triton","pluto");
+    private final List<String> order=List.of("sun","mercury","venus","earth","moon","mars","phobos","deimos","jupiter","io","europa","ganymede","callisto","saturn","titan","enceladus","uranus","neptune","triton","pluto","minor_carbon","minor_metal","minor_ice","minor_comet");
     private int selected,page,rows,left,top,pw,ph,mx,my,mw,mh,infoY;
     private double yaw=.2,tilt=1.45,zoom=1;
     private boolean dragging,settings,listOpen=true,layoutInitialized;
@@ -32,7 +32,7 @@ public final class DestinationAtlas extends Screen {
         page=Math.min(page,(order.size()-1)/rows);
         if(settings){
             addRenderableWidget(Button.builder(Component.literal("Back"),b->{settings=false;rebuild();}).bounds(left+8,top+ph-26,70,20).build());
-            gear=addRenderableWidget(Button.builder(Component.literal(""),b->AstroNetwork.send(80+(AstroNetwork.client().gear()+1)%AstroFlight.SPEEDS.length)).bounds(left+12,top+34,pw-24,20).build());
+            gear=addRenderableWidget(Button.builder(Component.literal(""),b->AstroNetwork.send(115+(AstroNetwork.client().gear()+1)%AstroFlight.SPEEDS.length)).bounds(left+12,top+34,pw-24,20).build());
             map=addRenderableWidget(Button.builder(Component.literal(""),b->AstroControls.showMinimap=!AstroControls.showMinimap).bounds(left+12,top+59,pw-24,20).build());
             addRenderableWidget(new BodySizeSlider(left+12,top+84,pw-24,20));
             arrival=addRenderableWidget(Button.builder(Component.literal(""),button->AstroControls.autoEntry=!AstroControls.autoEntry).bounds(left+12,top+109,pw-24,20).build());
@@ -68,7 +68,7 @@ public final class DestinationAtlas extends Screen {
         return AstroFlight.surfaceDistance(AstroFlight.BODIES.get(selected),minecraft.player.position().add(AstroNetwork.client().offset()),minecraft.level.getDayTime(),0);
     }
     private boolean canLand(){return NaturalTravel.landable(AstroFlight.BODIES.get(selected))&&selectedDistance()<=NaturalTravel.entryRange(AstroFlight.BODIES.get(selected))&&!AstroNetwork.client().automatic();}
-    private void choosePrimary(){AstroNetwork.send((canLand()?60:AstroControls.autoEntry&&NaturalTravel.landable(AstroFlight.BODIES.get(selected))?100:40)+selected);onClose();}
+    private void choosePrimary(){AstroNetwork.send((canLand()?85:AstroControls.autoEntry&&NaturalTravel.landable(AstroFlight.BODIES.get(selected))?140:55)+selected);onClose();}
     private boolean over(double x,double y){return x>=mx&&x<mx+mw&&y>=my&&y<my+mh;}
     private int[] project(Vec3 v,double range,boolean local){
         double d=v.length();
@@ -83,7 +83,8 @@ public final class DestinationAtlas extends Screen {
         if(bucket!=pathDay){paths.clear();pathDay=bucket;}
         return paths.computeIfAbsent(id,key->{
             var extra=ExtendedBodies.named(key);
-            double period=extra!=null?extra.period:key.equals("moon")?SolarSystem.LUNAR_ORBIT_DAYS:
+            var minor=MinorBodies.named(key);
+            double period=minor!=null?minor.period:extra!=null?extra.period:key.equals("moon")?SolarSystem.LUNAR_ORBIT_DAYS:
                 switch(key){case "mercury"->87.969;case "venus"->224.701;case "earth"->365.256;case "mars"->686.98;case "jupiter"->4332.59;case "saturn"->10759.22;case "uranus"->30688.5;default->60182;};
             String host=parent(key);if(host==null)host="sun";
             List<Vec3> points=new ArrayList<>();
@@ -176,7 +177,7 @@ public final class DestinationAtlas extends Screen {
             g.disableScissor();
             double remaining=selectedDistance();
             g.drawString(font,title(id)+"  "+distance(remaining),mx,infoY,0xff404040,false);
-            g.drawString(font,(id.equals("sun")?"Fly through in space":PlanetSurfaces.atmosphereOnly(id)?"Atmosphere exploration":NaturalTravel.landable(id)?"Landable":"Flyby only")+"  /  "+(local?title(parent)+" system":"Solar System"),mx,infoY+10,0xff555555,false);
+            g.drawString(font,(MinorBodies.named(id)!=null?(MinorBodies.named(id).mineable()?"Shared mineable asteroid":"Comet flyby"):id.equals("sun")?"Fly through in space":PlanetSurfaces.atmosphereOnly(id)?"Atmosphere exploration":NaturalTravel.landable(id)?"Landable":"Flyby only")+"  /  "+(local?title(parent)+" system":"Solar System"),mx,infoY+10,0xff555555,false);
             var risk=WorldHazards.of(id);
             String warning=risk.risk().label+" - "+risk.reason();
             g.drawString(font,font.plainSubstrByWidth(warning,mw),mx,infoY+20,0xff404040,false);

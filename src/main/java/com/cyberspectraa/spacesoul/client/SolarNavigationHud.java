@@ -16,12 +16,13 @@ import java.util.Locale;
 @Mod.EventBusSubscriber(modid=SpaceSoul.MOD_ID,value=Dist.CLIENT,bus=Mod.EventBusSubscriber.Bus.MOD)
 public final class SolarNavigationHud {
     static int color(String id){
+        var minor=MinorBodies.named(id);if(minor!=null)return minor.tint;
         var extra=ExtendedBodies.named(id);if(extra!=null)return extra.tint;
         if(id.equals("moon"))return 0xbab8b3;
         if(id.equals("sun"))return 0xffcf65;
         return PlanetCatalog.valueOf(id.toUpperCase(Locale.ROOT)).tint;
     }
-    static String title(String id){return id.substring(0,1).toUpperCase(Locale.ROOT)+id.substring(1);}
+    static String title(String id){var minor=MinorBodies.named(id);if(minor!=null)return minor.title;return id.substring(0,1).toUpperCase(Locale.ROOT)+id.substring(1);}
     static String distance(double m){
         if(m>=1e9)return String.format(Locale.ROOT,"%.2fM km",m/1e9);
         if(m>=1000)return String.format(Locale.ROOT,"%,.0f km",m/1000);

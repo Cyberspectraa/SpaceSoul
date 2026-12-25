@@ -98,6 +98,7 @@ public final class SolarSystem {
     public static Vec3 bodyCenter(String body,long ticks,float partial){
         if(body.equals("sun"))return sunCenter(ticks,partial);
         if(body.equals("moon"))return moonCenter(ticks,partial);
+        MinorBodies minor=MinorBodies.named(body);if(minor!=null)return minor.center(ticks,partial);
         ExtendedBodies extra=ExtendedBodies.named(body);
         if(extra!=null)return extra.center(ticks,partial);
         return PlanetCatalog.valueOf(body.toUpperCase(java.util.Locale.ROOT)).center(ticks,partial);
@@ -107,12 +108,14 @@ public final class SolarSystem {
         if(body.equals("earth"))return EarthPlanet.HALF_EDGE;
         if(body.equals("moon"))return MOON_HALF_EDGE;
         if(body.equals("sun"))return SUN_HALF_EDGE;
+        MinorBodies minor=MinorBodies.named(body);if(minor!=null)return minor.half;
         ExtendedBodies extra=ExtendedBodies.named(body);
         return extra!=null?extra.halfEdge:PlanetCatalog.valueOf(body.toUpperCase(java.util.Locale.ROOT)).halfEdge;
     }
     public static Frame frame(String body,long day,float partial){
         if(body.equals("earth"))return earthFrame(day,partial);
         if(body.equals("moon"))return moonFrame(day,partial);
+        if(MinorBodies.named(body)!=null)return MinorBodies.frame();
         if(body.equals("sun"))return new Frame(new Vec3(1,0,0),new Vec3(0,1,0),new Vec3(0,0,1));
         ExtendedBodies extra=ExtendedBodies.named(body);
         return extra!=null?extra.frame(day,partial):PlanetCatalog.valueOf(body.toUpperCase(java.util.Locale.ROOT)).frame(day,partial);
