@@ -18,6 +18,7 @@ public enum MinorBodies {
     public boolean mineable(){return this!=COMET;}
     public static MinorBodies named(String id){for(var b:values())if(b.id().equals(id))return b;return null;}
     public Vec3 center(long day,float partial){
+        if(this==BELT)return AsteroidBelt.center(BeltLayout.LEGACY,day,partial);
         double mean=Math.IEEEremainder(SolarSystem.days(day,partial)/period*2*Math.PI+phase,2*Math.PI);
         double e=mean;for(int i=0;i<12;i++)e-=(e-eccentricity*Math.sin(e)-mean)/(1-eccentricity*Math.cos(e));
         double a=au*PlanetCatalog.AU_METRES*SolarSystem.PLANET_ORBIT_SCALE;

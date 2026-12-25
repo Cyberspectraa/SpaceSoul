@@ -12,6 +12,7 @@ final class MinorBodyRenderer {
     static void render(Matrix4f view,Vec3 observer,Vec3 localEye,long day,float partial){
         Vec3 sun=SolarSystem.sunCenter(day,partial);
         for(var body:MinorBodies.values()){
+            if(body==MinorBodies.BELT)continue;
             Vec3 center=body.center(day,partial),rel=center.subtract(observer);
             double distance=rel.length();
             // Real chunks are visible at docked asteroid sites. Do not double-render them.

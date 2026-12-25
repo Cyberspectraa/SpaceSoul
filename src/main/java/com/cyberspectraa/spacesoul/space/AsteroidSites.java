@@ -14,18 +14,16 @@ import java.util.Random;
  */
 public final class AsteroidSites extends SavedData {
     private int generated;
+    private final java.util.BitSet fields=new java.util.BitSet(BeltLayout.COUNT);
     public static Vec3 anchor(MinorBodies body){return new Vec3(-65536.0*(1+body.ordinal())+.5,128.5,-65536.0+.5);}
-    private static AsteroidSites load(CompoundTag n){var s=new AsteroidSites();s.generated=n.getInt("generated");return s;}
-    @Override public CompoundTag save(CompoundTag n){n.putInt("generated",generated);return n;}
+    private static AsteroidSites load(CompoundTag n){var s=new AsteroidSites();s.generated=n.getInt("generated");s.fields.or(java.util.BitSet.valueOf(n.getLongArray("beltFields")));if((s.generated&(1<<MinorBodies.BELT.ordinal()))!=0)s.fields.set(BeltLayout.LEGACY);return s;}
+    @Override public CompoundTag save(CompoundTag n){n.putInt("generated",generated);n.putLongArray("beltFields",fields.toLongArray());return n;}
     public static void prepare(ServerLevel level,MinorBodies body){
+        if(body==MinorBodies.BELT){prepareBelt(level,BeltLayout.LEGACY);return;}
         if(!body.mineable())return;
         AsteroidSites sites=level.getDataStorage().computeIfAbsent(AsteroidSites::load,AsteroidSites::new,"spacesoul_asteroids");
         int mask=1<<body.ordinal();if((sites.generated&mask)!=0)return;
         BlockPos center=BlockPos.containing(anchor(body));
-        if(body==MinorBodies.BELT){
-            prepareField(level,center);
-            sites.generated|=mask;sites.setDirty();return;
-        }
         int h=body.half;
         Random random=new Random(level.getSeed()^((long)body.ordinal()*0x9e3779b97f4a7c15L));
         for(int x=-h;x<=h;x++)for(int z=-h;z<=h;z++)for(int y=-h;y<=h;y++){
@@ -43,8 +41,23 @@ public final class AsteroidSites extends SavedData {
         }
         sites.generated|=mask;sites.setDirty();
     }
-    private static void prepareField(ServerLevel level,BlockPos center){
-        Random random=new Random(level.getSeed()^0x5a17be17L);
+    public static Vec3 beltAnchor(int cell){
+        if(cell<0||cell>=BeltLayout.COUNT)throw new IllegalArgumentException("belt cell");
+        return cell==BeltLayout.LEGACY?anchor(MinorBodies.BELT):new Vec3(-393216.0-cell*65536+.5,128.5,-131072+.5);
+    }
+    public static int beltCell(Vec3 local){
+        for(int i=0;i<BeltLayout.COUNT;i++)if(local.distanceToSqr(beltAnchor(i))<512*512)return i;
+        return -1;
+    }
+    public static void prepareBelt(ServerLevel level,int cell){
+        if(cell<0||cell>=BeltLayout.COUNT)return;
+        AsteroidSites sites=level.getDataStorage().computeIfAbsent(AsteroidSites::load,AsteroidSites::new,"spacesoul_asteroids");
+        if(sites.fields.get(cell))return;
+        prepareField(level,BlockPos.containing(beltAnchor(cell)),cell);
+        sites.fields.set(cell);sites.setDirty();
+    }
+    private static void prepareField(ServerLevel level,BlockPos center,int cell){
+        Random random=new Random(level.getSeed()^0x5a17be17L^(cell==BeltLayout.LEGACY?0:cell*0x9e3779b97f4a7c15L));
         // Stable, separated clusters with a clear central arrival lane. No giant solid platform.
         for(int i=0;i<9;i++){
             double angle=i*2*Math.PI/9+.12*random.nextDouble();

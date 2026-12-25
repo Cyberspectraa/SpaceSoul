@@ -138,7 +138,7 @@ public final class DestinationAtlas extends Screen {
                 if(local&&!body.equals(parent)&&!parent.equals(parent(body)))continue;
                 if(!local&&parent(body)!=null)continue;
                 visible.add(body);
-                if(body.equals(local?parent:"sun"))continue;
+                if(body.equals(local?parent:"sun")||body.equals("minor_belt"))continue;
                 for(Vec3 v:orbit(body,day)){
                     int[] q=project(v,range,local);
                     g.fill(q[0],q[1],q[0]+1,q[1]+1,0xff3a3d46);
@@ -146,7 +146,7 @@ public final class DestinationAtlas extends Screen {
             }
             visible.sort((a,b)->Double.compare(AtlasModels.rotate(SolarSystem.bodyCenter(b,day,pt).subtract(origin),yaw,tilt).z,
                     AtlasModels.rotate(SolarSystem.bodyCenter(a,day,pt).subtract(origin),yaw,tilt).z));
-            for(String body:visible)marks.put(body,project(SolarSystem.bodyCenter(body,day,pt).subtract(origin),range,local));
+            for(String body:visible)marks.put(body,project((body.equals("minor_belt")?AsteroidBelt.nearest(pos,day,pt):SolarSystem.bodyCenter(body,day,pt)).subtract(origin),range,local));
             for(String body:visible){
                 int[] q=marks.get(body);
                 double unit=Math.max(3,Math.min(7,Math.min(mw,mh)/45.0));
@@ -186,7 +186,7 @@ public final class DestinationAtlas extends Screen {
             g.disableScissor();
             double remaining=selectedDistance();
             g.drawString(font,title(id)+"  "+distance(remaining),mx,infoY,0xff404040,false);
-            g.drawString(font,(MinorBodies.named(id)!=null?(id.equals("minor_belt")?"Shared mineable field":MinorBodies.named(id).mineable()?"Shared mineable asteroid":"Comet flyby"):id.equals("sun")?"Fly through in space":PlanetSurfaces.atmosphereOnly(id)?"Atmosphere exploration":NaturalTravel.landable(id)?"Landable":"Flyby only")+"  /  "+(local?title(parent)+" system":GalacticAddress.SOL.region()),mx,infoY+10,0xff555555,false);
+            g.drawString(font,(MinorBodies.named(id)!=null?(id.equals("minor_belt")?"72 shared mining regions":MinorBodies.named(id).mineable()?"Shared mineable asteroid":"Comet flyby"):id.equals("sun")?"Fly through in space":PlanetSurfaces.atmosphereOnly(id)?"Atmosphere exploration":NaturalTravel.landable(id)?"Landable":"Flyby only")+"  /  "+(local?title(parent)+" system":GalacticAddress.SOL.region()),mx,infoY+10,0xff555555,false);
             var risk=WorldHazards.of(id);
             String warning=risk.risk().label+" - "+risk.reason();
             g.drawString(font,font.plainSubstrByWidth(warning,mw),mx,infoY+20,0xff404040,false);

@@ -18,6 +18,7 @@ public final class AstroFlight {
     public static final List<String> BODIES=List.of("earth","moon","sun","mercury","venus","mars","jupiter","saturn","uranus","neptune","phobos","deimos","io","europa","ganymede","callisto","titan","enceladus","triton","pluto","minor_carbon","minor_metal","minor_ice","minor_comet","minor_belt");
     public static final double[] SPEEDS={10000,100000,1000000,10000000,299792458,2997924580.0,29979245800.0};
     public static final int DEFAULT_GEAR=2;
+    private static final String BELT_CELL="spacesoul_belt_cell",BELT_EXIT="spacesoul_belt_exit";
     private static final String SITE="spacesoul_asteroid_site";
     private static final String OFFSET="spacesoul_astro_offset";
     private static final int COORDINATE_VERSION=2;
@@ -30,6 +31,7 @@ public final class AstroFlight {
         Vec3 previous,anchor;
         MinorBodies site;
         boolean suppressBelt;
+        int beltCell=-1,guideBelt=-1;
         String parked;
         long parkedDay;
         double speed;
@@ -71,7 +73,7 @@ public final class AstroFlight {
     }
     public static Vec3 position(ServerPlayer p){return p.position().add(offset(p));}
     public static void clear(ServerPlayer p){
-        p.getPersistentData().remove(OFFSET);p.getPersistentData().remove(SITE);SESSIONS.remove(p.getUUID());
+        p.getPersistentData().remove(OFFSET);p.getPersistentData().remove(SITE);p.getPersistentData().remove(BELT_CELL);p.getPersistentData().remove(BELT_EXIT);SESSIONS.remove(p.getUUID());
         AstroNetwork.sync(p,Vec3.ZERO,false,DEFAULT_GEAR,0,0,false,false,p.level().getDayTime(),true);
     }
     public static void place(ServerPlayer p,Vec3 position){
@@ -100,7 +102,8 @@ public final class AstroFlight {
         s.guideDirection=s.guideStart.subtract(SolarSystem.bodyCenter(body,p.level().getDayTime(),0)).normalize();
         if(s.guideDirection.lengthSqr()<.001)s.guideDirection=new Vec3(0,0,1);
         long day=p.level().getDayTime();
-        Vec3 destination=approach(body,s.guideDirection,day);
+        s.guideBelt=body.equals("minor_belt")?AsteroidBelt.cell(s.guideStart,day,0):-1;
+        Vec3 destination=guideDestination(s,day);
         s.guideWaypoint=null;
         if(allowedFraction(s.guideStart,destination.subtract(s.guideStart),day)<1){
             s.guideWaypoint=detour(s.guideStart,destination,day);
@@ -112,15 +115,19 @@ public final class AstroFlight {
         s.guideDuration=duration(s.guideStart.distanceTo(s.guideWaypoint==null?destination:s.guideWaypoint));
     }
     /** Join the shared physical asteroid chunk frame, preserving the orbital coordinate system. */
-    private static void dockSite(ServerPlayer p,Session s,MinorBodies body){
-        AsteroidSites.prepare(p.serverLevel(),body);
-        Vec3 center=AsteroidSites.anchor(body);
+    private static void dockSite(ServerPlayer p,Session s,MinorBodies body){dockSite(p,s,body,body==MinorBodies.BELT?AsteroidBelt.cell(position(p),p.level().getDayTime(),0):-1);}
+    private static void dockSite(ServerPlayer p,Session s,MinorBodies body,int cell){
+        s.beltCell=body==MinorBodies.BELT?cell:-1;
+        if(body==MinorBodies.BELT)AsteroidSites.prepareBelt(p.serverLevel(),cell);else AsteroidSites.prepare(p.serverLevel(),body);
+        Vec3 center=siteAnchor(s,body);
         s.site=body;s.parked=null;s.anchor=null;s.initialized=true;
         p.getPersistentData().putString(SITE,body.id());
+        if(s.beltCell>=0)p.getPersistentData().putInt(BELT_CELL,s.beltCell);else p.getPersistentData().remove(BELT_CELL);
+        p.getPersistentData().remove(BELT_EXIT);s.suppressBelt=false;
         s.enabled=false;s.automatic=false;s.thrust=false;s.velocity=Vec3.ZERO;s.enterOnArrival=false;
         s.target=BODIES.indexOf(body.id());
         Vec3 spawn=center.add(0,body==MinorBodies.BELT?0:body.half+8,0);
-        save(p,body.center(p.level().getDayTime(),0).subtract(center));
+        save(p,siteCenter(s,body,p.level().getDayTime()).subtract(center));
         p.connection.teleport(spawn.x,spawn.y,spawn.z,p.getYRot(),p.getXRot());
         p.setDeltaMovement(Vec3.ZERO);s.previous=spawn;s.speed=0;
         sync(p,s,true);
@@ -128,14 +135,17 @@ public final class AstroFlight {
     private static void detachSite(ServerPlayer p,Session s){
         if(s.site==null)return;
         Vec3 absolute=position(p);
-        if(s.site==MinorBodies.BELT)s.suppressBelt=true;
-        s.site=null;s.parked=null;p.getPersistentData().remove(SITE);
+        if(s.site==MinorBodies.BELT){s.suppressBelt=true;p.getPersistentData().putBoolean(BELT_EXIT,true);}
+        s.site=null;s.parked=null;s.beltCell=-1;p.getPersistentData().remove(SITE);p.getPersistentData().remove(BELT_CELL);
         Vec3 anchor=anchor(s);
         save(p,absolute.subtract(anchor));
         p.connection.teleport(anchor.x,anchor.y,anchor.z,p.getYRot(),p.getXRot());
         p.setDeltaMovement(Vec3.ZERO);s.previous=anchor;
         sync(p,s,true);
     }
+    private static Vec3 siteAnchor(Session s,MinorBodies body){return body==MinorBodies.BELT?AsteroidSites.beltAnchor(s.beltCell):AsteroidSites.anchor(body);}
+    private static Vec3 siteCenter(Session s,MinorBodies body,long day){return body==MinorBodies.BELT?AsteroidBelt.center(s.beltCell,day,0):body.center(day,0);}
+    private static Vec3 guideDestination(Session s,long day){return s.guideBelt>=0?AsteroidBelt.center(s.guideBelt,day,0):approach(BODIES.get(s.target),s.guideDirection,day);}
     private static int duration(double distance){
         double seconds=Math.max(Math.max(4,Math.min(20,4+distance/2.5e10)),1.875*distance/SPEEDS[SPEEDS.length-1]+.5);
         return (int)Math.ceil(20*seconds);
@@ -236,13 +246,15 @@ public final class AstroFlight {
         Session s=session(p);
         if(!s.initialized){
             MinorBodies saved=MinorBodies.named(p.getPersistentData().getString(SITE));
-            if(saved!=null&&saved.mineable()&&p.position().distanceTo(AsteroidSites.anchor(saved))<512){
+            s.suppressBelt=p.getPersistentData().getBoolean(BELT_EXIT);
+            if(saved==MinorBodies.BELT){s.beltCell=p.getPersistentData().contains(BELT_CELL)?p.getPersistentData().getInt(BELT_CELL):BeltLayout.LEGACY;if(s.beltCell<0||s.beltCell>=BeltLayout.COUNT)s.beltCell=BeltLayout.LEGACY;}
+            if(saved!=null&&saved.mineable()&&p.position().distanceTo(siteAnchor(s,saved))<512){
                 s.site=saved;s.initialized=true;s.target=BODIES.indexOf(saved.id());
-            }else p.getPersistentData().remove(SITE);
+            }else{p.getPersistentData().remove(SITE);p.getPersistentData().remove(BELT_CELL);}
         }
         if(s.site!=null){
-            Vec3 center=AsteroidSites.anchor(s.site);
-            save(p,s.site.center(p.level().getDayTime(),0).subtract(center));
+            Vec3 center=siteAnchor(s,s.site);
+            save(p,siteCenter(s,s.site,p.level().getDayTime()).subtract(center));
             if(p.position().distanceTo(center)>512){detachSite(p,s);return;}
             s.speed=s.previous==null?0:p.position().distanceTo(s.previous)*20;s.previous=p.position();
             sync(p,s);return;
@@ -283,7 +295,7 @@ public final class AstroFlight {
             if(s.automatic){
                 double t=Math.min(1,++s.guideTicks/(double)s.guideDuration);
                 double ease=t*t*t*(10+t*(-15+6*t));
-                Vec3 destination=s.guideWaypoint!=null?s.guideWaypoint:approach(BODIES.get(s.target),s.guideDirection,p.level().getDayTime());
+                Vec3 destination=s.guideWaypoint!=null?s.guideWaypoint:guideDestination(s,p.level().getDayTime());
                 step=s.guideStart.lerp(destination,ease).subtract(start);
                 waypointReached=t>=1&&s.guideWaypoint!=null;
                 arriving=t>=1&&s.guideWaypoint==null;
@@ -296,9 +308,10 @@ public final class AstroFlight {
             double fraction=step.lengthSqr()<.01?1:allowedFraction(start,step,p.level().getDayTime());
             Vec3 advance=step.scale(fraction);
             long day=p.level().getDayTime();
-            if(s.suppressBelt&&start.distanceTo(MinorBodies.BELT.center(day,0))>AsteroidBelt.ENTRY_RADIUS*1.2)s.suppressBelt=false;
-            if(!s.automatic&&s.thrust&&!s.suppressBelt&&AsteroidBelt.reachesField(start,advance,day)){
-                dockSite(p,s,MinorBodies.BELT);
+            if(s.suppressBelt&&!AsteroidBelt.contains(start,day,0)){s.suppressBelt=false;p.getPersistentData().remove(BELT_EXIT);}
+            int field=!s.automatic&&s.thrust&&!s.suppressBelt?AsteroidBelt.encounter(start,advance,day):-1;
+            if(field>=0){
+                dockSite(p,s,MinorBodies.BELT,field);
                 p.displayClientMessage(Component.literal("Asteroid field reached. Explore and mine; press V to leave."),true);return;
             }
             Vec3 candidate=next.add(advance);
@@ -317,13 +330,13 @@ public final class AstroFlight {
                 }else p.displayClientMessage(Component.literal("Travel stopped at a celestial safety boundary; steer around the obstruction."),true);
             }else if(waypointReached){
                 s.guideStart=local.add(next);s.guideWaypoint=null;s.guideTicks=0;
-                s.guideDuration=duration(s.guideStart.distanceTo(approach(BODIES.get(s.target),s.guideDirection,p.level().getDayTime())));
+                s.guideDuration=duration(s.guideStart.distanceTo(guideDestination(s,p.level().getDayTime())));
             }else if(arriving){
                 s.enabled=false;s.thrust=false;s.automatic=false;s.velocity=Vec3.ZERO;s.parked=BODIES.get(s.target);s.parkedDay=p.level().getDayTime();
                 if(changed)save(p,next);
                 MinorBodies minor=MinorBodies.named(s.parked);
                 if(minor!=null&&minor.mineable()){
-                    dockSite(p,s,minor);
+                    dockSite(p,s,minor,minor==MinorBodies.BELT?s.guideBelt:-1);
                     p.displayClientMessage(Component.literal(minor==MinorBodies.BELT?"Asteroid field reached. Explore and mine; V to leave.":"Asteroid reached. Mine the real blocks; V to depart."),true);return;
                 }
                 boolean entering=s.enterOnArrival&&NaturalTravel.requestLanding(p,s.parked);
@@ -401,6 +414,7 @@ public final class AstroFlight {
         return near<=1&&far>0?near:1;
     }
     public static double surfaceDistance(String body,Vec3 position,long day,float partial){
+        if(body.equals("minor_belt"))return AsteroidBelt.distance(position,day,partial);
         Vec3 relative=position.subtract(SolarSystem.bodyCenter(body,day,partial));
         double half=SolarSystem.half(body);
         relative=SolarSystem.frame(body,day,partial).toLocal(relative);
