@@ -51,8 +51,8 @@ final class TransitAvatar {
             vertices[k]=rotate(local,pitch,yaw);
         }
         // bottom-left, bottom-right, top-right, top-left. UVs match standard skin unwrap.
-        add(quads,vertices,new int[]{0,1,2,3},u+d,v+d,w,h,238);
-        add(quads,vertices,new int[]{5,4,7,6},u+d+w+d,v+d,w,h,210);
+        add(quads,vertices,new int[]{0,1,2,3},u+d+w+d,v+d,w,h,238);
+        add(quads,vertices,new int[]{5,4,7,6},u+d,v+d,w,h,210);
         add(quads,vertices,new int[]{4,0,3,7},u,v+d,d,h,190);
         add(quads,vertices,new int[]{1,5,6,2},u+d+w,v+d,d,h,205);
         add(quads,vertices,new int[]{3,2,6,7},u+d,v,w,d,255);

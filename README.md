@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.3.0-alpha.8 Weather Rendering Polish (build and gameplay verification pending). Alpha.7 passed compilation and dedicated server checks.
+Current test version: 0.3.0-alpha.9 Cinematic Transit & Planet Interiors (build and gameplay verification pending). Alpha.8 passed compilation and dedicated-server checks.
 
 ## Testing the mod (once builds are available)
 
@@ -18,7 +18,15 @@ Current test version: 0.3.0-alpha.8 Weather Rendering Polish (build and gameplay
 
 You should not need to compile the mod yourself.
 
-## 0.3.0-alpha.8 weather visual test
+## 0.3.0-alpha.9 interior and cinematic test
+1. Back up world; install matching client/server JAR after CI. Use no shaders first.
+2. Launch naturally above Y344. Watch player-skin flight scene during departure and receiving-level loading; ensure movement and camera control return afterward. Repeat landing on Moon and Mars, then relog.
+3. Travel to Jupiter, enter atmosphere from atlas, descend through cloud layers. Check visible moving cloud fields and colour/depth differences. Repeat Saturn, Uranus and Neptune.
+4. Select Sun, guide to it and Enter Sun. Check plasma visuals; descend below Y150 for warning and Y85 for emergency ascent; fly above Y344 to depart. No solid ground.
+5. B > Options > On arrival: Enter destination, then Travel. Check auto-entry after guided approach, orbit hold when disabled, V cancel, safe landings and five visit advancements.
+6. Compare custom player skin and the cinematic on slow loading and dedicated server; record any flicker, incorrect pose or control issues. Emergency commands/sneak-use remain direct fallback. Actual loading is not removed; shader packs and client visuals unverified.
+
+## 0.3.0-alpha.8 weather visual regression test
 1. Install matching alpha.8 client/server JAR after CI; use no shader packs for the initial comparison.
 2. Observe Mars dust storm while standing still and slowly turning 360 degrees, then rapidly look up/down and fly through it. Dust shapes should retain their world orientation, fade close to the camera and blend into fog.
 3. Compare Titan rain, Io plumes, lunar meteoroids and Pluto frost. Check first/third-person views, particle quality, shelter, event onset/clearing and graphics modes.

@@ -1,0 +1,31 @@
+{
+  "parent": "spacesoul:first_launch",
+  "display": {
+    "icon": {
+      "item": "minecraft:glowstone"
+    },
+    "title": {
+      "text": "Touch the Stars"
+    },
+    "description": {
+      "text": "Enter the protected solar plasma zone."
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "spacesoul:sun"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

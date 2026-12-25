@@ -35,9 +35,8 @@ public final class TransitionHud {
         if(receiving&&!now&&AstroNetwork.cue().ticks()>0)revealStart=System.nanoTime();
         receiving=now;
         if(now||AstroNetwork.cue().ticks()<=0)revealStart=0;
-        if(mc.level==null&&mc.player==null&&!now){AstroNetwork.clearCue();revealStart=0;}
         if(AstroNetwork.cue().finished()&&!now&&revealAge()>1.5){AstroNetwork.clearCue();revealStart=0;}
-        if(AstroNetwork.cueAge()>60){AstroNetwork.clearCue();revealStart=0;}
+        if(AstroNetwork.cue().ticks()>0&&AstroNetwork.cueAge()>60){AstroNetwork.clearCue();revealStart=0;}
     }
     @SubscribeEvent public static void loading(ScreenEvent.Render.Pre e){
         if(!(e.getScreen() instanceof ReceivingLevelScreen)||!AstroNetwork.cinematic())return;

@@ -92,12 +92,13 @@ for id in ("moon","mercury","venus","mars","phobos","deimos","io","europa","gany
                     place=read(DATA/"worldgen/placed_feature"/(feature.split(":")[1]+".json"))
                     read(DATA/"worldgen/configured_feature"/(place["feature"].split(":")[1]+".json"))
     read(DATA/"advancements"/("visit_"+id+".json"))
-for id in ("jupiter","saturn","uranus","neptune"):
+for id in ("jupiter","saturn","uranus","neptune","sun"):
     dim=read(DATA/"dimension"/(id+".json"))
     assert dim["type"]=="spacesoul:"+id
     assert dim["generator"]["type"]=="minecraft:flat"
     assert all(layer["block"]=="minecraft:air" for layer in dim["generator"]["settings"]["layers"])
     assert read(DATA/"dimension_type"/(id+".json"))["effects"]=="spacesoul:"+id
+    read(DATA/"advancements"/("visit_"+id+".json"))
 read(DATA/"recipes/rock.json")
 read(ASSETS/"models/item/rock.json")
 read(DATA/"recipes/soul_core.json")
@@ -106,4 +107,4 @@ for event in sounds.values():
     for sound in event["sounds"]:
         if sound["name"].startswith("spacesoul:"):
             assert (ASSETS/"sounds"/(sound["name"].split(":")[1]+".ogg")).read_bytes().startswith(b"OggS")
-print(f"Validated fourteen solid surface and four atmospheric dimension definitions, {len(palette)} new textures and JSON assets.")
+print(f"Validated fourteen solid surface and five atmospheric/plasma dimension definitions, {len(palette)} new textures and JSON assets.")

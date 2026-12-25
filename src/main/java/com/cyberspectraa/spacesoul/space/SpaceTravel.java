@@ -162,7 +162,7 @@ public final class SpaceTravel {
         PlanetSurfaces surface=PlanetSurfaces.named(body);
         if(surface==null&&!body.equals("earth")){p.displayClientMessage(Component.literal("This body has no solid landing destination."),true);return 0;}
         if(AstroFlight.surfaceDistance(body,AstroFlight.position(p),p.level().getDayTime(),0)>NaturalTravel.entryRange(body)){
-            p.displayClientMessage(Component.literal("Approach closer to "+body+" before landing."),true);return 0;
+            p.displayClientMessage(Component.literal("Approach closer to "+body+" before entry."),true);return 0;
         }
         if(body.equals("earth"))return returnToSurface(p,p.createCommandSourceStack(),true);
         ServerLevel destination=p.getServer().getLevel(surface.dimension);
@@ -170,7 +170,7 @@ public final class SpaceTravel {
         if(surface.atmosphereOnly()){
             p.stopRiding();p.teleportTo(destination,.5,surface==PlanetSurfaces.SUN?280:245,.5,0,0);
             AstroFlight.clear(p);SoulCoreFlight.arriveInSpace(p);p.fallDistance=0;
-            p.displayClientMessage(Component.literal("Entered "+surface.title()+"'s atmosphere. Fly upward to escape; avoid deep pressure layers."),false);return 1;
+            p.displayClientMessage(Component.literal(surface==PlanetSurfaces.SUN?"Entered solar plasma. Fly upward to escape; avoid deep heat layers.":"Entered "+surface.title()+"'s atmosphere. Fly upward to escape; avoid deep pressure layers."),false);return 1;
         }
         CompoundTag saved=p.getPersistentData().getCompound(SITES).getCompound(body);
         BlockPos pos=null;

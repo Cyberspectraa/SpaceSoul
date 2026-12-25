@@ -31,3 +31,6 @@ Nine satellite radii and approximate orbital parameters referenced from NASA/JPL
 
 ## Alpha.4 rings and atlas
 Square bands are artistic equatorial square annuli with axes in the planet frame, approximated real ring radii adapted for cube clearance. Saturn brighter, Jupiter diffuse, Uranus narrow/tilted and Neptune faint. Same shared geometry in space/surface/atlas when resolved; no conventional surface on giant planets. Atlas centers/orientations follow the shared simulation; orbit paths sample predicted model positions relative to parent or Sun, not live ephemeris. Glyph sizes are enlarged, system overview logarithmic and moon focus linear. Main asteroid belt 2.1–3.3 AU times 0.1 gameplay scale; sparse deterministic nearby visuals only, not physical orbital bodies or collidable chunks.
+
+## Alpha.9 star exploration
+Sun now has a flight-only plasma zone, no solid ground; physical cube size/orbit unchanged. Its approach shell is 6000 km Euclidean range to clear the existing 1,000 km expanded collision cube and guided 3,000 km approach margin. Departure at 3,000 km above reference face. Solar/giant interiors are local artistic depth bands, not physical interior mapping. All five have distinct palettes and emergency boundaries.

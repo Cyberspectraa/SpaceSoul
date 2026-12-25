@@ -2,6 +2,15 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.3.0-alpha.9] — 2026-12-25 — Cinematic Transit & Planet Interiors
+
+- Enterable Sun plasma dimension, protected flight, extreme heat warning and emergency ascent, Sun-specific approach range and departure clearance. No solid solar surface.
+- Dedicated layered cloud/plasma interior sky for Jupiter, Saturn, Uranus, Neptune and Sun, altitude-dependent palettes, moving directional noise fields, storm structures and subtle glow. Replaces old thin cloud sheets/self-body sky. Artistic approximation, not full physical volumetric rendering or heat distortion.
+- Scripted third-person travel scene shows local player base skin in animated flight pose, a growing/receding cube body, moving stars and atmospheric layers. Rendered across natural launch/entry and vanilla receiving screen; fades to live gameplay when ready. Real loading logic retained, 60s fallback, movement input suppressed. Emergency shortcuts may bypass the scene. Does not use live camera, armor or cape rendering.
+- Optional atlas arrival preference: hold in orbit (default) or automatically enter the destination after guided approach. Two custom keys preserved.
+- Five new visit advancements; server smoke now includes Sun and independent depth-palette checks. Matching client/server network protocol v6 required.
+- Alpha.8 CI passed (51851047897); owner reported weather improvement. Alpha.9 build and visual/gameplay testing pending.
+
 ## [0.3.0-alpha.8] — 2026-12-25 — Weather Rendering Polish
 
 - Replace camera-facing ribbons with fixed world-aligned soft texture sections and continuous view-angle weights. No orientation flips from velocity projection onto camera plane.
