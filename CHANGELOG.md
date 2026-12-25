@@ -2,6 +2,24 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.2.0-alpha.1] — 2026-12-25 — Foundation
+
+### Added
+- Mercury, Venus and Mars landing dimensions; shared surface registry, distinctive noise terrain, atmospheres, surface views and player gravity. Existing lunar dimension retained.
+- 20 new blocks (five for each new planet, lunar ilmenite ore and four construction/storage/light blocks), titanium ingot, custom pixel textures, mining tags, loot, ore generation, smelting/blasting and building recipes.
+- Craftable Soul Core, non-operator travel, sneak-use departure/return, environmental shield with exposure warning and damage when unprotected, emergency Earth return from any supported surface.
+- B destination atlas for all celestial bodies, eight exploration/crafting advancements, surface environment HUD.
+- Recorded-audio fetch and conversion with pinned checksums: NASA Voyager, Cassini and Perseverance Mars wind; provenance in docs/audio-credits.md. Crossfaded ambience and existing Minecraft travel cues. No generated audio; fallback uses existing game sounds if source unavailable.
+- Structural JSON/texture/worldgen reference validation before CI build.
+
+### Changed
+- Shared landing searches nearby terrain instead of requiring one exact block; all supported surfaces depart into their own vicinity. Existing compressed orbits and smooth flight retained.
+- Newly generated lunar chunks contain ilmenite; existing chunks and old block IDs preserved.
+- Habitat blocks are construction materials, not pressurized rooms. Atmospheric haze and terrain lighting are simplified; gas/ice giants remain flyby only. No claim of multiplayer isolation, complete planetary simulation or seamless loading.
+
+### Verification
+- Alpha.11 compiled successfully (51424936030); performance not yet confirmed. Foundation source committed; CI, recorded-audio retrieval and gameplay pending.
+
 ## [0.1.0-alpha.11] — 2026-12-23
 
 ### Changed
@@ -13,7 +31,7 @@ All meaningful SpaceSoul changes are recorded here. Unreleased changes are not p
 - Migration: old unversioned astronomical offsets reset to the Earth observation point; no planetary terrain, items or saved return coordinates removed.
 
 ### Verification
-- Alpha.10 CI passed (51422821847); owner reports slow/jittery travel. Alpha.11 build and runtime performance pending. Existing straight-route obstruction stop, Moon/Earth landing and local flight remain.
+- Alpha.10 CI passed (51422821847); owner reports slow/jittery travel. Alpha.11 build passed (51424936030); runtime performance not confirmed. Existing straight-route obstruction stop, Moon/Earth landing and local flight remain.
 
 ## [0.1.0-alpha.10] — 2026-12-23
 

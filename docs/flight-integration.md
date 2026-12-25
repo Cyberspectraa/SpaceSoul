@@ -13,3 +13,6 @@ Owner requested replacement because Viltrumite Flight did not match the project.
 
 ## Alpha.11 smooth travel
 Quintic smoothstep guided trajectory to a moving approach point; duration generally 4–20 s for system routes at normal tick rate, with a longer minimum when needed to bound the nominal peak to the highest manual gear. Manual cosmic velocity blends toward thrust or zero; V still cancels immediately. Tick-sequenced snapshots buffer two ticks, interpolate offset and orbital day together, and snap on rebase, time jumps or initial join. Actual route collision checks remain server-side; no client extrapolation. Reduced Earth render workload by caching cloud material (temporarily no drift) and using lower detail meshes. No in-game FPS benchmark yet.
+
+## 0.2 foundation navigation
+Soul Core now craftable and usable without commands: sneak-use departs from Earth or a supported surface, returns from space; /spacesoul return is an emergency rescue from supported surfaces even without a Core. B opens destination atlas, selecting a body with a validated index; G starts guided travel and L requests landing. Exposure protection is Core-based rather than consumable oxygen. Habitat materials are not life support machinery. Existing per-player astronomical offsets and interpolation remain.

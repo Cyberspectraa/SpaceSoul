@@ -28,6 +28,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
         with:
           gradle-version: '8.10'
+      - name: Fetch attributed recorded audio
+        run: python3 tools/fetch_recorded_audio.py
+      - name: Validate planetary resources
+        run: python3 tools/validate_resources.py
       - name: Build Forge JAR
         run: gradle --no-daemon build
       - name: Verify and prepare distribution
@@ -59,6 +63,19 @@ jobs:
           grep -Fx 'data/spacesoul/worldgen/noise_settings/moon.json' jar-contents.txt
           grep -Fx 'assets/spacesoul/textures/block/lunar_regolith.png' jar-contents.txt
           grep -Fx 'assets/spacesoul/sounds.json' jar-contents.txt
+          grep -Fx 'assets/spacesoul/audio-manifest.json' jar-contents.txt
+          grep -Fx 'assets/spacesoul/audio-credits.txt' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/space/PlanetSurfaces.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/client/DestinationAtlas.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/client/EnvironmentHud.class' jar-contents.txt
+          grep -Fx 'data/spacesoul/recipes/soul_core.json' jar-contents.txt
+          grep -Fx 'assets/spacesoul/textures/item/titanium_ingot.png' jar-contents.txt
+          for BODY in mercury venus mars; do
+            grep -Fx "data/spacesoul/dimension/$BODY.json" jar-contents.txt
+            grep -Fx "data/spacesoul/worldgen/noise_settings/$BODY.json" jar-contents.txt
+          done
+          unzip -p "$RAW" assets/spacesoul/audio-manifest.json
+
           if grep -F 'viltrumiteflight' jar-contents.txt; then exit 1; fi
           grep -Fx 'com/cyberspectraa/spacesoul/client/EarthRenderer.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/client/SpaceDimensionEffects.class' jar-contents.txt

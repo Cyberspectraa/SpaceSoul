@@ -1,0 +1,68 @@
+"""Structural resource checks; runtime worldgen codecs still need a Forge launch."""
+import json
+import pathlib
+import struct
+import zlib
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+RES = ROOT / "src/main/resources"
+DATA = RES / "data/spacesoul"
+ASSETS = RES / "assets/spacesoul"
+def read(p):
+    assert p.is_file(), f"Missing {p}"
+    return json.loads(p.read_text(encoding="utf-8"))
+def png(p):
+    raw = p.read_bytes()
+    assert raw[:8] == b"\x89PNG\r\n\x1a\n", p
+    offset = 8
+    while offset < len(raw):
+        size = struct.unpack(">I",raw[offset:offset+4])[0]
+        name = raw[offset+4:offset+8]
+        payload = raw[offset+8:offset+8+size]
+        crc = struct.unpack(">I",raw[offset+8+size:offset+12+size])[0]
+        assert zlib.crc32(name+payload)&0xffffffff == crc, p
+        if name == b"IHDR":
+            assert struct.unpack(">II",payload[:8]) == (16,16), p
+        offset += size+12
+        if name == b"IEND":
+            assert offset == len(raw), p
+            return
+    raise AssertionError(f"Missing IEND: {p}")
+for p in RES.rglob("*.json"):
+    read(p)
+palette = read(ROOT/"tools/planet-textures.json")
+lang = read(ASSETS/"lang/en_us.json")
+for entry in palette:
+    id=entry["id"]
+    item=entry.get("item",False)
+    kind="item" if item else "block"
+    png(ASSETS/"textures"/kind/(id+".png"))
+    assert f"{kind}.spacesoul.{id}" in lang
+    read(ASSETS/"models/item"/(id+".json"))
+    if not item:
+        read(ASSETS/"models/block"/(id+".json"))
+        read(ASSETS/"blockstates"/(id+".json"))
+        read(DATA/"loot_tables/blocks"/(id+".json"))
+for id in ("moon","mercury","venus","mars"):
+    dim=read(DATA/"dimension"/(id+".json"))
+    assert dim["type"]=="spacesoul:"+id
+    dtype=read(DATA/"dimension_type"/(id+".json"))
+    assert dtype["effects"]=="spacesoul:"+id
+    settings=read(DATA/"worldgen/noise_settings"/(id+".json"))
+    assert settings["noise"]["height"]==dtype["height"]
+    assert settings["noise"]["min_y"]==dtype["min_y"]
+    biome=dim["generator"]["biome_source"]["biome"].split(":")[1]
+    features=read(DATA/"worldgen/biome"/(biome+".json"))["features"]
+    for step in features:
+        for feature in step:
+            if feature.startswith("spacesoul:"):
+                place=read(DATA/"worldgen/placed_feature"/(feature.split(":")[1]+".json"))
+                read(DATA/"worldgen/configured_feature"/(place["feature"].split(":")[1]+".json"))
+    read(DATA/"advancements"/("visit_"+id+".json"))
+read(DATA/"recipes/soul_core.json")
+sounds=read(ASSETS/"sounds.json")
+for event in sounds.values():
+    for sound in event["sounds"]:
+        if sound["name"].startswith("spacesoul:"):
+            assert (ASSETS/"sounds"/(sound["name"].split(":")[1]+".ogg")).read_bytes().startswith(b"OggS")
+print(f"Validated four planetary surface definitions, {len(palette)} new textures and JSON assets.")

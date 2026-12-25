@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.1.0-alpha.11 (build and gameplay verification pending). Alpha.4 compiled and owner screenshots showed undersized sky bodies. Alpha.3 compiled and the owner reported good visuals and working but awkward flight. The previous alpha.1 passed the owner's initial gameplay checklist and remains the tested baseline; see [Actions](https://github.com/Cyberspectraa/SpaceSoul/actions) for build status and [Releases](https://github.com/Cyberspectraa/SpaceSoul/releases) for successfully published JARs. Rockets are deferred.
+Current test version: 0.2.0-alpha.1 Foundation (build and gameplay verification pending). Alpha.11 compiled successfully; see [Actions](https://github.com/Cyberspectraa/SpaceSoul/actions) and [Releases](https://github.com/Cyberspectraa/SpaceSoul/releases). Rockets remain deferred.
 
 ## Testing the mod (once builds are available)
 
@@ -18,7 +18,17 @@ Current test version: 0.1.0-alpha.11 (build and gameplay verification pending). 
 
 You should not need to compile the mod yourself.
 
-## Alpha.11 flight and scale test
+## 0.2.0-alpha.1 Foundation test
+1. Back up your world and replace the old JAR. Use Forge 47.4.10, Minecraft 1.20.1, Java 17 and no shader pack for first testing.
+2. Craft the Soul Core: amethyst/gold/amethyst; diamond/ender pearl/diamond; amethyst/gold/amethyst. Or use the existing Creative item.
+3. Hold Core and sneak-right-click on Earth to depart, or /spacesoul space. No operator permission needed with a Core.
+4. B opens the destination atlas; select Moon, Mercury, Venus or Mars, then G for guided flight. L lands when within 350 km. N cycles targets; V toggles manual travel; M changes map. Guided flight may stop at an obstruction.
+5. Explore each planet: different terrain, sky, gravity, ore and block palette. Mine ore with an iron pickaxe or better. Smelt lunar ilmenite into titanium and craft habitat panels, floor, light and storage blocks. Other planets supply gold, copper and iron.
+6. Check the environment HUD; dropping the Core in Survival starts exposure warnings and damage after ten seconds. Recover Core or use /spacesoul return for rescue. Sneak-use Core to depart; in space sneak-use returns to Earth. Test death and relog separately in a backup world.
+7. Listen to quiet ambience, travel cues and Mars wind; Ambient/Environment controls volume. The build attempts to include actual recordings; see [audio credits](docs/audio-credits.md) and packaged audio-manifest.json for fallback status.
+8. Check advancements, mining drops, building recipes, and save/reload. The four surfaces use single reference faces; habitat blocks do not pressurize rooms. Other planets are flyby only. Report startup/worldgen problems with latest.log.
+
+## Alpha.11 flight and scale regression test
 1. Back up your world, replace the old SpaceSoul JAR with alpha.11 when published. If updating while already in space, old astronomical offsets reset to the Earth observation point. Surface worlds and saved return point are unchanged.
 2. Carry a Soul Core, enter /spacesoul space, select Moon with /spacesoul look moon, press G. Check smooth start, cruise, braking and stationary relative hold. L lands on the Moon.
 3. Depart with /spacesoul space, select Mars or Neptune and press G. Typical unobstructed trips are designed to take about 4–20 seconds at 20 TPS, potentially longer for the farthest route. Routes stop when obstructed; manually steer around a body and restart G.
