@@ -52,6 +52,7 @@ public final class AstroFlight {
         }
         throw new IllegalStateException("SpaceSoul local sectors exhausted");
     }
+    public static Vec3 entryAnchor(ServerPlayer p){return anchor(session(p));}
     public static Vec3 offset(ServerPlayer p){
         CompoundTag t=p.getPersistentData().getCompound(OFFSET);
         Vec3 v=new Vec3(t.getDouble("x"),t.getDouble("y"),t.getDouble("z"));
@@ -72,7 +73,7 @@ public final class AstroFlight {
     }
     public static void place(ServerPlayer p,Vec3 position){
         Vec3 next=position.subtract(p.position());if(!valid(next))return;
-        save(p,next);Session s=session(p);s.previous=p.position();sync(p,s,true);
+        save(p,next);Session s=session(p);s.previous=p.position();s.initialized=p.position().distanceToSqr(anchor(s))<.01;sync(p,s,true);
     }
     public static void holdNear(ServerPlayer p,String body){
         if(!space(p)||!BODIES.contains(body))return;
@@ -246,13 +247,12 @@ public final class AstroFlight {
             else fraction=0;
             if(fraction<1){
                 boolean manual=!s.automatic&&s.thrust;
-                String body=BODIES.get(s.target);
                 s.enabled=false;s.thrust=false;s.automatic=false;s.velocity=Vec3.ZERO;
                 if(changed)save(p,next);
-                Vec3 here=local.add(next),toward=SolarSystem.bodyCenter(body,p.level().getDayTime(),0).subtract(here).normalize();
-                if(manual&&NaturalTravel.landable(body)&&step.normalize().dot(toward)>.25
-                        &&surfaceDistance(body,here,p.level().getDayTime(),0)<=350000&&NaturalTravel.requestLanding(p,body)){
-                    s.parked=body;s.parkedDay=p.level().getDayTime();
+                Vec3 here=local.add(next);
+                String body=manual?entryBody(here,step,p.level().getDayTime()):null;
+                if(body!=null&&NaturalTravel.requestLanding(p,body)){
+                    s.target=BODIES.indexOf(body);s.parked=body;s.parkedDay=p.level().getDayTime();
                 }else p.displayClientMessage(Component.literal("Travel stopped at a celestial safety boundary; steer around the obstruction."),true);
             }else if(waypointReached){
                 s.guideStart=local.add(next);s.guideWaypoint=null;s.guideTicks=0;
@@ -273,6 +273,17 @@ public final class AstroFlight {
         s.speed=travelSpeed>0?travelSpeed:localSpeed;
         // Stream every tick, including idle and parked, for a consistent render clock.
         sync(p,s,rebased);
+    }
+    private static String entryBody(Vec3 position,Vec3 step,long day){
+        String best=null;double distance=350000;
+        Vec3 direction=step.normalize();
+        for(String id:BODIES){
+            if(!NaturalTravel.landable(id))continue;
+            double d=surfaceDistance(id,position,day,0);
+            if(d>distance||direction.dot(SolarSystem.bodyCenter(id,day,0).subtract(position).normalize())<.25)continue;
+            best=id;distance=d;
+        }
+        return best;
     }
     private static Vec3 approach(String body,Vec3 dir,long day){
         Vec3 center=SolarSystem.bodyCenter(body,day,0);

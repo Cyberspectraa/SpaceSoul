@@ -111,10 +111,11 @@ public final class SpaceTravel {
             pitch=(float)-Math.toDegrees(Math.atan2(worldLook.y,Math.hypot(worldLook.x,worldLook.z)));
         }
         player.stopRiding();
-        player.teleportTo(destination,.5,ENTRY_Y,.5,yaw,pitch);
         AstroFlight.clear(player);
+        Vec3 sector=AstroFlight.entryAnchor(player);
+        player.teleportTo(destination,sector.x,sector.y,sector.z,yaw,pitch);
+        AstroFlight.place(player,near==null?new Vec3(.5,ENTRY_Y,.5):near);
         if(near!=null){
-            AstroFlight.place(player,near);
             AstroFlight.holdNear(player,from==null?"earth":from.id);
             AstroFlight.target(player,from==null?"earth":from.id);
         }
@@ -269,7 +270,9 @@ public final class SpaceTravel {
         // The build height is not a physical floor in space. Stay within the
         // vanilla packet-coordinate range while the deep-space rebase is pending.
         if (Math.abs(player.getY()) > 15000000) {
-            player.connection.teleport(0.5,ENTRY_Y,0.5,0,0);
+            Vec3 sector=AstroFlight.entryAnchor(player),absolute=AstroFlight.position(player);
+            player.connection.teleport(sector.x,sector.y,sector.z,0,0);
+            AstroFlight.place(player,absolute);
             player.setDeltaMovement(Vec3.ZERO);
         }
     }

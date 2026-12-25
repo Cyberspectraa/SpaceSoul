@@ -13,6 +13,15 @@ import net.minecraftforge.fml.common.Mod;
 /** Replace only the drawing of vanilla's receiving screen. Its normal tick/loading logic stays intact. */
 @Mod.EventBusSubscriber(modid=SpaceSoul.MOD_ID,value=Dist.CLIENT)
 public final class TransitionHud {
+    private static boolean receiving;
+    private static long revealStart;
+    @SubscribeEvent public static void tick(net.minecraftforge.event.TickEvent.ClientTickEvent e){
+        if(e.phase!=net.minecraftforge.event.TickEvent.Phase.END)return;
+        boolean now=Minecraft.getInstance().screen instanceof ReceivingLevelScreen;
+        if(receiving&&!now&&AstroNetwork.cue().ticks()>0)revealStart=System.nanoTime();
+        receiving=now;
+        if(now||AstroNetwork.cue().ticks()<=0)revealStart=0;
+    }
     @SubscribeEvent public static void loading(ScreenEvent.Render.Pre e){
         if(!(e.getScreen() instanceof ReceivingLevelScreen))return;
         var cue=AstroNetwork.cue();
@@ -27,8 +36,8 @@ public final class TransitionHud {
             e.registerAboveAll("transition",(gui,g,partial,w,h)->{
                 var mc=Minecraft.getInstance();if(mc.player==null||mc.level==null||mc.screen instanceof ReceivingLevelScreen)return;
                 var cue=AstroNetwork.cue();if(cue.ticks()<=0)return;
-                double age=AstroNetwork.cueAge(),duration=cue.ticks()/20.0;
-                if(age>Math.max(8,duration+3)){AstroNetwork.clearCue();return;}
+                double age=cue.finished()&&revealStart!=0?(System.nanoTime()-revealStart)/1e9:AstroNetwork.cueAge(),duration=cue.ticks()/20.0;
+                if(age>Math.max(8,duration+3)){AstroNetwork.clearCue();revealStart=0;return;}
                 double t=Math.max(0,Math.min(1,age/duration)),a=cue.finished()?1-t:t;
                 if(a>.01)draw(g,w,h,a*a*(3-2*a),false);
             });

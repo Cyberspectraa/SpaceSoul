@@ -32,7 +32,7 @@ public final class NaturalTravel {
         State s=state(p);if(s.cooldown>0)return false;
         s.dimension=p.level().dimension();s.destination=body;s.remaining=18;
         p.displayClientMessage(Component.literal((PlanetSurfaces.atmosphereOnly(body)?"Entering atmosphere of ":"Descending to ")+body+"..."),true);
-        AstroNetwork.transition(p,"Descending to "+body,18,false);
+        AstroNetwork.transition(p,(PlanetSurfaces.atmosphereOnly(body)?"Entering atmosphere of ":"Descending to ")+body,18,false);
         return true;
     }
     public static boolean tick(ServerPlayer p){
