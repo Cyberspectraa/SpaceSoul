@@ -17,7 +17,8 @@ public final class AstroNetwork {
     public record Input(int action){}
     public record Snapshot(Vec3 offset,boolean enabled,int gear,int target,double speed,boolean eligible,boolean automatic,long day,long sequence,boolean snap){}
     public record Transition(String title,int ticks,boolean finished,String body,boolean departing){}
-    private static Transition cue=new Transition("",0,true,"earth",false);
+    private static final Transition EMPTY_CUE=new Transition("",0,true,"earth",false);
+    private static Transition cue=EMPTY_CUE;
     private static long cueStart,sequenceStart;
     public static double sequenceAge(){return (System.nanoTime()-sequenceStart)/1e9;}
     public static boolean cinematic(){return cue.ticks()>0&&cueAge()<60;}
@@ -26,7 +27,7 @@ public final class AstroNetwork {
     }
     public static Transition cue(){return cue;}
     public static double cueAge(){return (System.nanoTime()-cueStart)/1e9;}
-    public static void clearCue(){cue=new Transition("",0,true);cueStart=0;sequenceStart=0;}
+    public static void clearCue(){cue=EMPTY_CUE;cueStart=0;sequenceStart=0;}
     public static void transition(ServerPlayer p,String title,int ticks,boolean finished){
         CHANNEL.send(PacketDistributor.PLAYER.with(()->p),new Transition(title,ticks,finished,"",false));
     }

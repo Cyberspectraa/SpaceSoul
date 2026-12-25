@@ -2,11 +2,17 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.3.0-alpha.11] — 2026-12-25 — Cinematic packet compilation fix
+
+- Fix AstroNetwork.clearCue to use the five-field Transition record. Initial and reset state share an immutable empty cue.
+- Alpha.10 CI (51854207034) passed resource validation, gravity/weather math and interior depth checks; Java compilation failed, server smoke and publication skipped.
+- All alpha.9 content retained; no intended gameplay changes. Alpha.11 build and client verification pending.
+
 ## [0.3.0-alpha.10] — 2026-12-25 — Compilation fix
 
 - Remove the extra closing brace in AstroFlight.tick after the guided auto-entry arrival branch. This caused cascading Java syntax errors in alpha.9.
 - Preserve all cinematic, interior and guided arrival features; no intended gameplay changes.
-- Alpha.9 CI (51853943892) passed resource validation and both math suites, but failed compilation; dedicated server smoke and publication were skipped. Alpha.10 verification pending.
+- Alpha.9 CI (51853943892) passed resource validation and both math suites, but failed compilation; dedicated server smoke and publication were skipped. Alpha.10 compilation failed (51854207034) on the outdated Transition constructor; see alpha.11.
 
 ## [0.3.0-alpha.9] — 2026-12-25 — Cinematic Transit & Planet Interiors
 
