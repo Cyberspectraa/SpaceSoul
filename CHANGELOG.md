@@ -2,6 +2,25 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.3.0-alpha.3] — 2026-12-25 — Expanded Exploration
+
+### Added
+- Nine new landable moons: Phobos, Deimos, Io, Europa, Ganymede, Callisto, Titan, Enceladus and Triton, plus Pluto. Approximate parent-relative orbits, cube models, illumination, gravity, surface dimensions, two regional biomes each, landing and departure, 20 dedicated materials with clustered original 16x16 textures and ten visit advancements.
+- Shared celestial lookup and swept approach checks include all added bodies. Source data based on JPL satellite physical/mean orbital parameters; new satellite distances 75% actual for cube clearance; Pluto 10% solar orbit scale, synthetic phases.
+- Vanilla-style inventory-like atlas panel, paged destinations, selectable orbit projection, automatic parent-system view for moons, contextual Travel/Land, Set target/Cancel and optional speed/minimap options.
+- More regional biome variety and terrain relief on existing Moon, Mercury, Venus, Mars. Preserve existing chunks and IDs; new-generation boundaries may have seams.
+
+### Changed
+- Reduce custom registered keybinds from eight to two: B atlas, V manual cosmic flight/cancel. Normal Minecraft movement remains. Former shortcuts moved into atlas options/actions.
+- HUD now compact, optional minimap hidden by default, no constant steering numbers or full controls panel. Surface HUD shows warning only when unprotected; launch altitude only while flying. Map preference lasts for client session.
+- Existing sourced audio remains; new worlds reuse recorded Core telemetry and Titan uses atmospheric fallback. No generated audio. Protocol v5; update both client and server.
+
+### Limitations
+- First expansion milestone, not completed 0.5 roadmap: asteroid belt mining, gas/ice giant atmospheres, true impact craters, methane lakes, volcanic activity, geysers and subsurface oceans deferred. New biomes are noise regions, not physically simulated geology. Existing coordinate isolation and reference-face limitations remain.
+
+### Verification
+- Alpha.2 CI passed (51817170204), owner reports markedly improved experience. Alpha.3 compilation, resource validation and gameplay pending.
+
 ## [0.3.0-alpha.2] — 2026-12-25
 
 ### Fixed
@@ -9,7 +28,7 @@ All meaningful SpaceSoul changes are recorded here. Unreleased changes are not p
 - No intended gameplay or asset changes.
 
 ### Verification
-- Alpha.1 CI failed (51816813350); alpha.2 compilation and gameplay pending.
+- Alpha.1 CI failed (51816813350); alpha.2 CI passed (51817170204), owner reports improved gameplay.
 
 ## [0.3.0-alpha.1] — 2026-12-25 — Seamless exploration milestone 1
 

@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.3.0-alpha.2 Seamless Exploration milestone 1 (compile fix; build and gameplay verification pending). Alpha.1 failed Java parsing and was not published. Foundation alpha.2 compiled, all three recorded audio files included. Rockets remain deferred.
+Current test version: 0.3.0-alpha.3 Expanded Exploration (build and gameplay verification pending). Previous alpha.2 passed and owner reports improved experience. Rockets remain deferred.
 
 ## Testing the mod (once builds are available)
 
@@ -18,7 +18,15 @@ Current test version: 0.3.0-alpha.2 Seamless Exploration milestone 1 (compile fi
 
 You should not need to compile the mod yourself.
 
-## 0.3.0-alpha.2 natural exploration test
+## 0.3.0-alpha.3 Expanded Exploration test
+1. Back up your world; install the new JAR with matching client/server versions. Try a fresh test world for new dimension/biome registration. Carry the Soul Core.
+2. Fly upwards above Y344 to launch naturally. B opens the atlas; V toggles manual cosmic flight or cancels guided travel. Normal Minecraft movement keys are unchanged.
+3. Select a destination from the paged list or map. Drag to rotate, scroll to zoom, choose Travel; near the target the button becomes Land. Options contains speed selection and optional minimap. Set target is for manual travel; Cancel flight stops active guidance.
+4. Visit Phobos, Europa, Titan, and Pluto first to test different sizes, gravity, materials, skies and orbit distances. Then visit the remaining six new bodies. Fly upward to depart; remembered landing sites should work. Existing commands remain available.
+5. Test Moon/Mercury/Venus/Mars new regional terrain in newly generated chunks or a new world. Existing chunks are not regenerated; seams may occur. Gas giants are still flybys, not landable.
+6. Check 20 new blocks in Creative, mining/drops and 10 new visit advancements. Ambience reuses recorded audio; no generated sounds. Report crashes/logs and UI layout issues including GUI scale.
+
+## 0.3.0-alpha.2 natural exploration regression test
 1. Back up your test world; install the new JAR with matching version on server/client. Use no shaders first. Carry a Soul Core.
 2. Double-tap Space to fly. Hold Space and climb above Y344; after the short departure cue, you should appear near Earth, looking in the equivalent direction. Existing /spacesoul space and sneak-use remain shortcuts.
 3. Press B in space. Drag the map to rotate, scroll to zoom, select Moon via marker or list. Travel starts guided flight directly; Set target only changes selection. Try G to cancel, V for manual, M for minimap.

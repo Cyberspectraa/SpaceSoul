@@ -8,3 +8,6 @@ Owner request: items must look like vanilla Minecraft and not like AI-generated 
 - No generated illustrations or high-resolution AI art for ordinary mod item/block assets. Pixel patterns may be authored directly in code, as in tools/item-sprites.json; this is not a claim of human-artist provenance. Keep original asset source and inspect sprites in-game.
 - Use vanilla visual language, not copied third-party textures without permission. Audio remains sourced, not generated.
 - The two existing standalone items (Soul Core and titanium ingot) have been revised in 0.3.0-alpha.1; existing block palettes are not all redrawn in this milestone.
+
+## Interface direction (owner-approved)
+Use vanilla Minecraft's native font, native buttons, simple inventory-like bevels, restrained colours, small contextual status text, no oversized glowing sci-fi cards, repetitive labels or persistent control sheets. One atlas is the primary navigation interface. Only B and V custom keys in alpha.3; optional settings belong inside the screen. New block textures use explicit clustered 8x8 motifs assembled into 16x16 patterns with restrained shading, not independent random noise or image-generation tools. Source palettes/motifs in tools/expanded-textures.json and tools/expanded-texture-motifs.json.

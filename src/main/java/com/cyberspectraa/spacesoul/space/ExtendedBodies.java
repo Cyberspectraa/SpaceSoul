@@ -14,7 +14,7 @@ public enum ExtendedBodies {
     TITAN(PlanetCatalog.SATURN,2574.76,1221900,15.945448,0.029,0.3,80,0xc39852),
     ENCELADUS(PlanetCatalog.SATURN,252.1,238400,1.370218,0.005,0.1,240,0xd6e2e7),
     TRITON(PlanetCatalog.NEPTUNE,1352.6,354800,5.8792,0,157.3,135,0xb6aaa9),
-    PLUTO(null,1188.3,5906380000,90560,0.249,17.16,110,0xb4a49b);
+    PLUTO(null,1188.3,5906380000.0,90560,0.249,17.16,110,0xb4a49b);
     public final PlanetCatalog parent;
     public final double halfEdge,orbitRadius,period,eccentricity,inclination,phase;
     public final int tint;

@@ -81,7 +81,7 @@ jobs:
           grep -Fx 'com/cyberspectraa/spacesoul/client/EnvironmentHud.class' jar-contents.txt
           grep -Fx 'data/spacesoul/recipes/soul_core.json' jar-contents.txt
           grep -Fx 'assets/spacesoul/textures/item/titanium_ingot.png' jar-contents.txt
-          for BODY in mercury venus mars; do
+          for BODY in moon mercury venus mars phobos deimos io europa ganymede callisto titan enceladus triton pluto; do
             grep -Fx "data/spacesoul/dimension/$BODY.json" jar-contents.txt
             grep -Fx "data/spacesoul/worldgen/noise_settings/$BODY.json" jar-contents.txt
           done
@@ -93,6 +93,7 @@ jobs:
           grep -Fx 'com/cyberspectraa/spacesoul/client/SpaceSkyRenderer.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/space/SolarSystem.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/space/PlanetCatalog.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/space/ExtendedBodies.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/client/PlanetRenderer.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/client/CelestialRenderer.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/client/EarthSkyEffects.class' jar-contents.txt
