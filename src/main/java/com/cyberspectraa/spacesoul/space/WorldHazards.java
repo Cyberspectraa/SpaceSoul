@@ -12,7 +12,7 @@ public final class WorldHazards {
         DUST("Dust storm",0xb97650,1400), HAZE("Dense acid-cloud haze",0xc5a060,1200),
         VOLCANIC("Volcanic plume activity",0x98806b,720), ICE("Ice plume activity",0xc9e4eb,620),
         NITROGEN("Nitrogen geyser activity",0xb7b6c9,620), METHANE("Methane showers",0xbc9b62,1000),
-        FROST("Surface frost activity",0xc5ced8,800);
+        FROST("Surface frost activity",0xc5ced8,800), GIANT_STORM("Giant storm",0xb9ac9c,1800);
         public final String label;public final int color,duration;
         Event(String label,int color,int duration){this.label=label;this.color=color;this.duration=duration;}
     }
@@ -24,7 +24,7 @@ public final class WorldHazards {
             case "mercury" -> new Profile(Risk.EXTREME,"Vacuum and temperature extremes",Event.SOLAR);
             case "io" -> new Profile(Risk.EXTREME,"Volcanism and radiation",Event.VOLCANIC);
             case "europa" -> new Profile(Risk.EXTREME,"Radiation and ice",Event.ICE);
-            case "jupiter","saturn","uranus","neptune" -> new Profile(Risk.EXTREME,"No solid surface; severe atmosphere",Event.NONE);
+            case "jupiter","saturn","uranus","neptune" -> new Profile(Risk.EXTREME,"No solid surface; pressure and winds",Event.GIANT_STORM);
             case "mars" -> new Profile(Risk.HIGH,"Thin air and dust storms",Event.DUST);
             case "titan" -> new Profile(Risk.HIGH,"Cold methane weather",Event.METHANE);
             case "enceladus" -> new Profile(Risk.HIGH,"Vacuum and icy plumes",Event.ICE);

@@ -69,6 +69,7 @@ public final class SpaceDimensionEffects extends DimensionSpecialEffects {
                 SpaceSkyRenderer.render(worldView,projection);
                 CelestialRenderer.space(worldView,observer,level.getDayTime(),partialTick,ticks+partialTick);
                 if(surface.haze>0)drawHaze(view,surface);
+                if(surface.atmosphereOnly())AtmosphereClouds.render(view,surface,camera.getPosition(),level.getGameTime(),partialTick);
             }else {
                 SpaceSkyRenderer.render(view,projection);
                 var sample=AstroNetwork.sample(level.getDayTime(),partialTick);
@@ -164,9 +165,10 @@ public final class SpaceDimensionEffects extends DimensionSpecialEffects {
             var surface=level==null?null:PlanetSurfaces.of(level.dimension());
             if(surface!=null&&event.getCamera().getFluidInCamera()==FogType.NONE){
                 var weather=WorldHazards.active(surface.id,level.getGameTime());
-                if(weather==WorldHazards.Event.DUST||weather==WorldHazards.Event.HAZE||weather==WorldHazards.Event.METHANE){
+                if(surface.atmosphereOnly()||weather==WorldHazards.Event.DUST||weather==WorldHazards.Event.HAZE||weather==WorldHazards.Event.METHANE){
                     if(event.getMode()==net.minecraft.client.renderer.FogRenderer.FogMode.FOG_TERRAIN){
-                        event.setNearPlaneDistance(4f);event.setFarPlaneDistance(45f);event.setCanceled(true);
+                        float far=surface.atmosphereOnly()?Math.max(18,Math.min(130,(float)event.getCamera().getPosition().y*.45f)):weather==WorldHazards.Event.DUST?27:45;
+                        event.setNearPlaneDistance(3f);event.setFarPlaneDistance(far);event.setCanceled(true);
                     }
                     return;
                 }

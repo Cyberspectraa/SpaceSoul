@@ -22,7 +22,11 @@ public enum PlanetSurfaces {
     TITAN("titan",0.138,0xc39852,0.86f,"Dense nitrogen atmosphere"),
     ENCELADUS("enceladus",0.0115,0x0,0f,"Icy moon"),
     TRITON("triton",0.079,0x0,0f,"Frozen nitrogen terrain"),
-    PLUTO("pluto",0.063,0x0,0f,"Dwarf planet");
+    PLUTO("pluto",0.063,0x0,0f,"Dwarf planet"),
+    JUPITER("jupiter",2.53,0xa78d73,0.97f,"Giant atmosphere"),
+    SATURN("saturn",1.07,0xc7b28b,0.96f,"Giant atmosphere"),
+    URANUS("uranus",0.89,0x8fbcc2,0.96f,"Giant atmosphere"),
+    NEPTUNE("neptune",1.14,0x5279b1,0.97f,"Giant atmosphere");
 
     public final String id,environment;
     public final double gravity;
@@ -39,6 +43,8 @@ public enum PlanetSurfaces {
     public static PlanetSurfaces named(String id){
         for(var s:values())if(s.id.equals(id))return s;return null;
     }
+    public boolean atmosphereOnly(){return this==JUPITER||this==SATURN||this==URANUS||this==NEPTUNE;}
+    public static boolean atmosphereOnly(String id){var s=named(id);return s!=null&&s.atmosphereOnly();}
     public String title(){return id.substring(0,1).toUpperCase(Locale.ROOT)+id.substring(1);}
     public double half(){return SolarSystem.half(id);}
     public SolarSystem.Frame frame(long day,float partial){return SolarSystem.frame(id,day,partial);}

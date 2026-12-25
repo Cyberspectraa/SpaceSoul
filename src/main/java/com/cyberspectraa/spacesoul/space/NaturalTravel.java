@@ -31,7 +31,7 @@ public final class NaturalTravel {
         if(AstroFlight.surfaceDistance(body,AstroFlight.position(p),p.level().getDayTime(),0)>350000)return false;
         State s=state(p);if(s.cooldown>0)return false;
         s.dimension=p.level().dimension();s.destination=body;s.remaining=18;
-        p.displayClientMessage(Component.literal("Descending to "+body+"..."),true);
+        p.displayClientMessage(Component.literal((PlanetSurfaces.atmosphereOnly(body)?"Entering atmosphere of ":"Descending to ")+body+"..."),true);
         AstroNetwork.transition(p,"Descending to "+body,18,false);
         return true;
     }
@@ -55,7 +55,7 @@ public final class NaturalTravel {
             try{
                 result=launch?SpaceTravel.enterNatural(p.createCommandSourceStack()):SpaceTravel.landSelected(p,destination);
             }catch(com.mojang.brigadier.exceptions.CommandSyntaxException ignored){}
-            AstroNetwork.transition(p,result==0?"Transition cancelled":launch?"Outer space":"Surface of "+destination,24,true);
+            AstroNetwork.transition(p,result==0?"Transition cancelled":launch?"Outer space":(PlanetSurfaces.atmosphereOnly(destination)?"Atmosphere of ":"Surface of ")+destination,24,true);
             s.dimension=p.level().dimension();s.lastY=p.getY();
             return true;
         }

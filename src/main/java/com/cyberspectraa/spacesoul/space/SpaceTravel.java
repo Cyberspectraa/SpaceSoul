@@ -86,11 +86,11 @@ public final class SpaceTravel {
         data.putDouble("z", player.getZ());
         data.putFloat("yaw", player.getYRot());
         data.putFloat("pitch", player.getXRot());
-        if(natural||!safeReturn(player,player.serverLevel(),player.getX(),player.getY(),player.getZ())){
+        if((from==null||!from.atmosphereOnly())&&(natural||!safeReturn(player,player.serverLevel(),player.getX(),player.getY(),player.getZ()))){
             BlockPos safe=findLanding(player,player.serverLevel(),player.blockPosition());
             if(safe!=null){data.putDouble("x",safe.getX()+.5);data.putDouble("y",safe.getY());data.putDouble("z",safe.getZ()+.5);}
         }
-        if(from!=null){CompoundTag sites=player.getPersistentData().getCompound(SITES);sites.put(from.id,data.copy());player.getPersistentData().put(SITES,sites);}
+        if(from!=null&&!from.atmosphereOnly()){CompoundTag sites=player.getPersistentData().getCompound(SITES);sites.put(from.id,data.copy());player.getPersistentData().put(SITES,sites);}
         if(from==null||!player.getPersistentData().contains(DATA))player.getPersistentData().put(DATA, data);
         long day=destination.getDayTime();
         Vec3 near=null,look=player.getLookAngle();
@@ -166,6 +166,11 @@ public final class SpaceTravel {
         if(body.equals("earth"))return returnToSurface(p,p.createCommandSourceStack(),true);
         ServerLevel destination=p.getServer().getLevel(surface.dimension);
         if(destination==null){p.displayClientMessage(Component.literal("Surface dimension unavailable."),true);return 0;}
+        if(surface.atmosphereOnly()){
+            p.stopRiding();p.teleportTo(destination,.5,245,.5,0,0);
+            AstroFlight.clear(p);SoulCoreFlight.arriveInSpace(p);p.fallDistance=0;
+            p.displayClientMessage(Component.literal("Entered "+surface.title()+"'s atmosphere. Fly upward to escape; avoid deep pressure layers."),false);return 1;
+        }
         CompoundTag saved=p.getPersistentData().getCompound(SITES).getCompound(body);
         BlockPos pos=null;
         if(saved.contains("x")&&safeReturn(p,destination,saved.getDouble("x"),saved.getDouble("y"),saved.getDouble("z")))pos=BlockPos.containing(saved.getDouble("x"),saved.getDouble("y"),saved.getDouble("z"));

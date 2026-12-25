@@ -22,10 +22,10 @@ public final class DestinationAtlas extends Screen {
     private Button primary,secondary,gear,map;
     public DestinationAtlas(){super(Component.literal("Solar System"));selected=Math.max(0,Math.min(AstroFlight.BODIES.size()-1,AstroNetwork.client().target()));}
     @Override protected void init(){
-        pw=Math.min(440,width-12);ph=Math.min(260,height-12);left=(width-pw)/2;top=(height-ph)/2;
-        int listWidth=Math.min(100,pw/3);
-        mx=left+listWidth+12;my=top+22;mw=pw-listWidth-20;mh=Math.max(30,ph-107);infoY=my+mh+5;
-        rows=Math.max(1,(ph-53)/19);
+        pw=width-12;ph=height-12;left=(width-pw)/2;top=(height-ph)/2;
+        int listWidth=Math.min(144,Math.max(86,pw/4));
+        mx=left+listWidth+16;my=top+30;mw=pw-listWidth-26;mh=Math.max(24,ph-117);infoY=my+mh+5;
+        rows=Math.max(1,(ph-64)/23);
         page=Math.min(page,(order.size()-1)/rows);
         if(settings){
             addRenderableWidget(Button.builder(Component.literal("Back"),b->{settings=false;rebuild();}).bounds(left+8,top+ph-26,70,20).build());
@@ -35,7 +35,7 @@ public final class DestinationAtlas extends Screen {
         }
         for(int i=0;i<rows&&page*rows+i<order.size();i++){
             String id=order.get(page*rows+i);
-            addRenderableWidget(Button.builder(Component.literal(title(id)),b->{selected=AstroFlight.BODIES.indexOf(id);zoom=1;}).bounds(left+7,top+22+i*19,listWidth-16,18).build());
+            addRenderableWidget(Button.builder(Component.literal(title(id)),b->{selected=AstroFlight.BODIES.indexOf(id);zoom=1;}).bounds(left+7,top+30+i*23,listWidth-16,20).build());
         }
         addRenderableWidget(Button.builder(Component.literal("<"),b->{if(page>0){page--;rebuild();}}).bounds(left+7,top+ph-27,22,20).build());
         addRenderableWidget(Button.builder(Component.literal(">"),b->{if((page+1)*rows<order.size()){page++;rebuild();}}).bounds(left+listWidth-17,top+ph-27,22,20).build());
@@ -134,7 +134,8 @@ public final class DestinationAtlas extends Screen {
                     AtlasModels.rotate(SolarSystem.bodyCenter(a,day,pt).subtract(origin),yaw,tilt).z));
             for(String body:visible){
                 int[] q=project(SolarSystem.bodyCenter(body,day,pt).subtract(origin),range,local);marks.put(body,q);
-                double radius=body.equals("sun")?6:body.equals(parent)?7:body.equals(id)?5:3.5;
+                double unit=Math.max(3,Math.min(8,Math.min(mw,mh)/35.0));
+                double radius=body.equals("sun")?unit*1.45:body.equals(parent)?unit*1.5:body.equals(id)?unit*1.2:unit*.72;
                 if(body.equals(id)){
                     int n=(int)Math.ceil(radius*1.8);
                     g.fill(q[0]-n,q[1]-n,q[0]+n+1,q[1]-n+1,0xffdddddd);
@@ -149,25 +150,25 @@ public final class DestinationAtlas extends Screen {
             g.disableScissor();
             double remaining=selectedDistance();
             g.drawString(font,title(id)+"  "+distance(remaining),mx,infoY,0xff404040,false);
-            g.drawString(font,(NaturalTravel.landable(id)?"Landable":"Flyby only")+"  /  "+(local?title(parent)+" system":"Solar System"),mx,infoY+10,0xff555555,false);
+            g.drawString(font,(PlanetSurfaces.atmosphereOnly(id)?"Atmosphere exploration":NaturalTravel.landable(id)?"Landable":"Flyby only")+"  /  "+(local?title(parent)+" system":"Solar System"),mx,infoY+10,0xff555555,false);
             var risk=WorldHazards.of(id);
             String warning=risk.risk().label+" - "+risk.reason();
             g.drawString(font,font.plainSubstrByWidth(warning,mw),mx,infoY+20,0xff404040,false);
             for(int i=0;i<rows&&page*rows+i<order.size();i++){
                 var level=WorldHazards.of(order.get(page*rows+i)).risk();
-                int xx=mx-21,yy=top+22+i*19+5;
+                int xx=mx-25,yy=top+30+i*23+5;
                 g.fill(xx,yy,xx+9,yy+9,0xff404040);
                 g.fill(xx+1,yy+1,xx+8,yy+8,0xff000000|level.color);
                 g.drawCenteredString(font,level==WorldHazards.Risk.LOW?"1":level==WorldHazards.Risk.HIGH?"2":"3",xx+4,yy+1,0xff202020);
             }
-            primary.setMessage(Component.literal(canLand()?"Land":"Travel"));primary.active=AstroNetwork.client().eligible();
+            primary.setMessage(Component.literal(canLand()?(PlanetSurfaces.atmosphereOnly(id)?"Enter atmosphere":"Land"):"Travel"));primary.active=AstroNetwork.client().eligible();
             secondary.setMessage(Component.literal(AstroNetwork.client().automatic()?"Cancel flight":"Set target"));
             g.drawString(font,(page+1)+"/"+((order.size()+rows-1)/rows),left+32,top+ph-20,0xff404040,false);
         }
         super.render(g,mouseX,mouseY,partial);
         if(!settings){
             for(int i=0;i<rows&&page*rows+i<order.size();i++){
-                int xx=mx-21,yy=top+22+i*19+5;
+                int xx=mx-25,yy=top+30+i*23+5;
                 if(mouseX>=xx-2&&mouseX<xx+11&&mouseY>=yy-2&&mouseY<yy+11){
                     var risk=WorldHazards.of(order.get(page*rows+i));
                     g.renderTooltip(font,Component.literal(risk.risk().label+": "+risk.reason()),mouseX,mouseY);
