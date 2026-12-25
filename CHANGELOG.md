@@ -2,6 +2,12 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.3.0-alpha.10] — 2026-12-25 — Compilation fix
+
+- Remove the extra closing brace in AstroFlight.tick after the guided auto-entry arrival branch. This caused cascading Java syntax errors in alpha.9.
+- Preserve all cinematic, interior and guided arrival features; no intended gameplay changes.
+- Alpha.9 CI (51853943892) passed resource validation and both math suites, but failed compilation; dedicated server smoke and publication were skipped. Alpha.10 verification pending.
+
 ## [0.3.0-alpha.9] — 2026-12-25 — Cinematic Transit & Planet Interiors
 
 - Enterable Sun plasma dimension, protected flight, extreme heat warning and emergency ascent, Sun-specific approach range and departure clearance. No solid solar surface.
@@ -9,7 +15,7 @@ All meaningful SpaceSoul changes are recorded here. Unreleased changes are not p
 - Scripted third-person travel scene shows local player base skin in animated flight pose, a growing/receding cube body, moving stars and atmospheric layers. Rendered across natural launch/entry and vanilla receiving screen; fades to live gameplay when ready. Real loading logic retained, 60s fallback, movement input suppressed. Emergency shortcuts may bypass the scene. Does not use live camera, armor or cape rendering.
 - Optional atlas arrival preference: hold in orbit (default) or automatically enter the destination after guided approach. Two custom keys preserved.
 - Five new visit advancements; server smoke now includes Sun and independent depth-palette checks. Matching client/server network protocol v6 required.
-- Alpha.8 CI passed (51851047897); owner reported weather improvement. Alpha.9 build and visual/gameplay testing pending.
+- Alpha.8 CI passed (51851047897); owner reported weather improvement. Alpha.9 resource/math checks passed; compileJava failed (51853943892). See alpha.10.
 
 ## [0.3.0-alpha.8] — 2026-12-25 — Weather Rendering Polish
 

@@ -274,7 +274,6 @@ public final class AstroFlight {
                 s.enterOnArrival=false;
                 if(!entering)p.displayClientMessage(Component.literal("Holding near "+s.parked+". Open the atlas to enter or resume travel."),true);
             }
-            }
         }
         // Local space is currently empty. Rebase coordinates without changing astronomical position.
         if(Math.max(Math.abs(local.x-anchor.x),Math.max(Math.abs(local.y-anchor.y),Math.abs(local.z-anchor.z)))>8192){

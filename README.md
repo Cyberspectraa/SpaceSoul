@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.3.0-alpha.9 Cinematic Transit & Planet Interiors (build and gameplay verification pending). Alpha.8 passed compilation and dedicated-server checks.
+Current test version: 0.3.0-alpha.10 Cinematic Transit & Planet Interiors (compilation fix; verification pending). Alpha.9 failed compilation. Alpha.8 passed compilation and dedicated-server checks.
 
 ## Testing the mod (once builds are available)
 
@@ -18,7 +18,7 @@ Current test version: 0.3.0-alpha.9 Cinematic Transit & Planet Interiors (build 
 
 You should not need to compile the mod yourself.
 
-## 0.3.0-alpha.9 interior and cinematic test
+## 0.3.0-alpha.10 interior and cinematic test
 1. Back up world; install matching client/server JAR after CI. Use no shaders first.
 2. Launch naturally above Y344. Watch player-skin flight scene during departure and receiving-level loading; ensure movement and camera control return afterward. Repeat landing on Moon and Mars, then relog.
 3. Travel to Jupiter, enter atmosphere from atlas, descend through cloud layers. Check visible moving cloud fields and colour/depth differences. Repeat Saturn, Uranus and Neptune.
