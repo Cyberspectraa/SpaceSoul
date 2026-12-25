@@ -99,9 +99,9 @@ public final class SpaceDimensionEffects extends DimensionSpecialEffects {
         for(int f=0;f<6;f++)for(int y=0;y<grid;y++)for(int x=0;x<grid;x++){
             double step=2.0/grid,u=-1+x*step,v=-1+y*step;
             hazeVertex(b,view,face(f,u,v).normalize(),surface,weather);
-            hazeVertex(b,view,face(f,u+step,v).normalize(),surface);
-            hazeVertex(b,view,face(f,u+step,v+step).normalize(),surface);
-            hazeVertex(b,view,face(f,u,v+step).normalize(),surface);
+            hazeVertex(b,view,face(f,u+step,v).normalize(),surface,weather);
+            hazeVertex(b,view,face(f,u+step,v+step).normalize(),surface,weather);
+            hazeVertex(b,view,face(f,u,v+step).normalize(),surface,weather);
         }
         BufferUploader.drawWithShader(b.end());RenderSystem.disableBlend();
     }

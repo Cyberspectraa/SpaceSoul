@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.3.0-alpha.5 Atmospheric Exploration (build and gameplay verification pending). Alpha.4 compiled successfully. Rockets remain deferred.
+Current test version: 0.3.0-alpha.6 Atmospheric Exploration (weather compilation fix; build and gameplay verification pending). Alpha.5 failed compilation. Alpha.4 compiled successfully. Rockets remain deferred.
 
 ## Testing the mod (once builds are available)
 
@@ -18,7 +18,7 @@ Current test version: 0.3.0-alpha.5 Atmospheric Exploration (build and gameplay 
 
 You should not need to compile the mod yourself.
 
-## 0.3.0-alpha.5 Atmospheric Exploration test
+## 0.3.0-alpha.6 Atmospheric Exploration test
 1. Back up your world, replace the JAR after CI passes; matching client/server versions. B atlas and V cosmic flight remain the only new keys.
 2. Open atlas at your usual GUI scale; hide/show destination list, rotate, zoom and select a body. The screen now uses nearly the whole window.
 3. Guide to Saturn or Jupiter and choose Enter atmosphere or fly inward with manual cosmic flight. Fly through cloud layers, descend below Y85 to see pressure warning, then below Y8 to test emergency ascent. Fly up above Y344 to depart. No solid ground. Repeat for Uranus and Neptune.

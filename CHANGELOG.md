@@ -2,6 +2,15 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.3.0-alpha.6] — 2026-12-25
+
+### Fixed
+- Supply the active weather event to all four vertices of the atmospheric haze quads. Three calls in SpaceDimensionEffects.java caused alpha.5 Java compilation to fail.
+- No intended gameplay changes; dedicated-server startup and dimension smoke gate retained.
+
+### Verification
+- Alpha.5 resource validation passed (51832805234); compileJava failed, dedicated-server test skipped, no release published. Alpha.6 verification pending.
+
 ## [0.3.0-alpha.5] — 2026-12-25 — Atmospheric Exploration
 
 ### Added
@@ -20,7 +29,7 @@ All meaningful SpaceSoul changes are recorded here. Unreleased changes are not p
 - Space sectors prevent unrelated players sharing the same local collision space but do not enable shared-flight rendezvous, persistent stations or astronomical entity replication. Two-client tests pending. Normal surface multiplayer unchanged.
 
 ### Verification
-- Alpha.4 CI passed (51824103606). Alpha.5 compilation, dedicated server smoke and gameplay verification pending.
+- Alpha.4 CI passed (51824103606). Alpha.5 resource validation passed, compilation failed (51832805234); server smoke skipped. See alpha.6.
 
 ## [0.3.0-alpha.4] — 2026-12-25 — Living Solar System
 
