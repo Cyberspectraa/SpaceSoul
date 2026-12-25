@@ -81,12 +81,28 @@ public final class AstroFlight {
     private static void sync(ServerPlayer p,Session s,boolean snap){
         AstroNetwork.sync(p,offset(p),s.enabled,s.gear,s.target,s.speed,eligible(p),s.automatic,p.level().getDayTime(),snap);
     }
+    private static void startGuide(ServerPlayer p,Session s){
+        s.enabled=true;s.automatic=true;s.thrust=false;s.parked=null;s.speed=0;s.velocity=Vec3.ZERO;
+        SoulCoreFlight.arriveInSpace(p);
+        s.guideStart=position(p);s.guideTicks=0;
+        String body=BODIES.get(s.target);
+        s.guideDirection=s.guideStart.subtract(SolarSystem.bodyCenter(body,p.level().getDayTime(),0)).normalize();
+        if(s.guideDirection.lengthSqr()<.001)s.guideDirection=new Vec3(0,0,1);
+        double distance=s.guideStart.distanceTo(approach(body,s.guideDirection,p.level().getDayTime()));
+        double seconds=Math.max(Math.max(4,Math.min(20,4+distance/2.5e10)),1.875*distance/SPEEDS[SPEEDS.length-1]+.5);
+        s.guideDuration=(int)Math.ceil(20*seconds);
+    }
     public static void input(ServerPlayer p,int action){
         if(!space(p)||!p.isAlive()||NaturalTravel.busy(p))return;
         Session s=session(p);
         if(action==0){s.thrust=false;s.lastInput=p.tickCount;return;}
         if(action==1){if(eligible(p)&&s.enabled){s.thrust=true;s.lastInput=p.tickCount;}return;}
         if(p.tickCount-s.lastControl<3)return;
+        if(action>=40&&action<40+BODIES.size()){
+            if(!eligible(p))return;
+            s.lastControl=p.tickCount;s.target=action-40;startGuide(p,s);sync(p,s);
+            p.displayClientMessage(Component.literal("Guided flight to "+BODIES.get(s.target)+" started."),true);return;
+        }
         if(action>=20&&action<20+BODIES.size()){
             s.lastControl=p.tickCount;target(p,BODIES.get(action-20));
             p.displayClientMessage(Component.literal("Destination: "+BODIES.get(action-20)+". G to guide."),true);return;
@@ -105,16 +121,7 @@ public final class AstroFlight {
                 case 4 -> s.gear=Math.max(0,s.gear-1);
                 case 7 -> {
                     s.automatic=!s.automatic;s.enabled=s.automatic;s.thrust=false;s.parked=null;s.speed=0;s.velocity=Vec3.ZERO;
-                    if(s.automatic){
-                        SoulCoreFlight.arriveInSpace(p);
-                        s.guideStart=position(p);s.guideTicks=0;
-                        String body=BODIES.get(s.target);
-                        s.guideDirection=s.guideStart.subtract(SolarSystem.bodyCenter(body,p.level().getDayTime(),0)).normalize();
-                        if(s.guideDirection.lengthSqr()<.001)s.guideDirection=new Vec3(0,0,1);
-                        double distance=s.guideStart.distanceTo(approach(body,s.guideDirection,p.level().getDayTime()));
-                        double seconds=Math.max(Math.max(4,Math.min(20,4+distance/2.5e10)),1.875*distance/SPEEDS[SPEEDS.length-1]+.5);
-                        s.guideDuration=(int)Math.ceil(20*seconds);
-                    }
+                    if(s.automatic)startGuide(p,s);
                     p.displayClientMessage(Component.literal(s.automatic?"Guided flight to "+BODIES.get(s.target)+" started. G cancels.":"Guided flight cancelled."),true);
                 }
                 case 8 -> {s.automatic=false;s.enabled=false;s.thrust=false;s.velocity=Vec3.ZERO;SpaceTravel.landSelected(p,BODIES.get(s.target));return;}

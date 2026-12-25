@@ -12,10 +12,19 @@ import java.util.function.Supplier;
 
 /** Server-owned snapshots; a buffered render clock samples position and celestial time together. */
 public final class AstroNetwork {
-    private static final String VERSION="3";
+    private static final String VERSION="4";
     private static final SimpleChannel CHANNEL=NetworkRegistry.newSimpleChannel(new ResourceLocation(SpaceSoul.MOD_ID,"astro"),()->VERSION,VERSION::equals,VERSION::equals);
     public record Input(int action){}
     public record Snapshot(Vec3 offset,boolean enabled,int gear,int target,double speed,boolean eligible,boolean automatic,long day,long sequence,boolean snap){}
+    public record Transition(String title,int ticks,boolean finished){}
+    private static Transition cue=new Transition("",0,true);
+    private static long cueStart;
+    public static Transition cue(){return cue;}
+    public static double cueAge(){return (System.nanoTime()-cueStart)/1e9;}
+    public static void clearCue(){cue=new Transition("",0,true);cueStart=0;}
+    public static void transition(ServerPlayer p,String title,int ticks,boolean finished){
+        CHANNEL.send(PacketDistributor.PLAYER.with(()->p),new Transition(title,ticks,finished));
+    }
     public record RenderSample(Vec3 offset,long day,float partial){}
     private static final Snapshot EMPTY=new Snapshot(Vec3.ZERO,false,AstroFlight.DEFAULT_GEAR,0,0,false,false,0,0,true);
     private static Snapshot client=EMPTY;
@@ -26,6 +35,10 @@ public final class AstroNetwork {
     public static void register(){
         CHANNEL.registerMessage(0,Input.class,(m,b)->b.writeByte(m.action()),b->new Input(b.readUnsignedByte()),AstroNetwork::handleInput,Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(1,Snapshot.class,AstroNetwork::encode,AstroNetwork::decode,AstroNetwork::handleSnapshot,Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(2,Transition.class,(m,b)->{b.writeUtf(m.title(),80);b.writeVarInt(m.ticks());b.writeBoolean(m.finished());},
+                b->new Transition(b.readUtf(80),b.readVarInt(),b.readBoolean()),(m,supplier)->{
+                    var ctx=supplier.get();ctx.enqueueWork(()->{cue=m;cueStart=System.nanoTime();});ctx.setPacketHandled(true);
+                },Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
     private static void handleInput(Input m,Supplier<NetworkEvent.Context> supplier){
         NetworkEvent.Context ctx=supplier.get();

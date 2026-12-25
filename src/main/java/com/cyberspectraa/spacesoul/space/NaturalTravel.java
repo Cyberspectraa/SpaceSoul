@@ -32,11 +32,13 @@ public final class NaturalTravel {
         State s=state(p);if(s.cooldown>0)return false;
         s.dimension=p.level().dimension();s.destination=body;s.remaining=18;
         p.displayClientMessage(Component.literal("Descending to "+body+"..."),true);
+        AstroNetwork.transition(p,"Descending to "+body,18,false);
         return true;
     }
     public static boolean tick(ServerPlayer p){
         State s=state(p);var dim=p.level().dimension();
         if(s.dimension==null||!s.dimension.equals(dim)){
+            if(s.destination!=null)AstroNetwork.transition(p,"",0,true);
             s.dimension=dim;s.lastY=p.getY();s.destination=null;s.cooldown=40;
         }
         double climb=p.getY()-s.lastY;s.lastY=p.getY();
@@ -44,15 +46,16 @@ public final class NaturalTravel {
         if(s.destination!=null){
             boolean launch=s.destination.equals("space");
             if(!allowed(p)||(launch&&(!p.getAbilities().flying||p.getY()<launchAltitude(p.level())-16))){
-                s.destination=null;s.cooldown=40;return false;
+                s.destination=null;s.cooldown=40;AstroNetwork.transition(p,"Transition cancelled",10,true);return false;
             }
             if(!launch)AstroFlight.tick(p);
             if(--s.remaining>0)return true;
             String destination=s.destination;s.destination=null;s.cooldown=60;
+            int result=0;
             try{
-                if(launch)SpaceTravel.enterNatural(p.createCommandSourceStack());
-                else SpaceTravel.landSelected(p,destination);
+                result=launch?SpaceTravel.enterNatural(p.createCommandSourceStack()):SpaceTravel.landSelected(p,destination);
             }catch(com.mojang.brigadier.exceptions.CommandSyntaxException ignored){}
+            AstroNetwork.transition(p,result==0?"Transition cancelled":launch?"Outer space":"Surface of "+destination,24,true);
             s.dimension=p.level().dimension();s.lastY=p.getY();
             return true;
         }
@@ -60,7 +63,8 @@ public final class NaturalTravel {
         if(surface&&s.cooldown==0&&allowed(p)&&p.getAbilities().flying
                 &&p.getY()>=launchAltitude(p.level())&&climb>.035){
             s.destination="space";s.remaining=18;
-            p.displayClientMessage(Component.literal("Leaving atmosphere..."),true);return true;
+            p.displayClientMessage(Component.literal("Leaving surface..."),true);
+            AstroNetwork.transition(p,"Ascending to space",18,false);return true;
         }
         return false;
     }
