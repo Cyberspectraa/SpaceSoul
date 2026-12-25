@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.4.0-alpha.2 Asteroid Belt & Universe Foundations (verification pending). Alpha.1 passed CI.
+Current test version: 0.4.0-alpha.3 Annular Belt & Travel Foundation (verification pending). Alpha.2 passed CI.
 
 ## Testing the mod (once builds are available)
 
@@ -18,7 +18,13 @@ Current test version: 0.4.0-alpha.2 Asteroid Belt & Universe Foundations (verifi
 
 You should not need to compile the mod yourself.
 
-## 0.4.0-alpha.2 exploration test
+## 0.4.0-alpha.3 travel and belt test
+1. Back up world; install matching client/server JAR after CI. Atlas > Asteroid Belt > Visit field. Check ring stays between Mars and Jupiter; fly manually across the annulus from different directions. Above/below the ring must not auto-enter. 
+2. Mine rocks, V to exit, fly outside the ring and re-enter, or select Visit field again. Different regions should contain different rocks; return to same region to verify mining persists. Existing alpha.2 field remains cell 38 at its original chunks. Physical entry is a representative region snap, not exact spatial continuity.
+3. Check B/V controls, maximum cruise speed, approach a rocky world at high gear and confirm speed decreases; cancel a guide and land. Check Sun fly-through and heat are unchanged.
+4. Two players enter same region, verify shared blocks and relog. Full shared flight and procedural systems not yet implemented. CI verifies math and server generation, client flight remains unverified.
+
+## 0.4.0-alpha.2 exploration regression test
 1. Back up the world; install matching client/server after CI. B atlas > Asteroid Belt > Visit field. Explore ten separate physical rocks, mine and return; V leaves. Two players should meet in the same field. Test close manual cosmic approach to its atlas marker. The rest of the belt is still decorative.
 2. Guide to the Sun; approach manually to trigger heat warning and damage in survival. Core mitigates but does not eliminate damage; creative is exempt. Guided arrival should be safe. No Sun dimension entry.
 3. Check atlas Orion Spur region label; no galaxy travel yet. See [universe roadmap](docs/universe-roadmap.md) for the owner-approved long-term direction.

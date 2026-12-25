@@ -36,3 +36,6 @@ Owner selected physical asteroids, comets and alien cave systems. Initial shared
 
 ## 0.4.0-alpha.2 onward
 Owner expands scope to No Man's Sky-inspired procedural universe with accurate Milky Way starting location, comfortable travel, survival and deep-space life. See [universe roadmap](universe-roadmap.md) for current authoritative architecture and gameplay direction. First named mineable asteroid belt field, solar heat and nominal Sol address implemented; full procedural universe is not implemented. Prioritize address and travel architecture, then life support and region-based generation; avoid per-planet runtime dimension registration.
+
+## Alpha.3 owner approval
+All universe roadmap milestones 0.4–1.0 approved. Annular belt regions, typed travel intents, persisted Sol region IDs and adaptive approach speed are initial 0.4 implementation. See universe-roadmap.md. Existing field remapped to cell 38 with chunks preserved. Finish robust shared region transfer and scalable catalogue before 0.5/0.6; no claim of completed universe.

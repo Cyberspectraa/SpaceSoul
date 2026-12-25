@@ -76,6 +76,14 @@ try:
     wait_for(lambda line: "Asteroid site ready: minor_belt" in line, 30)
     send("execute in spacesoul:space if block -327658 128 -65536 minecraft:air run say SPACESOUL_BELT_MINING_PERSISTED")
     wait_for(lambda line: "SPACESOUL_BELT_MINING_PERSISTED" in line and "[Server]" in line, 20)
+    # Generate a second annular region, separate from the original saved field.
+    send("execute in spacesoul:space run forceload add -393194 -131072")
+    send("spacesoul prepare_belt 0")
+    wait_for(lambda line: "Belt cell ready: 0" in line, 180)
+    send("execute in spacesoul:space unless block -393194 128 -131072 minecraft:air run say SPACESOUL_SECOND_FIELD_READY")
+    wait_for(lambda line: "SPACESOUL_SECOND_FIELD_READY" in line and "[Server]" in line, 20)
+    send("execute in spacesoul:space if block -327658 128 -65536 minecraft:air run say SPACESOUL_FIELDS_INDEPENDENT")
+    wait_for(lambda line: "SPACESOUL_FIELDS_INDEPENDENT" in line and "[Server]" in line, 20)
     send("stop")
     if process.wait(timeout=120)!=0:
         raise RuntimeError("Dedicated server stopped with a nonzero exit")

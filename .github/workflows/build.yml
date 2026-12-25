@@ -61,6 +61,10 @@ jobs:
         run: |
           javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/space/SolarHeat.java tools/SolarHeatTest.java
           java -cp /tmp/spacesoul-math SolarHeatTest
+      - name: Test annular regions and travel foundation
+        run: |
+          javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/space/BeltLayout.java src/main/java/com/cyberspectraa/spacesoul/space/RegionAddress.java src/main/java/com/cyberspectraa/spacesoul/flight/CruiseControl.java src/main/java/com/cyberspectraa/spacesoul/flight/TravelIntent.java tools/TravelFoundationTest.java
+          java -cp /tmp/spacesoul-math TravelFoundationTest
       - name: Build Forge JAR
         run: gradle --no-daemon build
       - name: Dedicated server and dimension smoke test
@@ -140,6 +144,9 @@ jobs:
           grep -Fx 'com/cyberspectraa/spacesoul/client/MinorBodyRenderer.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/space/MinorBodies.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/space/AsteroidSites.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/space/BeltLayout.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/space/RegionAddress.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/flight/TravelIntent.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/space/SolarHeat.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/client/PlanetRenderer.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/client/CelestialRenderer.class' jar-contents.txt

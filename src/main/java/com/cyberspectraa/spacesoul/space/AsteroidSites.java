@@ -46,8 +46,10 @@ public final class AsteroidSites extends SavedData {
         return cell==BeltLayout.LEGACY?anchor(MinorBodies.BELT):new Vec3(-393216.0-cell*65536+.5,128.5,-131072+.5);
     }
     public static int beltCell(Vec3 local){
-        for(int i=0;i<BeltLayout.COUNT;i++)if(local.distanceToSqr(beltAnchor(i))<512*512)return i;
-        return -1;
+        if(local.distanceToSqr(beltAnchor(BeltLayout.LEGACY))<512*512)return BeltLayout.LEGACY;
+        if(Math.abs(local.z+131072-.5)>=512)return -1;
+        int cell=(int)Math.round((-393216+.5-local.x)/65536);
+        return cell>=0&&cell<BeltLayout.COUNT&&cell!=BeltLayout.LEGACY&&local.distanceToSqr(beltAnchor(cell))<512*512?cell:-1;
     }
     public static void prepareBelt(ServerLevel level,int cell){
         if(cell<0||cell>=BeltLayout.COUNT)return;

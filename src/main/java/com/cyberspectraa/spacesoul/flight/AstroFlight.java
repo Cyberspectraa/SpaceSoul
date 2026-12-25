@@ -78,7 +78,7 @@ public final class AstroFlight {
     }
     public static void place(ServerPlayer p,Vec3 position){
         Vec3 next=position.subtract(p.position());if(!valid(next))return;
-        save(p,next);Session s=session(p);s.previous=p.position();s.initialized=p.position().distanceToSqr(anchor(s))<.01;sync(p,s,true);
+        save(p,next);p.getPersistentData().putString("spacesoul_region_address",RegionAddress.sol("free_space").key());Session s=session(p);s.previous=p.position();s.initialized=p.position().distanceToSqr(anchor(s))<.01;sync(p,s,true);
     }
     public static void holdNear(ServerPlayer p,String body){
         if(!space(p)||!BODIES.contains(body))return;
@@ -248,7 +248,8 @@ public final class AstroFlight {
         }
         Vec3 anchor=anchor(s);
         if(!s.initialized){
-            s.initialized=true;p.getPersistentData().putString("spacesoul_region_address",RegionAddress.sol("free_space").key());=p.getPersistentData().getCompound(OFFSET);
+            s.initialized=true;p.getPersistentData().putString("spacesoul_region_address",RegionAddress.sol("free_space").key());
+            CompoundTag stored=p.getPersistentData().getCompound(OFFSET);
             if(p.getPersistentData().contains(OFFSET)&&stored.getInt("version")!=COORDINATE_VERSION){
                 save(p,ANCHOR.subtract(p.position()));
                 p.displayClientMessage(Component.literal("Solar System scale updated; returned to the Earth observation point."),false);

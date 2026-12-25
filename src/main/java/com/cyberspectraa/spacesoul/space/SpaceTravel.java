@@ -54,11 +54,19 @@ public final class SpaceTravel {
             if(level==null)return 0;
             AsteroidSites.prepare(level,body);ctx.getSource().sendSuccess(()->Component.literal("Asteroid site ready: "+body.id()),false);return 1;
         }));
+        var belt=Commands.literal("prepare_belt").requires(source->source.hasPermission(2)).then(
+            Commands.argument("cell",com.mojang.brigadier.arguments.IntegerArgumentType.integer(0,BeltLayout.COUNT-1)).executes(ctx->{
+                int cell=com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx,"cell");
+                ServerLevel level=ctx.getSource().getServer().getLevel(SPACE);if(level==null)return 0;
+                AsteroidSites.prepareBelt(level,cell);
+                ctx.getSource().sendSuccess(()->Component.literal("Belt cell ready: "+cell),false);return 1;
+            }));
         event.getDispatcher().register(Commands.literal("spacesoul")
                 .then(Commands.literal("space").executes(context -> enter(context.getSource())))
                 .then(Commands.literal("return").executes(context -> leave(context.getSource())))
                 .then(land)
                 .then(prepare)
+                .then(belt)
                 .then(look));
     }
 

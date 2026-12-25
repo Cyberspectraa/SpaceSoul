@@ -20,6 +20,7 @@ public final class DestinationAtlas extends Screen {
     private final Map<String,int[]> marks=new HashMap<>();
     private final Map<String,Double> hitRadii=new HashMap<>();
     private final Map<String,List<Vec3>> paths=new HashMap<>();
+    private final List<int[]> beltMarks=new ArrayList<>();
     private long pathDay=Long.MIN_VALUE;
     private Button primary,secondary,gear,map,arrival;
     public DestinationAtlas(){super(Component.literal("Solar System"));selected=Math.max(0,Math.min(AstroFlight.BODIES.size()-1,AstroNetwork.client().target()));}
@@ -125,12 +126,13 @@ public final class DestinationAtlas extends Screen {
             g.fill(mx-1,my-1,mx+mw+1,my+mh+1,0xff555555);
             g.fill(mx,my,mx+mw,my+mh,0xff12141a);
             g.enableScissor(mx,my,mx+mw,my+mh);
-            marks.clear();hitRadii.clear();
+            marks.clear();hitRadii.clear();beltMarks.clear();
             if(!local){
                 for(int k=0;k<128;k++){
                     double angle=k*2*Math.PI/128,rad=AsteroidBelt.INNER+(AsteroidBelt.OUTER-AsteroidBelt.INNER)*((k*47%127)/126.0);
                     int[] q=project(new Vec3(rad*Math.cos(angle),0,rad*Math.sin(angle)),range,false);
-                    g.fill(q[0],q[1],q[0]+1,q[1]+1,0xff68635c);
+                    beltMarks.add(q);
+                    g.fill(q[0],q[1],q[0]+1,q[1]+1,id.equals("minor_belt")?0xffc2ad83:0xff68635c);
                 }
             }
             List<String> visible=new ArrayList<>();
@@ -225,6 +227,7 @@ public final class DestinationAtlas extends Screen {
                 double radius=hitRadii.getOrDefault(entry.getKey(),5.0);
                 if(d<=radius*radius&&d<best){best=d;hit=entry.getKey();}
             }
+            if(hit==null)for(int[] q:beltMarks)if(Math.hypot(q[0]-x,q[1]-y)<=4){hit="minor_belt";break;}
             if(hit!=null){String oldParent=parent(AstroFlight.BODIES.get(selected));selected=AstroFlight.BODIES.indexOf(hit);if(!Objects.equals(oldParent,parent(hit)))zoom=1;}
             return true;
         }

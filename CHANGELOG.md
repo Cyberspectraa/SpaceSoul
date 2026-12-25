@@ -2,6 +2,14 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.4.0-alpha.3] — 2026-12-25 — Annular Belt & Travel Foundation
+
+- Replace moving belt rendezvous with a stable Sun-centered annulus, 2.1–3.3 scaled AU, 72 lazily generated shared mining fields. Ten rocks per field. Swept manual entry from any direction inside slab, nearest-region atlas guide, V exit with persisted reentry suppression.
+- Preserve old belt chunks as cell 38; astronomical location remapped to stationary cell center. New fields use separate persistent chunk anchors. Region entry snaps to representative center rather than seamless exact position.
+- Typed destination requests and server validation replace numeric action ranges; protocol v9. Persist initial hierarchical region identities for Sol. Actual interstellar routing remains future work.
+- Automatic manual cruise approach braking, maximum speed setting, existing B/V keys and guided safety retained. No new dimension or cutscene.
+- Add travel/region math tests and second-field server smoke. Alpha.2 CI passed (51866350055); alpha.3 verification pending. Owner approves all roadmap milestones through 1.0, staged in dependency order.
+
 ## [0.4.0-alpha.2] — 2026-12-25 — Asteroid Belt & Universe Foundations
 
 - New shared mineable asteroid belt field, ten separate rock bodies with carbon/metal/ice resources, stable orbit, real blocks and persistent mining. Guided arrival or manual cosmic flight close to the named field enters local shared space; V leaves. Existing isolated asteroid sites remain compatible. This is one physical field, not the entire belt.
