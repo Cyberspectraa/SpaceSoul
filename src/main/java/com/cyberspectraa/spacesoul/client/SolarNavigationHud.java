@@ -12,91 +12,68 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import java.util.Locale;
 
-/** Top-down ecliptic navigation: linear local view or explicitly logarithmic overview. */
+/** Minimal vanilla-font status; optional nearby map is off by default. */
 @Mod.EventBusSubscriber(modid=SpaceSoul.MOD_ID,value=Dist.CLIENT,bus=Mod.EventBusSubscriber.Bus.MOD)
 public final class SolarNavigationHud {
-    private static final int[] COLORS={0x79baff,0xd5d9df,0xffcf65,0xb8a99d,0xf3d7a0,0xd77c55,0xd9b69d,0xe0cca1,0x91dce0,0x7f9de9};
-    private SolarNavigationHud(){}
-    @SubscribeEvent public static void register(RegisterGuiOverlaysEvent e){
-        e.registerAboveAll("solar_navigation",(gui,g,partial,w,h)->render(g,partial,w,h));
+    static int color(String id){
+        var extra=ExtendedBodies.named(id);if(extra!=null)return extra.tint;
+        if(id.equals("moon"))return 0xbab8b3;
+        if(id.equals("sun"))return 0xffcf65;
+        return PlanetCatalog.valueOf(id.toUpperCase(Locale.ROOT)).tint;
     }
-    private static void render(GuiGraphics g,float partial,int width,int height){
-        Minecraft mc=Minecraft.getInstance();
-        if(mc.player==null||mc.level==null||mc.options.hideGui||!SpaceTravel.SPACE.equals(mc.level.dimension())||AstroControls.mapMode==2)return;
-        var state=AstroNetwork.client();
-        int target=Math.max(0,Math.min(AstroFlight.BODIES.size()-1,state.target()));
-        int gear=Math.max(0,Math.min(AstroFlight.SPEEDS.length-1,state.gear()));
-        var sample=AstroNetwork.sample(mc.level.getDayTime(),partial);
-        Vec3 pos=mc.player.position().add(sample.offset());
-        long day=sample.day();partial=sample.partial();
-        String id=AstroFlight.BODIES.get(target);
-        Vec3 center=SolarSystem.bodyCenter(id,day,partial);
-        double dist=AstroFlight.surfaceDistance(id,pos,day,partial);
-        int w=Math.min(156,width-16),x=width-w-8,y=8;
-        if(w<100||height<155)return;
-        int top=y+17,mh=82,cx=x+w/2,cy=top+mh/2;
-        g.fill(x,y,x+w,top+mh+62,0xd0111724);
-        g.fill(x,y,x+w,y+1,0xff577b9f);
-        boolean local=AstroControls.mapMode==0;
-        text(g,local?"LOCAL NAVIGATION":"SOLAR SYSTEM / LOG",x+5,y+5,0xffb8d7f1);
-        g.fill(x+4,top,x+w-4,top+mh,0xff080d17);
-        g.fill(cx,top,cx+1,top+mh,0xff263244);
-        g.fill(x+4,cy,x+w-4,cy+1,0xff263244);
-        Vec3 origin=local?pos:SolarSystem.sunCenter(day,partial);
-        double range=local?Math.max(1000000,Math.hypot(center.x-pos.x,center.z-pos.z)*1.23):5.3e11;
-        double radius=Math.min((w-14)/2.0,(mh-10)/2.0);
-        for(int i=0;i<AstroFlight.BODIES.size();i++){
-            String body=AstroFlight.BODIES.get(i);
-            Vec3 p=SolarSystem.bodyCenter(body,day,partial).subtract(origin);
-            int[] q=project(p,range,radius,cx,cy,local);
-            if(q==null)continue;
-            int color=0xff000000|COLORS[i];
-            if(i==target){g.fill(q[0]-3,q[1]-3,q[0]+4,q[1]+4,0xfff5f5f5);g.fill(q[0]-2,q[1]-2,q[0]+3,q[1]+3,0xff080d17);}
-            g.fill(q[0]-1,q[1]-1,q[0]+2,q[1]+2,color);
-            if(local||i==target||body.equals("sun")){
-                String label=body.equals("mercury")?"Me":body.equals("mars")?"Ma":body.equals("moon")?"Mo":body.substring(0,1).toUpperCase(Locale.ROOT);
-                text(g,label,Math.min(x+w-13,q[0]+4),Math.max(top,q[1]-5),color);
-            }
-        }
-        int[] you=project(pos.subtract(origin),range,radius,cx,cy,local);
-        if(you!=null){
-            g.fill(you[0]-2,you[1]-1,you[0]+3,you[1]+2,0xff69ffb4);
-            g.fill(you[0]-1,you[1]-2,you[0]+2,you[1]+3,0xff69ffb4);
-            double yaw=Math.toRadians(mc.player.getYRot());
-            int fx=you[0]+(int)Math.round(-Math.sin(yaw)*5),fz=you[1]+(int)Math.round(Math.cos(yaw)*5);
-            g.fill(fx-1,fz-1,fx+2,fz+2,0xffffffff);
-        }
-        int base=top+mh+5;
-        String name=id.substring(0,1).toUpperCase(Locale.ROOT)+id.substring(1);
-        text(g,name+"  |  "+distance(dist),x+5,base,0xff000000|COLORS[target]);
-        Vec3 direction=center.subtract(pos);
-        double yaw=Math.toDegrees(Math.atan2(-direction.x,direction.z));
-        double delta=net.minecraft.util.Mth.wrapDegrees(yaw-mc.player.getYRot());
-        double pitch=-Math.toDegrees(Math.atan2(direction.y,Math.hypot(direction.x,direction.z)));
-        text(g,String.format(Locale.ROOT,"Turn %s %.0f / %s %.0f",delta<0?"L":"R",Math.abs(delta),pitch<mc.player.getXRot()?"up":"down",Math.abs(pitch-mc.player.getXRot())),x+5,base+11,0xffc3cbd6);
-        text(g,"Speed: "+speed(state.speed()),x+5,base+22,0xffb8d7f1);
-        text(g,(state.automatic()?"GUIDED":state.enabled()?"COSMIC ON":"LOCAL")+" | "+speed(AstroFlight.SPEEDS[gear]),x+5,base+33,state.enabled()?0xff75efc0:0xffa9b3c2);
-        text(g,"G guide  L land  B atlas",x+5,base+44,0xff8492a7);
-        text(g,"V manual  [ ] gear  M map",x+5,base+54,0xff8492a7);
-    }
-    private static int[] project(Vec3 v,double range,double radius,int cx,int cy,boolean local){
-        double d=Math.hypot(v.x,v.z);
-        if(local&&d>range)return null;
-        double scale=local?radius/range:d==0?0:radius*Math.log1p(d/1e8)/Math.log1p(range/1e8)/d;
-        if(!local&&d>range)scale=radius/d;
-        return new int[]{cx+(int)Math.round(v.x*scale),cy+(int)Math.round(v.z*scale)};
-    }
-    private static String distance(double m){
-        if(m>=1e9)return String.format(Locale.ROOT,"%.2f M km",m/1e9);
+    static String title(String id){return id.substring(0,1).toUpperCase(Locale.ROOT)+id.substring(1);}
+    static String distance(double m){
+        if(m>=1e9)return String.format(Locale.ROOT,"%.2fM km",m/1e9);
         if(m>=1000)return String.format(Locale.ROOT,"%,.0f km",m/1000);
         return String.format(Locale.ROOT,"%.0f m",m);
     }
-    private static String speed(double m){
+    static String speed(double m){
         if(m>=299792458)return String.format(Locale.ROOT,"%.1fc",m/299792458);
         if(m>=1000)return String.format(Locale.ROOT,"%,.0f km/s",m/1000);
         return String.format(Locale.ROOT,"%.0f m/s",m);
     }
-    private static void text(GuiGraphics g,String s,int x,int y,int color){
-        g.drawString(Minecraft.getInstance().font,s,x,y,color,false);
+    @SubscribeEvent public static void register(RegisterGuiOverlaysEvent e){
+        e.registerAboveAll("solar_navigation",(gui,g,partial,w,h)->render(g,partial,w,h));
+    }
+    private static void render(GuiGraphics g,float partial,int w,int h){
+        Minecraft mc=Minecraft.getInstance();
+        if(mc.player==null||mc.level==null||mc.screen!=null||mc.options.hideGui||!SpaceTravel.SPACE.equals(mc.level.dimension()))return;
+        var state=AstroNetwork.client();
+        var sample=AstroNetwork.sample(mc.level.getDayTime(),partial);
+        String id=AstroFlight.BODIES.get(Math.max(0,Math.min(AstroFlight.BODIES.size()-1,state.target())));
+        Vec3 pos=mc.player.position().add(sample.offset()),center=SolarSystem.bodyCenter(id,sample.day(),sample.partial());
+        double dist=AstroFlight.surfaceDistance(id,pos,sample.day(),sample.partial());
+        String line=title(id)+"  "+distance(dist);
+        String mode=state.automatic()?"Guided":state.enabled()?"Cosmic":"Local";
+        String motion=mode+"  "+speed(state.speed());
+        int x=w-7,y=7;
+        right(g,line,x,y,0xffeeeeee);
+        right(g,motion,x,y+11,0xffbcbcbc);
+        right(g,"["+AstroControls.atlasKey()+"] Atlas",x,y+22,0xffaaaaaa);
+        if(NaturalTravel.landable(id)&&dist<=350000&&!state.automatic())right(g,"Landing available",x,y+33,0xffa6d39e);
+        // A compact directional cue without numerical yaw/pitch instructions.
+        Vec3 d=center.subtract(pos);
+        double yaw=net.minecraft.util.Mth.wrapDegrees(Math.toDegrees(Math.atan2(-d.x,d.z))-mc.player.getYRot());
+        double pitch=-Math.toDegrees(Math.atan2(d.y,Math.hypot(d.x,d.z)))-mc.player.getXRot();
+        int cx=w/2,cy=16;
+        int px=cx+(int)Math.round(Math.max(-30,Math.min(30,yaw/3))),py=cy+(int)Math.round(Math.max(-8,Math.min(8,pitch/5)));
+        g.fill(px-1,py-1,px+2,py+2,0xff000000|color(id));
+        if(AstroControls.showMinimap&&w>=220&&h>=170){
+            int size=72,left=w-size-7,top=52,midX=left+size/2,midY=top+size/2;
+            g.fill(left,top,left+size,top+size,0x99000000);
+            g.fill(left,top,left+size,top+1,0xff777777);
+            double range=Math.max(1e6,Math.hypot(d.x,d.z)*1.3);
+            for(String body:AstroFlight.BODIES){
+                Vec3 p=SolarSystem.bodyCenter(body,sample.day(),sample.partial()).subtract(pos);
+                if(Math.hypot(p.x,p.z)>range)continue;
+                int xx=midX+(int)Math.round(p.x/range*31),yy=midY+(int)Math.round(p.z/range*31);
+                if(body.equals(id))g.fill(xx-2,yy-2,xx+3,yy+3,0xffeeeeee);
+                g.fill(xx-1,yy-1,xx+2,yy+2,0xff000000|color(body));
+            }
+            g.fill(midX-1,midY-1,midX+2,midY+2,0xff9edc91);
+        }
+    }
+    private static void right(GuiGraphics g,String s,int x,int y,int color){
+        var font=Minecraft.getInstance().font;g.drawString(font,s,x-font.width(s),y,color,true);
     }
 }

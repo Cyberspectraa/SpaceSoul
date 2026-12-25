@@ -20,20 +20,16 @@ import org.lwjgl.glfw.GLFW;
 public final class AstroControls {
     private static final String CAT="key.categories.spacesoul";
     private static final KeyMapping TOGGLE=new KeyMapping("key.spacesoul.cosmic",GLFW.GLFW_KEY_V,CAT);
-    private static final KeyMapping FASTER=new KeyMapping("key.spacesoul.faster",GLFW.GLFW_KEY_RIGHT_BRACKET,CAT);
-    private static final KeyMapping SLOWER=new KeyMapping("key.spacesoul.slower",GLFW.GLFW_KEY_LEFT_BRACKET,CAT);
-    private static final KeyMapping TARGET=new KeyMapping("key.spacesoul.target",GLFW.GLFW_KEY_N,CAT);
-    private static final KeyMapping MAP=new KeyMapping("key.spacesoul.map",GLFW.GLFW_KEY_M,CAT);
-    private static final KeyMapping GUIDE=new KeyMapping("key.spacesoul.guide",GLFW.GLFW_KEY_G,CAT);
-    private static final KeyMapping LAND=new KeyMapping("key.spacesoul.land",GLFW.GLFW_KEY_L,CAT);
     private static final KeyMapping ATLAS=new KeyMapping("key.spacesoul.atlas",GLFW.GLFW_KEY_B,CAT);
-    static int mapMode=0;
+    static boolean showMinimap=false;
+    static String atlasKey(){return ATLAS.getTranslatedKeyMessage().getString();}
+    static String flightKey(){return TOGGLE.getTranslatedKeyMessage().getString();}
     private static boolean sent;
     private AstroControls(){}
     @Mod.EventBusSubscriber(modid=SpaceSoul.MOD_ID,value=Dist.CLIENT,bus=Mod.EventBusSubscriber.Bus.MOD)
     public static final class Keys{
         @SubscribeEvent public static void register(RegisterKeyMappingsEvent e){
-            e.register(TOGGLE);e.register(FASTER);e.register(SLOWER);e.register(TARGET);e.register(MAP);e.register(GUIDE);e.register(LAND);e.register(ATLAS);
+            e.register(ATLAS);e.register(TOGGLE);
         }
     }
     @SubscribeEvent public static void tick(TickEvent.ClientTickEvent e){
@@ -41,18 +37,12 @@ public final class AstroControls {
         Minecraft mc=Minecraft.getInstance();
         if(mc.player==null||mc.level==null||!SpaceTravel.SPACE.equals(mc.level.dimension())){
             AstroNetwork.resetClient();sent=false;
-            while(TOGGLE.consumeClick()){}while(FASTER.consumeClick()){}while(SLOWER.consumeClick()){}while(TARGET.consumeClick()){}while(MAP.consumeClick()){}while(GUIDE.consumeClick()){}while(LAND.consumeClick()){}while(ATLAS.consumeClick()){}
+            while(TOGGLE.consumeClick()){}while(ATLAS.consumeClick()){}
             return;
         }
         if(mc.screen==null){
-            if(ATLAS.consumeClick()){mc.setScreen(new DestinationAtlas());return;}
-            while(TOGGLE.consumeClick())AstroNetwork.send(2);
-            while(FASTER.consumeClick())AstroNetwork.send(3);
-            while(SLOWER.consumeClick())AstroNetwork.send(4);
-            while(TARGET.consumeClick())AstroNetwork.send(mc.options.keyShift.isDown()?6:5);
-            while(MAP.consumeClick())mapMode=(mapMode+1)%3;
-            while(GUIDE.consumeClick())AstroNetwork.send(7);
-            while(LAND.consumeClick())AstroNetwork.send(8);
+            if(ATLAS.consumeClick())mc.setScreen(new DestinationAtlas());
+            else if(TOGGLE.consumeClick())AstroNetwork.send(2);
         }
         var snapshot=AstroNetwork.client();
         if(snapshot.automatic()&&mc.screen==null){
