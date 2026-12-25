@@ -38,98 +38,122 @@
     "initial_density_without_jaggedness": {
       "type": "minecraft:add",
       "argument1": {
-        "type": "minecraft:y_clamped_gradient",
-        "from_y": -64,
-        "to_y": 320,
-        "from_value": 1.8,
-        "to_value": -3
-      },
-      "argument2": {
         "type": "minecraft:add",
         "argument1": {
-          "type": "minecraft:mul",
-          "argument1": 0.85,
-          "argument2": {
-            "type": "minecraft:noise",
-            "noise": "minecraft:surface",
-            "xz_scale": 0.4,
-            "y_scale": 0
-          }
+          "type": "minecraft:y_clamped_gradient",
+          "from_y": -64,
+          "to_y": 320,
+          "from_value": 1.8,
+          "to_value": -3
         },
         "argument2": {
           "type": "minecraft:add",
           "argument1": {
             "type": "minecraft:mul",
-            "argument1": 0.3,
+            "argument1": 0.85,
             "argument2": {
               "type": "minecraft:noise",
-              "noise": "minecraft:gravel",
-              "xz_scale": 1.7,
+              "noise": "minecraft:surface",
+              "xz_scale": 0.4,
               "y_scale": 0
             }
           },
           "argument2": {
-            "type": "minecraft:mul",
-            "argument1": -0.65,
-            "argument2": {
-              "type": "minecraft:abs",
-              "argument": {
+            "type": "minecraft:add",
+            "argument1": {
+              "type": "minecraft:mul",
+              "argument1": 0.3,
+              "argument2": {
                 "type": "minecraft:noise",
-                "noise": "minecraft:surface_secondary",
-                "xz_scale": 0.18,
+                "noise": "minecraft:gravel",
+                "xz_scale": 1.7,
                 "y_scale": 0
+              }
+            },
+            "argument2": {
+              "type": "minecraft:mul",
+              "argument1": -0.65,
+              "argument2": {
+                "type": "minecraft:abs",
+                "argument": {
+                  "type": "minecraft:noise",
+                  "noise": "minecraft:surface_secondary",
+                  "xz_scale": 0.18,
+                  "y_scale": 0
+                }
               }
             }
           }
+        }
+      },
+      "argument2": {
+        "type": "minecraft:cache_2d",
+        "argument": {
+          "type": "spacesoul:impact",
+          "salt": 151,
+          "spacing": 410,
+          "strength": 1.1
         }
       }
     },
     "final_density": {
       "type": "minecraft:add",
       "argument1": {
-        "type": "minecraft:y_clamped_gradient",
-        "from_y": -64,
-        "to_y": 320,
-        "from_value": 1.8,
-        "to_value": -3
-      },
-      "argument2": {
         "type": "minecraft:add",
         "argument1": {
-          "type": "minecraft:mul",
-          "argument1": 0.85,
-          "argument2": {
-            "type": "minecraft:noise",
-            "noise": "minecraft:surface",
-            "xz_scale": 0.4,
-            "y_scale": 0
-          }
+          "type": "minecraft:y_clamped_gradient",
+          "from_y": -64,
+          "to_y": 320,
+          "from_value": 1.8,
+          "to_value": -3
         },
         "argument2": {
           "type": "minecraft:add",
           "argument1": {
             "type": "minecraft:mul",
-            "argument1": 0.3,
+            "argument1": 0.85,
             "argument2": {
               "type": "minecraft:noise",
-              "noise": "minecraft:gravel",
-              "xz_scale": 1.7,
+              "noise": "minecraft:surface",
+              "xz_scale": 0.4,
               "y_scale": 0
             }
           },
           "argument2": {
-            "type": "minecraft:mul",
-            "argument1": -0.65,
-            "argument2": {
-              "type": "minecraft:abs",
-              "argument": {
+            "type": "minecraft:add",
+            "argument1": {
+              "type": "minecraft:mul",
+              "argument1": 0.3,
+              "argument2": {
                 "type": "minecraft:noise",
-                "noise": "minecraft:surface_secondary",
-                "xz_scale": 0.18,
+                "noise": "minecraft:gravel",
+                "xz_scale": 1.7,
                 "y_scale": 0
+              }
+            },
+            "argument2": {
+              "type": "minecraft:mul",
+              "argument1": -0.65,
+              "argument2": {
+                "type": "minecraft:abs",
+                "argument": {
+                  "type": "minecraft:noise",
+                  "noise": "minecraft:surface_secondary",
+                  "xz_scale": 0.18,
+                  "y_scale": 0
+                }
               }
             }
           }
+        }
+      },
+      "argument2": {
+        "type": "minecraft:cache_2d",
+        "argument": {
+          "type": "spacesoul:impact",
+          "salt": 151,
+          "spacing": 410,
+          "strength": 1.1
         }
       }
     }
