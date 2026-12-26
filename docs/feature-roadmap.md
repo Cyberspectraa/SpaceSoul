@@ -134,3 +134,6 @@ See [technical reference review](lanterns-space-reference.md). Owner requests pl
 
 ## Gameplay footage validation of reference direction
 [Lanterns Space video review](lanterns-video-reference.md) adds timestamped visual evidence and concrete renderer, geology and approach targets. Continue 0.5A with a focused cube-renderer/light/sky slice, then regional geology and tested terrain prefetch. No new feature scope or version change. Alpha.9 passed CI; client testing remains.
+
+## 0.5A implementation — Celestial Foundations (alpha.10)
+Start visual sequence with shared cube projection, screen-space LOD, material sampling, consistent celestial illumination and original galactic sky. Preserve existing bodies, rings, flight and saves. Verify client appearance and FPS before alpha.11 stellar glow, atmospheres and eclipses; then alpha.12 regional terrain/strata/rocks and alpha.13 terrain prefetch/transition prototype. These are planned release slices, not promises of exact feature completion in one alpha. No new scope or external assets.

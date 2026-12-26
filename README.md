@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.5.0-alpha.9 Ore Mining & Ring Geometry (CI passed; client verification pending).
+Current test version: 0.5.0-alpha.10 Celestial Foundations (verification pending). Alpha.9 passed CI.
 
 ## Development roadmap
 
@@ -23,6 +23,12 @@ Technical inspiration: [Lanterns Space reference review](docs/lanterns-space-ref
 5. If something breaks, share the SpaceSoul build version, what you did, and any crash report or latest.log (remove sensitive information before sharing publicly).
 
 You should not need to compile the mod yourself.
+
+## 0.5.0-alpha.10 celestial visual test
+1. Back up the world; install matching client/server JAR after CI. Use existing terrain (no reset needed). Inspect sky from Earth at night, Moon, Mars and open space. Galactic band should retain orientation relative to bodies and sky, not rotate with player camera.
+2. From space, compare Earth, Moon, Mars and Jupiter at far, medium and near distances; turn around corners and edges. Check stable shapes, visible day/night faces, cloud/atmosphere layers on Earth and no abrupt close geometry switch. Check Sun exterior and fly-through interior.
+3. Inspect Saturn rings from Enceladus and Jupiter from Io, atlas preview/map, and landing/takeoff. Existing ring geometry and travel systems unchanged. Check FPS at 70/90+ FOV and different window sizes; send screenshots or a short clip with version and settings.
+4. Automated checks cover mathematical projection, bounded mesh detail, sky determinism and server smoke. They do not prove visual quality, graphics compatibility or measured FPS. Real terrain from orbit, eclipses, terrain shadowing and prefetch are later work.
 
 ## 0.5.0-alpha.9 ore and ring test
 1. In survival, place and mine Mercury gold, Venus copper, Mars iron and lunar ilmenite with appropriate pickaxes. Gold/ilmenite require iron or better; copper/iron require stone or better. Check raw items, Fortune and Silk Touch. Smelt or blast raw ilmenite into titanium. Existing ore blocks and old furnace recipes still work.

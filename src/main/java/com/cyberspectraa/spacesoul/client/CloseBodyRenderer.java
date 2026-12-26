@@ -57,7 +57,10 @@ final class CloseBodyRenderer {
             for(int j=0;j<height;j++)for(int i=0;i<width;i++){
                 int at=j*width+i;
                 Vec3 q=face(f,us[i],vs[j]);
-                rays[at]=transform.apply(q.subtract(e).normalize()).scale(24);
+                // Vec3.normalize() discards very small vectors; normalized cube coordinates
+                // can be tiny even thousands of metres above a giant. Preserve their direction.
+                Vec3 ray=q.subtract(e);
+                rays[at]=transform.apply(ray.scale(1/Math.sqrt(ray.lengthSqr()))).scale(24);
                 int c=material==null?fixed:sample(material,detail,f,us[i],vs[j]);
                 double lit=star?1:CelestialDetail.light(q.normalize().dot(light),faceLight);
                 double a=alpha<0?sampleAlpha(material,detail,f,us[i],vs[j]):alpha;
