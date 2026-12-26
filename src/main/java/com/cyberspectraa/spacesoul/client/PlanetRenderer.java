@@ -3,6 +3,7 @@ package com.cyberspectraa.spacesoul.client;
 import com.cyberspectraa.spacesoul.space.PlanetCatalog;
 import com.cyberspectraa.spacesoul.space.SolarSystem;
 import com.cyberspectraa.spacesoul.space.RingSystems;
+import com.cyberspectraa.spacesoul.space.RingGeometry;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import net.minecraft.client.renderer.GameRenderer;
@@ -65,24 +66,25 @@ final class PlanetRenderer {
         var bands=RingSystems.bands(planet.id());
         if(bands.isEmpty())return;
         Vec3 center=frame.toLocal(relative);
-        double scale=Math.min(1,22.0/(relative.length()+planet.halfEdge*2.1));
+        // Project ring vertices by their true observer-relative direction, just like the
+        // close-body renderer. A large ring never approaches the camera near clip plane.
+        double opacity=RingGeometry.opacity(center.y/Math.max(1,center.length()));
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
         RenderSystem.enableBlend();RenderSystem.defaultBlendFunc();
         BufferBuilder b=Tesselator.getInstance().getBuilder();
         b.begin(VertexFormat.Mode.QUADS,DefaultVertexFormat.POSITION_COLOR);
-        int count=0;
-        for(var band:bands)for(int k=0;k<48;k++){
-            double a=k/12.0,d=(k+1)/12.0;
+        for(var band:bands)for(int k=0;k<96;k++){
+            double a=k/24.0,d=(k+1)/24.0;
             Vec3 mid=RingSystems.point((band.inner()+band.outer())*.5,(a+d)*.5);
             if((mid.dot(center)<0)!=front)continue;
-            int alpha=channel(band.alpha()*visibility*(.88+.12*Math.cos(k*2.1)));
-            put(b,view,rotation.apply(center.add(RingSystems.point(band.inner(),a))).scale(scale),band.color(),alpha);
-            put(b,view,rotation.apply(center.add(RingSystems.point(band.outer(),a))).scale(scale),band.color(),alpha);
-            put(b,view,rotation.apply(center.add(RingSystems.point(band.outer(),d))).scale(scale),band.color(),alpha);
-            put(b,view,rotation.apply(center.add(RingSystems.point(band.inner(),d))).scale(scale),band.color(),alpha);
-            count++;
+            int alpha=channel(band.alpha()*visibility*opacity*(.94+.06*Math.cos(k*1.05)));
+            if(alpha==0)continue;
+            put(b,view,rotation.apply(center.add(RingSystems.point(band.inner(),a))).normalize().scale(24),band.color(),alpha);
+            put(b,view,rotation.apply(center.add(RingSystems.point(band.outer(),a))).normalize().scale(24),band.color(),alpha);
+            put(b,view,rotation.apply(center.add(RingSystems.point(band.outer(),d))).normalize().scale(24),band.color(),alpha);
+            put(b,view,rotation.apply(center.add(RingSystems.point(band.inner(),d))).normalize().scale(24),band.color(),alpha);
         }
-        if(count>0)BufferUploader.drawWithShader(b.end());else b.end().release();
+        var mesh=b.endOrDiscardIfEmpty();if(mesh!=null)BufferUploader.drawWithShader(mesh);
         RenderSystem.disableBlend();
     }
 
