@@ -1,26 +1,37 @@
 package com.cyberspectraa.spacesoul.client;
 
-import com.cyberspectraa.spacesoul.space.CloseBodyGeometry;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
+import java.util.TreeSet;
 import java.util.function.UnaryOperator;
 import static com.cyberspectraa.spacesoul.client.SpaceVisualMath.*;
 
-/** Angular ray projection for very close cubes. Never scales a nearby face into the camera near plane. */
+/** Project exact visible cube faces to a fixed angular shell, with a denser mesh near the eye.
+ * Interpolate material at vertices instead of coloring whole angular ray cells.
+ */
 final class CloseBodyRenderer {
-    private static final int GRID=64;
-    private record Cell(Vec3 ray,Vec3 a,Vec3 b,Vec3 c,Vec3 d){}
-    private static final Cell[] CELLS=build();
-    private static Cell[] build(){
-        Cell[] cells=new Cell[6*GRID*GRID];int n=0;
-        for(int f=0;f<6;f++)for(int y=0;y<GRID;y++)for(int x=0;x<GRID;x++){
-            double step=2.0/GRID,u=-1+x*step,v=-1+y*step;
-            cells[n++]=new Cell(face(f,u+step*.5,v+step*.5).normalize(),face(f,u,v).normalize(),face(f,u+step,v).normalize(),face(f,u+step,v+step).normalize(),face(f,u,v+step).normalize());
+    private static final int GRID=48;
+    private static double[] axis(double coordinate,double gap){
+        TreeSet<Double> values=new TreeSet<>();
+        for(int i=0;i<=GRID;i++)values.add(-1+2.0*i/GRID);
+        if(coordinate>-2&&coordinate<2){
+            values.add(clamp(coordinate,-1,1));
+            double d=Math.max(1e-10,gap*.20);
+            for(int i=0;i<48&&d<3;i++,d*=1.45){
+                if(coordinate-d>-1&&coordinate-d<1)values.add(coordinate-d);
+                if(coordinate+d>-1&&coordinate+d<1)values.add(coordinate+d);
+            }
         }
-        return cells;
+        return values.stream().mapToDouble(Double::doubleValue).toArray();
+    }
+    static int sample(int[][] material,int detail,int face,double u,double v){
+        double x=clamp((u+1)*detail*.5-.5,0,detail-1),y=clamp((v+1)*detail*.5-.5,0,detail-1);
+        int x0=(int)x,y0=(int)y,x1=Math.min(detail-1,x0+1),y1=Math.min(detail-1,y0+1);
+        int[] map=material[face];
+        return mix(mix(map[y0*detail+x0],map[y0*detail+x1],x-x0),mix(map[y1*detail+x0],map[y1*detail+x1],x-x0),y-y0);
     }
     static void render(Matrix4f view,Vec3 eye,double half,boolean star,Vec3 light,
                        UnaryOperator<Vec3> transform,float visibility,int[][] material,int detail){
@@ -29,24 +40,26 @@ final class CloseBodyRenderer {
         RenderSystem.enableBlend();RenderSystem.defaultBlendFunc();
         BufferBuilder buffer=Tesselator.getInstance().getBuilder();
         buffer.begin(VertexFormat.Mode.QUADS,DefaultVertexFormat.POSITION_COLOR);
-        for(Cell cell:CELLS){
-            Vec3 ray=cell.ray;
-            double t=CloseBodyGeometry.hit(e.x,e.y,e.z,ray.x,ray.y,ray.z);
-            if(t<0)continue;
-            Vec3 q=e.add(ray.scale(t));
-            double ax=Math.abs(q.x),ay=Math.abs(q.y),az=Math.abs(q.z);
-            int face;double u,v;
-            if(az>=ax&&az>=ay){face=q.z<0?0:1;u=q.x;v=q.y;}
-            else if(ax>=ay){face=q.x<0?2:3;u=q.z;v=q.y;}
-            else{face=q.y<0?4:5;u=q.x;v=q.z;}
-            int ix=(int)clamp((u+1)*detail*.5,0,detail-1),iy=(int)clamp((v+1)*detail*.5,0,detail-1);
-            int color=material[face][iy*detail+ix];
-            if(!star)color=shade(color,.045+.955*smooth(-.025,.8,q.normalize().dot(light)));
-            int a=channel(visibility*255);
-            put(buffer,view,transform.apply(cell.a).scale(24),color,a);
-            put(buffer,view,transform.apply(cell.b).scale(24),color,a);
-            put(buffer,view,transform.apply(cell.c).scale(24),color,a);
-            put(buffer,view,transform.apply(cell.d).scale(24),color,a);
+        int alpha=channel(visibility*255);
+        for(int f=0;f<6;f++){
+            Vec3 normal=face(f,0,0);double gap=normal.dot(e)-1;
+            if(gap<=0)continue;
+            double eu=f<2?e.x:f<4?e.z:e.x,ev=f<4?e.y:e.z;
+            double[] us=axis(eu,gap),vs=axis(ev,gap);
+            // Cache each projected vertex so adjoining cells share exactly the same edge.
+            Vec3[][] rays=new Vec3[vs.length][us.length];int[][] colors=new int[vs.length][us.length];
+            for(int j=0;j<vs.length;j++)for(int i=0;i<us.length;i++){
+                Vec3 q=face(f,us[i],vs[j]);
+                rays[j][i]=transform.apply(q.subtract(e).normalize()).scale(24);
+                int c=sample(material,detail,f,us[i],vs[j]);
+                colors[j][i]=star?c:shade(c,.045+.955*smooth(-.025,.8,q.normalize().dot(light)));
+            }
+            for(int j=0;j<vs.length-1;j++)for(int i=0;i<us.length-1;i++){
+                put(buffer,view,rays[j][i],colors[j][i],alpha);
+                put(buffer,view,rays[j][i+1],colors[j][i+1],alpha);
+                put(buffer,view,rays[j+1][i+1],colors[j+1][i+1],alpha);
+                put(buffer,view,rays[j+1][i],colors[j+1][i],alpha);
+            }
         }
         var rendered=buffer.endOrDiscardIfEmpty();if(rendered!=null)BufferUploader.drawWithShader(rendered);
         RenderSystem.disableBlend();

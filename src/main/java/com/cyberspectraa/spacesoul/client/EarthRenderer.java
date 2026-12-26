@@ -35,6 +35,9 @@ public final class EarthRenderer {
         double half = EarthPlanet.HALF_EDGE;
         double scale = Math.min(1.0, 24.0/(relative.length()+Math.sqrt(3)*half*1.06));
         if (Math.max(Math.abs(localEye.x), Math.max(Math.abs(localEye.y), Math.abs(localEye.z))) <= half) return;
+        if(com.cyberspectraa.spacesoul.space.CloseBodyGeometry.near(localEye.x,localEye.y,localEye.z,half)){
+            CloseBodyRenderer.render(view,localEye,half,false,light,orientation::toSpace,1,SURFACE,DETAIL);return;
+        }
         Matrix4f bodyView=new Matrix4f(view).translate((float)(relative.x*scale),(float)(relative.y*scale),(float)(relative.z*scale))
                 .rotateX((float)SolarSystem.EARTH_AXIS_TILT).rotateY((float)SolarSystem.earthSpin(day,partial));
         RenderSystem.setShader(GameRenderer::getPositionColorShader);

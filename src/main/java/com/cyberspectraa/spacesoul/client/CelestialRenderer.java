@@ -167,7 +167,7 @@ final class CelestialRenderer {
             for(int y=0;y<detail;y++)for(int x=0;x<detail;x++){
                 double step=2.0/detail,u=-1+x*step,v=-1+y*step;
                 Vec3 p=face(face,u+step*.5,v+step*.5).normalize();
-                int color=fixed>=0?fixed:material[face][(y*DETAIL/detail)*DETAIL+x*DETAIL/detail];
+                int color=fixed>=0?fixed:CloseBodyRenderer.sample(material,DETAIL,face,u+step*.5,v+step*.5);
                 double illumination=star?1:smooth(-.025,.8,p.dot(light));
                 int a=channel(alpha*visibility);
                 if(!star){
@@ -179,10 +179,11 @@ final class CelestialRenderer {
                     }else color=shade(color,.045+.955*illumination);
                 } else if(fixed<0) color=shade(color,.9+.1*smooth(-1,1,p.dot(eye.normalize())));
                 if(a==0)continue;
-                put(b,view,relative,face(face,u,v),half,scale,transform,color,a);
-                put(b,view,relative,face(face,u+step,v),half,scale,transform,color,a);
-                put(b,view,relative,face(face,u+step,v+step),half,scale,transform,color,a);
-                put(b,view,relative,face(face,u,v+step),half,scale,transform,color,a);
+                double lit=star?.9+.1*smooth(-1,1,p.dot(eye.normalize())):.045+.955*illumination;
+                for(double[] uv:new double[][]{{u,v},{u+step,v},{u+step,v+step},{u,v+step}}){
+                    int c=fixed<0&&!surface&&detail==DETAIL?shade(CloseBodyRenderer.sample(material,DETAIL,face,uv[0],uv[1]),lit):color;
+                    put(b,view,relative,face(face,uv[0],uv[1]),half,scale,transform,c,a);
+                }
                 emitted++;
             }
         }
