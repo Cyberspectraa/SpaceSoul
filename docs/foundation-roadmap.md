@@ -1,4 +1,6 @@
 # SpaceSoul foundation and extension plan
+
+For current approved scope and order, see [feature-roadmap.md](feature-roadmap.md). The entries below record historical development decisions.
 Owner delegated the foundation release on 2026-12-25. This is a playable-test milestone, not a final version.
 
 Implemented source for 0.2.0-alpha.1: shared surfaces, all rocky major planets + Moon, craftable Core, guided travel/atlas, exposure shield, gravity, planetary resources and building blocks, advancement progression, sourced audio, static resource validation.

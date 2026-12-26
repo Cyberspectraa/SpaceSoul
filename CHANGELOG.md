@@ -2,6 +2,11 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## Roadmap — 2026-12-26 (documentation only)
+
+- Record the owner's 43 selected features and dependency-ordered milestones in docs/feature-roadmap.md. Consolidate overlapping systems and preserve existing scope decisions.
+- Next implementation target: validate alpha.4, then a focused 0.5 planetary visual/geology slice. No gameplay, release version or binary changes.
+
 ## [0.5.0-alpha.4] — 2026-12-26 — Character field & Minecraft-like caves
 
 - Attach Atmosphere Disc to actual animated torso in a native player render layer; default and slim models supported. Faint rear projection keeps device visible from behind without a world-depth bypass. Replace floating bubble with translucent expanded humanoid overlay following model animations. Field mechanics unchanged.

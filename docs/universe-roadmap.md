@@ -1,5 +1,7 @@
 # SpaceSoul — universe architecture and gameplay direction
 
+**Current scope:** See [owner-approved feature roadmap](feature-roadmap.md) (2026-12-26) for the authoritative 43-feature sequence. This file retains architecture and historical decisions; the selected roadmap supersedes conflicting milestone descriptions, including retired asteroid and oxygen mechanics.
+
 Owner direction (2026-12-25): No Man's Sky-inspired open exploration with effectively inexhaustible procedurally generated planets, systems and galaxies, black holes, comfortable flight, environmental survival and deep-space life. Keep SpaceSoul's own art, mechanics and cube-shaped planets. No imported game assets. The Solar System is the real starting system, not randomly placed.
 
 ## Real astronomical anchor

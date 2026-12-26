@@ -11,6 +11,9 @@ This file is the persistent project brief for contributors and AI development se
 - Make installation, updating, and testing easy for a non-technical owner. GitHub should provide compiled JARs; do not require local Java/Gradle/Git commands for ordinary testing.
 - Interpret informal owner requests into precise requirements. Challenge poor designs constructively; clarify only consequential ambiguity. Distinguish confirmed requirements from recommendations.
 
+## Owner-approved feature roadmap (2026-12-26)
+Read [docs/feature-roadmap.md](docs/feature-roadmap.md) before choosing new features. Active scope: 43 selected features in dependency order: 0.5 planetary art/geology/science and protection (24); 0.6 procedural systems and interstellar travel (4); 0.7 alien worlds (7); 0.8 galactic frontiers (6); 0.9 intergalactic travel and creatures (2); 1.0 integration. Earlier conflicting roadmap sections are historical. Shared flight/address/storage foundations are prerequisites. Retain Atmosphere Disc indefinite breathing, no oxygen refills, compulsory rockets, asteroid/comet destinations or scripted cutscenes. Non-selected construction, station, structure and upgrade-tree ideas deferred. Reuse shared profile, terrain, flight, hazards and discovery infrastructure. Planning only; no game version change. Immediate priority: verify alpha.4 then 0.5A visual/geology slice.
+
 ## Proposed, not yet implemented or finalized
 - Mod ID and space dimension: `spacesoul` and `spacesoul:space`.
 - Operator-only `/spacesoul space` and `/spacesoul return` (return to the previous location safely).

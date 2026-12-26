@@ -8,6 +8,10 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 Current test version: 0.5.0-alpha.4 Character Field & Minecraft-like Caves (verification pending). Alpha.3 passed CI.
 
+## Development roadmap
+
+[Owner-approved feature roadmap](docs/feature-roadmap.md) — 43 planned features across planetary visuals, geology, science, procedural worlds and extraterrestrial life. See [universe architecture](docs/universe-roadmap.md) for technical background. Planned features are not claims of implemented gameplay.
+
 ## Testing the mod (once builds are available)
 
 1. Use Minecraft 1.20.1 with Forge 47.4.10 (or compatible newer 47.x) and Java 17.
