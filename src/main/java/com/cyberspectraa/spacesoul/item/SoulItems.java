@@ -39,5 +39,6 @@ public final class SoulItems {
     public static final RegistryObject<Item> ROCK=ITEMS.register("rock",()->new SkippingRock(new Item.Properties()));
     public static final RegistryObject<Item> OXYGEN_CANISTER=ITEMS.register("oxygen_canister",()->new OxygenCanister(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> ATMOSPHERE_DISC=ITEMS.register("atmosphere_disc",()->new AtmosphereDisc(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> RAW_ILMENITE=ITEMS.register("raw_ilmenite",()->new Item(new Item.Properties()));
     private SoulItems(){}
 }

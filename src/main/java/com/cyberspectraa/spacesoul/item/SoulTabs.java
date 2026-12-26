@@ -30,6 +30,7 @@ public final class SoulTabs {
             output.accept(SoulItems.SOUL_CORE.get());
             output.accept(SoulItems.ATMOSPHERE_DISC.get());
             output.accept(SoulItems.ROCK.get());
+            output.accept(SoulItems.RAW_ILMENITE.get());
             output.accept(SoulItems.TITANIUM_INGOT.get());
             LunarBlocks.acceptItems(SoulTabs::ore,output);
         }).build());

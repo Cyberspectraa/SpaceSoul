@@ -10,6 +10,7 @@ def hosts = file('src/main/resources/assets/spacesoul/textures/block')
 def cacheDir = new File(gradle.gradleUserHomeDir, "caches/spacesoul/vanilla")
 def generated = tasks.register('generatePlanetOres') {
     inputs.file(manifestFile)
+    inputs.property('oreMaskVersion', 2)
     inputs.files(fileTree(hosts) { include '*.png' })
     inputs.property('minecraft_version', minecraft_version)
     outputs.dir(outputDir)
@@ -49,28 +50,17 @@ def generated = tasks.register('generatePlanetOres') {
                 def host = ImageIO.read(new File(hosts, "${spec.host}.png"))
                 assert ore.width == 16 && ore.height == 16 && host.width == 16 && host.height == 16
                 def image = new BufferedImage(16,16,BufferedImage.TYPE_INT_ARGB)
-                // Vanilla ores use the stone tile as background. Isolate changed pixels,
-                // including mineral outlines; if a source has a different gray base,
-                // use mineral chroma and its immediate changed-pixel border instead.
-                boolean[][] changed = new boolean[16][16]
+                // Changed neutral pixels are vanilla stone outlines, not the ore mineral.
+                // Use the host tile exactly for those pixels; retain only chromatic mineral.
                 boolean[][] mineral = new boolean[16][16]
-                int count = 0
                 for (int y=0;y<16;y++) for(int x=0;x<16;x++){
                     int c=ore.getRGB(x,y)
                     int r=(c>>>16)&255,g=(c>>>8)&255,b=c&255
-                    changed[y][x]=c!=stone.getRGB(x,y)
-                    mineral[y][x]=Math.max(r,Math.max(g,b))-Math.min(r,Math.min(g,b))>=10
-                    if(changed[y][x]) count++
+                    mineral[y][x]=c!=stone.getRGB(x,y) && Math.max(r,Math.max(g,b))-Math.min(r,Math.min(g,b))>=8
                 }
                 int applied=0
                 for (int y=0;y<16;y++) for(int x=0;x<16;x++){
-                    boolean use=changed[y][x]
-                    if(count>150){
-                        boolean near=false
-                        for(int yy=Math.max(0,y-1);yy<=Math.min(15,y+1);yy++)
-                            for(int xx=Math.max(0,x-1);xx<=Math.min(15,x+1);xx++) near=near||mineral[yy][xx]
-                        use=changed[y][x]&&near
-                    }
+                    boolean use=mineral[y][x]
                     int c=use?ore.getRGB(x,y):host.getRGB(x,y)
                     if(use){
                         applied++
@@ -85,9 +75,27 @@ def generated = tasks.register('generatePlanetOres') {
                     image.setRGB(x,y,c)
                 }
                 if(applied<8||applied>180) throw new GradleException("Unexpected ore mask ${spec.id}: ${applied}")
+                for(int y=0;y<16;y++) for(int x=0;x<16;x++) if(!mineral[y][x] && image.getRGB(x,y)!=host.getRGB(x,y)) throw new GradleException('Ore background mismatch')
                 ImageIO.write(image,'png',new File(destination,"${spec.id}.png"))
                 logger.lifecycle("Planet ore ${spec.id}: ${applied} mineral pixels, ${256-applied} host pixels")
             }
+            def rawEntry=zip.getEntry('assets/minecraft/textures/item/raw_iron.png')
+            if(rawEntry==null)throw new GradleException('Missing vanilla raw iron item texture')
+            def rawIron=zip.getInputStream(rawEntry).withCloseable { ImageIO.read(it) }
+            assert rawIron.width==16 && rawIron.height==16
+            def rawIlmenite=new BufferedImage(16,16,BufferedImage.TYPE_INT_ARGB)
+            for(int y=0;y<16;y++) for(int x=0;x<16;x++){
+                int c=rawIron.getRGB(x,y)
+                int alpha=(c>>>24)&255
+                double brightness=(((c>>>16)&255)*0.30+((c>>>8)&255)*0.59+(c&255)*0.11)/150.0
+                int rr=Math.min(255,Math.max(0,Math.round(110*brightness) as int))
+                int gg=Math.min(255,Math.max(0,Math.round(142*brightness) as int))
+                int bb=Math.min(255,Math.max(0,Math.round(169*brightness) as int))
+                rawIlmenite.setRGB(x,y,(alpha<<24)|(rr<<16)|(gg<<8)|bb)
+            }
+            def itemDir=outputDir.get().dir('assets/spacesoul/textures/item').asFile
+            itemDir.mkdirs()
+            ImageIO.write(rawIlmenite,'png',new File(itemDir,'raw_ilmenite.png'))
         }
     }
 }
