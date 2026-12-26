@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.5.0-alpha.7 Ore Art & Creative Inventory (verification pending). Alpha.6 passed CI.
+Current test version: 0.5.0-alpha.8 Ore Art & Creative Inventory (build correction; verification pending). Alpha.7 failed Gradle script parsing; alpha.6 passed CI.
 
 ## Development roadmap
 
@@ -22,7 +22,7 @@ Current test version: 0.5.0-alpha.7 Ore Art & Creative Inventory (verification p
 
 You should not need to compile the mod yourself.
 
-## 0.5.0-alpha.7 ore and inventory test
+## 0.5.0-alpha.8 ore and inventory test
 1. Open creative inventory; check SpaceSoul: Planetary Blocks, Construction and Equipment & Resources. Verify the Core, Disc, rock, titanium ingot and four ores are in equipment/resources, all natural blocks in planetary and polished/constructed blocks in construction. Creative search should still find them.
 2. Place Mercury gold ore next to Mercury stone, Venus copper ore next to Venus basalt, Mars iron ore next to Mars sandstone and lunar ilmenite next to lunar stone. Check exact host-rock continuity and recognizable mineral deposits. No generation or loot changes.
 3. Check existing saves and recipes; old blocks should use the refreshed textures without regenerating terrain. Continue alpha.6 flight test below; flight remains unchanged.

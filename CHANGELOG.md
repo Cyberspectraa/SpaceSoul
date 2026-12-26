@@ -2,11 +2,16 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-alpha.8] — 2026-12-26 — Ore generator build correction
+
+- Correct Groovy decimal literal syntax in the ilmenite tint calculation. Alpha.7 passed resource and math tests but failed Gradle script parsing before Java compilation (51960681022).
+- Preserve all four ore composites, three creative tabs, flight and server test gates. Protocol v13 unchanged. Alpha.8 build and in-game verification pending.
+
 ## [0.5.0-alpha.7] — 2026-12-26 — Ore art & creative inventory
 
 - Reuse vanilla mineral patterns on matching planetary host-rock textures: gold on Mercury, copper on Venus, iron on Mars. Lunar ilmenite uses blue-gray recoloured iron mineral pixels. Generate derived sprites at build time from official Minecraft assets; no original vanilla PNGs committed. Ore mechanics and IDs unchanged.
 - Three dedicated creative tabs: Planetary Blocks, Construction, Equipment & Resources. Remove duplicate insertion into vanilla tabs; retired canister remains hidden.
-- Alpha.6 CI passed (51958876806). Alpha.7 build and client visual verification pending. No flight changes; protocol v13 retained.
+- Alpha.6 CI passed (51958876806). Alpha.7 Gradle script parsing failed (51960681022); see alpha.8. No flight changes; protocol v13 retained.
 
 ## [0.5.0-alpha.6] — 2026-12-26 — Adaptive Manual Flight
 
