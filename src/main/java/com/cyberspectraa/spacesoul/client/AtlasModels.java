@@ -27,12 +27,12 @@ final class AtlasModels {
         for(int f=0;f<6;f++){
             Vec3 n=face(f,0,0);
             if(rotate(frame.toSpace(n),yaw,tilt).z>0)continue;
-            int cells=preview?24:radius>8?6:3;
+            int cells=preview?Math.min(32,Math.max(16,CelestialDetail.grid(radius*4))):Math.max(2,Math.min(8,CelestialDetail.grid(radius*2)));
             for(int j=0;j<cells;j++)for(int i=0;i<cells;i++){
                 double step=2.0/cells,u=-1+i*step,v=-1+j*step;
                 Vec3 local=face(f,u+step/2,v+step/2);
                 int c=material(id,f,u+step*.5,v+step*.5);
-                double lit=id.equals("sun")?1:preview?.32+.68*Math.max(0,rotate(frame.toSpace(n),yaw,tilt).dot(key)):.30+.70*Math.max(0,frame.toSpace(n).dot(light));
+                double lit=id.equals("sun")?1:preview?.32+.68*Math.max(0,rotate(frame.toSpace(n),yaw,tilt).dot(key)):CelestialDetail.light(frame.toSpace(local.normalize()).dot(light),frame.toSpace(n).dot(light));
                 add(faces,frame,yaw,tilt,new Vec3[]{face(f,u,v),face(f,u+step,v),face(f,u+step,v+step),face(f,u,v+step)},shade(c,lit),255);
             }
         }

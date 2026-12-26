@@ -48,8 +48,7 @@ public final class EarthRenderer {
     }
 
     static int atlasColor(int face,double u,double v){
-        int x=(int)clamp((u+1)*DETAIL*.5,0,DETAIL-1),y=(int)clamp((v+1)*DETAIL*.5,0,DETAIL-1);
-        return SURFACE[face][y*DETAIL+x];
+        return CloseBodyRenderer.sample(SURFACE,DETAIL,face,u,v);
     }
     private static int[][] generateSurface() {
         int[][] result = new int[6][DETAIL*DETAIL];

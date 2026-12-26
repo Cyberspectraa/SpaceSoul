@@ -76,8 +76,7 @@ final class PlanetRenderer {
     }
 
     static int atlasColor(PlanetCatalog planet,int face,double u,double v){
-        int x=(int)clamp((u+1)*DETAIL*.5,0,DETAIL-1),y=(int)clamp((v+1)*DETAIL*.5,0,DETAIL-1);
-        return MATERIALS.computeIfAbsent(planet,PlanetRenderer::material)[face][y*DETAIL+x];
+        return CloseBodyRenderer.sample(MATERIALS.computeIfAbsent(planet,PlanetRenderer::material),DETAIL,face,u,v);
     }
     private static int[][] material(PlanetCatalog planet){
         int[][] result=new int[6][DETAIL*DETAIL];

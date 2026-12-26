@@ -68,8 +68,7 @@ final class CelestialRenderer {
     static int atlasColor(String id,int face,double u,double v){
         var extra=ExtendedBodies.named(id);
         int[][] map=extra!=null?EXTRA_MATERIALS.computeIfAbsent(extra,CelestialRenderer::extraMaterial):id.equals("sun")?STAR:MOON;
-        int x=(int)clamp((u+1)*DETAIL*.5,0,DETAIL-1),y=(int)clamp((v+1)*DETAIL*.5,0,DETAIL-1);
-        return map[face][y*DETAIL+x];
+        return CloseBodyRenderer.sample(map,DETAIL,face,u,v);
     }
     private CelestialRenderer() {}
 
