@@ -39,3 +39,6 @@ Reference profile sources: NASA Solar System Temperatures https://science.nasa.g
 
 ## Owner correction — wearable field
 Replace consumable oxygen reserve and canister system with chest-mounted Atmosphere Disc: indefinite environmental breathing and basic thermal regulation while equipped, no constant refill chores. Soul Core flight is independent; stellar heat can overwhelm the field. Preserve old item registry but retire gameplay. Prioritize terrain readability, projectile gravity and smooth near-body projection. Long-term procedural universe remains approved; do not pile new systems on unstable client visuals.
+
+## 0.5 alpha.4 polish
+Owner wants wearable field attached to and overlaying character, visible from rear, and cave/terrain art closer to vanilla Minecraft. Native animated player render layer, dry vanilla-inspired cave geometry across all solid worlds, targeted natural-material texture pass. Preserve existing builds; new terrain only. No new destinations or mechanics until tested.

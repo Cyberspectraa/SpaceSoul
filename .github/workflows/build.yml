@@ -122,6 +122,11 @@ jobs:
           grep -Fx 'assets/spacesoul/textures/item/atmosphere_disc.png' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/item/AtmosphereDisc.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/client/AtmosphereFieldRenderer.class' jar-contents.txt
+          grep -Fx 'assets/spacesoul/textures/entity/atmosphere_field.png' jar-contents.txt
+          grep -Fx 'data/spacesoul/tags/blocks/planet_carver_replaceable.json' jar-contents.txt
+          for TYPE in rocky icy volcanic; do
+            grep -Fx "data/spacesoul/worldgen/configured_carver/${TYPE}_cave.json" jar-contents.txt
+          done
           grep -Fx 'spacesoul.mixins.json' jar-contents.txt
           grep -Fx 'spacesoul.refmap.json' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/mixin/ArrowGravity.class' jar-contents.txt

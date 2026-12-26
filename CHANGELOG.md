@@ -2,11 +2,18 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-alpha.4] — 2026-12-26 — Character field & Minecraft-like caves
+
+- Attach Atmosphere Disc to actual animated torso in a native player render layer; default and slim models supported. Faint rear projection keeps device visible from behind without a world-depth bypass. Replace floating bubble with translucent expanded humanoid overlay following model animations. Field mechanics unchanged.
+- Replace uniform planetary tunnel carving with native vanilla entrance/noodle densities, planet-specific cheese chambers and protected floor/roof, plus rocky/icy/volcanic cave carvers in all 28 surface biomes. Retain surface relief/craters and dry cave environment; existing chunks untouched.
+- Repaint sixteen frequently visible lunar, Martian, icy and volcanic natural textures using original 16x16 clustered patterns with subdued shading. Existing block IDs, inventory and builds preserved. Other textures and distant models unchanged.
+- Alpha.3 CI passed (51873510909). Alpha.4 resource/compile/server/client verification pending. Protocol v11 unchanged. Extend smoke to Mercury and Enceladus, verify cave configs and field texture.
+
 ## [0.5.0-alpha.3] — 2026-12-26 — Gravity runtime correction
 
 - Narrow arrow gravity injection to double-precision acceleration constants only. Alpha.2 matched two injection sites and crashed during server startup, despite successful compilation and math/resource tests.
 - Pin previously resolved MixinGradle version, verify packaged reference map before server launch, extend gravity smoke to tridents and nonzero lunar gravity. Keep all release gates.
-- No intended changes to terrain, Atmosphere Disc, close-body renderer or solar heating. Protocol v11 unchanged. New runtime/client verification pending.
+- No intended changes to terrain, Atmosphere Disc, close-body renderer or solar heating. Protocol v11 unchanged. Alpha.3 CI passed (51873510909); client verification remains.
 
 ## [0.5.0-alpha.2] — 2026-12-26 — Terrain, Gravity & Atmosphere Disc
 

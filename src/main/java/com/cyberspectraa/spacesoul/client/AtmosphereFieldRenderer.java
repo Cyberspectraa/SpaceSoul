@@ -53,10 +53,8 @@ public final class AtmosphereFieldRenderer {
             var disc=buffers.getBuffer(RenderType.entityCutoutNoCull(DISC));
             quad(disc,pose,-.171875f,1,1,1,1,false);
             quad(disc,pose,-.1875f,1,1,1,1,false);
-            if(active){
-                var projection=buffers.getBuffer(RenderType.entityTranslucent(DISC));
-                quad(projection,pose,.184f,.42f,.87f,1,.48f,true);
-            }
+            var projection=buffers.getBuffer(RenderType.entityTranslucent(DISC));
+            quad(projection,pose,.184f,.42f,.87f,1,active?.48f:.25f,true);
             pose.popPose();
             if(active){
                 parent.copyPropertiesTo(field);

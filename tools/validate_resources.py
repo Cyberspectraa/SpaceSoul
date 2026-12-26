@@ -61,6 +61,15 @@ for tile in range(4):
             alpha.append(a)
     assert max(alpha)>128 and len(set(alpha))>20, "Weather mask lacks soft alpha detail"
 print("Validated four original weather alpha masks.")
+png(ASSETS/"textures/entity/atmosphere_field.png",(64,64))
+for entry in read(ROOT/"tools/planet-surface-art.json"):
+    assert len(entry["rows"])==16 and all(len(row)==16 and set(row)<=set("01234") for row in entry["rows"])
+    png(ASSETS/"textures/block"/(entry["id"]+".png"))
+carver_tag=read(DATA/"tags/blocks/planet_carver_replaceable.json")
+assert "minecraft:bedrock" not in carver_tag["values"]
+for kind in ("rocky","icy","volcanic"):
+    carver=read(DATA/"worldgen/configured_carver"/(kind+"_cave.json"))
+    assert carver["type"]=="minecraft:cave" and carver["config"]["replaceable"]=="#spacesoul:planet_carver_replaceable"
 palette = read(ROOT/"tools/planet-textures.json")
 lang = read(ASSETS/"lang/en_us.json")
 for entry in palette:
@@ -86,12 +95,16 @@ for id in ("moon","mercury","venus","mars","phobos","deimos","io","europa","gany
     terrain=router["initial_density_without_jaggedness"]
     assert terrain["type"]=="minecraft:add" and terrain["argument1"]["type"]=="minecraft:y_clamped_gradient", id
     assert abs((terrain["argument1"]["from_value"]-terrain["argument1"]["to_value"])/(terrain["argument1"]["to_y"]-terrain["argument1"]["from_y"])-.025)<1e-8, id
+    caves=json.dumps(router["final_density"])
+    assert "minecraft:overworld/caves/entrances" in caves and "minecraft:overworld/caves/noodle" in caves and "minecraft:cave_cheese" in caves, id
     if id=="moon":
         assert "spacesoul:impact" in json.dumps(terrain)
     source=dim["generator"]["biome_source"]
     biomes=[source["biome"]] if source["type"]=="minecraft:fixed" else [b["biome"] for b in source["biomes"]]
     for biome in biomes:
-        features=read(DATA/"worldgen/biome"/(biome.split(":")[1]+".json"))["features"]
+        definition=read(DATA/"worldgen/biome"/(biome.split(":")[1]+".json"))
+        assert definition["carvers"]["air"] and all(c.startswith("spacesoul:") for c in definition["carvers"]["air"]), biome
+        features=definition["features"]
         for step in features:
             for feature in step:
                 if feature.startswith("spacesoul:"):
