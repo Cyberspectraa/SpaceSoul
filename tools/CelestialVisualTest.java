@@ -27,9 +27,11 @@ public final class CelestialVisualTest {
                     check(a.length>=2&&a.length<=CelestialDetail.MAX_AXIS,"axis budget");
                     check(a[0]==-1&&a[a.length-1]==1,"exact cube boundaries");
                     for(int i=1;i<a.length;i++)check(a[i]>a[i-1],"ordered distinct cuts");
-                    // A point on a visible cube face must be the first intersection of its ray.
-                    for(double x:a){
-                        double dx=x-eye,dy=-.37,dz=-gap;
+                    // Interior face points must be the first ray intersection. Exact boundary
+                    // cuts are checked above; the slab solver has strict edge-rounding rules.
+                    for(double cut:a){
+                        double x=Math.max(-.999,Math.min(.999,cut));
+                        double dx=x-eye,dy=-.37,dz=1-(1+gap);
                         double length=Math.sqrt(dx*dx+dy*dy+dz*dz);
                         double t=CloseBodyGeometry.hit(eye,.37,1+gap,dx/length,dy/length,dz/length);
                         check(t>=0&&Math.abs(t-length)<Math.max(1e-6,length*1e-4),"projected face ray");

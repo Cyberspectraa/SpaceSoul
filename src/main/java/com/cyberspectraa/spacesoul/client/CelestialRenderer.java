@@ -6,13 +6,6 @@ import com.cyberspectraa.spacesoul.space.PlanetCatalog;
 import com.cyberspectraa.spacesoul.space.ExtendedBodies;
 import com.cyberspectraa.spacesoul.space.CloseBodyGeometry;
 import com.cyberspectraa.spacesoul.space.CelestialDetail;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import java.util.function.UnaryOperator;
@@ -20,10 +13,6 @@ import static com.cyberspectraa.spacesoul.client.SpaceVisualMath.*;
 
 /** Actual six-face geometry, shared by space and the surface sky. */
 final class CelestialRenderer {
-    private static final Vec3[] NORMALS = {
-        new Vec3(0,0,-1), new Vec3(0,0,1), new Vec3(-1,0,0),
-        new Vec3(1,0,0), new Vec3(0,-1,0), new Vec3(0,1,0)
-    };
     static final int DETAIL = 64;
     private static final int[][] MOON = new int[6][DETAIL*DETAIL];
     private static final int[][] STAR = new int[6][DETAIL*DETAIL];
