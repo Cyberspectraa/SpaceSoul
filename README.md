@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.5.0-alpha.2 Terrain, Gravity & Atmosphere Disc (verification pending). Alpha.1 passed CI.
+Current test version: 0.5.0-alpha.3 Terrain, Gravity & Atmosphere Disc (runtime correction; verification pending). Alpha.2 compiled but failed dedicated-server startup. Alpha.1 passed CI.
 
 ## Testing the mod (once builds are available)
 
@@ -18,7 +18,7 @@ Current test version: 0.5.0-alpha.2 Terrain, Gravity & Atmosphere Disc (verifica
 
 You should not need to compile the mod yourself.
 
-## 0.5.0-alpha.2 focused test checklist
+## 0.5.0-alpha.3 focused test checklist
 1. Back up your world, install matching client/server JAR after CI. Create a fresh test world (old generated terrain is not replaced). Fly above the Moon: mostly low rolling plains, crater bowls/rims, not enormous cliff mazes. Dig below surface to inspect caves; compare Mercury, Mars and Europa.
 2. Approach Earth, Moon, Mars and a giant planet using atlas travel; inspect close rendering at several distances and turning. No giant angular squares, disappearance or visible seams expected; still a schematic distant surface and normal dimension transition.
 3. Craft Atmosphere Disc: 3 iron ingots (top middle, middle left/right), glass block (middle centre), amethyst shard (bottom middle). Right-click to equip in empty chest slot. Check third person chest device and shield in hostile world, no oxygen meter, breathable/regulated HUD, no suffocation with disc. Soul Core still needed for flight; remove disc briefly in survival to check warning then re-equip. Old canisters inert.

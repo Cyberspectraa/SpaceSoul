@@ -2,6 +2,12 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-alpha.3] — 2026-12-26 — Gravity runtime correction
+
+- Narrow arrow gravity injection to double-precision acceleration constants only. Alpha.2 matched two injection sites and crashed during server startup, despite successful compilation and math/resource tests.
+- Pin previously resolved MixinGradle version, verify packaged reference map before server launch, extend gravity smoke to tridents and nonzero lunar gravity. Keep all release gates.
+- No intended changes to terrain, Atmosphere Disc, close-body renderer or solar heating. Protocol v11 unchanged. New runtime/client verification pending.
+
 ## [0.5.0-alpha.2] — 2026-12-26 — Terrain, Gravity & Atmosphere Disc
 
 - Rebuild all fourteen solid planetary terrain height profiles with substantially reduced relief, distinctive shallow cratered lunar plains and preserved underground cave fields. Existing chunks/builds untouched; new world recommended for comparison.
@@ -9,7 +15,7 @@ All meaningful SpaceSoul changes are recorded here. Unreleased changes are not p
 - Apply local gravity to vanilla dropped items, arrows/tridents, ThrowableProjectile family, potions and experience bottles using narrow Forge Mixin hooks; keep skipping-rock override and vanilla collision/drag. Runtime smoke exercises seven vanilla entities at zero gravity. Other modded projectile overrides and propelled projectiles not guaranteed.
 - Replace oxygen reserve/canister gameplay with original wearable Atmosphere Disc, chest slot, indefinite breathing and thermal shield, simple HUD, subtle third-person energy envelope. Core flight independent. Old canisters remain inert for saves; recipe retired. Unprotected grace/damage; no full pressure simulation or combat shield.
 - Extend solar heat to a 6 million km gap in compressed astronomical coordinates, inverse-square-inspired rise, guided arrival outside hazard, manual approach speed cap; extreme heat still damages shielded players. Sun remains traversable.
-- Protocol v11. Alpha.1 CI passed (51869944938); new build and client verification pending. Added field/heat tests, terrain structural checks, gravity smoke and mixin refmap gate.
+- Protocol v11. Alpha.1 CI passed (51869944938); compilation passed, dedicated server startup failed (51873003051). See alpha.3. Added field/heat tests, terrain structural checks, gravity smoke and mixin refmap gate.
 
 ## [0.5.0-alpha.1] — 2026-12-26 — Planet Identity & Atlas Refresh
 

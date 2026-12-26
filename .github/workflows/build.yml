@@ -71,6 +71,10 @@ jobs:
           java -cp /tmp/spacesoul-math PlanetIdentityTest
       - name: Build Forge JAR
         run: gradle --no-daemon build
+      - name: Verify generated mixin reference map
+        run: |
+          VERSION=$(sed -n 's/^mod_version=//p' gradle.properties)
+          python3 -c 'import json,sys,zipfile; z=zipfile.ZipFile(sys.argv[1]); data=json.loads(z.read("spacesoul.refmap.json")); assert data.get("mappings"), "Missing remapped mixin targets"; print("Packaged mixin reference map verified")' "build/libs/SpaceSoul-${VERSION}.jar"
       - name: Dedicated server and dimension smoke test
         run: python3 tools/smoke_server.py
       - name: Verify and prepare distribution

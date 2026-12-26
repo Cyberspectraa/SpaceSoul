@@ -66,18 +66,28 @@ try:
         except TimeoutError:
             if time.monotonic()>end: raise
     send("scoreboard objectives add ssgrav dummy")
-    for i,entity in enumerate(("item","arrow","snowball","egg","ender_pearl","potion","experience_bottle")):
+    for i,entity in enumerate(("item","arrow","snowball","egg","ender_pearl","potion","experience_bottle","trident")):
         tag="ssgrav_"+str(i)
         extra=',Item:{id:"minecraft:stone",Count:1b}' if entity=="item" else ',Item:{id:"minecraft:splash_potion",Count:1b}' if entity=="potion" else ''
         send(f'execute in spacesoul:space run summon minecraft:{entity} {i+0.5} 150 0.5 {{Tags:["{tag}"],NoGravity:0b,Motion:[0.0d,0.0d,0.0d]{extra}}}')
     time.sleep(3)
-    for i in range(7):
+    for i in range(8):
         tag="ssgrav_"+str(i)
         send(f"execute in spacesoul:space store result score {tag} ssgrav run data get entity @e[tag={tag},limit=1] Pos[1] 1000")
         marker="SPACESOUL_ZERO_G_"+str(i)
         send(f"execute if score {tag} ssgrav matches 150000 run say {marker}")
         wait_for(lambda line: marker in line and "[Server]" in line, 20)
         send(f"execute in spacesoul:space run kill @e[tag={tag}]")
+    # Also require nonzero lunar gravity, so a no-op or unconditional zero-g hook cannot pass.
+    send('execute in spacesoul:moon run summon minecraft:arrow 0.5 200 0.5 {Tags:["ssmoonarrow"],NoGravity:0b,Motion:[0.0d,0.0d,0.0d]}')
+    send('execute in spacesoul:moon run summon minecraft:item 3.5 200 0.5 {Tags:["ssmoonitem"],NoGravity:0b,Motion:[0.0d,0.0d,0.0d],Item:{id:"minecraft:stone",Count:1b}}')
+    time.sleep(2)
+    for tag in ("ssmoonarrow","ssmoonitem"):
+        send(f"execute in spacesoul:moon store result score {tag} ssgrav run data get entity @e[tag={tag},limit=1] Pos[1] 1000")
+        marker="SPACESOUL_LUNAR_"+tag
+        send(f"execute if score {tag} ssgrav matches 150000..199999 run say {marker}")
+        wait_for(lambda line: marker in line and "[Server]" in line, 20)
+        send(f"execute in spacesoul:moon run kill @e[tag={tag}]")
     # Retired asteroid storage compatibility checks remain active for old saves.
     # Exercise actual server block generation, then ensure preparing again does not replenish mining.
     send("execute in spacesoul:space run forceload add -65536 -65536")
