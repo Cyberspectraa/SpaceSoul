@@ -1,5 +1,5 @@
 import com.cyberspectraa.spacesoul.space.PlanetIdentity;
-import com.cyberspectraa.spacesoul.space.OxygenReserve;
+import com.cyberspectraa.spacesoul.space.FieldProtection;
 public class PlanetIdentityTest {
     static void check(boolean ok,String msg){if(!ok)throw new AssertionError(msg);}
     public static void main(String[] args){
@@ -13,14 +13,16 @@ public class PlanetIdentityTest {
         check(PlanetIdentity.of("venus").pressure()>PlanetIdentity.of("earth").pressure()*80,"Venus pressure");
         check(PlanetIdentity.of("mars").pressure()<.01,"Mars thin atmosphere");
         check(PlanetIdentity.of("titan").pressure()>1,"Titan dense atmosphere");
-        int core=OxygenReserve.MAX,unprotected=core;
-        for(int i=0;i<1200;i++){core=OxygenReserve.tick(core,false,true);unprotected=OxygenReserve.tick(unprotected,false,false);}
-        check(core==22800&&unprotected==0,"one minute endurance");
-        for(int i=0;i<22800;i++)core=OxygenReserve.tick(core,false,true);
-        check(core==0&&OxygenReserve.tick(0,false,true)==0,"twenty minute endurance");
-        check(OxygenReserve.refill(0)==6000&&OxygenReserve.refill(22000)==24000,"canister");
-        for(int i=0;i<200;i++)core=OxygenReserve.tick(core,true,true);
-        check(core==OxygenReserve.MAX,"ten second recharge");
-        System.out.println("Planet profiles and life support balance passed.");
+        int exposure=0;
+        for(int i=0;i<199;i++)exposure=FieldProtection.exposure(exposure,true,false,false);
+        check(!FieldProtection.damage(exposure),"grace period");
+        exposure=FieldProtection.exposure(exposure,true,false,false);
+        check(FieldProtection.damage(exposure),"unprotected damage");
+        check(FieldProtection.exposure(exposure,true,true,false)==0,"equipping disc immediately resets exposure");
+        for(int i=0;i<50000;i++)exposure=FieldProtection.exposure(exposure,true,true,false);
+        check(exposure==0,"field does not consume oxygen");
+        check(FieldProtection.exposure(100,true,false,true)==0,"creative bypass");
+        check(FieldProtection.exposure(100,false,false,false)==0,"safe environment");
+        System.out.println("Planet profiles and wearable field protection passed.");
     }
 }

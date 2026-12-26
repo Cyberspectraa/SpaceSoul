@@ -65,9 +65,9 @@ jobs:
         run: |
           javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/space/BeltLayout.java src/main/java/com/cyberspectraa/spacesoul/space/RegionAddress.java src/main/java/com/cyberspectraa/spacesoul/flight/CruiseControl.java src/main/java/com/cyberspectraa/spacesoul/flight/TravelIntent.java tools/TravelFoundationTest.java
           java -cp /tmp/spacesoul-math TravelFoundationTest
-      - name: Test planet identity and oxygen balance
+      - name: Test planet identity and field protection
         run: |
-          javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/space/PlanetIdentity.java src/main/java/com/cyberspectraa/spacesoul/space/OxygenReserve.java tools/PlanetIdentityTest.java
+          javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/space/PlanetIdentity.java src/main/java/com/cyberspectraa/spacesoul/space/FieldProtection.java tools/PlanetIdentityTest.java
           java -cp /tmp/spacesoul-math PlanetIdentityTest
       - name: Build Forge JAR
         run: gradle --no-daemon build
@@ -114,7 +114,14 @@ jobs:
           grep -Fx 'com/cyberspectraa/spacesoul/space/LifeSupport.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/item/OxygenCanister.class' jar-contents.txt
           grep -Fx 'assets/spacesoul/textures/item/oxygen_canister.png' jar-contents.txt
-          grep -Fx 'data/spacesoul/recipes/oxygen_canister.json' jar-contents.txt
+          grep -Fx 'data/spacesoul/recipes/atmosphere_disc.json' jar-contents.txt
+          grep -Fx 'assets/spacesoul/textures/item/atmosphere_disc.png' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/item/AtmosphereDisc.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/client/AtmosphereFieldRenderer.class' jar-contents.txt
+          grep -Fx 'spacesoul.mixins.json' jar-contents.txt
+          grep -Fx 'spacesoul.refmap.json' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/mixin/ArrowGravity.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/mixin/ItemEntityGravity.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/client/EnvironmentHud.class' jar-contents.txt
           grep -Fx 'data/spacesoul/recipes/soul_core.json' jar-contents.txt
           grep -Fx 'assets/spacesoul/textures/item/titanium_ingot.png' jar-contents.txt

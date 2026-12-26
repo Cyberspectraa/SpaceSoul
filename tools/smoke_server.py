@@ -55,6 +55,30 @@ try:
                 if time.monotonic()>end:
                     raise
         print("Representative dimension chunk ready:", body, flush=True)
+    # Force actual vanilla item/projectile classes to transform, then verify zero-g motion.
+    send("execute in spacesoul:space run forceload add 0 0")
+    end=time.monotonic()+90
+    while True:
+        send("execute in spacesoul:space if loaded 0 150 0 run say SPACESOUL_GRAVITY_CHUNK_READY")
+        try:
+            wait_for(lambda line: "SPACESOUL_GRAVITY_CHUNK_READY" in line and "[Server]" in line, 5)
+            break
+        except TimeoutError:
+            if time.monotonic()>end: raise
+    send("scoreboard objectives add ssgrav dummy")
+    for i,entity in enumerate(("item","arrow","snowball","egg","ender_pearl","potion","experience_bottle")):
+        tag="ssgrav_"+str(i)
+        extra=',Item:{id:"minecraft:stone",Count:1b}' if entity=="item" else ',Item:{id:"minecraft:splash_potion",Count:1b}' if entity=="potion" else ''
+        send(f'execute in spacesoul:space run summon minecraft:{entity} {i+0.5} 150 0.5 {{Tags:["{tag}"],NoGravity:0b,Motion:[0.0d,0.0d,0.0d]{extra}}}')
+    time.sleep(3)
+    for i in range(7):
+        tag="ssgrav_"+str(i)
+        send(f"execute in spacesoul:space store result score {tag} ssgrav run data get entity @e[tag={tag},limit=1] Pos[1] 1000")
+        marker="SPACESOUL_ZERO_G_"+str(i)
+        send(f"execute if score {tag} ssgrav matches 150000 run say {marker}")
+        wait_for(lambda line: marker in line and "[Server]" in line, 20)
+        send(f"execute in spacesoul:space run kill @e[tag={tag}]")
+    # Retired asteroid storage compatibility checks remain active for old saves.
     # Exercise actual server block generation, then ensure preparing again does not replenish mining.
     send("execute in spacesoul:space run forceload add -65536 -65536")
     send("spacesoul prepare_asteroid minor_carbon")

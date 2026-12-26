@@ -82,6 +82,12 @@ for id in ("moon","mercury","venus","mars","phobos","deimos","io","europa","gany
     settings=read(DATA/"worldgen/noise_settings"/(id+".json"))
     assert settings["noise"]["height"]==dtype["height"]
     assert settings["noise"]["min_y"]==dtype["min_y"]
+    router=settings["noise_router"]
+    terrain=router["initial_density_without_jaggedness"]
+    assert terrain["type"]=="minecraft:add" and terrain["argument1"]["type"]=="minecraft:y_clamped_gradient", id
+    assert abs((terrain["argument1"]["from_value"]-terrain["argument1"]["to_value"])/(terrain["argument1"]["to_y"]-terrain["argument1"]["from_y"])-.025)<1e-8, id
+    if id=="moon":
+        assert "spacesoul:impact" in json.dumps(terrain)
     source=dim["generator"]["biome_source"]
     biomes=[source["biome"]] if source["type"]=="minecraft:fixed" else [b["biome"] for b in source["biomes"]]
     for biome in biomes:
@@ -101,7 +107,13 @@ for id in ("jupiter","saturn","uranus","neptune","sun"):
     read(DATA/"advancements"/("visit_"+id+".json"))
 png(ASSETS/"textures/item/oxygen_canister.png")
 read(ASSETS/"models/item/oxygen_canister.json")
-read(DATA/"recipes/oxygen_canister.json")
+assert not (DATA/"recipes/oxygen_canister.json").exists()
+png(ASSETS/"textures/item/atmosphere_disc.png")
+read(ASSETS/"models/item/atmosphere_disc.json")
+read(DATA/"recipes/atmosphere_disc.json")
+assert "item.spacesoul.atmosphere_disc" in lang
+mixins=read(RES/"spacesoul.mixins.json")
+assert mixins["required"] and len(mixins["mixins"])==5
 assert "item.spacesoul.oxygen_canister" in lang
 # Retired destinations must stay absent from both atlas and server catalogue.
 for file in ("client/DestinationAtlas.java","flight/AstroFlight.java"):

@@ -23,10 +23,10 @@ public final class LifeSupport {
         int temperature=profile.temperature(sunlight);
         if(shield&&p.isEyeInFluid(net.minecraft.tags.FluidTags.WATER))p.setAirSupply(p.getMaxAirSupply());
         if(hostile&&!shield&&!exempt){
-            int ticks=Math.min(24000,data.getInt(EXPOSURE)+1);data.putInt(EXPOSURE,ticks);
-            if(ticks==1||ticks%100==0)p.displayClientMessage(net.minecraft.network.chat.Component.literal("Environmental field offline! Equip an Atmosphere Disc or return to Earth."),true);
-            if(ticks>=200&&ticks%40==0)p.hurt(p.damageSources().drown(),2);
-            if(ticks>=200&&ticks%100==0&&surface!=null){
+            int ticks=FieldProtection.exposure(data.getInt(EXPOSURE),hostile,shield,exempt);data.putInt(EXPOSURE,ticks);
+            if(ticks==1||p.tickCount%100==0)p.displayClientMessage(net.minecraft.network.chat.Component.literal("Environmental field offline! Equip an Atmosphere Disc or return to Earth."),true);
+            if(FieldProtection.damage(ticks)&&p.tickCount%40==0)p.hurt(p.damageSources().drown(),2);
+            if(FieldProtection.damage(ticks)&&p.tickCount%100==0&&surface!=null){
                 if(temperature>80)p.hurt(p.damageSources().onFire(),2);
                 else if(temperature<-80||profile.pressure()>5)p.hurt(p.damageSources().magic(),1);
             }

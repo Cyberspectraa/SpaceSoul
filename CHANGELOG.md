@@ -2,6 +2,15 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-alpha.2] — 2026-12-26 — Terrain, Gravity & Atmosphere Disc
+
+- Rebuild all fourteen solid planetary terrain height profiles with substantially reduced relief, distinctive shallow cratered lunar plains and preserved underground cave fields. Existing chunks/builds untouched; new world recommended for comparison.
+- Replace angular cell close-body renderer with adaptive exact cube-face angular projection, interpolated cached materials and Earth close projection. Reduce blocky approach pixels without changing planet shapes or scale; not continuous block-level terrain.
+- Apply local gravity to vanilla dropped items, arrows/tridents, ThrowableProjectile family, potions and experience bottles using narrow Forge Mixin hooks; keep skipping-rock override and vanilla collision/drag. Runtime smoke exercises seven vanilla entities at zero gravity. Other modded projectile overrides and propelled projectiles not guaranteed.
+- Replace oxygen reserve/canister gameplay with original wearable Atmosphere Disc, chest slot, indefinite breathing and thermal shield, simple HUD, subtle third-person energy envelope. Core flight independent. Old canisters remain inert for saves; recipe retired. Unprotected grace/damage; no full pressure simulation or combat shield.
+- Extend solar heat to a 6 million km gap in compressed astronomical coordinates, inverse-square-inspired rise, guided arrival outside hazard, manual approach speed cap; extreme heat still damages shielded players. Sun remains traversable.
+- Protocol v11. Alpha.1 CI passed (51869944938); new build and client verification pending. Added field/heat tests, terrain structural checks, gravity smoke and mixin refmap gate.
+
 ## [0.5.0-alpha.1] — 2026-12-26 — Planet Identity & Atlas Refresh
 
 - Retire Carbon/Metal/Ice asteroids, Comet Ember and Asteroid Belt from atlas, server travel catalogue, sky rendering and automatic encounters. Keep old chunks and admin diagnostic commands; migrate existing site visitors out without deleting builds.

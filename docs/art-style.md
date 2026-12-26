@@ -23,3 +23,6 @@ Atmospheric effects may use soft-edged original alpha textures rather than rigid
 
 ## 0.5 atlas refresh
 Dark steel-blue, pixel-aligned bevels and native font, restrained cyan selected/hover accents, risk strips with text tooltips, no extra decorative panels at small sizes. Live schematic orbit map with mild perspective; selected preview uses existing cached space materials, fixed portrait lighting, slowly turning view and square rings. Use actual Minecraft models rather than generated art. Original 16x16 oxygen canister texture source in tools/oxygen-canister-sprite.json. Atmospheric haze varies with daylight and storm envelope; no replacement of existing stable weather renderer.
+
+## 0.5 alpha.2 refinements
+Use actual projected cube faces and interpolated material colors for near approaches, retaining pixel-style distant cubes and in-world blocks. Adaptive mesh, no coarse angular cells. Atmosphere Disc is an original low-profile pixel sprite (tools/atmosphere-disc-sprite.json) and subtle transparent cyan field, not a copied licensed film prop. Chest-slot equipment; third-person standing/crouch approximation, no intrusive first-person bubble. No oxygen gauge. Terrain should emphasize broad plausible plains and shallow craters, not arbitrary giant cliff mazes.

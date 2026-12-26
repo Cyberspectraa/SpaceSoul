@@ -20,7 +20,7 @@ public final class AtmosphereFieldRenderer {
         var player=e.getEntity();
         if(!(player instanceof AbstractClientPlayer)||!AtmosphereDisc.equipped(player)||player.isSpectator()||player.isInvisible())return;
         var pose=e.getPoseStack();
-        // Chest device follows body pose, including crouching and swimming.
+        // Approximate chest position in the normal standing/crouching render pose.
         pose.pushPose();
         pose.translate(0,1.5,0);
         pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-player.yBodyRot));
@@ -54,7 +54,7 @@ public final class AtmosphereFieldRenderer {
                 shell(b,m,d,v,radius,h,c,alpha);shell(b,m,a,v,radius,h,c,alpha);
             }
             BufferUploader.drawWithShader(b.end());
-            // Deliberately sparse, faint energy rings rather than a fully opaque bubble.
+            // Keep the translucent field faint and avoid blocking depth writes for other geometry.
             RenderSystem.depthMask(true);
         }
         RenderSystem.enableCull();RenderSystem.disableBlend();

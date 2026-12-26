@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.5.0-alpha.1 Planet Identity & Atlas Refresh (verification pending). Alpha.3 passed CI.
+Current test version: 0.5.0-alpha.2 Terrain, Gravity & Atmosphere Disc (verification pending). Alpha.1 passed CI.
 
 ## Testing the mod (once builds are available)
 
@@ -18,7 +18,16 @@ Current test version: 0.5.0-alpha.1 Planet Identity & Atlas Refresh (verificatio
 
 You should not need to compile the mod yourself.
 
-## 0.5.0-alpha.1 test checklist
+## 0.5.0-alpha.2 focused test checklist
+1. Back up your world, install matching client/server JAR after CI. Create a fresh test world (old generated terrain is not replaced). Fly above the Moon: mostly low rolling plains, crater bowls/rims, not enormous cliff mazes. Dig below surface to inspect caves; compare Mercury, Mars and Europa.
+2. Approach Earth, Moon, Mars and a giant planet using atlas travel; inspect close rendering at several distances and turning. No giant angular squares, disappearance or visible seams expected; still a schematic distant surface and normal dimension transition.
+3. Craft Atmosphere Disc: 3 iron ingots (top middle, middle left/right), glass block (middle centre), amethyst shard (bottom middle). Right-click to equip in empty chest slot. Check third person chest device and shield in hostile world, no oxygen meter, breathable/regulated HUD, no suffocation with disc. Soul Core still needed for flight; remove disc briefly in survival to check warning then re-equip. Old canisters inert.
+4. Compare dropped cobblestone, bow arrow, snowball, egg, ender pearl, trident and potion arcs on Earth, Moon, Mars and space. In space horizontal shots should not drop, but vanilla drag still applies. Creative for safe tests; exact compatibility with other gravity mods not guaranteed.
+5. Guide to Sun: safe arrival at distance, manual flight produces distant heating warning, increasing heat and damage closer in, Disc mitigates without making invulnerable. Exit solar plasma normally. Do not intentionally enter in survival without a backup.
+6. Regression: atlas GUI scales, planet profiles and slider, normal launch/land, no asteroid encounters, Mars weather, Venus/Titan atmospheres and Jupiter/Saturn interiors, FPS and multiplayer shield visibility. Send screenshots and version/log if issues.
+7. CI verifies resource structures, math and dedicated server entity gravity checkpoints, not actual client rendering. Existing builds unchanged; pressure simulation and real continuous terrain remain future work.
+
+## 0.5.0-alpha.1 historical test checklist (oxygen system superseded)
 1. Back up your world and install matching client/server JAR after CI. Open atlas (B in space). Check 20 destinations, no asteroids/belt/comet, dark console, rotating cube preview and ring shape, selected highlight, text readability, drag, zoom, model size and Options. Test GUI scale and both small/wide screens.
 2. Select Jupiter, Saturn and a moon; confirm preview and information update, moon focus map and back to parent, live orbit positions. Travel to Moon/Mars and cancel a guide with V; verify auto-entry and manual approach braking still work. No scripted cutscene.
 3. In survival with Soul Core, travel to Moon or Mars. Check oxygen starts near full and drains (~20 min full reserve). Craft an Oxygen Canister from four iron ingots surrounding a glass bottle, right-click in Earth air to fill, then right-click outside Earth with depleted oxygen to refill up to 25%; empty canister reusable. Earth air refills reserve over ~10 sec. Remove Core only in safe test conditions to verify faster drain and eventual damage; creative exempt. Test relog.
