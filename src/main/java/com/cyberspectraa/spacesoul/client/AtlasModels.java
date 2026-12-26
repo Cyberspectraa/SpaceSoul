@@ -14,32 +14,25 @@ final class AtlasModels {
         return new Vec3(x,p.y*Math.cos(tilt)+z*Math.sin(tilt),-p.y*Math.sin(tilt)+z*Math.cos(tilt));
     }
     static void draw(GuiGraphics g,String id,int x,int y,double radius,long day,float partial,double yaw,double tilt){
-        if(id.equals("minor_belt")){
-            for(int i=0;i<9;i++){
-                double angle=i*2.39996323,r=radius*(.5+.1*(i%4));
-                int px=x+(int)Math.round(Math.cos(angle)*r),py=y+(int)Math.round(Math.sin(angle)*r);
-                int size=Math.max(1,(int)Math.round(radius*.20));
-                g.fill(px,py,px+size,py+size,0xff999087);
-            }
-            return;
-        }
+        drawModel(g,id,x,y,radius,day,partial,yaw,tilt,false);
+    }
+    static void preview(GuiGraphics g,String id,int x,int y,double radius,long day,float partial,double spin){
+        drawModel(g,id,x,y,radius,day,partial,spin,.43,true);
+    }
+    private static void drawModel(GuiGraphics g,String id,int x,int y,double radius,long day,float partial,double yaw,double tilt,boolean preview){
         var frame=SolarSystem.frame(id,day,partial);
         Vec3 light=SolarSystem.sunCenter(day,partial).subtract(SolarSystem.bodyCenter(id,day,partial)).normalize();
         List<Face> faces=new ArrayList<>();
-        int color=SolarNavigationHud.color(id);
+        Vec3 key=new Vec3(-.5,-.65,-1).normalize();
         for(int f=0;f<6;f++){
             Vec3 n=face(f,0,0);
             if(rotate(frame.toSpace(n),yaw,tilt).z>0)continue;
-            int cells=radius>90?18:radius>35?9:3;
+            int cells=preview?24:radius>8?6:3;
             for(int j=0;j<cells;j++)for(int i=0;i<cells;i++){
                 double step=2.0/cells,u=-1+i*step,v=-1+j*step;
                 Vec3 local=face(f,u+step/2,v+step/2);
-                int c=color;
-                if(id.equals("sun"))c=mix(0xe88c32,0xffefb7,smooth(.12,.9,fractal(local.normalize(),8,824)));
-                else if(id.equals("earth"))c=fractal(local.normalize(),4,31)>.52?0x729858:0x4b84c4;
-                else if(id.equals("jupiter")||id.equals("saturn")||id.equals("neptune")||id.equals("uranus"))c=mix(color,0xeee0c9,.18+.19*Math.sin(local.y*13));
-                else c=shade(color,.88+.18*fractal(local.normalize(),8,67));
-                double lit=id.equals("sun")?1:.48+.52*Math.max(0,frame.toSpace(n).dot(light));
+                int c=material(id,f,u+step*.5,v+step*.5);
+                double lit=id.equals("sun")?1:preview?.32+.68*Math.max(0,rotate(frame.toSpace(n),yaw,tilt).dot(key)):.30+.70*Math.max(0,frame.toSpace(n).dot(light));
                 add(faces,frame,yaw,tilt,new Vec3[]{face(f,u,v),face(f,u+step,v),face(f,u+step,v+step),face(f,u,v+step)},shade(c,lit),255);
             }
         }
@@ -57,10 +50,16 @@ final class AtlasModels {
         b.begin(VertexFormat.Mode.QUADS,DefaultVertexFormat.POSITION_COLOR);
         for(var f:faces)for(Vec3 v:f.points()){
             int c=f.color();
-            b.vertex(g.pose().last().pose(),(float)(x+v.x*radius),(float)(y+v.y*radius),0).color((c>>16)&255,(c>>8)&255,c&255,f.alpha()).endVertex();
+            double perspective=preview?7/(7+v.z):1;
+            b.vertex(g.pose().last().pose(),(float)(x+v.x*radius*perspective),(float)(y+v.y*radius*perspective),0).color((c>>16)&255,(c>>8)&255,c&255,f.alpha()).endVertex();
         }
-        if(!faces.isEmpty())BufferUploader.drawWithShader(b.end());else b.end().release();
+        var mesh=b.endOrDiscardIfEmpty();if(mesh!=null)BufferUploader.drawWithShader(mesh);
         RenderSystem.enableDepthTest();RenderSystem.enableCull();RenderSystem.disableBlend();
+    }
+    private static int material(String id,int face,double u,double v){
+        if(id.equals("earth"))return EarthRenderer.atlasColor(face,u,v);
+        if(id.equals("sun")||id.equals("moon")||ExtendedBodies.named(id)!=null)return CelestialRenderer.atlasColor(id,face,u,v);
+        return PlanetRenderer.atlasColor(PlanetCatalog.valueOf(id.toUpperCase(Locale.ROOT)),face,u,v);
     }
     private static void add(List<Face> faces,SolarSystem.Frame frame,double yaw,double tilt,Vec3[] p,int color,int alpha){
         double depth=0;for(int i=0;i<p.length;i++){p[i]=rotate(frame.toSpace(p[i]),yaw,tilt);depth+=p[i].z;}

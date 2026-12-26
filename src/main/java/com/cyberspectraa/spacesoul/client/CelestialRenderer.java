@@ -64,6 +64,12 @@ final class CelestialRenderer {
         }
         return map;
     }
+    static int atlasColor(String id,int face,double u,double v){
+        var extra=ExtendedBodies.named(id);
+        int[][] map=extra!=null?EXTRA_MATERIALS.computeIfAbsent(extra,CelestialRenderer::extraMaterial):id.equals("sun")?STAR:MOON;
+        int x=(int)clamp((u+1)*DETAIL*.5,0,DETAIL-1),y=(int)clamp((v+1)*DETAIL*.5,0,DETAIL-1);
+        return map[face][y*DETAIL+x];
+    }
     private CelestialRenderer() {}
 
     static void space(Matrix4f view, Vec3 camera, long day, float partial, float animation) {
