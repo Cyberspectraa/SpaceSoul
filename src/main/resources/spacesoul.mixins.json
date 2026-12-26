@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.cyberspectraa.spacesoul.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "spacesoul.refmap.json",
+  "mixins": [
+    "ItemEntityGravity",
+    "ArrowGravity",
+    "ThrowableGravity",
+    "PotionGravity",
+    "ExperienceBottleGravity"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

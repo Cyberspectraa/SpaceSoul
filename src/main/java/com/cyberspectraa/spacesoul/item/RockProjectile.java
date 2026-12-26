@@ -26,9 +26,7 @@ public final class RockProjectile extends ThrowableItemProjectile {
     @Override protected Item getDefaultItem(){return SoulItems.ROCK.get();}
     @Override public Packet<ClientGamePacketListener> getAddEntityPacket(){return NetworkHooks.getEntitySpawningPacket(this);}
     private double relativeGravity(){
-        if(SpaceTravel.SPACE.equals(level().dimension()))return 0;
-        var surface=PlanetSurfaces.of(level().dimension());
-        return surface==null?1:surface.gravity;
+        return com.cyberspectraa.spacesoul.space.EntityGravity.factor(level());
     }
     @Override protected float getGravity(){return (float)RockPhysics.gravity(relativeGravity());}
     @Override public void tick(){
