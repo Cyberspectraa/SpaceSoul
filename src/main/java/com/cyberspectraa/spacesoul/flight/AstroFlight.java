@@ -346,7 +346,11 @@ public final class AstroFlight {
             if(direction.dot(toward.normalize())<.25)continue;
             clearance=Math.min(clearance,Math.max(0,surfaceDistance(body,position,day,0)-100000));
         }
-        return CruiseControl.limit(requested,clearance);
+        double limit=CruiseControl.limit(requested,clearance);
+        Vec3 solar=position.subtract(SolarSystem.sunCenter(day,0));
+        double gap=CloseBodyGeometry.gap(solar.x,solar.y,solar.z,SolarSystem.SUN_HALF_EDGE);
+        if(direction.dot(solar.normalize())<0||gap<=0)limit=Math.min(limit,SolarHeat.cruiseLimit(gap));
+        return limit;
     }
     private static String entryBody(Vec3 position,Vec3 step,long day){
         String best=null;double distance=Double.POSITIVE_INFINITY;
@@ -365,7 +369,7 @@ public final class AstroFlight {
         double half=SolarSystem.half(body);Vec3 local=SolarSystem.frame(body,day,0).toLocal(dir);
         double max=Math.max(Math.abs(local.x),Math.max(Math.abs(local.y),Math.abs(local.z)));
         var minor=MinorBodies.named(body);
-        double margin=minor!=null?(minor==MinorBodies.BELT?1000:minor.mineable()?60:350):body.equals("sun")?3000000:165000;
+        double margin=minor!=null?(minor==MinorBodies.BELT?1000:minor.mineable()?60:350):body.equals("sun")?SolarHeat.GUIDED_GAP:165000;
         return center.add(dir.scale((half+margin)/Math.max(.1,max)));
     }
     private static double allowedFraction(Vec3 start,Vec3 step,long day){

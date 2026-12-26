@@ -38,8 +38,9 @@ public final class MoonEnvironment {
             double gap=CloseBodyGeometry.gap(q.x,q.y,q.z,SolarSystem.SUN_HALF_EDGE);
             double heat=SolarHeat.intensity(gap);
             if(heat>0){
-                if(p.tickCount%20==0)p.hurt(p.damageSources().onFire(),SolarHeat.damage(gap,SoulCoreFlight.hasCore(p)));
-                if(p.tickCount%60==0)p.displayClientMessage(Component.literal("Solar heat! Move away from the Sun."),true);
+                float damage=SolarHeat.damage(gap,com.cyberspectraa.spacesoul.item.AtmosphereDisc.equipped(p));
+                if(damage>0&&p.tickCount%20==0)p.hurt(p.damageSources().onFire(),damage);
+                if(p.tickCount%60==0)p.displayClientMessage(Component.literal(damage>0?"Solar heat! Move away from the Sun.":"Solar heating increasing."),true);
             }
         }
         LifeSupport.tick(p,surface,space);

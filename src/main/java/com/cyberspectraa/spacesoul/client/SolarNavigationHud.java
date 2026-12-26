@@ -56,7 +56,7 @@ public final class SolarNavigationHud {
         boolean insideSun=Math.max(Math.abs(solar.x),Math.max(Math.abs(solar.y),Math.abs(solar.z)))<=SolarSystem.SUN_HALF_EDGE;
         var event=WorldHazards.active(insideSun?"sun":"space",mc.level.getGameTime());
         double heat=SolarHeat.intensity(CloseBodyGeometry.gap(solar.x,solar.y,solar.z,SolarSystem.SUN_HALF_EDGE));
-        if(heat>0)right(g,insideSun?"Inside Sun | Extreme heat":"Solar heat warning",x,y+33,0xffffa36b);
+        if(heat>0)right(g,insideSun?"Inside Sun | Extreme heat":"Solar heating "+Math.max(1,Math.round(heat*100))+"%",x,y+33,0xffffa36b);
         if(event!=WorldHazards.Event.NONE)right(g,event.label,x,y+44,0xffffbf78);
         // A compact directional cue without numerical yaw/pitch instructions.
         Vec3 d=center.subtract(pos);

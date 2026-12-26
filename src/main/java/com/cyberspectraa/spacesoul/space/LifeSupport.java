@@ -1,29 +1,18 @@
 package com.cyberspectraa.spacesoul.space;
 import com.cyberspectraa.spacesoul.flight.AstroNetwork;
-import com.cyberspectraa.spacesoul.flight.SoulCoreFlight;
+import com.cyberspectraa.spacesoul.item.AtmosphereDisc;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
-/** Uses player persistent data, not vanilla underwater air or a second suffocation timer. */
+/** Environmental field replaces finite oxygen consumption. No duplicate vanilla air timer. */
 public final class LifeSupport {
-    private static final String KEY="spacesoul_oxygen";
-    public static boolean breathable(ServerPlayer p){return net.minecraft.world.level.Level.OVERWORLD.equals(p.level().dimension())&&!p.isEyeInFluid(net.minecraft.tags.FluidTags.WATER)&&!p.isEyeInFluid(net.minecraft.tags.FluidTags.LAVA);}
-    public static boolean refill(ServerPlayer p){
-        int old=p.getPersistentData().contains(KEY)?p.getPersistentData().getInt(KEY):OxygenReserve.MAX;
-        if(old>=OxygenReserve.MAX)return false;
-        p.getPersistentData().putInt(KEY,OxygenReserve.refill(old));return true;
-    }
+    private static final String EXPOSURE="spacesoul_unshielded";
     public static void tick(ServerPlayer p,PlanetSurfaces surface,boolean space){
         if(!p.isAlive())return;
-        var data=p.getPersistentData();
+        var data=p.getPersistentData();data.remove("spacesoul_oxygen");
         boolean hostile=surface!=null||space;
         boolean exempt=p.isCreative()||p.isSpectator();
-        boolean core=SoulCoreFlight.hasCore(p);
-        int old=data.contains(KEY)?data.getInt(KEY):OxygenReserve.MAX;
-        // Only normal air refills the reserve. Do not refill while submerged.
-        boolean breathable=breathable(p);
-        int charge=exempt?OxygenReserve.MAX:!hostile&&!breathable?old:OxygenReserve.tick(old,breathable,core);
-        data.putInt(KEY,charge);
+        boolean shield=AtmosphereDisc.equipped(p);
         String id=space?"space":surface==null?"earth":surface.id;
         PlanetIdentity profile=PlanetIdentity.of(id);
         double sunlight=.5;
@@ -32,15 +21,17 @@ public final class LifeSupport {
             sunlight=Math.max(0,surface.up(day,0).dot(light));
         }
         int temperature=profile.temperature(sunlight);
-        if(hostile&&!exempt&&charge==0&&p.tickCount%40==0)p.hurt(p.damageSources().drown(),2);
-        // Core provides basic thermal/pressure shielding. Unshielded exposure is dangerous even with stored oxygen.
-        if(hostile&&!exempt&&!core&&surface!=null&&charge<OxygenReserve.MAX*.8&&p.tickCount%100==0){
-            if(temperature>80)p.hurt(p.damageSources().onFire(),2);
-            else if(temperature<-80||profile.pressure()>5)p.hurt(p.damageSources().magic(),1);
-        }
-        if(p.tickCount%20==0||old==OxygenReserve.MAX&&charge!=old||old>0&&charge==0||old<OxygenReserve.MAX&&charge==OxygenReserve.MAX){
-            AstroNetwork.life(p,charge,hostile,temperature);
-        }
+        if(shield&&p.isEyeInFluid(net.minecraft.tags.FluidTags.WATER))p.setAirSupply(p.getMaxAirSupply());
+        if(hostile&&!shield&&!exempt){
+            int ticks=Math.min(24000,data.getInt(EXPOSURE)+1);data.putInt(EXPOSURE,ticks);
+            if(ticks==1||ticks%100==0)p.displayClientMessage(net.minecraft.network.chat.Component.literal("Environmental field offline! Equip an Atmosphere Disc or return to Earth."),true);
+            if(ticks>=200&&ticks%40==0)p.hurt(p.damageSources().drown(),2);
+            if(ticks>=200&&ticks%100==0&&surface!=null){
+                if(temperature>80)p.hurt(p.damageSources().onFire(),2);
+                else if(temperature<-80||profile.pressure()>5)p.hurt(p.damageSources().magic(),1);
+            }
+        }else data.remove(EXPOSURE);
+        if(p.tickCount%10==0)AstroNetwork.life(p,shield||exempt,hostile,temperature);
     }
     private LifeSupport(){}
 }
