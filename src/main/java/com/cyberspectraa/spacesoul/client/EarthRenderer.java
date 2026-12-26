@@ -33,71 +33,18 @@ public final class EarthRenderer {
         Vec3 localEye=orientation.toLocal(relative.scale(-1));
         Vec3 light=orientation.toLocal(SolarSystem.sunDirection(day,partial));
         double half = EarthPlanet.HALF_EDGE;
-        double scale = Math.min(1.0, 24.0/(relative.length()+Math.sqrt(3)*half*1.06));
         if (Math.max(Math.abs(localEye.x), Math.max(Math.abs(localEye.y), Math.abs(localEye.z))) <= half) return;
-        if(com.cyberspectraa.spacesoul.space.CloseBodyGeometry.near(localEye.x,localEye.y,localEye.z,half)){
-            CloseBodyRenderer.render(view,localEye,half,false,light,orientation::toSpace,1,SURFACE,DETAIL);return;
+        double pixels=CloseBodyRenderer.pixels(half,relative.length());
+        if(com.cyberspectraa.spacesoul.space.CelestialDetail.unresolved(pixels)){
+            double phase=(1+light.dot(localEye.normalize()))*.5;
+            CloseBodyRenderer.point(view,relative,0x69a8cb,.2+.8*Math.sqrt(Math.max(0,phase)));return;
         }
-        Matrix4f bodyView=new Matrix4f(view).translate((float)(relative.x*scale),(float)(relative.y*scale),(float)(relative.z*scale))
-                .rotateX((float)SolarSystem.EARTH_AXIS_TILT).rotateY((float)SolarSystem.earthSpin(day,partial));
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        // Outer-to-inner silhouettes leave a thin blue limb around the opaque cube.
-        for (int i = 8; i >= 1; i--) {
-            double extent = half + i*12000;
-            drawShell(bodyView, localEye, light, scale, extent, 1, null, 0x3389ec, 8 + (8-i)*4);
-        }
-        RenderSystem.disableBlend();
-        double range=relative.length()/half;
-        int resolution = range > 15 ? 24 : range > 6 ? 32 : 48;
-        drawShell(bodyView, localEye, light, scale, half, resolution, SURFACE, 0, 255);
-
-        // Reuse the original cloud field rather than rebuilding procedural noise on the render thread.
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        drawShell(bodyView, localEye, light, scale, half+12000, resolution == 24 ? 16 : 32,
-                CLOUDS, 0, -1);
-        RenderSystem.disableBlend();
-    }
-
-    private static void drawShell(Matrix4f view, Vec3 fromCenter,Vec3 light,double scale, double extent,
-                                  int res, int[][] colors, int constant, int alpha) {
-        BufferBuilder buffer = Tesselator.getInstance().getBuilder();
-        buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-        int emitted = 0;
-        
-        int sourceRes = colors == SURFACE ? DETAIL : CLOUD_DETAIL;
-        Matrix4f shellView=new Matrix4f(view).scale((float)(extent*scale));
-        for (int face = 0; face < 6; face++) {
-            if (NORMALS[face].dot(fromCenter) <= extent) continue;
-            for (int y = 0; y < res; y++) for (int x = 0; x < res; x++) {
-                double u = -1+2.0*x/res, v = -1+2.0*y/res, step=2.0/res;
-                Vec3 normal = face(face,u+step*.5,v+step*.5).normalize();
-                int rgb = colors == null ? shade(constant,.4+.6*smooth(-.4,.8,normal.dot(light)))
-                        : colors[face][(y*sourceRes/res)*sourceRes+x*sourceRes/res];
-                int a = alpha < 0 ? (rgb >>> 24) : alpha;
-                if (a == 0) continue;
-                if(colors!=null){
-                    double illumination=.11+.89*smooth(-.24,.75,normal.dot(light));
-                    rgb=shade(rgb,illumination*(.86+.14*smooth(-1,1,NORMALS[face].dot(light))));
-                    if(colors==SURFACE && illumination<.3 && ((x*73+y*131+face*47)&255)>245 && ((colors[face][(y*sourceRes/res)*sourceRes+x*sourceRes/res]>>8)&255)>65)
-                        rgb=mix(rgb,0xffc276,.38);
-                }
-                put(buffer,shellView,face(face,u,v),rgb,a);
-                put(buffer,shellView,face(face,u+step,v),rgb,a);
-                put(buffer,shellView,face(face,u+step,v+step),rgb,a);
-                put(buffer,shellView,face(face,u,v+step),rgb,a);
-                emitted++;
-            }
-        }
-        if (emitted > 0) BufferUploader.drawWithShader(buffer.end());
-        else buffer.end().release();
-    }
-
-    private static void put(BufferBuilder b, Matrix4f view, Vec3 p,int color,int alpha) {
-        b.vertex(view,(float)p.x,(float)p.y,(float)p.z)
-                .color((color>>16)&255,(color>>8)&255,color&255,alpha).endVertex();
+        // Atmosphere, surface and clouds all use the same body frame and projection.
+        int grid=CloseBodyRenderer.grid(half,relative.length());
+        for(int i=6;i>=1;i--)
+            CloseBodyRenderer.layer(view,localEye,half+i*16000,false,light,orientation::toSpace,false,1,null,1,0x3389ec,8+(6-i)*5,4);
+        CloseBodyRenderer.layer(view,localEye,half,false,light,orientation::toSpace,false,1,SURFACE,DETAIL,0,255,grid);
+        CloseBodyRenderer.layer(view,localEye,half+12000,false,light,orientation::toSpace,false,1,CLOUDS,CLOUD_DETAIL,0,-1,Math.min(32,grid));
     }
 
     static int atlasColor(int face,double u,double v){

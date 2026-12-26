@@ -36,6 +36,7 @@ public final class EarthSkyEffects extends DimensionSpecialEffects.OverworldEffe
             RenderSystem.disableCull();
             RenderSystem.disableBlend();
             Matrix4f view=poses.last().pose();
+            CloseBodyRenderer.configure(projection);
             
             Vec3 sun=SolarSystem.surfaceSun(level.getDayTime(),partial);
             float rain=level.getRainLevel(partial);
@@ -45,8 +46,17 @@ public final class EarthSkyEffects extends DimensionSpecialEffects.OverworldEffe
             if(stars>.005f){
                 RenderSystem.enableBlend();
                 RenderSystem.defaultBlendFunc();
+                // Same inertial galactic background as space, transformed to the local Earth face.
+                var frame=SolarSystem.earthFrame(level.getDayTime(),partial);
+                Vec3 east=frame.z().scale(-1),up=frame.x(),south=frame.y().scale(-1);
+                Matrix4f local=new Matrix4f().m00((float)east.x).m10((float)east.y).m20((float)east.z)
+                    .m01((float)up.x).m11((float)up.y).m21((float)up.z)
+                    .m02((float)south.x).m12((float)south.y).m22((float)south.z);
+                Matrix4f skyView=new Matrix4f(view).mul(local);
+                RenderSystem.setShaderColor(1,1,1,stars*.65f);
+                SpaceSkyRenderer.renderBackground(skyView,projection);
                 RenderSystem.setShaderColor(1,1,1,stars);
-                SpaceSkyRenderer.renderStars(view,projection);
+                SpaceSkyRenderer.renderStars(skyView,projection);
                 RenderSystem.setShaderColor(1,1,1,1);
             }
             CelestialRenderer.surface(view,level.getDayTime(),partial,1-rain);

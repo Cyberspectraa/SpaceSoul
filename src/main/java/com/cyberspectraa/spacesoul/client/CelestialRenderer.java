@@ -5,6 +5,7 @@ import com.cyberspectraa.spacesoul.space.SolarSystem;
 import com.cyberspectraa.spacesoul.space.PlanetCatalog;
 import com.cyberspectraa.spacesoul.space.ExtendedBodies;
 import com.cyberspectraa.spacesoul.space.CloseBodyGeometry;
+import com.cyberspectraa.spacesoul.space.CelestialDetail;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
@@ -23,7 +24,7 @@ final class CelestialRenderer {
         new Vec3(0,0,-1), new Vec3(0,0,1), new Vec3(-1,0,0),
         new Vec3(1,0,0), new Vec3(0,-1,0), new Vec3(0,1,0)
     };
-    private static final int DETAIL = 48;
+    static final int DETAIL = 64;
     private static final int[][] MOON = new int[6][DETAIL*DETAIL];
     private static final int[][] STAR = new int[6][DETAIL*DETAIL];
     private static final Vec3[] CRATERS = new Vec3[36];
@@ -93,7 +94,7 @@ final class CelestialRenderer {
         for(ExtendedBodies extra:ExtendedBodies.values()){
             Vec3 center=extra.center(day,partial);
             // Tiny unresolved moons do not need a mesh; their atlas marker remains available.
-            if(extra.halfEdge/Math.max(1,center.distanceTo(camera))<.00012)continue;
+            if(CloseBodyRenderer.pixels(extra.halfEdge,center.distanceTo(camera))<.12)continue;
             bodies.add(new Draw(center,()->{
                 var frame=extra.frame(day,partial);
                 body(view,frame.toLocal(center.subtract(camera)),extra.halfEdge,false,
@@ -138,62 +139,15 @@ final class CelestialRenderer {
                      Vec3 light, UnaryOperator<Vec3> transform, boolean surface, float visibility,int[][] material) {
         Vec3 eye=relative.scale(-1);
         if(CloseBodyGeometry.gap(eye.x,eye.y,eye.z,half)<=0)return;
-        // Close faces are projected on a fixed angular shell, avoiding the near-plane clip
-        // produced when an astronomical cube is shrunk into the ordinary sky radius.
-        if(!surface&&CloseBodyGeometry.near(eye.x,eye.y,eye.z,half)){
-            CloseBodyRenderer.render(view,eye,half,star,light,transform,visibility,material,DETAIL);return;
+        double pixels=CloseBodyRenderer.pixels(half,relative.length());
+        if(!star&&CelestialDetail.unresolved(pixels)){
+            double phase=(1+light.dot(eye.normalize()))*.5;
+            CloseBodyRenderer.point(view,transform.apply(relative),material[0][DETAIL*DETAIL/2],visibility*(.20+.80*Math.sqrt(Math.max(0,phase))));
+            return;
         }
-        double scale=Math.min(1,22.0/(relative.length()+half*2.1));
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        if(star) for(int i=5;i>=1;i--)
-            shell(view,relative,half*(1+i*.10),scale,1,true,light,transform,surface,visibility,
-                    0xffad49,9+(5-i)*9,material);
-        int detail=half/relative.length()>.025?DETAIL:12;
-        shell(view,relative,half,scale,detail,star,light,transform,surface,visibility,-1,255,material);
-        RenderSystem.disableBlend();
-    }
-
-    private static void shell(Matrix4f view,Vec3 relative,double half,double scale,int detail,
-                              boolean star,Vec3 light,UnaryOperator<Vec3> transform,boolean surface,
-                              float visibility,int fixed,int alpha,int[][] material) {
-        BufferBuilder b=Tesselator.getInstance().getBuilder();
-        b.begin(VertexFormat.Mode.QUADS,DefaultVertexFormat.POSITION_COLOR);
-        int emitted=0;
-        Vec3 eye=relative.scale(-1);
-        for(int face=0;face<6;face++){
-            if(NORMALS[face].dot(eye)<=half)continue;
-            for(int y=0;y<detail;y++)for(int x=0;x<detail;x++){
-                double step=2.0/detail,u=-1+x*step,v=-1+y*step;
-                Vec3 p=face(face,u+step*.5,v+step*.5).normalize();
-                int color=fixed>=0?fixed:CloseBodyRenderer.sample(material,DETAIL,face,u+step*.5,v+step*.5);
-                double illumination=star?1:smooth(-.025,.8,p.dot(light));
-                int a=channel(alpha*visibility);
-                if(!star){
-                    if(surface){
-                        // Use positive lunar radiance with phase coverage as opacity.
-                        // Never paint nearly-black fragments against a bright sky.
-                        a=channel(a*smooth(.025,.30,illumination));
-                        color=mix(color,0xf2f4ed,.72);
-                    }else color=shade(color,.045+.955*illumination);
-                } else if(fixed<0) color=shade(color,.9+.1*smooth(-1,1,p.dot(eye.normalize())));
-                if(a==0)continue;
-                double lit=star?.9+.1*smooth(-1,1,p.dot(eye.normalize())):.045+.955*illumination;
-                for(double[] uv:new double[][]{{u,v},{u+step,v},{u+step,v+step},{u,v+step}}){
-                    int c=fixed<0&&!surface&&detail==DETAIL?shade(CloseBodyRenderer.sample(material,DETAIL,face,uv[0],uv[1]),lit):color;
-                    put(b,view,relative,face(face,uv[0],uv[1]),half,scale,transform,c,a);
-                }
-                emitted++;
-            }
-        }
-        if(emitted>0)BufferUploader.drawWithShader(b.end());else b.end().release();
-    }
-
-    private static void put(BufferBuilder b,Matrix4f view,Vec3 relative,Vec3 p,double half,double scale,
-                            UnaryOperator<Vec3> transform,int color,int a){
-        Vec3 pos=transform.apply(relative.add(p.scale(half))).scale(scale);
-        b.vertex(view,(float)pos.x,(float)pos.y,(float)pos.z)
-            .color((color>>16)&255,(color>>8)&255,color&255,a).endVertex();
+        // One angular projection for all distance bands; no near/far geometry hand-off.
+        if(star)for(int i=5;i>=1;i--)
+            CloseBodyRenderer.layer(view,eye,half*(1+i*.10),true,light,transform,false,visibility,null,1,0xffad49,9+(5-i)*9,4);
+        CloseBodyRenderer.layer(view,eye,half,star,light,transform,surface,visibility,material,DETAIL,0,255,CelestialDetail.grid(pixels));
     }
 }

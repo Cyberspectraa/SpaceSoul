@@ -4,6 +4,7 @@ import com.cyberspectraa.spacesoul.space.PlanetCatalog;
 import com.cyberspectraa.spacesoul.space.SolarSystem;
 import com.cyberspectraa.spacesoul.space.RingSystems;
 import com.cyberspectraa.spacesoul.space.RingGeometry;
+import com.cyberspectraa.spacesoul.space.CelestialDetail;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import net.minecraft.client.renderer.GameRenderer;
@@ -15,7 +16,7 @@ import static com.cyberspectraa.spacesoul.client.SpaceVisualMath.*;
 
 /** Original cached planet materials; physical angular size except unresolved light points. */
 final class PlanetRenderer {
-    private static final int DETAIL=48; // shared with CelestialRenderer
+    private static final int DETAIL=CelestialRenderer.DETAIL;
     private static final EnumMap<PlanetCatalog,int[][]> MATERIALS=new EnumMap<>(PlanetCatalog.class);
     private PlanetRenderer(){}
 
@@ -27,11 +28,9 @@ final class PlanetRenderer {
         if(distance<=planet.halfEdge)return;
         Vec3 light=sun.subtract(center).normalize();
         // A faint light point represents an unresolved distant disk, not an enlarged planet.
-        if(planet.halfEdge/distance<.0015){
+        if(CelestialDetail.unresolved(CloseBodyRenderer.pixels(planet.halfEdge,distance))){
             double phase=(1+light.dot(relative.normalize().scale(-1)))*.5;
-            double brightness=visibility*(.28+.72*Math.sqrt(Math.max(0,phase)));
-            double size=switch(planet){case VENUS,JUPITER->.024;case MERCURY,MARS,SATURN->.014;default->.009;};
-            point(view,transform.apply(relative).normalize(),planet.tint,size,(float)brightness);
+            CloseBodyRenderer.point(view,transform.apply(relative),planet.tint,visibility*(.20+.80*Math.sqrt(Math.max(0,phase))));
             return;
         }
         SolarSystem.Frame frame=planet.frame(day,partial);
@@ -42,23 +41,6 @@ final class PlanetRenderer {
                 frame.toLocal(light),rotation,surface,visibility,
                 MATERIALS.computeIfAbsent(planet,PlanetRenderer::material));
         rings(view,planet,relative,rotation,frame,visibility,true);
-    }
-
-    private static void point(Matrix4f view,Vec3 dir,int color,double size,float brightness){
-        Vec3 center=dir.scale(21);
-        Vec3 reference=Math.abs(dir.y)>.95?new Vec3(1,0,0):new Vec3(0,1,0);
-        Vec3 right=dir.cross(reference).normalize().scale(size);
-        Vec3 top=right.cross(dir).normalize().scale(size);
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        RenderSystem.enableBlend();RenderSystem.defaultBlendFunc();
-        BufferBuilder b=Tesselator.getInstance().getBuilder();
-        b.begin(VertexFormat.Mode.QUADS,DefaultVertexFormat.POSITION_COLOR);
-        int alpha=channel(255*brightness), rgb=mix(color,0xffffff,.45);
-        put(b,view,center.subtract(right).subtract(top),rgb,alpha);
-        put(b,view,center.add(right).subtract(top),rgb,alpha);
-        put(b,view,center.add(right).add(top),rgb,alpha);
-        put(b,view,center.subtract(right).add(top),rgb,alpha);
-        BufferUploader.drawWithShader(b.end());RenderSystem.disableBlend();
     }
 
     private static void rings(Matrix4f view,PlanetCatalog planet,Vec3 relative,UnaryOperator<Vec3> rotation,
@@ -103,11 +85,11 @@ final class PlanetRenderer {
         for(int face=0;face<6;face++)for(int y=0;y<DETAIL;y++)for(int x=0;x<DETAIL;x++){
             Vec3 p=face(face,-1+2.0*(x+.5)/DETAIL,-1+2.0*(y+.5)/DETAIL).normalize();
             double field=fractal(p,8,seed), grain=fractal(p,55,seed+2);
-            double bands=.5+.5*Math.sin(p.y*32+field*4);
+            double bands=.5+.5*Math.sin(p.y*32+field*2.1+fractal(p,18,seed+8)*1.25);
             int color=switch(planet){
                 case MERCURY->mix(0x54514e,0xc5bcb1,field*.75+grain*.25);
                 case VENUS->mix(0xc09659,0xffe4aa,field*.55+bands*.45);
-                case MARS->Math.abs(p.y)>.89?mix(0xc4b4a1,0xe4dfd5,grain):mix(0x824028,0xd69762,field*.8+grain*.2);
+                case MARS->Math.abs(p.y)>.89+(field-.5)*.08?mix(0xc4b4a1,0xe4dfd5,grain):mix(mix(0x713f2a,0xb16d48,smooth(.25,.60,fractal(p,3,seed+9))),0xdca472,field*.55+grain*.18);
                 case JUPITER->mix(0xa77958,0xf4e5cc,bands*.8+field*.2);
                 case SATURN->mix(0xc0a37a,0xe5d4ac,bands*.65+field*.35);
                 case URANUS->mix(0x78a9b7,0xb9e1df,bands*.35+field*.65);

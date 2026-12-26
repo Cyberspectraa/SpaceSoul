@@ -58,6 +58,7 @@ public final class SpaceDimensionEffects extends DimensionSpecialEffects {
             RenderSystem.disableCull();
             RenderSystem.disableBlend();
             Matrix4f view = poses.last().pose();
+            CloseBodyRenderer.configure(projection);
             var surface=PlanetSurfaces.of(level.dimension());
             if(surface!=null&&surface.atmosphereOnly()){
                 InteriorRenderer.render(view,surface,camera.getPosition(),level.getGameTime(),partialTick);
