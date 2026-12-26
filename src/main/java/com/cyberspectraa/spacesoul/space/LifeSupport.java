@@ -7,13 +7,14 @@ import net.minecraft.world.phys.Vec3;
 /** Uses player persistent data, not vanilla underwater air or a second suffocation timer. */
 public final class LifeSupport {
     private static final String KEY="spacesoul_oxygen";
-    public static boolean breathable(ServerPlayer p){return net.minecraft.world.level.Level.OVERWORLD.equals(p.level().dimension())&&!p.isEyeInFluid(net.minecraft.tags.FluidTags.WATER);}
+    public static boolean breathable(ServerPlayer p){return net.minecraft.world.level.Level.OVERWORLD.equals(p.level().dimension())&&!p.isEyeInFluid(net.minecraft.tags.FluidTags.WATER)&&!p.isEyeInFluid(net.minecraft.tags.FluidTags.LAVA);}
     public static boolean refill(ServerPlayer p){
         int old=p.getPersistentData().contains(KEY)?p.getPersistentData().getInt(KEY):OxygenReserve.MAX;
         if(old>=OxygenReserve.MAX)return false;
-        p.getPersistentData().putInt(KEY,Math.min(OxygenReserve.MAX,old+6000));return true;
+        p.getPersistentData().putInt(KEY,OxygenReserve.refill(old));return true;
     }
     public static void tick(ServerPlayer p,PlanetSurfaces surface,boolean space){
+        if(!p.isAlive())return;
         var data=p.getPersistentData();
         boolean hostile=surface!=null||space;
         boolean exempt=p.isCreative()||p.isSpectator();

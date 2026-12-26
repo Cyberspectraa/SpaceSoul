@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.4.0-alpha.3 Annular Belt & Travel Foundation (verification pending). Alpha.2 passed CI.
+Current test version: 0.5.0-alpha.1 Planet Identity & Atlas Refresh (verification pending). Alpha.3 passed CI.
 
 ## Testing the mod (once builds are available)
 
@@ -18,7 +18,17 @@ Current test version: 0.4.0-alpha.3 Annular Belt & Travel Foundation (verificati
 
 You should not need to compile the mod yourself.
 
-## 0.4.0-alpha.3 travel and belt test
+## 0.5.0-alpha.1 test checklist
+1. Back up your world and install matching client/server JAR after CI. Open atlas (B in space). Check 20 destinations, no asteroids/belt/comet, dark console, rotating cube preview and ring shape, selected highlight, text readability, drag, zoom, model size and Options. Test GUI scale and both small/wide screens.
+2. Select Jupiter, Saturn and a moon; confirm preview and information update, moon focus map and back to parent, live orbit positions. Travel to Moon/Mars and cancel a guide with V; verify auto-entry and manual approach braking still work. No scripted cutscene.
+3. In survival with Soul Core, travel to Moon or Mars. Check oxygen starts near full and drains (~20 min full reserve). Craft an Oxygen Canister from four iron ingots surrounding a glass bottle, right-click in Earth air to fill, then right-click outside Earth with depleted oxygen to refill up to 25%; empty canister reusable. Earth air refills reserve over ~10 sec. Remove Core only in safe test conditions to verify faster drain and eventual damage; creative exempt. Test relog.
+4. Check gravity and jumping on Moon, Mars and Earth; throw a rock. Observe mob gravity if spawning test mobs, and zero-gravity space flight.
+5. Visit Venus, Titan and Mars, check clear/storm fog and day/night haze; compare Jupiter/Saturn cloud interiors. Weather still uses original custom world-oriented rendering. Sun direct flight and heat unchanged.
+6. Generate NEW chunks of Titan/Europa/Io/Venus to inspect relief changes. Existing terrain unchanged; caves from prior updates retained, no new full volcano/ocean system.
+7. Fly through former asteroid belt; no automatic field entry or decorative rocks. Legacy field blocks remain saved and prior visitors are moved out on relog.
+8. Send screenshots of atlas on your GUI scale and any unexpected visuals, movement, oxygen or terrain issues. CI verifies compilation, math, resources and dedicated server, not actual client UI.
+
+## 0.4.0-alpha.3 historical travel and belt test (superseded)
 1. Back up world; install matching client/server JAR after CI. Atlas > Asteroid Belt > Visit field. Check ring stays between Mars and Jupiter; fly manually across the annulus from different directions. Above/below the ring must not auto-enter. 
 2. Mine rocks, V to exit, fly outside the ring and re-enter, or select Visit field again. Different regions should contain different rocks; return to same region to verify mining persists. Existing alpha.2 field remains cell 38 at its original chunks. Physical entry is a representative region snap, not exact spatial continuity.
 3. Check B/V controls, maximum cruise speed, approach a rocky world at high gear and confirm speed decreases; cancel a guide and land. Check Sun fly-through and heat are unchanged.

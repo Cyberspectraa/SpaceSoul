@@ -15,6 +15,7 @@ import static com.cyberspectraa.spacesoul.client.SolarNavigationHud.*;
 public final class DestinationAtlas extends Screen {
     private final List<String> order=List.of("sun","mercury","venus","earth","moon","mars","phobos","deimos","jupiter","io","europa","ganymede","callisto","saturn","titan","enceladus","uranus","neptune","triton","pluto");
     private final Map<String,int[]> marks=new HashMap<>();
+    private final Map<String,AtlasButton> listButtons=new HashMap<>();
     private final Map<String,Double> hitRadii=new HashMap<>();
     private final Map<String,List<Vec3>> paths=new HashMap<>();
     private final long opened=System.nanoTime();
@@ -28,7 +29,7 @@ public final class DestinationAtlas extends Screen {
         return addRenderableWidget(new AtlasButton(x,y,Math.max(12,w),h,Component.literal(label),press,accent,icon));
     }
     @Override protected void init(){
-        left=6;top=6;pw=width-12;ph=height-12;
+        listButtons.clear();left=6;top=6;pw=width-12;ph=height-12;
         if(!layoutInitialized){listOpen=width>=410;layoutInitialized=true;}
         if(pw<220)listOpen=false;
         listWidth=listOpen?Math.min(132,Math.max(90,pw/5)):0;
@@ -54,7 +55,7 @@ public final class DestinationAtlas extends Screen {
         if(listOpen){
             for(int i=0;i<rows&&page*rows+i<order.size();i++){
                 String id=order.get(page*rows+i);
-                button(title(id),left+9,my+2+i*21,listWidth-2,19,b->select(id),false,0xff000000|WorldHazards.of(id).risk().color);
+                listButtons.put(id,(AtlasButton)button(title(id),left+9,my+2+i*21,listWidth-2,19,b->select(id),false,0xff000000|WorldHazards.of(id).risk().color));
             }
             button("<",left+9,bottom+3,22,19,b->{if(page>0){page--;rebuild();}},false,0);
             button(">",left+listWidth-13,bottom+3,22,19,b->{if((page+1)*rows<order.size()){page++;rebuild();}},false,0);
@@ -78,7 +79,7 @@ public final class DestinationAtlas extends Screen {
     }
     private void rebuild(){clearWidgets();init();}
     private String id(){return AstroFlight.BODIES.get(selected);}
-    private void select(String body){String old=parent(id());selected=AstroFlight.BODIES.indexOf(body);if(!Objects.equals(old,parent(body)))zoom=1;}
+    private void select(String body){String old=parent(id());selected=AstroFlight.BODIES.indexOf(body);if(!Objects.equals(old,parent(body)))zoom=1;int next=order.indexOf(body)/rows;if(listOpen&&page!=next){page=next;rebuild();}}
     private String parent(String body){if(body.equals("moon"))return "earth";var extra=ExtendedBodies.named(body);return extra!=null&&extra.parent!=null?extra.parent.id():null;}
     private double selectedDistance(){return minecraft==null||minecraft.player==null||minecraft.level==null?Double.POSITIVE_INFINITY:AstroFlight.surfaceDistance(id(),minecraft.player.position().add(AstroNetwork.client().offset()),minecraft.level.getDayTime(),0);}
     private boolean canLand(){return NaturalTravel.landable(id())&&selectedDistance()<=NaturalTravel.entryRange(id())&&!AstroNetwork.client().automatic();}
@@ -175,6 +176,7 @@ public final class DestinationAtlas extends Screen {
             primary.active=AstroNetwork.client().eligible()&&!AstroNetwork.client().automatic();
             secondary.setMessage(Component.literal(AstroNetwork.client().automatic()?"Cancel flight":"Set target"));
         }
+        listButtons.forEach((id,widget)->widget.selected(id.equals(id())));
         super.render(g,mouseX,mouseY,partial);
         if(listOpen&&!settings){
             int index=(mouseY-my-2)/21+page*rows;
@@ -190,7 +192,7 @@ public final class DestinationAtlas extends Screen {
         line(g,title(id)+" / "+profile.type(),x,y,w,0xffe8f4fa);
         double spin=.4+(System.nanoTime()-opened)/1e9*.22;
         if(wide){
-            int height=Math.max(32,Math.min(88,ih-99));int center=iy+22+height/2;
+            int height=Math.max(25,Math.min(88,ih-102));int center=iy+22+height/2;
             double extent=1.8;for(var band:RingSystems.bands(id))extent=Math.max(extent,band.outer()/SolarSystem.half(id)*1.55);
             double size=Math.min((height-4)/3.2,(iw-14)/(2*extent+1));
             AtlasModels.preview(g,id,ix+iw/2,center,Math.max(5,size),day,pt,spin);

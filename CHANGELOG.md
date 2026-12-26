@@ -2,6 +2,14 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-alpha.1] — 2026-12-26 — Planet Identity & Atlas Refresh
+
+- Retire Carbon/Metal/Ice asteroids, Comet Ember and Asteroid Belt from atlas, server travel catalogue, sky rendering and automatic encounters. Keep old chunks and admin diagnostic commands; migrate existing site visitors out without deleting builds.
+- Redesign atlas as dark beveled navigation console: risk-accented native buttons, responsive layout, live orbital map with depth, rotating perspective cube preview using shared cached celestial materials and square rings, destination profiles and existing zoom/size settings.
+- Add reference atmosphere, temperature, pressure and geological identity for all 20 destinations. Refine daylight-dependent haze, clear atmospheric fog and Venus storm glow. Retain original weather and cave systems; additional terrain relief on Titan, Europa, Io and Venus in newly generated chunks only.
+- Add server-owned finite oxygen reserve, refillable canister, HUD, basic unprotected thermal/pressure exposure, creative exemptions. Core extends endurance; solar heat remains. Vanilla underwater air stays separate. Extend gravity to living entities and zero gravity in space.
+- Protocol v10, matching client/server required. Alpha.3 CI passed (51867623497); new build verification pending. New profile/oxygen tests, catalogue checks and expanded dimension smoke. No full habitat/pressure simulation, new generated stars or client verification yet.
+
 ## [0.4.0-alpha.3] — 2026-12-25 — Annular Belt & Travel Foundation
 
 - Replace moving belt rendezvous with a stable Sun-centered annulus, 2.1–3.3 scaled AU, 72 lazily generated shared mining fields. Ten rocks per field. Swept manual entry from any direction inside slab, nearest-region atlas guide, V exit with persisted reentry suppression.

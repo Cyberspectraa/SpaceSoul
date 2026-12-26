@@ -99,6 +99,15 @@ for id in ("jupiter","saturn","uranus","neptune","sun"):
     assert all(layer["block"]=="minecraft:air" for layer in dim["generator"]["settings"]["layers"])
     assert read(DATA/"dimension_type"/(id+".json"))["effects"]=="spacesoul:"+id
     read(DATA/"advancements"/("visit_"+id+".json"))
+png(ASSETS/"textures/item/oxygen_canister.png")
+read(ASSETS/"models/item/oxygen_canister.json")
+read(DATA/"recipes/oxygen_canister.json")
+assert "item.spacesoul.oxygen_canister" in lang
+# Retired destinations must stay absent from both atlas and server catalogue.
+for file in ("client/DestinationAtlas.java","flight/AstroFlight.java"):
+    source=(ROOT/"src/main/java/com/cyberspectraa/spacesoul"/file).read_text()
+    catalogue=source.split("List.of(",1)[1].split(");",1)[0]
+    assert "minor_" not in catalogue, file
 read(DATA/"recipes/rock.json")
 read(ASSETS/"models/item/rock.json")
 read(DATA/"recipes/soul_core.json")

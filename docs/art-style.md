@@ -20,3 +20,6 @@ Original stepped world-space pixel/mesh weather shapes, restrained palettes and 
 
 ## Alpha.8 weather rendering direction
 Atmospheric effects may use soft-edged original alpha textures rather than rigid pixel squares; retain vanilla-style pixel art for items/blocks. Keep weather anchored to world coordinates, not camera-facing directional ribbons. Use fixed texture sections with angle-dependent opacity, subtle variation, near/far fades, and depth-tested rendering. Texture source in tools/weather-texture-source.js; no third-party image assets or external renderer dependency.
+
+## 0.5 atlas refresh
+Dark steel-blue, pixel-aligned bevels and native font, restrained cyan selected/hover accents, risk strips with text tooltips, no extra decorative panels at small sizes. Live schematic orbit map with mild perspective; selected preview uses existing cached space materials, fixed portrait lighting, slowly turning view and square rings. Use actual Minecraft models rather than generated art. Original 16x16 oxygen canister texture source in tools/oxygen-canister-sprite.json. Atmospheric haze varies with daylight and storm envelope; no replacement of existing stable weather renderer.

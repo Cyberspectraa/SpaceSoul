@@ -6,5 +6,6 @@ public final class OxygenReserve {
         int delta=breathable?120:core?-1:-20;
         return Math.max(0,Math.min(MAX,charge+delta));
     }
+    public static int refill(int charge){return Math.min(MAX,Math.max(0,charge)+6000);}
     private OxygenReserve(){}
 }
