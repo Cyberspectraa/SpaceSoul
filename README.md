@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.5.0-alpha.8 Ore Art & Creative Inventory (build correction; verification pending). Alpha.7 failed Gradle script parsing; alpha.6 passed CI.
+Current test version: 0.5.0-alpha.9 Ore Mining & Ring Geometry (verification pending). Alpha.8 passed CI.
 
 ## Development roadmap
 
@@ -21,6 +21,12 @@ Current test version: 0.5.0-alpha.8 Ore Art & Creative Inventory (build correcti
 5. If something breaks, share the SpaceSoul build version, what you did, and any crash report or latest.log (remove sensitive information before sharing publicly).
 
 You should not need to compile the mod yourself.
+
+## 0.5.0-alpha.9 ore and ring test
+1. In survival, place and mine Mercury gold, Venus copper, Mars iron and lunar ilmenite with appropriate pickaxes. Gold/ilmenite require iron or better; copper/iron require stone or better. Check raw items, Fortune and Silk Touch. Smelt or blast raw ilmenite into titanium. Existing ore blocks and old furnace recipes still work.
+2. Place ores alongside their host rock in good light, compare the background pixels. Look for remaining gray halos, missing mineral pixels or tiling issues. Check Raw Ilmenite in Equipment & Resources.
+3. Visit Io and Europa; inspect Jupiter's faint rings from surface and orbit. Visit Enceladus and Titan for Saturn rings, Triton for Neptune. Check ring shape, near/far occlusion, horizon, atlas previews and approaches. Rings should remain separated from moons, with apparent angular size changing naturally. No new terrain required.
+4. CI checks loot tables, representative server loot commands and ring geometry, not actual client appearance or tool swing behaviour. Back up existing worlds.
 
 ## 0.5.0-alpha.8 ore and inventory test
 1. Open creative inventory; check SpaceSoul: Planetary Blocks, Construction and Equipment & Resources. Verify the Core, Disc, rock, titanium ingot and four ores are in equipment/resources, all natural blocks in planetary and polished/constructed blocks in construction. Creative search should still find them.

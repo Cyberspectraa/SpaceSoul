@@ -77,6 +77,10 @@ jobs:
         run: |
           javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/flight/AdaptiveCruise.java src/main/java/com/cyberspectraa/spacesoul/flight/CruiseControl.java tools/AdaptiveCruiseTest.java
           java -cp /tmp/spacesoul-math AdaptiveCruiseTest
+      - name: Test physical ring bounds and moon clearance
+        run: |
+          javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/space/RingGeometry.java tools/RingGeometryTest.java
+          java -cp /tmp/spacesoul-math RingGeometryTest
       - name: Build Forge JAR
         run: gradle --no-daemon build
       - name: Verify generated mixin reference map
@@ -160,6 +164,10 @@ jobs:
           grep -Fx 'com/cyberspectraa/spacesoul/space/PlanetCatalog.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/space/ExtendedBodies.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/space/RingSystems.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/space/RingGeometry.class' jar-contents.txt
+          grep -Fx 'assets/spacesoul/textures/item/raw_ilmenite.png' jar-contents.txt
+          grep -Fx 'data/spacesoul/recipes/raw_ilmenite_smelting.json' jar-contents.txt
+          grep -Fx 'data/spacesoul/recipes/raw_ilmenite_blasting.json' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/space/WorldHazards.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/space/AsteroidBelt.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/client/AtlasModels.class' jar-contents.txt

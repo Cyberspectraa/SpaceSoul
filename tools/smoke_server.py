@@ -88,6 +88,21 @@ try:
         send(f"execute if score {tag} ssgrav matches 150000..199999 run say {marker}")
         wait_for(lambda line: marker in line and "[Server]" in line, 20)
         send(f"execute in spacesoul:moon run kill @e[tag={tag}]")
+    # Evaluate the actual loot tables with ordinary and Silk Touch pickaxes.
+    # The loot command does not break the block, so this checks drops, not mining speed/tool gating.
+    ores=(("mercurian_gold_ore","minecraft:raw_gold"),("venusian_copper_ore","minecraft:raw_copper"),
+          ("martian_iron_ore","minecraft:raw_iron"),("lunar_ilmenite_ore","spacesoul:raw_ilmenite"))
+    for ore,raw in ores:
+        send(f"execute in spacesoul:space run setblock 1 160 1 spacesoul:{ore}")
+        for mode,tool,expected in (("RAW","minecraft:iron_pickaxe",raw),
+             ("SILK",'minecraft:iron_pickaxe{Enchantments:[{id:"minecraft:silk_touch",lvl:1s}]}',"spacesoul:"+ore)):
+            send("execute in spacesoul:space run kill @e[type=minecraft:item,x=0,y=160,z=0,distance=..8]")
+            send(f"execute in spacesoul:space run loot spawn 0.5 160 0.5 mine 1 160 1 {tool}")
+            marker=f"SPACESOUL_ORE_{ore.upper()}_{mode}"
+            send(f'execute in spacesoul:space if entity @e[type=minecraft:item,x=0,y=160,z=0,distance=..8,nbt={{Item:{{id:"{expected}"}}}}] run say {marker}')
+            wait_for(lambda line: marker in line and "[Server]" in line,20)
+    send("execute in spacesoul:space run setblock 1 160 1 minecraft:air")
+    send("execute in spacesoul:space run kill @e[type=minecraft:item,x=0,y=160,z=0,distance=..8]")
     # Retired asteroid storage compatibility checks remain active for old saves.
     # Exercise actual server block generation, then ensure preparing again does not replenish mining.
     send("execute in spacesoul:space run forceload add -65536 -65536")

@@ -2,10 +2,17 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-alpha.9] — 2026-12-26 — Ore mining & ring geometry
+
+- Correct planetary ore loot: raw gold/copper/iron and new raw ilmenite; Silk Touch returns block, Fortune increases output, explosion decay and vanilla-like pickaxe tiers. Raw ilmenite smelts/blasts to titanium; old ore smelting retained. Add Forge ore tags and new item to equipment tab.
+- Remove neutral vanilla stone outline pixels from generated mineral masks, using exact host texture for non-mineral pixels. Recolor vanilla raw iron for raw ilmenite at build time.
+- Constrain square ring corner extents to original physical radial limits, preserving parent clearance and nearby moon separation. Fainter Jupiter rings, edge-on attenuation, observer-relative projection and denser ring segments. Square style retained; atlas uses same geometry.
+- Alpha.8 CI passed (51961019042). Add runtime raw/Silk Touch loot checks and ring geometry tests. Alpha.9 verification pending; protocol v13 unchanged.
+
 ## [0.5.0-alpha.8] — 2026-12-26 — Ore generator build correction
 
 - Correct Groovy decimal literal syntax in the ilmenite tint calculation. Alpha.7 passed resource and math tests but failed Gradle script parsing before Java compilation (51960681022).
-- Preserve all four ore composites, three creative tabs, flight and server test gates. Protocol v13 unchanged. Alpha.8 build and in-game verification pending.
+- Preserve all four ore composites, three creative tabs, flight and server test gates. Protocol v13 unchanged. Alpha.8 CI passed (51961019042); owner found issues during testing.
 
 ## [0.5.0-alpha.7] — 2026-12-26 — Ore art & creative inventory
 

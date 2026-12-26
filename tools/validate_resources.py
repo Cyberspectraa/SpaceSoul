@@ -73,6 +73,28 @@ for kind in ("rocky","icy","volcanic"):
     assert carver["type"]=="minecraft:cave" and carver["config"]["replaceable"]=="#spacesoul:planet_carver_replaceable"
 ore_specs = {s["id"]:s for s in read(ROOT/"tools/ore-textures.json")}
 assert len(ore_specs)==4
+raw_drops={"mercurian_gold_ore":"minecraft:raw_gold","venusian_copper_ore":"minecraft:raw_copper","martian_iron_ore":"minecraft:raw_iron","lunar_ilmenite_ore":"spacesoul:raw_ilmenite"}
+for ore,raw in raw_drops.items():
+    entry=read(DATA/"loot_tables/blocks"/(ore+".json"))["pools"][0]["entries"][0]
+    assert entry["type"]=="minecraft:alternatives"
+    silk,normal=entry["children"]
+    assert silk["name"]=="spacesoul:"+ore
+    assert silk["conditions"][0]["predicate"]["enchantments"][0]["enchantment"]=="minecraft:silk_touch"
+    assert normal["name"]==raw
+    assert any(x.get("enchantment")=="minecraft:fortune" and x.get("formula")=="minecraft:ore_drops" for x in normal["functions"])
+    assert any(x["function"]=="minecraft:explosion_decay" for x in normal["functions"])
+    mineral=ore.split("_")[1]
+    for kind in ("blocks","items"):
+        assert "spacesoul:"+ore in read(RES/"data/forge/tags"/kind/"ores"/(mineral+".json"))["values"]
+iron_tier=read(RES/"data/minecraft/tags/blocks/needs_iron_tool.json")["values"]
+stone_tier=read(RES/"data/minecraft/tags/blocks/needs_stone_tool.json")["values"]
+assert set(iron_tier)=={"spacesoul:mercurian_gold_ore","spacesoul:lunar_ilmenite_ore"}
+assert set(stone_tier)=={"spacesoul:venusian_copper_ore","spacesoul:martian_iron_ore"}
+for kind in ("smelting","blasting"):
+    recipe=read(DATA/"recipes"/("raw_ilmenite_"+kind+".json"))
+    assert recipe["ingredient"]["item"]=="spacesoul:raw_ilmenite" and recipe["result"]=="spacesoul:titanium_ingot"
+read(ASSETS/"models/item/raw_ilmenite.json")
+assert not (ASSETS/"textures/item/raw_ilmenite.png").exists(), "Raw ilmenite sprite is generated at build time"
 palette = read(ROOT/"tools/planet-textures.json")
 lang = read(ASSETS/"lang/en_us.json")
 for tab in ("planetary_blocks","construction","equipment"):
