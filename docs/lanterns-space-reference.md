@@ -25,3 +25,6 @@ Inspection of packaged bytecode signatures, selected bytecode constants, shader 
 4. In 0.6, add one neighbouring system and scale the same catalogue/navigation/terrain pipeline. Later add original life, compact objects and galaxy travel per the approved 43-feature roadmap.
 
 Do not import Lantern/Corps powers, energy, outfits, lore, combat or unrelated traffic/economy systems. Asteroid/comet destinations, stations, mandatory rockets and other deferred features remain out of active scope. The archive is a technical design reference, not a replacement for SpaceSoul.
+
+## Gameplay footage supplement
+See [timestamped gameplay footage review](lanterns-video-reference.md) for observed visuals, caveats and concrete acceptance targets. No footage or assets are redistributed.

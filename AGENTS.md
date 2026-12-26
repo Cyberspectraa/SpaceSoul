@@ -28,6 +28,8 @@ Read [docs/feature-roadmap.md](docs/feature-roadmap.md) before choosing new feat
 
 - Owner supplied Lanterns Space 0.1.0-beta as a preferred planets/space technical reference. Read [docs/lanterns-space-reference.md](docs/lanterns-space-reference.md). Ignore all Lantern/Corps content; use independently implemented principles only. Archive is all-rights-reserved; do not import code/assets or assume reuse permission. Preserve metre-scale cube planets, existing saves, personal flight and approved feature scope. Shared surface storage, renderer and transition ideas are proposals to test, not completed features.
 
+- Owner also supplied two Lanterns Space gameplay recordings. Read [footage review and design targets](docs/lanterns-video-reference.md) for timestamped observations, sky/renderer/terrain direction and natural landing acceptance criteria. Keep cube-only bodies, one-metre blocks, original assets, adaptive flight and no scripted cutscenes; footage is a reference, not evidence of seamless loading.
+
 ## Development rules
 1. Inspect the current repository and changelog before coding. Preserve existing work and avoid unrequested changes.
 2. Prefer simple, maintainable, performant designs. Consider dedicated servers, multiplayer authority, client/server separation, mod compatibility, persistence, edge cases and safe return/respawn behavior.

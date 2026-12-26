@@ -12,7 +12,7 @@ Current test version: 0.5.0-alpha.9 Ore Mining & Ring Geometry (CI passed; clien
 
 [Owner-approved feature roadmap](docs/feature-roadmap.md) — 43 planned features across planetary visuals, geology, science, procedural worlds and extraterrestrial life. See [universe architecture](docs/universe-roadmap.md) for technical background. Planned features are not claims of implemented gameplay.
 
-Technical inspiration: [Lanterns Space reference review](docs/lanterns-space-reference.md) (space and planetary systems only; no external code/assets imported).
+Technical inspiration: [Lanterns Space reference review](docs/lanterns-space-reference.md) and [gameplay footage review](docs/lanterns-video-reference.md) (space and planetary systems only; no external code/assets imported).
 
 ## Testing the mod (once builds are available)
 

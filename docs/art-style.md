@@ -35,3 +35,6 @@ Owner requests actual vanilla mineral patterns with planetary host-rock backgrou
 
 ## 0.5 alpha.9 — Ore and ring correction
 Only chromatic changed mineral pixels from vanilla ore sprites survive the mask (RGB channel spread >=8); neutral gray shading around deposits is replaced by exact planetary host pixels. Raw ilmenite is a blue-gray recolor of official raw iron, with normal ore loot and titanium smelting. Square ring edges are fitted to true outer radial extents including corners, not treated as circular radii; preserve clearance from planet and nearby moon. Jupiter's dusty rings much fainter than Saturn's, edge-on dimming, observer-relative direction projection and shared atlas geometry. Final client visuals remain to be tested.
+
+## Lanterns Space footage direction (reference only)
+See [video review](lanterns-video-reference.md). Aim for coherent original galactic sky with dust lanes, shared illumination, cube-only atmosphere envelopes and stellar corona, regional planetary material variation and scattered geology. Do not copy sky images, shaders, models or palettes from the supplied mod. Retain airless skies on airless bodies and real astronomical anchor. Close terrain transfer needs an actual readiness system and camera continuity, not a scripted loading cutscene.

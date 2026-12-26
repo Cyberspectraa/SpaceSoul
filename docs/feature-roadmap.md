@@ -131,3 +131,6 @@ Owner requests easier manual flight before testing orbit assist. Adaptive six-di
 
 ## Lanterns Space reference (2026-12-26)
 See [technical reference review](lanterns-space-reference.md). Owner requests planets/space only. Prioritize shared celestial catalogue, projected-pixel cube detail, sunlight/eclipses, regional terrain profiles, prefetch and persistent surface storage prototype. These refine existing approved features and prerequisites, not new scope. No imported Lantern content, copied assets/code, fixed miniature worlds or changes to named worlds without migration design.
+
+## Gameplay footage validation of reference direction
+[Lanterns Space video review](lanterns-video-reference.md) adds timestamped visual evidence and concrete renderer, geology and approach targets. Continue 0.5A with a focused cube-renderer/light/sky slice, then regional geology and tested terrain prefetch. No new feature scope or version change. Alpha.9 passed CI; client testing remains.

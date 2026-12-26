@@ -2,6 +2,10 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## Gameplay footage reference — 2026-12-26 (documentation only)
+
+- Review both owner-supplied Lanterns Space recordings using timestamped frame samples. Record original visual/terrain/flight targets and limits in docs/lanterns-video-reference.md. No video, code or art imported and no version change.
+
 ## Technical reference — 2026-12-26 (documentation only)
 
 - Review owner-supplied Lanterns Space 0.1.0-beta archive for planet/space architecture, with Lantern content excluded. Record independent implementation recommendations, scale and licensing constraints. No source/assets imported, no release version change.
