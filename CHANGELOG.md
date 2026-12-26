@@ -2,6 +2,13 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-alpha.6] — 2026-12-26 — Adaptive Manual Flight
+
+- Replace user-facing speed gears with adaptive cruise, progressive acceleration, automatic near-body braking and sprint boost. Six-direction movement using existing keys; stop cosmic movement on input release or heartbeat expiry.
+- Atlas Aim at target points the camera once without commencing travel. Optional gentle forward-only aim/course assistance follows selected moving body in a narrow cone, with bounded prediction. Updated HUD target indicator and control hints. Guided flight remains available.
+- Preserve orbit assist, landing boundaries, solar heating and existing local flight. No new keybinds or dimensions. Protocol v13; matching versions required.
+- Add adaptive cruise math and nominal straight-line duration tests. Client motion, moving-body approach and multiplayer remain unverified; alpha.6 CI pending.
+
 ## [0.5.0-alpha.5] — 2026-12-26 — Automatic orbit assist
 
 - Extend body-relative orbital parking to nearby manual/local flight. Follow the body's translation and rotation without changing player input; leave the influence zone automatically using separate capture/release distances.

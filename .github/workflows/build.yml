@@ -73,6 +73,10 @@ jobs:
         run: |
           javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/flight/OrbitAssist.java tools/OrbitAssistTest.java
           java -cp /tmp/spacesoul-math OrbitAssistTest
+      - name: Test adaptive manual cruise
+        run: |
+          javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/flight/AdaptiveCruise.java src/main/java/com/cyberspectraa/spacesoul/flight/CruiseControl.java tools/AdaptiveCruiseTest.java
+          java -cp /tmp/spacesoul-math AdaptiveCruiseTest
       - name: Build Forge JAR
         run: gradle --no-daemon build
       - name: Verify generated mixin reference map
@@ -179,6 +183,7 @@ jobs:
           grep -Fx 'com/cyberspectraa/spacesoul/space/RegionAddress.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/flight/TravelIntent.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/flight/OrbitAssist.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/flight/AdaptiveCruise.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/space/SolarHeat.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/client/PlanetRenderer.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/client/CelestialRenderer.class' jar-contents.txt

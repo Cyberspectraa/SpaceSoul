@@ -222,7 +222,7 @@ public final class AstroFlight {
             return;
         }
         if(kind==TravelIntent.Kind.THRUST_OFF||kind==TravelIntent.Kind.THRUST_ON)return;
-        if(p.tickCount-s.lastControl<3)return;
+        if(p.tickCount-s.lastControl<3&&kind!=TravelIntent.Kind.TOGGLE)return;
         int target=BODIES.indexOf(intent.destination());
         if(kind==TravelIntent.Kind.TARGET){
             if(target<0)return;
@@ -238,10 +238,7 @@ public final class AstroFlight {
                 if(s.enabled)SoulCoreFlight.arriveInSpace(p);
                 p.displayClientMessage(Component.literal(s.enabled?"Cruise enabled. WASD, jump/sneak, sprint boost.":"Cruise disabled."),true);
             }
-            case SET_GEAR -> {
-                if(intent.value()<0||intent.value()>=SPEEDS.length)return;
-                s.gear=intent.value();
-            }
+            case SET_GEAR -> {return;} // Manual gears retired; adaptive cruise owns speed.
             case GUIDE,GUIDE_ENTER,ENTER -> {
                 if(target<0)return;
                 String id=intent.destination();

@@ -70,6 +70,18 @@ public final class AstroControls {
             if(mc.options.keySprint.isDown())mask|=AdaptiveCruise.BOOST;
             if(aimAssist)mask|=AdaptiveCruise.ASSIST;
         }
+        // Only gentle tracking inside the player's existing aim cone, while holding forward.
+        if((mask&AdaptiveCruise.ASSIST)!=0&&AdaptiveCruise.forwardOnly(mask)){
+            String body=AstroFlight.BODIES.get(Math.max(0,Math.min(AstroFlight.BODIES.size()-1,snapshot.target())));
+            var sample=AstroNetwork.sample(mc.level.getDayTime(),0);
+            var d=SolarSystem.bodyCenter(body,sample.day(),sample.partial()).subtract(mc.player.getEyePosition().add(sample.offset()));
+            double weight=AdaptiveCruise.assistWeight(mc.player.getLookAngle().normalize().dot(d.normalize()));
+            if(weight>0){
+                float yaw=(float)Math.toDegrees(Math.atan2(-d.x,d.z)),pitch=(float)-Math.toDegrees(Math.atan2(d.y,Math.hypot(d.x,d.z)));
+                mc.player.setYRot(mc.player.getYRot()+Mth.wrapDegrees(yaw-mc.player.getYRot())*(float)(weight*.22));
+                mc.player.setXRot(mc.player.getXRot()+(pitch-mc.player.getXRot())*(float)(weight*.22));
+            }
+        }
         if(snapshot.enabled()&&!snapshot.automatic()&&snapshot.eligible()){
             if(mask!=sent||mc.player.tickCount%3==0)AstroNetwork.send(TravelIntent.move(mask));
             sent=mask;

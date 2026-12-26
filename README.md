@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.5.0-alpha.5 Automatic Orbit Assist (verification pending). Alpha.4 passed CI.
+Current test version: 0.5.0-alpha.6 Adaptive Manual Flight (verification pending). Alpha.4 passed CI.
 
 ## Development roadmap
 
@@ -22,7 +22,14 @@ Current test version: 0.5.0-alpha.5 Automatic Orbit Assist (verification pending
 
 You should not need to compile the mod yourself.
 
-## 0.5.0-alpha.5 orbit test
+## 0.5.0-alpha.6 manual flight test
+1. Back up the world; install matching client/server after CI. Carry Soul Core and wear Atmosphere Disc. Launch normally, B atlas, select Moon, Aim at target (does not travel), V cruise, hold W. Release W to stop, turn with mouse; sprint key boosts long trips. A/D strafe, S reverse, jump/sneak up/down.
+2. Approach Moon and Mars, check automatic braking and orbit assist, stop outside landing range and inspect stable distance, fly around and depart influence. Hold W toward surface to trigger normal landing boundary. Try guided Travel separately and V cancel.
+3. Test small direction corrections, sharp turns, reverse, all six directions, releasing controls, opening menus mid-flight, toggling aim assist in Options and steering away to override it. Aim assist is optional, only forward within a narrow cone. No manual gear cycling.
+4. Test Earth–Moon and Earth–Mars journeys, then a distant giant. Report time/feel, FPS, missed targets, unexpected drift, and reconnect near body. Sun remains traversable and hazardous. Normal planetary local flight unchanged.
+5. Automated tests use idealized straight-line distances, not real moving-body journey times. CI does not establish client visual/flight quality or shared multiplayer space.
+
+## 0.5.0-alpha.5 orbit regression test
 1. Back up the world, install matching client/server after CI. Fly manually toward Moon/Mars and stop just outside landing range; check HUD displays body frame and distance remains stable as planet moves. Rotate camera and move locally.
 2. Enable V cruise while following a body, steer away until HUD returns to independent cruise. Re-enter range and check it recaptures. Guide to a different body and cancel.
 3. Reconnect near a moving body; verify relative position stays stable. Test ordinary takeoff/landing and giant atmospheres. The Sun should remain directly traversable; only guided solar hold follows it until manual cruise.

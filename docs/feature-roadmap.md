@@ -125,3 +125,6 @@ Verify alpha.4 CI and client behaviour (disc layer, native caves and textures). 
 
 ## Owner-requested travel refinement (0.5.0-alpha.5)
 Automatic nearby-body orbital frame assist extends existing guided parking to manual/local flight. Capture/release hysteresis and stable relative position should make approach and landing easier. This is a corrective foundation for the selected roadmap, not a new feature category or a literal gravity solver. Actual gravitational fields, orbit trajectories and shared free-flight frames remain separate future engineering work. Verify before continuing 0.5A.
+
+## 0.5 alpha.6 manual travel refinement
+Owner requests easier manual flight before testing orbit assist. Adaptive six-direction cruise, sprint boost, automatic braking and optional selected-target aim assistance replace manual gears. Guided travel remains available; no additional controls. Verify flight before continuing 0.5A, and reuse this policy in later system travel. No claim of full interstellar or shared-space transport.
