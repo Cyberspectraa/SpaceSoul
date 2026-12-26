@@ -1,6 +1,6 @@
 {
   "item.spacesoul.soul_core": "Soul Core",
-  "item.spacesoul.soul_core.desc": "Carry to unlock flight and environmental protection.",
+  "item.spacesoul.soul_core.desc": "Unlocks flight, shielding and extended oxygen endurance.",
   "item.spacesoul.soul_core.controls": "Fly upward to launch. Open the atlas in space.",
   "key.categories.spacesoul": "SpaceSoul",
   "key.spacesoul.cosmic": "Cosmic flight / cancel guide",
@@ -82,5 +82,6 @@
   "biome.spacesoul.venusian_highlands": "Venusian Highlands",
   "biome.spacesoul.martian_canyons": "Martian Canyons",
   "item.spacesoul.rock": "Rock",
-  "entity.spacesoul.rock": "Rock"
+  "entity.spacesoul.rock": "Rock",
+  "item.spacesoul.oxygen_canister": "Oxygen Canister"
 }

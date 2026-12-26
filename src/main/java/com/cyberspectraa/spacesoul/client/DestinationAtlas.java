@@ -30,7 +30,7 @@ public final class DestinationAtlas extends Screen {
     @Override protected void init(){
         left=6;top=6;pw=width-12;ph=height-12;
         if(!layoutInitialized){listOpen=width>=410;layoutInitialized=true;}
-        if(pw<280)listOpen=false;
+        if(pw<220)listOpen=false;
         listWidth=listOpen?Math.min(132,Math.max(90,pw/5)):0;
         wide=pw>=490&&ph>=215;
         mx=left+8+(listOpen?listWidth+8:0);my=top+32;
@@ -69,7 +69,7 @@ public final class DestinationAtlas extends Screen {
         int right=left+pw-8;
         button("Done",right-36,top+6,36,19,b->onClose(),false,0);
         button("Options",right-94,top+6,54,19,b->{settings=true;rebuild();},false,0);
-        if(pw>=280)button(listOpen?"Hide list":"Bodies",right-152,top+6,54,19,b->{listOpen=!listOpen;rebuild();},false,0);
+        if(pw>=220)button(listOpen?"Hide list":"Bodies",right-152,top+6,54,19,b->{listOpen=!listOpen;rebuild();},false,0);
     }
     private static final class BodySizeSlider extends AbstractSliderButton{
         BodySizeSlider(int x,int y,int w,int h){super(x,y,w,h,Component.empty(),(AstroControls.atlasBodyScale-.35)/1.65);updateMessage();}
@@ -114,7 +114,7 @@ public final class DestinationAtlas extends Screen {
         g.fillGradient(left,top,left+pw,top+ph,0xff374957,0xff1b2935);
         g.fill(left,top,left+pw,top+2,0xff8095a2);g.fill(left,top,left+2,top+ph,0xff526879);
         g.fill(left,top+ph-2,left+pw,top+ph,0xff101921);g.fill(left+pw-2,top,left+pw,top+ph,0xff101921);
-        int headerSpace=pw-(pw>=280?164:106);
+        int headerSpace=pw-(pw>=220?164:106);
         line(g,settings?"Flight options":"NAV / Solar System",left+9,top+8,headerSpace,0xffe8f1f7);
         if(headerSpace>96)line(g,"Milky Way / Orion Spur",left+9,top+19,headerSpace,0xff9bb4c5);
         if(settings){
@@ -207,7 +207,8 @@ public final class DestinationAtlas extends Screen {
         if(wide){
             line(g,"Pressure  "+profile.pressureLabel(),x,y,w,0xffc9dce9);y+=10;
             line(g,profile.breathable()?"Breathable":"Life support required",x,y,w,profile.breathable()?0xff9bdfad:0xffe8b77b);y+=10;
-            line(g,profile.feature(),x,y,w,0xff9bb4c5);
+            line(g,profile.feature(),x,y,w,0xff9bb4c5);y+=10;
+            if(y+8<iy+ih)line(g,"Event: "+WorldHazards.of(id).event().label,x,y,w,0xff9bb4c5);
         }
         g.disableScissor();
     }

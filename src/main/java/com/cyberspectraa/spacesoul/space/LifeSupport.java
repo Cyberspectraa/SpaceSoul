@@ -7,6 +7,12 @@ import net.minecraft.world.phys.Vec3;
 /** Uses player persistent data, not vanilla underwater air or a second suffocation timer. */
 public final class LifeSupport {
     private static final String KEY="spacesoul_oxygen";
+    public static boolean breathable(ServerPlayer p){return net.minecraft.world.level.Level.OVERWORLD.equals(p.level().dimension())&&!p.isEyeInFluid(net.minecraft.tags.FluidTags.WATER);}
+    public static boolean refill(ServerPlayer p){
+        int old=p.getPersistentData().contains(KEY)?p.getPersistentData().getInt(KEY):OxygenReserve.MAX;
+        if(old>=OxygenReserve.MAX)return false;
+        p.getPersistentData().putInt(KEY,Math.min(OxygenReserve.MAX,old+6000));return true;
+    }
     public static void tick(ServerPlayer p,PlanetSurfaces surface,boolean space){
         var data=p.getPersistentData();
         boolean hostile=surface!=null||space;
@@ -14,7 +20,7 @@ public final class LifeSupport {
         boolean core=SoulCoreFlight.hasCore(p);
         int old=data.contains(KEY)?data.getInt(KEY):OxygenReserve.MAX;
         // Only normal air refills the reserve. Do not refill while submerged.
-        boolean breathable=!hostile&&!p.isEyeInFluid(net.minecraft.tags.FluidTags.WATER);
+        boolean breathable=breathable(p);
         int charge=exempt?OxygenReserve.MAX:!hostile&&!breathable?old:OxygenReserve.tick(old,breathable,core);
         data.putInt(KEY,charge);
         String id=space?"space":surface==null?"earth":surface.id;
@@ -26,6 +32,11 @@ public final class LifeSupport {
         }
         int temperature=profile.temperature(sunlight);
         if(hostile&&!exempt&&charge==0&&p.tickCount%40==0)p.hurt(p.damageSources().drown(),2);
+        // Core provides basic thermal/pressure shielding. Unshielded exposure is dangerous even with stored oxygen.
+        if(hostile&&!exempt&&!core&&surface!=null&&charge<OxygenReserve.MAX*.8&&p.tickCount%100==0){
+            if(temperature>80)p.hurt(p.damageSources().onFire(),2);
+            else if(temperature<-80||profile.pressure()>5)p.hurt(p.damageSources().magic(),1);
+        }
         if(p.tickCount%20==0||old==OxygenReserve.MAX&&charge!=old||old>0&&charge==0||old<OxygenReserve.MAX&&charge==OxygenReserve.MAX){
             AstroNetwork.life(p,charge,hostile,temperature);
         }
