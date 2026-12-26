@@ -19,7 +19,11 @@
     "misc": []
   },
   "spawn_costs": {},
-  "carvers": {},
+  "carvers": {
+    "air": [
+      "spacesoul:icy_cave"
+    ]
+  },
   "features": [
     [],
     [],
