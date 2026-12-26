@@ -1,0 +1,95 @@
+import groovy.json.JsonSlurper
+import javax.imageio.ImageIO
+import java.awt.image.BufferedImage
+import java.security.MessageDigest
+import java.util.zip.ZipFile
+
+def outputDir = layout.buildDirectory.dir('generated/oreResources')
+def manifestFile = file('tools/ore-textures.json')
+def hosts = file('src/main/resources/assets/spacesoul/textures/block')
+def cacheDir = new File(gradle.gradleUserHomeDir, "caches/spacesoul/vanilla")
+def generated = tasks.register('generatePlanetOres') {
+    inputs.file(manifestFile)
+    inputs.files(fileTree(hosts) { include '*.png' })
+    inputs.property('minecraft_version', minecraft_version)
+    outputs.dir(outputDir)
+    doLast {
+        def versionId = project.minecraft_version.toString()
+        def vanilla = new File(gradle.gradleUserHomeDir, "caches/forge_gradle/minecraft_repo/versions/${versionId}/client.jar")
+        // Forge normally has the client jar locally. Use official Mojang version metadata as fallback.
+        if (!vanilla.isFile()) {
+            cacheDir.mkdirs()
+            vanilla = new File(cacheDir, "${versionId}-client.jar")
+            if (!vanilla.isFile()) {
+                def parser = new JsonSlurper()
+                def versions = parser.parse(new URL('https://piston-meta.mojang.com/mc/game/version_manifest_v2.json'))
+                def entry = versions.versions.find { it.id == versionId }
+                if (entry == null) throw new GradleException("Minecraft version not found: ${versionId}")
+                def download = parser.parse(new URL(entry.url)).downloads.client
+                def temp = new File(cacheDir, "${versionId}-client.tmp")
+                new URL(download.url).withInputStream { input -> temp.withOutputStream { it << input } }
+                def digest = MessageDigest.getInstance('SHA-1').digest(temp.bytes).encodeHex().toString()
+                if (digest != download.sha1) { temp.delete(); throw new GradleException('Vanilla client checksum mismatch') }
+                java.nio.file.Files.move(temp.toPath(), vanilla.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+            }
+        }
+        def config = new JsonSlurper().parse(manifestFile)
+        def destination = outputDir.get().dir('assets/spacesoul/textures/block').asFile
+        destination.mkdirs()
+        new ZipFile(vanilla).withCloseable { zip ->
+            def readTexture = { name ->
+                def entry = zip.getEntry("assets/minecraft/textures/block/${name}.png")
+                if (entry == null) throw new GradleException("Missing vanilla texture: ${name}")
+                zip.getInputStream(entry).withCloseable { ImageIO.read(it) }
+            }
+            def stone = readTexture('stone')
+            assert stone.width == 16 && stone.height == 16
+            config.each { spec ->
+                def ore = readTexture(spec.vanilla)
+                def host = ImageIO.read(new File(hosts, "${spec.host}.png"))
+                assert ore.width == 16 && ore.height == 16 && host.width == 16 && host.height == 16
+                def image = new BufferedImage(16,16,BufferedImage.TYPE_INT_ARGB)
+                // Vanilla ores use the stone tile as background. Isolate changed pixels,
+                // including mineral outlines; if a source has a different gray base,
+                // use mineral chroma and its immediate changed-pixel border instead.
+                boolean[][] changed = new boolean[16][16]
+                boolean[][] mineral = new boolean[16][16]
+                int count = 0
+                for (int y=0;y<16;y++) for(int x=0;x<16;x++){
+                    int c=ore.getRGB(x,y)
+                    int r=(c>>>16)&255,g=(c>>>8)&255,b=c&255
+                    changed[y][x]=c!=stone.getRGB(x,y)
+                    mineral[y][x]=Math.max(r,Math.max(g,b))-Math.min(r,Math.min(g,b))>=10
+                    if(changed[y][x]) count++
+                }
+                int applied=0
+                for (int y=0;y<16;y++) for(int x=0;x<16;x++){
+                    boolean use=changed[y][x]
+                    if(count>150){
+                        boolean near=false
+                        for(int yy=Math.max(0,y-1);yy<=Math.min(15,y+1);yy++)
+                            for(int xx=Math.max(0,x-1);xx<=Math.min(15,x+1);xx++) near=near||mineral[yy][xx]
+                        use=changed[y][x]&&near
+                    }
+                    int c=use?ore.getRGB(x,y):host.getRGB(x,y)
+                    if(use){
+                        applied++
+                        if(spec.tint){
+                            double brightness=(((c>>>16)&255)*.30+((c>>>8)&255)*.59+(c&255)*.11)/150.0
+                            int rr=Math.min(255,Math.max(0,Math.round(spec.tint[0]*brightness) as int))
+                            int gg=Math.min(255,Math.max(0,Math.round(spec.tint[1]*brightness) as int))
+                            int bb=Math.min(255,Math.max(0,Math.round(spec.tint[2]*brightness) as int))
+                            c=(255<<24)|(rr<<16)|(gg<<8)|bb
+                        }
+                    }
+                    image.setRGB(x,y,c)
+                }
+                if(applied<8||applied>180) throw new GradleException("Unexpected ore mask ${spec.id}: ${applied}")
+                ImageIO.write(image,'png',new File(destination,"${spec.id}.png"))
+                logger.lifecycle("Planet ore ${spec.id}: ${applied} mineral pixels, ${256-applied} host pixels")
+            }
+        }
+    }
+}
+sourceSets.main.resources.srcDir(outputDir)
+tasks.named('processResources').configure { dependsOn(generated) }

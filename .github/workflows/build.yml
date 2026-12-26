@@ -109,6 +109,10 @@ jobs:
           grep -Fx 'com/cyberspectraa/spacesoul/client/SolarNavigationHud.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/client/AstroControls.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/item/SoulItems.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/item/SoulTabs.class' jar-contents.txt
+          for ORE in mercurian_gold_ore venusian_copper_ore martian_iron_ore lunar_ilmenite_ore; do
+            grep -Fx "assets/spacesoul/textures/block/$ORE.png" jar-contents.txt
+          done
           grep -Fx 'assets/spacesoul/textures/item/soul_core.png' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/client/CoreLocalFlight.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/block/LunarBlocks.class' jar-contents.txt

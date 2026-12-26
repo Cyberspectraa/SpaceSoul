@@ -1,0 +1,27 @@
+[
+  {
+    "id": "mercurian_gold_ore",
+    "host": "mercurian_stone",
+    "vanilla": "gold_ore"
+  },
+  {
+    "id": "venusian_copper_ore",
+    "host": "venusian_basalt",
+    "vanilla": "copper_ore"
+  },
+  {
+    "id": "martian_iron_ore",
+    "host": "martian_sandstone",
+    "vanilla": "iron_ore"
+  },
+  {
+    "id": "lunar_ilmenite_ore",
+    "host": "lunar_stone",
+    "vanilla": "iron_ore",
+    "tint": [
+      110,
+      142,
+      169
+    ]
+  }
+]

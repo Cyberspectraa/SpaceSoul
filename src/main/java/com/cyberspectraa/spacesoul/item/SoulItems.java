@@ -10,13 +10,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.*;
 import java.util.List;
 
-@Mod.EventBusSubscriber(modid=SpaceSoul.MOD_ID,bus=Mod.EventBusSubscriber.Bus.MOD)
 public final class SoulItems {
     public static final DeferredRegister<Item> ITEMS=DeferredRegister.create(ForgeRegistries.ITEMS,SpaceSoul.MOD_ID);
     public static final RegistryObject<Item> SOUL_CORE=ITEMS.register("soul_core",()->new Item(
@@ -44,8 +40,4 @@ public final class SoulItems {
     public static final RegistryObject<Item> OXYGEN_CANISTER=ITEMS.register("oxygen_canister",()->new OxygenCanister(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> ATMOSPHERE_DISC=ITEMS.register("atmosphere_disc",()->new AtmosphereDisc(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
     private SoulItems(){}
-    @SubscribeEvent public static void creativeTab(BuildCreativeModeTabContentsEvent event){
-        if(event.getTabKey().equals(CreativeModeTabs.TOOLS_AND_UTILITIES)){event.accept(SOUL_CORE.get());event.accept(ATMOSPHERE_DISC.get());}
-        if(event.getTabKey().equals(CreativeModeTabs.INGREDIENTS)){event.accept(TITANIUM_INGOT.get());event.accept(ROCK.get());}
-    }
 }

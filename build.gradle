@@ -47,3 +47,5 @@ tasks.withType(JavaCompile).configureEach {
 
 // CI sends a clean stop command to the dedicated test server.
 tasks.matching { it.name == 'runServer' }.configureEach { standardInput = System.in }
+
+apply from: 'tools/ore-textures.gradle'

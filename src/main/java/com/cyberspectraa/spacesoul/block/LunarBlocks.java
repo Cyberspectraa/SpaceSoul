@@ -5,11 +5,7 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraftforge.registries.*;
-import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import java.util.*;
-@Mod.EventBusSubscriber(modid=SpaceSoul.MOD_ID,bus=Mod.EventBusSubscriber.Bus.MOD)
 public final class LunarBlocks {
     public static final DeferredRegister<Block> BLOCKS=DeferredRegister.create(ForgeRegistries.BLOCKS,SpaceSoul.MOD_ID);
     private static final List<RegistryObject<Item>> ITEMS=new ArrayList<>();
@@ -70,7 +66,7 @@ public final class LunarBlocks {
         ITEMS.add(SoulItems.ITEMS.register(id,()->new BlockItem(block.get(),new Item.Properties())));
         return block;
     }
-    @SubscribeEvent public static void tab(BuildCreativeModeTabContentsEvent e){
-        if(e.getTabKey().equals(CreativeModeTabs.BUILDING_BLOCKS))for(var item:ITEMS)e.accept(item.get());
+    public static void acceptItems(java.util.function.Predicate<String> filter,CreativeModeTab.Output output){
+        for(var item:ITEMS)if(filter.test(item.getId().getPath()))output.accept(item.get());
     }
 }

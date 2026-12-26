@@ -84,5 +84,8 @@
   "item.spacesoul.rock": "Rock",
   "entity.spacesoul.rock": "Rock",
   "item.spacesoul.oxygen_canister": "Oxygen Canister (Legacy)",
-  "item.spacesoul.atmosphere_disc": "Atmosphere Disc"
+  "item.spacesoul.atmosphere_disc": "Atmosphere Disc",
+  "tab.spacesoul.planetary_blocks": "SpaceSoul: Planetary Blocks",
+  "tab.spacesoul.construction": "SpaceSoul: Construction",
+  "tab.spacesoul.equipment": "SpaceSoul: Equipment & Resources"
 }

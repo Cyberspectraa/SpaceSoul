@@ -70,13 +70,23 @@ assert "minecraft:bedrock" not in carver_tag["values"]
 for kind in ("rocky","icy","volcanic"):
     carver=read(DATA/"worldgen/configured_carver"/(kind+"_cave.json"))
     assert carver["type"]=="minecraft:cave" and carver["config"]["replaceable"]=="#spacesoul:planet_carver_replaceable"
+ore_specs = {s["id"]:s for s in read(ROOT/"tools/ore-textures.json")}
+assert len(ore_specs)==4
 palette = read(ROOT/"tools/planet-textures.json")
 lang = read(ASSETS/"lang/en_us.json")
+for tab in ("planetary_blocks","construction","equipment"):
+    assert "tab.spacesoul."+tab in lang
 for entry in palette:
     id=entry["id"]
     item=entry.get("item",False)
     kind="item" if item else "block"
-    png(ASSETS/"textures"/kind/(id+".png"))
+    if id in ore_specs:
+        png(ASSETS/"textures/block"/(ore_specs[id]["host"]+".png"))
+        assert not (ASSETS/"textures/block"/(id+".png")).exists(), "Generated ore must not shadow its build output"
+        feature=read(DATA/"worldgen/configured_feature"/(id+".json"))
+        assert feature["config"]["targets"][0]["target"]["block"]=="spacesoul:"+ore_specs[id]["host"]
+    else:
+        png(ASSETS/"textures"/kind/(id+".png"))
     assert f"{kind}.spacesoul.{id}" in lang
     read(ASSETS/"models/item"/(id+".json"))
     if not item:
