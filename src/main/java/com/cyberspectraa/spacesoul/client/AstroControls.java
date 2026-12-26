@@ -5,6 +5,7 @@ import com.cyberspectraa.spacesoul.flight.AstroNetwork;
 import com.cyberspectraa.spacesoul.space.SpaceTravel;
 import com.cyberspectraa.spacesoul.space.SolarSystem;
 import com.cyberspectraa.spacesoul.flight.AstroFlight;
+import com.cyberspectraa.spacesoul.flight.AdaptiveCruise;
 import com.cyberspectraa.spacesoul.flight.TravelIntent;
 import net.minecraft.util.Mth;
 import net.minecraft.client.KeyMapping;
@@ -25,9 +26,10 @@ public final class AstroControls {
     static boolean showMinimap=false;
     static double atlasBodyScale=1;
     static boolean autoEntry=false;
+    static boolean aimAssist=true;
     static String atlasKey(){return ATLAS.getTranslatedKeyMessage().getString();}
     static String flightKey(){return TOGGLE.getTranslatedKeyMessage().getString();}
-    private static boolean sent;
+    private static int sent=-1;
     private AstroControls(){}
     @Mod.EventBusSubscriber(modid=SpaceSoul.MOD_ID,value=Dist.CLIENT,bus=Mod.EventBusSubscriber.Bus.MOD)
     public static final class Keys{
@@ -39,7 +41,7 @@ public final class AstroControls {
         if(e.phase!=TickEvent.Phase.END)return;
         Minecraft mc=Minecraft.getInstance();
         if(mc.player==null||mc.level==null||!SpaceTravel.SPACE.equals(mc.level.dimension())){
-            AstroNetwork.resetClient();sent=false;
+            AstroNetwork.resetClient();sent=-1;
             while(TOGGLE.consumeClick()){}while(ATLAS.consumeClick()){}
             return;
         }
@@ -57,14 +59,25 @@ public final class AstroControls {
             mc.player.setYRot(mc.player.getYRot()+Mth.wrapDegrees(yaw-mc.player.getYRot())*.28f);
             mc.player.setXRot(mc.player.getXRot()+(pitch-mc.player.getXRot())*.2f);
         }
-        boolean thrust=snapshot.enabled()&&!snapshot.automatic()&&snapshot.eligible()&&mc.screen==null&&mc.options.keyUp.isDown();
-        if(thrust){if(!sent||mc.player.tickCount%3==0)AstroNetwork.send(TravelIntent.control(TravelIntent.Kind.THRUST_ON));}
-        else if(sent)AstroNetwork.send(TravelIntent.control(TravelIntent.Kind.THRUST_OFF));
-        sent=thrust;
+        int mask=0;
+        if(snapshot.enabled()&&!snapshot.automatic()&&snapshot.eligible()&&mc.screen==null){
+            if(mc.options.keyUp.isDown())mask|=AdaptiveCruise.FORWARD;
+            if(mc.options.keyDown.isDown())mask|=AdaptiveCruise.BACK;
+            if(mc.options.keyLeft.isDown())mask|=AdaptiveCruise.LEFT;
+            if(mc.options.keyRight.isDown())mask|=AdaptiveCruise.RIGHT;
+            if(mc.options.keyJump.isDown())mask|=AdaptiveCruise.UP;
+            if(mc.options.keyShift.isDown())mask|=AdaptiveCruise.DOWN;
+            if(mc.options.keySprint.isDown())mask|=AdaptiveCruise.BOOST;
+            if(aimAssist)mask|=AdaptiveCruise.ASSIST;
+        }
+        if(snapshot.enabled()&&!snapshot.automatic()&&snapshot.eligible()){
+            if(mask!=sent||mc.player.tickCount%3==0)AstroNetwork.send(TravelIntent.move(mask));
+            sent=mask;
+        }else sent=-1;
     }
     @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event){
         AstroNetwork.resetClient();
         AstroNetwork.clearCue();AstroNetwork.resetLife();
-        sent=false;
+        sent=-1;
     }
 }

@@ -28,7 +28,7 @@ public final class AstroFlight {
     private static final Map<UUID,Session> SESSIONS=new HashMap<>();
     private static final class Session {
         boolean enabled,thrust,automatic,enterOnArrival;
-        int gear=DEFAULT_GEAR,target=0,lastInput=-10000,lastControl=-10000;
+        int gear=DEFAULT_GEAR,target=0,lastInput=-10000,lastControl=-10000,controls;
         Vec3 previous,anchor;
         MinorBodies site;
         boolean suppressBelt;
@@ -117,7 +117,7 @@ public final class AstroFlight {
     private static SolarSystem.Frame bodyFrame(String body,long day){return SolarSystem.frame(body,day,0);}
     public static void target(ServerPlayer p,String body){
         int i=BODIES.indexOf(body);
-        if(space(p)&&i>=0){Session s=session(p);s.target=i;if(s.automatic){s.enabled=false;s.thrust=false;s.automatic=false;s.velocity=Vec3.ZERO;}sync(p,s);}
+        if(space(p)&&i>=0){Session s=session(p);s.target=i;if(s.automatic){s.enabled=false;s.thrust=false;s.controls=0;s.automatic=false;s.velocity=Vec3.ZERO;}sync(p,s);}
     }
     private static void sync(ServerPlayer p,Session s){sync(p,s,false);}
     private static void sync(ServerPlayer p,Session s,boolean snap){
@@ -125,7 +125,7 @@ public final class AstroFlight {
     }
     private static void startGuide(ServerPlayer p,Session s){
         detachSite(p,s);
-        s.enterOnArrival=false;s.enabled=true;s.automatic=true;s.thrust=false;setOrbit(p,s,null,p.level().getDayTime());s.speed=0;s.velocity=Vec3.ZERO;
+        s.enterOnArrival=false;s.enabled=true;s.automatic=true;s.thrust=false;s.controls=0;setOrbit(p,s,null,p.level().getDayTime());s.speed=0;s.velocity=Vec3.ZERO;
         SoulCoreFlight.arriveInSpace(p);
         s.guideStart=position(p);s.guideTicks=0;
         String body=BODIES.get(s.target);
@@ -155,7 +155,7 @@ public final class AstroFlight {
         p.getPersistentData().putString("spacesoul_region_address",(body==MinorBodies.BELT?RegionAddress.belt(cell):RegionAddress.sol(body.id())).key());
         if(s.beltCell>=0)p.getPersistentData().putInt(BELT_CELL,s.beltCell);else p.getPersistentData().remove(BELT_CELL);
         p.getPersistentData().remove(BELT_EXIT);s.suppressBelt=false;
-        s.enabled=false;s.automatic=false;s.thrust=false;s.velocity=Vec3.ZERO;s.enterOnArrival=false;
+        s.enabled=false;s.automatic=false;s.thrust=false;s.controls=0;s.velocity=Vec3.ZERO;s.enterOnArrival=false;
         s.target=BODIES.indexOf(body.id());
         Vec3 spawn=center.add(0,body==MinorBodies.BELT?0:body.half+8,0);
         // A previously built structure may occupy the old arrival point.
@@ -213,8 +213,15 @@ public final class AstroFlight {
     public static void input(ServerPlayer p,TravelIntent intent){
         if(!space(p)||!p.isAlive()||NaturalTravel.busy(p))return;
         Session s=session(p);var kind=intent.kind();
-        if(kind==TravelIntent.Kind.THRUST_OFF){s.thrust=false;s.lastInput=p.tickCount;return;}
-        if(kind==TravelIntent.Kind.THRUST_ON){if(eligible(p)&&s.enabled){s.thrust=true;s.lastInput=p.tickCount;}return;}
+        if(kind==TravelIntent.Kind.MOVE){
+            int mask=intent.value();
+            if(!AdaptiveCruise.valid(mask))return;
+            if(!eligible(p)||!s.enabled||s.automatic){s.thrust=false;s.controls=0;return;}
+            s.controls=mask;s.thrust=AdaptiveCruise.moving(mask);s.lastInput=p.tickCount;
+            if(!s.thrust)s.velocity=Vec3.ZERO;
+            return;
+        }
+        if(kind==TravelIntent.Kind.THRUST_OFF||kind==TravelIntent.Kind.THRUST_ON)return;
         if(p.tickCount-s.lastControl<3)return;
         int target=BODIES.indexOf(intent.destination());
         if(kind==TravelIntent.Kind.TARGET){
@@ -225,11 +232,11 @@ public final class AstroFlight {
         switch(kind){
             case TOGGLE -> {
                 if(!s.enabled)detachSite(p,s);
-                s.enabled=!s.enabled;s.thrust=false;s.automatic=false;s.enterOnArrival=false;
+                s.enabled=!s.enabled;s.thrust=false;s.controls=0;s.automatic=false;s.enterOnArrival=false;
                 if(s.enabled&&"sun".equals(s.parked))setOrbit(p,s,null,p.level().getDayTime());
                 s.speed=0;s.velocity=Vec3.ZERO;
                 if(s.enabled)SoulCoreFlight.arriveInSpace(p);
-                p.displayClientMessage(Component.literal(s.enabled?"Cruise enabled. Hold W to fly.":"Cruise disabled."),true);
+                p.displayClientMessage(Component.literal(s.enabled?"Cruise enabled. WASD, jump/sneak, sprint boost.":"Cruise disabled."),true);
             }
             case SET_GEAR -> {
                 if(intent.value()<0||intent.value()>=SPEEDS.length)return;
@@ -242,7 +249,7 @@ public final class AstroFlight {
                 s.target=target;
                 if(kind!=TravelIntent.Kind.GUIDE&&surfaceDistance(id,position(p),p.level().getDayTime(),0)<=NaturalTravel.entryRange(id)
                         &&NaturalTravel.requestLanding(p,id)){
-                    s.enabled=false;s.automatic=false;s.thrust=false;s.velocity=Vec3.ZERO;holdNear(p,id);
+                    s.enabled=false;s.automatic=false;s.thrust=false;s.controls=0;s.velocity=Vec3.ZERO;holdNear(p,id);
                 }else if(kind!=TravelIntent.Kind.ENTER){
                     startGuide(p,s);s.enterOnArrival=kind==TravelIntent.Kind.GUIDE_ENTER&&s.automatic;
                     if(s.automatic)p.displayClientMessage(Component.literal("Guided flight to "+id+(s.guideWaypoint==null?" started.":" via a safety waypoint.")),true);
@@ -303,9 +310,9 @@ public final class AstroFlight {
         Vec3 local=p.position();
         double localSpeed=s.previous==null?0:Math.min(100000,local.distanceTo(s.previous)*20);
         s.previous=local;
-        if(!eligible(p)){s.enabled=false;s.thrust=false;s.automatic=false;s.velocity=Vec3.ZERO;}
+        if(!eligible(p)){s.enabled=false;s.thrust=false;s.controls=0;s.automatic=false;s.velocity=Vec3.ZERO;}
         if(!p.isAlive()||p.isSpectator()||p.isPassenger())setOrbit(p,s,null,p.level().getDayTime());
-        if(p.tickCount-s.lastInput>10)s.thrust=false;
+        if(p.tickCount-s.lastInput>8){s.thrust=false;s.controls=0;s.velocity=Vec3.ZERO;}
         Vec3 next=offset(p);boolean changed=false,rebased=false;
         double travelSpeed=0;
         long orbitDay=p.level().getDayTime();
@@ -326,14 +333,7 @@ public final class AstroFlight {
                 waypointReached=t>=1&&s.guideWaypoint!=null;
                 arriving=t>=1&&s.guideWaypoint==null;
             }else{
-                Vec3 direction=p.getLookAngle().normalize();
-                double cap=approachSpeed(start,direction,p.level().getDayTime(),SPEEDS[s.gear]);
-                Vec3 desired=s.thrust?direction.scale(cap/20):Vec3.ZERO;
-                s.velocity=s.velocity.lerp(desired,s.thrust?.20:.32);
-                double actualCap=approachSpeed(start,s.velocity.normalize(),p.level().getDayTime(),SPEEDS[s.gear])/20;
-                if(s.velocity.length()>actualCap)s.velocity=s.velocity.normalize().scale(actualCap);
-                if(s.velocity.length()<1)s.velocity=Vec3.ZERO;
-                step=s.velocity;
+                step=manualStep(p,s,start,p.level().getDayTime());
             }
             double fraction=step.lengthSqr()<.01?1:allowedFraction(start,step,p.level().getDayTime());
             Vec3 advance=step.scale(fraction);
@@ -343,7 +343,7 @@ public final class AstroFlight {
             else fraction=0;
             if(fraction<1){
                 boolean manual=!s.automatic&&s.thrust;
-                s.enabled=false;s.thrust=false;s.automatic=false;s.velocity=Vec3.ZERO;
+                s.enabled=false;s.thrust=false;s.controls=0;s.automatic=false;s.velocity=Vec3.ZERO;
                 if(changed)save(p,next);
                 Vec3 here=local.add(next);
                 String body=manual?entryBody(here,step,p.level().getDayTime()):null;
@@ -356,7 +356,7 @@ public final class AstroFlight {
                 s.guideStart=local.add(next);s.guideWaypoint=null;s.guideTicks=0;
                 s.guideDuration=duration(s.guideStart.distanceTo(guideDestination(s,p.level().getDayTime())));
             }else if(arriving){
-                s.enabled=false;s.thrust=false;s.automatic=false;s.velocity=Vec3.ZERO;setOrbit(p,s,BODIES.get(s.target),p.level().getDayTime());
+                s.enabled=false;s.thrust=false;s.controls=0;s.automatic=false;s.velocity=Vec3.ZERO;setOrbit(p,s,BODIES.get(s.target),p.level().getDayTime());
                 if(changed)save(p,next);
                 boolean entering=s.enterOnArrival&&NaturalTravel.requestLanding(p,s.parked);
                 s.enterOnArrival=false;
@@ -377,6 +377,42 @@ public final class AstroFlight {
         s.speed=travelSpeed>0?travelSpeed:localSpeed;
         // Stream every tick, including idle and parked, for a consistent render clock.
         sync(p,s,rebased);
+    }
+    private static Vec3 manualStep(ServerPlayer p,Session s,Vec3 start,long day){
+        if(!s.thrust||!AdaptiveCruise.moving(s.controls)){s.velocity=Vec3.ZERO;return Vec3.ZERO;}
+        int mask=s.controls;
+        Vec3 look=p.getLookAngle().normalize();
+        double yaw=Math.toRadians(p.getYRot());
+        Vec3 direction=look.scale(AdaptiveCruise.axis(mask,AdaptiveCruise.FORWARD,AdaptiveCruise.BACK))
+            .add(new Vec3(Math.cos(yaw),0,Math.sin(yaw)).scale(AdaptiveCruise.axis(mask,AdaptiveCruise.LEFT,AdaptiveCruise.RIGHT)))
+            .add(0,AdaptiveCruise.axis(mask,AdaptiveCruise.UP,AdaptiveCruise.DOWN),0).normalize();
+        if(direction.lengthSqr()<1e-10){s.velocity=Vec3.ZERO;return Vec3.ZERO;}
+        double maximum=AdaptiveCruise.maximum(mask);
+        if((mask&AdaptiveCruise.ASSIST)!=0&&AdaptiveCruise.forwardOnly(mask)){
+            String target=BODIES.get(s.target);
+            Vec3 toward=SolarSystem.bodyCenter(target,day,0).subtract(start);
+            double weight=AdaptiveCruise.assistWeight(look.dot(toward.normalize()));
+            if(weight>0){
+                double gap=surfaceDistance(target,start,day,0);
+                double speed=approachSpeed(start,direction,day,maximum);
+                double ticks=AdaptiveCruise.leadTicks(gap,speed);
+                Vec3 predicted=target.equals(s.parked)?toward:SolarSystem.bodyCenter(target,day+(long)ticks,(float)(ticks-(long)ticks)).subtract(start);
+                if(predicted.lengthSqr()>1)direction=direction.lerp(predicted.normalize(),weight).normalize();
+            }
+        }
+        double cap=approachSpeed(start,direction,day,maximum);
+        if(s.parked!=null&&!s.parked.equals("sun"))
+            cap=Math.min(cap,AdaptiveCruise.orbitLimit(surfaceDistance(s.parked,start,day,0)));
+        double previous=s.velocity.length()*20;
+        Vec3 heading=direction;
+        if(previous>0){
+            double alignment=s.velocity.normalize().dot(direction);
+            if(alignment<.35)previous=0;
+            else heading=s.velocity.normalize().lerp(direction,.60).normalize();
+        }
+        cap=Math.min(cap,approachSpeed(start,heading,day,maximum));
+        s.velocity=heading.scale(AdaptiveCruise.accelerate(previous,cap)/20);
+        return s.velocity;
     }
     private static double approachSpeed(Vec3 position,Vec3 direction,long day,double requested){
         double clearance=Double.POSITIVE_INFINITY;

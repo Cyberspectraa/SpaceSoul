@@ -45,12 +45,12 @@ public final class SolarNavigationHud {
         Vec3 pos=mc.player.position().add(sample.offset()),center=SolarSystem.bodyCenter(id,sample.day(),sample.partial());
         double dist=AstroFlight.surfaceDistance(id,pos,sample.day(),sample.partial());
         String line=title(id)+"  "+distance(dist);
-        String mode=state.automatic()?"Guided":state.enabled()?"Cruise":"Local";
+        String mode=state.automatic()?"Guided":state.enabled()?"Adaptive cruise":"Local";
         String motion=mode+(state.orbit().isEmpty()?"":" / "+title(state.orbit()))+"  "+speed(state.speed());
         int x=w-7,y=7;
         right(g,line,x,y,0xffeeeeee);
         right(g,motion,x,y+11,0xffbcbcbc);
-        right(g,"["+AstroControls.atlasKey()+"] Atlas",x,y+22,0xffaaaaaa);
+        right(g,"["+AstroControls.atlasKey()+"] Atlas  ["+AstroControls.flightKey()+"] "+(state.enabled()?"Stop":"Cruise"),x,y+22,0xffaaaaaa);
         if(NaturalTravel.landable(id)&&dist<=NaturalTravel.entryRange(id)&&!state.automatic())right(g,PlanetSurfaces.atmosphereOnly(id)?"["+AstroControls.atlasKey()+"] Enter atmosphere":"Landing available",x,y+33,0xffa6d39e);
         Vec3 solar=pos.subtract(SolarSystem.sunCenter(sample.day(),sample.partial()));
         boolean insideSun=Math.max(Math.abs(solar.x),Math.max(Math.abs(solar.y),Math.abs(solar.z)))<=SolarSystem.SUN_HALF_EDGE;
@@ -58,15 +58,23 @@ public final class SolarNavigationHud {
         double heat=SolarHeat.intensity(CloseBodyGeometry.gap(solar.x,solar.y,solar.z,SolarSystem.SUN_HALF_EDGE));
         if(heat>0)right(g,insideSun?"Inside Sun | Extreme heat":"Solar heating "+Math.max(1,Math.round(heat*100))+"%",x,y+33,0xffffa36b);
         if(event!=WorldHazards.Event.NONE)right(g,event.label,x,y+44,0xffffbf78);
+        if(state.enabled()&&!state.automatic()){
+            String boost=mc.options.keySprint.getTranslatedKeyMessage().getString();
+            right(g,"Move / "+boost+" boost / release to brake",x,y+55,0xff9bb4c5);
+        }
         // A compact directional cue without numerical yaw/pitch instructions.
         Vec3 d=center.subtract(pos);
         double yaw=net.minecraft.util.Mth.wrapDegrees(Math.toDegrees(Math.atan2(-d.x,d.z))-mc.player.getYRot());
         double pitch=-Math.toDegrees(Math.atan2(d.y,Math.hypot(d.x,d.z)))-mc.player.getXRot();
-        int cx=w/2,cy=16;
-        int px=cx+(int)Math.round(Math.max(-30,Math.min(30,yaw/3))),py=cy+(int)Math.round(Math.max(-8,Math.min(8,pitch/5)));
-        g.fill(px-1,py-1,px+2,py+2,0xff000000|color(id));
+        int cx=w/2,cy=h/2;
+        int px=cx+(int)Math.round(Math.max(-w*.34,Math.min(w*.34,yaw*w/115))),py=cy+(int)Math.round(Math.max(-h*.30,Math.min(h*.30,pitch*h/90)));
+        boolean aligned=Math.abs(yaw)<3&&Math.abs(pitch)<3;
+        int c=aligned?0xffa6d39e:0xff000000|color(id);
+        if(!aligned){g.fill(px-3,py-3,px+4,py-2,c);g.fill(px-3,py+2,px+4,py+3,c);g.fill(px-3,py-3,px-2,py+3,c);g.fill(px+3,py-3,px+4,py+3,c);}
+        else{g.fill(cx-9,cy-1,cx-6,cy+1,c);g.fill(cx+6,cy-1,cx+9,cy+1,c);}
+        if(state.enabled()&&!state.automatic()&&AstroControls.aimAssist&&Math.abs(yaw)<7&&Math.abs(pitch)<7)g.drawCenteredString(mc.font,"Target aligned",cx,cy+13,0xffa6d39e);
         if(AstroControls.showMinimap&&w>=220&&h>=170){
-            int size=72,left=w-size-7,top=65,midX=left+size/2,midY=top+size/2;
+            int size=72,left=w-size-7,top=state.enabled()?78:65,midX=left+size/2,midY=top+size/2;
             g.fill(left,top,left+size,top+size,0x99000000);
             g.fill(left,top,left+size,top+1,0xff777777);
             double range=Math.max(1e6,Math.hypot(d.x,d.z)*1.3);
