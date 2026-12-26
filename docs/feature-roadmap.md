@@ -128,3 +128,6 @@ Automatic nearby-body orbital frame assist extends existing guided parking to ma
 
 ## 0.5 alpha.6 manual travel refinement
 Owner requests easier manual flight before testing orbit assist. Adaptive six-direction cruise, sprint boost, automatic braking and optional selected-target aim assistance replace manual gears. Guided travel remains available; no additional controls. Verify flight before continuing 0.5A, and reuse this policy in later system travel. No claim of full interstellar or shared-space transport.
+
+## Lanterns Space reference (2026-12-26)
+See [technical reference review](lanterns-space-reference.md). Owner requests planets/space only. Prioritize shared celestial catalogue, projected-pixel cube detail, sunlight/eclipses, regional terrain profiles, prefetch and persistent surface storage prototype. These refine existing approved features and prerequisites, not new scope. No imported Lantern content, copied assets/code, fixed miniature worlds or changes to named worlds without migration design.

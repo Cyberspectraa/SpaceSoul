@@ -2,12 +2,16 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## Technical reference — 2026-12-26 (documentation only)
+
+- Review owner-supplied Lanterns Space 0.1.0-beta archive for planet/space architecture, with Lantern content excluded. Record independent implementation recommendations, scale and licensing constraints. No source/assets imported, no release version change.
+
 ## [0.5.0-alpha.9] — 2026-12-26 — Ore mining & ring geometry
 
 - Correct planetary ore loot: raw gold/copper/iron and new raw ilmenite; Silk Touch returns block, Fortune increases output, explosion decay and vanilla-like pickaxe tiers. Raw ilmenite smelts/blasts to titanium; old ore smelting retained. Add Forge ore tags and new item to equipment tab.
 - Remove neutral vanilla stone outline pixels from generated mineral masks, using exact host texture for non-mineral pixels. Recolor vanilla raw iron for raw ilmenite at build time.
 - Constrain square ring corner extents to original physical radial limits, preserving parent clearance and nearby moon separation. Fainter Jupiter rings, edge-on attenuation, observer-relative projection and denser ring segments. Square style retained; atlas uses same geometry.
-- Alpha.8 CI passed (51961019042). Add runtime raw/Silk Touch loot checks and ring geometry tests. Alpha.9 verification pending; protocol v13 unchanged.
+- Alpha.8 CI passed (51961019042). Add runtime raw/Silk Touch loot checks and ring geometry tests. Alpha.9 CI passed (51970134731); client visual verification pending; protocol v13 unchanged.
 
 ## [0.5.0-alpha.8] — 2026-12-26 — Ore generator build correction
 
