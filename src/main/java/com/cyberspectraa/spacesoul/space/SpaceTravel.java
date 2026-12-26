@@ -47,7 +47,6 @@ public final class SpaceTravel {
             look.then(Commands.literal(id).executes(ctx->look(ctx.getSource(),id)));
         }
         for(ExtendedBodies body:ExtendedBodies.values())look.then(Commands.literal(body.id()).executes(ctx->look(ctx.getSource(),body.id())));
-        for(MinorBodies body:MinorBodies.values())look.then(Commands.literal(body.id()).executes(ctx->look(ctx.getSource(),body.id())));
         var prepare=Commands.literal("prepare_asteroid").requires(source->source.hasPermission(2));
         for(MinorBodies body:MinorBodies.values())if(body.mineable())prepare.then(Commands.literal(body.id()).executes(ctx->{
             ServerLevel level=ctx.getSource().getServer().getLevel(SPACE);

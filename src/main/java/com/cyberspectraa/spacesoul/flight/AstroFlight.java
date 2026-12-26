@@ -15,7 +15,7 @@ import java.util.*;
 /** Server-owned travel in metres, independent of vanilla chunk coordinates. */
 @Mod.EventBusSubscriber(modid=SpaceSoul.MOD_ID)
 public final class AstroFlight {
-    public static final List<String> BODIES=List.of("earth","moon","sun","mercury","venus","mars","jupiter","saturn","uranus","neptune","phobos","deimos","io","europa","ganymede","callisto","titan","enceladus","triton","pluto","minor_carbon","minor_metal","minor_ice","minor_comet","minor_belt");
+    public static final List<String> BODIES=List.of("earth","moon","sun","mercury","venus","mars","jupiter","saturn","uranus","neptune","phobos","deimos","io","europa","ganymede","callisto","titan","enceladus","triton","pluto");
     public static final double[] SPEEDS={10000,100000,1000000,10000000,299792458,2997924580.0,29979245800.0};
     public static final int DEFAULT_GEAR=2;
     private static final String BELT_CELL="spacesoul_belt_cell",BELT_EXIT="spacesoul_belt_exit";
@@ -235,8 +235,8 @@ public final class AstroFlight {
             s.suppressBelt=p.getPersistentData().getBoolean(BELT_EXIT);
             if(saved==MinorBodies.BELT){s.beltCell=p.getPersistentData().contains(BELT_CELL)?p.getPersistentData().getInt(BELT_CELL):BeltLayout.LEGACY;if(s.beltCell<0||s.beltCell>=BeltLayout.COUNT)s.beltCell=BeltLayout.LEGACY;}
             if(saved!=null&&saved.mineable()&&p.position().distanceTo(siteAnchor(s,saved))<512){
-                s.site=saved;s.initialized=true;s.target=BODIES.indexOf(saved.id());
-                p.getPersistentData().putString("spacesoul_region_address",(saved==MinorBodies.BELT?RegionAddress.belt(s.beltCell):RegionAddress.sol(saved.id())).key());
+                s.site=saved;s.initialized=true;s.target=0;
+                detachSite(p,s);p.displayClientMessage(Component.literal("Legacy asteroid site retired. Your old blocks remain saved."),false);return;
             }else{p.getPersistentData().remove(SITE);p.getPersistentData().remove(BELT_CELL);}
         }
         if(s.site!=null){
@@ -299,12 +299,6 @@ public final class AstroFlight {
             double fraction=step.lengthSqr()<.01?1:allowedFraction(start,step,p.level().getDayTime());
             Vec3 advance=step.scale(fraction);
             long day=p.level().getDayTime();
-            if(s.suppressBelt&&!AsteroidBelt.contains(start,day,0)){s.suppressBelt=false;p.getPersistentData().remove(BELT_EXIT);}
-            int field=!s.automatic&&s.thrust&&!s.suppressBelt?AsteroidBelt.encounter(start,advance,day):-1;
-            if(field>=0){
-                dockSite(p,s,MinorBodies.BELT,field);
-                p.displayClientMessage(Component.literal("Asteroid field reached. Explore and mine; press V to leave."),true);return;
-            }
             Vec3 candidate=next.add(advance);
             if(valid(candidate)){next=candidate;changed=advance.lengthSqr()>0;travelSpeed=advance.length()*20;}
             else fraction=0;
@@ -325,11 +319,6 @@ public final class AstroFlight {
             }else if(arriving){
                 s.enabled=false;s.thrust=false;s.automatic=false;s.velocity=Vec3.ZERO;s.parked=BODIES.get(s.target);s.parkedDay=p.level().getDayTime();
                 if(changed)save(p,next);
-                MinorBodies minor=MinorBodies.named(s.parked);
-                if(minor!=null&&minor.mineable()){
-                    dockSite(p,s,minor,minor==MinorBodies.BELT?s.guideBelt:-1);
-                    p.displayClientMessage(Component.literal(minor==MinorBodies.BELT?"Asteroid field reached. Explore and mine; V to leave.":"Asteroid reached. Mine the real blocks; V to depart."),true);return;
-                }
                 boolean entering=s.enterOnArrival&&NaturalTravel.requestLanding(p,s.parked);
                 s.enterOnArrival=false;
                 if(!entering)p.displayClientMessage(Component.literal(s.parked.equals("sun")?"Holding near the Sun. Enable cosmic flight and fly into the plasma.":"Holding near "+s.parked+". Open the atlas to enter or resume travel."),true);

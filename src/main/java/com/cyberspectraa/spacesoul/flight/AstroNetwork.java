@@ -12,9 +12,14 @@ import java.util.function.Supplier;
 
 /** Server-owned snapshots; a buffered render clock samples position and celestial time together. */
 public final class AstroNetwork {
-    private static final String VERSION="9";
+    private static final String VERSION="10";
     private static final SimpleChannel CHANNEL=NetworkRegistry.newSimpleChannel(new ResourceLocation(SpaceSoul.MOD_ID,"astro"),()->VERSION,VERSION::equals,VERSION::equals);
     public record Input(TravelIntent intent){}
+    public record Life(int oxygen,boolean hostile,int temperature){}
+    private static Life life=new Life(24000,false,15);
+    public static Life life(){return life;}
+    public static void resetLife(){life=new Life(24000,false,15);}
+    public static void life(ServerPlayer p,int oxygen,boolean hostile,int temperature){CHANNEL.send(PacketDistributor.PLAYER.with(()->p),new Life(oxygen,hostile,temperature));}
     public record Snapshot(Vec3 offset,boolean enabled,int gear,int target,double speed,boolean eligible,boolean automatic,long day,long sequence,boolean snap){}
     public record Transition(String title,int ticks,boolean finished,String body,boolean departing){}
     private static final Transition EMPTY_CUE=new Transition("",0,true,"earth",false);
@@ -40,6 +45,7 @@ public final class AstroNetwork {
     private AstroNetwork(){}
     public static void register(){
         CHANNEL.registerMessage(0,Input.class,(m,b)->{b.writeEnum(m.intent().kind());b.writeUtf(m.intent().destination(),64);b.writeVarInt(m.intent().value());},b->new Input(new TravelIntent(b.readEnum(TravelIntent.Kind.class),b.readUtf(64),b.readVarInt())),AstroNetwork::handleInput,Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(3,Life.class,(m,b)->{b.writeVarInt(m.oxygen());b.writeBoolean(m.hostile());b.writeInt(m.temperature());},b->new Life(b.readVarInt(),b.readBoolean(),b.readInt()),(m,s)->{var ctx=s.get();ctx.enqueueWork(()->life=m);ctx.setPacketHandled(true);},Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(1,Snapshot.class,AstroNetwork::encode,AstroNetwork::decode,AstroNetwork::handleSnapshot,Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(2,Transition.class,(m,b)->{b.writeUtf(m.title(),80);b.writeVarInt(m.ticks());b.writeBoolean(m.finished());b.writeUtf(m.body(),32);b.writeBoolean(m.departing());},
                 b->new Transition(b.readUtf(80),b.readVarInt(),b.readBoolean(),b.readUtf(32),b.readBoolean()),(m,supplier)->{

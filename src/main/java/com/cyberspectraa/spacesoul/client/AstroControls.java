@@ -52,7 +52,7 @@ public final class AstroControls {
             String body=AstroFlight.BODIES.get(Math.max(0,Math.min(AstroFlight.BODIES.size()-1,snapshot.target())));
             var sample=AstroNetwork.sample(mc.level.getDayTime(),0);
             var eye=mc.player.getEyePosition().add(sample.offset());
-            var d=(body.equals("minor_belt")?com.cyberspectraa.spacesoul.space.AsteroidBelt.nearest(eye,sample.day(),sample.partial()):SolarSystem.bodyCenter(body,sample.day(),sample.partial())).subtract(eye);
+            var d=SolarSystem.bodyCenter(body,sample.day(),sample.partial()).subtract(eye);
             float yaw=(float)Math.toDegrees(Math.atan2(-d.x,d.z)),pitch=(float)-Math.toDegrees(Math.atan2(d.y,Math.hypot(d.x,d.z)));
             mc.player.setYRot(mc.player.getYRot()+Mth.wrapDegrees(yaw-mc.player.getYRot())*.28f);
             mc.player.setXRot(mc.player.getXRot()+(pitch-mc.player.getXRot())*.2f);
@@ -64,7 +64,7 @@ public final class AstroControls {
     }
     @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event){
         AstroNetwork.resetClient();
-        AstroNetwork.clearCue();
+        AstroNetwork.clearCue();AstroNetwork.resetLife();
         sent=false;
     }
 }
