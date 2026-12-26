@@ -12,7 +12,7 @@ import java.util.function.Supplier;
 
 /** Server-owned snapshots; a buffered render clock samples position and celestial time together. */
 public final class AstroNetwork {
-    private static final String VERSION="11";
+    private static final String VERSION="12";
     private static final SimpleChannel CHANNEL=NetworkRegistry.newSimpleChannel(new ResourceLocation(SpaceSoul.MOD_ID,"astro"),()->VERSION,VERSION::equals,VERSION::equals);
     public record Input(TravelIntent intent){}
     public record Life(boolean shield,boolean hostile,int temperature){}
@@ -20,7 +20,7 @@ public final class AstroNetwork {
     public static Life life(){return life;}
     public static void resetLife(){life=new Life(false,false,15);}
     public static void life(ServerPlayer p,boolean shield,boolean hostile,int temperature){CHANNEL.send(PacketDistributor.PLAYER.with(()->p),new Life(shield,hostile,temperature));}
-    public record Snapshot(Vec3 offset,boolean enabled,int gear,int target,double speed,boolean eligible,boolean automatic,long day,long sequence,boolean snap){}
+    public record Snapshot(Vec3 offset,boolean enabled,int gear,int target,double speed,boolean eligible,boolean automatic,long day,long sequence,boolean snap,String orbit){}
     public record Transition(String title,int ticks,boolean finished,String body,boolean departing){}
     private static final Transition EMPTY_CUE=new Transition("",0,true,"earth",false);
     private static Transition cue=EMPTY_CUE;
@@ -37,7 +37,7 @@ public final class AstroNetwork {
         CHANNEL.send(PacketDistributor.PLAYER.with(()->p),new Transition(title,ticks,finished,"",false));
     }
     public record RenderSample(Vec3 offset,long day,float partial){}
-    private static final Snapshot EMPTY=new Snapshot(Vec3.ZERO,false,AstroFlight.DEFAULT_GEAR,0,0,false,false,0,0,true);
+    private static final Snapshot EMPTY=new Snapshot(Vec3.ZERO,false,AstroFlight.DEFAULT_GEAR,0,0,false,false,0,0,true,"");
     private static Snapshot client=EMPTY;
     private static final java.util.ArrayDeque<Snapshot> history=new java.util.ArrayDeque<>();
     private static double renderDay=Double.NaN;
@@ -64,10 +64,10 @@ public final class AstroNetwork {
     }
     private static void encode(Snapshot m,FriendlyByteBuf b){
         b.writeDouble(m.offset().x);b.writeDouble(m.offset().y);b.writeDouble(m.offset().z);
-        b.writeBoolean(m.enabled());b.writeByte(m.gear());b.writeByte(m.target());b.writeDouble(m.speed());b.writeBoolean(m.eligible());b.writeBoolean(m.automatic());b.writeLong(m.day());b.writeLong(m.sequence());b.writeBoolean(m.snap());
+        b.writeBoolean(m.enabled());b.writeByte(m.gear());b.writeByte(m.target());b.writeDouble(m.speed());b.writeBoolean(m.eligible());b.writeBoolean(m.automatic());b.writeLong(m.day());b.writeLong(m.sequence());b.writeBoolean(m.snap());b.writeUtf(m.orbit(),32);
     }
     private static Snapshot decode(FriendlyByteBuf b){
-        return new Snapshot(new Vec3(b.readDouble(),b.readDouble(),b.readDouble()),b.readBoolean(),b.readUnsignedByte(),b.readUnsignedByte(),b.readDouble(),b.readBoolean(),b.readBoolean(),b.readLong(),b.readLong(),b.readBoolean());
+        return new Snapshot(new Vec3(b.readDouble(),b.readDouble(),b.readDouble()),b.readBoolean(),b.readUnsignedByte(),b.readUnsignedByte(),b.readDouble(),b.readBoolean(),b.readBoolean(),b.readLong(),b.readLong(),b.readBoolean(),b.readUtf(32));
     }
     private static void handleSnapshot(Snapshot m,Supplier<NetworkEvent.Context> supplier){
         NetworkEvent.Context ctx=supplier.get();ctx.enqueueWork(()->accept(m));ctx.setPacketHandled(true);
@@ -82,7 +82,10 @@ public final class AstroNetwork {
         history.add(m);while(history.size()>12)history.removeFirst();
     }
     public static void sync(ServerPlayer p,Vec3 offset,boolean enabled,int gear,int target,double speed,boolean eligible,boolean automatic,long day,boolean snap){
-        CHANNEL.send(PacketDistributor.PLAYER.with(()->p),new Snapshot(offset,enabled,gear,target,speed,eligible,automatic,day,p.level().getGameTime(),snap));
+        sync(p,offset,enabled,gear,target,speed,eligible,automatic,day,snap,"");
+    }
+    public static void sync(ServerPlayer p,Vec3 offset,boolean enabled,int gear,int target,double speed,boolean eligible,boolean automatic,long day,boolean snap,String orbit){
+        CHANNEL.send(PacketDistributor.PLAYER.with(()->p),new Snapshot(offset,enabled,gear,target,speed,eligible,automatic,day,p.level().getGameTime(),snap,orbit));
     }
     public static void send(TravelIntent intent){CHANNEL.sendToServer(new Input(intent));}
     public static Snapshot client(){return client;}

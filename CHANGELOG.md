@@ -2,6 +2,12 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-alpha.5] — 2026-12-26 — Automatic orbit assist
+
+- Extend body-relative orbital parking to nearby manual/local flight. Follow the body's translation and rotation without changing player input; leave the influence zone automatically using separate capture/release distances.
+- Persist frame identity and time for reconnect, display active frame in flight HUD, retain guided safety and Sun fly-through. No simulated Newtonian attraction, mandatory orbit or shared free-flight implementation.
+- Protocol v12. Alpha.4 CI passed (51875366379); alpha.5 CI and in-game verification pending. Add capture/release boundary tests.
+
 ## Roadmap — 2026-12-26 (documentation only)
 
 - Record the owner's 43 selected features and dependency-ordered milestones in docs/feature-roadmap.md. Consolidate overlapping systems and preserve existing scope decisions.

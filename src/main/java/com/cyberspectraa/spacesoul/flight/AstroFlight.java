@@ -21,6 +21,7 @@ public final class AstroFlight {
     private static final String BELT_CELL="spacesoul_belt_cell",BELT_EXIT="spacesoul_belt_exit";
     private static final String SITE="spacesoul_asteroid_site";
     private static final String OFFSET="spacesoul_astro_offset";
+    private static final String ORBIT_BODY="spacesoul_orbit_body",ORBIT_DAY="spacesoul_orbit_day";
     private static final int COORDINATE_VERSION=2;
     private static final double LIMIT=1e14;
     private static final Vec3 ANCHOR=new Vec3(.5,128,.5);
@@ -73,7 +74,7 @@ public final class AstroFlight {
     }
     public static Vec3 position(ServerPlayer p){return p.position().add(offset(p));}
     public static void clear(ServerPlayer p){
-        p.getPersistentData().remove(OFFSET);p.getPersistentData().remove(SITE);p.getPersistentData().remove(BELT_CELL);p.getPersistentData().remove(BELT_EXIT);p.getPersistentData().remove("spacesoul_region_address");SESSIONS.remove(p.getUUID());
+        p.getPersistentData().remove(OFFSET);p.getPersistentData().remove(ORBIT_BODY);p.getPersistentData().remove(ORBIT_DAY);p.getPersistentData().remove(SITE);p.getPersistentData().remove(BELT_CELL);p.getPersistentData().remove(BELT_EXIT);p.getPersistentData().remove("spacesoul_region_address");SESSIONS.remove(p.getUUID());
         AstroNetwork.sync(p,Vec3.ZERO,false,DEFAULT_GEAR,0,0,false,false,p.level().getDayTime(),true);
     }
     public static void place(ServerPlayer p,Vec3 position){
@@ -82,7 +83,36 @@ public final class AstroFlight {
     }
     public static void holdNear(ServerPlayer p,String body){
         if(!space(p)||!BODIES.contains(body))return;
-        Session s=session(p);s.parked=body;s.parkedDay=p.level().getDayTime();
+        Session s=session(p);setOrbit(p,s,body,p.level().getDayTime());
+    }
+    private static void setOrbit(ServerPlayer p,Session s,String body,long day){
+        s.parked=body;s.parkedDay=day;
+        if(body==null){p.getPersistentData().remove(ORBIT_BODY);p.getPersistentData().remove(ORBIT_DAY);}
+        else{p.getPersistentData().putString(ORBIT_BODY,body);p.getPersistentData().putLong(ORBIT_DAY,day);}
+    }
+    private static Vec3 carry(String body,Vec3 absolute,long fromDay,long toDay){
+        if(fromDay==toDay)return absolute;
+        Vec3 relative=bodyFrame(body,fromDay).toLocal(absolute.subtract(SolarSystem.bodyCenter(body,fromDay,0)));
+        return SolarSystem.bodyCenter(body,toDay,0).add(bodyFrame(body,toDay).toSpace(relative));
+    }
+    private static String nearbyOrbit(Vec3 absolute,long day){
+        String best=null;double closest=Double.POSITIVE_INFINITY;
+        for(String body:BODIES){
+            if(!NaturalTravel.landable(body))continue; // Sun remains independent, traversable plasma.
+            double gap=surfaceDistance(body,absolute,day,0);
+            if(gap<closest&&OrbitAssist.canCapture(gap,SolarSystem.half(body))){best=body;closest=gap;}
+        }
+        return best;
+    }
+    private static void updateOrbit(ServerPlayer p,Session s,Vec3 absolute,long day){
+        if(s.automatic||!p.isAlive()||p.isSpectator()||p.isPassenger())return;
+        if(s.parked!=null){
+            if(s.parked.equals("sun"))return; // explicit safe guided parking only
+            if(!OrbitAssist.shouldRelease(surfaceDistance(s.parked,absolute,day,0),SolarSystem.half(s.parked)))return;
+            setOrbit(p,s,null,day);
+        }
+        String nearby=nearbyOrbit(absolute,day);
+        if(nearby!=null)setOrbit(p,s,nearby,day);
     }
     private static SolarSystem.Frame bodyFrame(String body,long day){return SolarSystem.frame(body,day,0);}
     public static void target(ServerPlayer p,String body){
@@ -91,11 +121,11 @@ public final class AstroFlight {
     }
     private static void sync(ServerPlayer p,Session s){sync(p,s,false);}
     private static void sync(ServerPlayer p,Session s,boolean snap){
-        AstroNetwork.sync(p,offset(p),s.enabled,s.gear,s.target,s.speed,eligible(p),s.automatic,p.level().getDayTime(),snap);
+        AstroNetwork.sync(p,offset(p),s.enabled,s.gear,s.target,s.speed,eligible(p),s.automatic,p.level().getDayTime(),snap,s.parked==null?"":s.parked);
     }
     private static void startGuide(ServerPlayer p,Session s){
         detachSite(p,s);
-        s.enterOnArrival=false;s.enabled=true;s.automatic=true;s.thrust=false;s.parked=null;s.speed=0;s.velocity=Vec3.ZERO;
+        s.enterOnArrival=false;s.enabled=true;s.automatic=true;s.thrust=false;setOrbit(p,s,null,p.level().getDayTime());s.speed=0;s.velocity=Vec3.ZERO;
         SoulCoreFlight.arriveInSpace(p);
         s.guideStart=position(p);s.guideTicks=0;
         String body=BODIES.get(s.target);
@@ -120,7 +150,7 @@ public final class AstroFlight {
         s.beltCell=body==MinorBodies.BELT?cell:-1;
         if(body==MinorBodies.BELT)AsteroidSites.prepareBelt(p.serverLevel(),cell);else AsteroidSites.prepare(p.serverLevel(),body);
         Vec3 center=siteAnchor(s,body);
-        s.site=body;s.parked=null;s.anchor=null;s.initialized=true;
+        s.site=body;setOrbit(p,s,null,p.level().getDayTime());s.anchor=null;s.initialized=true;
         p.getPersistentData().putString(SITE,body.id());
         p.getPersistentData().putString("spacesoul_region_address",(body==MinorBodies.BELT?RegionAddress.belt(cell):RegionAddress.sol(body.id())).key());
         if(s.beltCell>=0)p.getPersistentData().putInt(BELT_CELL,s.beltCell);else p.getPersistentData().remove(BELT_CELL);
@@ -143,7 +173,7 @@ public final class AstroFlight {
         if(s.site==null)return;
         Vec3 absolute=position(p);
         if(s.site==MinorBodies.BELT){s.suppressBelt=true;p.getPersistentData().putBoolean(BELT_EXIT,true);}
-        s.site=null;s.parked=null;s.beltCell=-1;p.getPersistentData().putString("spacesoul_region_address",RegionAddress.sol("free_space").key());p.getPersistentData().remove(SITE);p.getPersistentData().remove(BELT_CELL);
+        s.site=null;setOrbit(p,s,null,p.level().getDayTime());s.beltCell=-1;p.getPersistentData().putString("spacesoul_region_address",RegionAddress.sol("free_space").key());p.getPersistentData().remove(SITE);p.getPersistentData().remove(BELT_CELL);
         Vec3 anchor=anchor(s);
         save(p,absolute.subtract(anchor));
         p.connection.teleport(anchor.x,anchor.y,anchor.z,p.getYRot(),p.getXRot());
@@ -196,7 +226,7 @@ public final class AstroFlight {
             case TOGGLE -> {
                 if(!s.enabled)detachSite(p,s);
                 s.enabled=!s.enabled;s.thrust=false;s.automatic=false;s.enterOnArrival=false;
-                if(s.enabled)s.parked=null;
+                if(s.enabled&&"sun".equals(s.parked))setOrbit(p,s,null,p.level().getDayTime());
                 s.speed=0;s.velocity=Vec3.ZERO;
                 if(s.enabled)SoulCoreFlight.arriveInSpace(p);
                 p.displayClientMessage(Component.literal(s.enabled?"Cruise enabled. Hold W to fly.":"Cruise disabled."),true);
@@ -255,6 +285,15 @@ public final class AstroFlight {
                 p.displayClientMessage(Component.literal("Solar System scale updated; returned to the Earth observation point."),false);
             }
             Vec3 absolute=position(p);
+            String savedOrbit=p.getPersistentData().getString(ORBIT_BODY);
+            long day=p.level().getDayTime();
+            if(BODIES.contains(savedOrbit)&&p.getPersistentData().contains(ORBIT_DAY)&&stored.getInt("version")==COORDINATE_VERSION){
+                long previousDay=p.getPersistentData().getLong(ORBIT_DAY);
+                Vec3 carried=carry(savedOrbit,absolute,previousDay,day);
+                boolean inRange=savedOrbit.equals("sun")||!OrbitAssist.shouldRelease(surfaceDistance(savedOrbit,carried,day,0),SolarSystem.half(savedOrbit));
+                if(valid(carried)&&inRange&&!p.isSpectator()){absolute=carried;setOrbit(p,s,savedOrbit,day);}
+                else setOrbit(p,s,null,day);
+            }else setOrbit(p,s,null,day);
             save(p,absolute.subtract(anchor));
             p.connection.teleport(anchor.x,anchor.y,anchor.z,p.getYRot(),p.getXRot());
             p.setDeltaMovement(Vec3.ZERO);s.previous=anchor;
@@ -264,18 +303,18 @@ public final class AstroFlight {
         Vec3 local=p.position();
         double localSpeed=s.previous==null?0:Math.min(100000,local.distanceTo(s.previous)*20);
         s.previous=local;
-        if(!eligible(p)){s.enabled=false;s.thrust=false;s.automatic=false;s.parked=null;s.velocity=Vec3.ZERO;}
+        if(!eligible(p)){s.enabled=false;s.thrust=false;s.automatic=false;s.velocity=Vec3.ZERO;}
+        if(!p.isAlive()||p.isSpectator()||p.isPassenger())setOrbit(p,s,null,p.level().getDayTime());
         if(p.tickCount-s.lastInput>10)s.thrust=false;
         Vec3 next=offset(p);boolean changed=false,rebased=false;
         double travelSpeed=0;
-        if(s.parked!=null&&!s.enabled){
-            long day=p.level().getDayTime();
-            Vec3 from=SolarSystem.bodyCenter(s.parked,s.parkedDay,0);
-            Vec3 relative=bodyFrame(s.parked,s.parkedDay).toLocal(local.add(next).subtract(from));
-            Vec3 to=SolarSystem.bodyCenter(s.parked,day,0).add(bodyFrame(s.parked,day).toSpace(relative));
-            Vec3 candidate=to.subtract(local);
-            if(valid(candidate)){next=candidate;changed=true;s.parkedDay=day;}else s.parked=null;
+        long orbitDay=p.level().getDayTime();
+        if(s.parked!=null&&!s.automatic){
+            Vec3 candidate=carry(s.parked,local.add(next),s.parkedDay,orbitDay).subtract(local);
+            if(valid(candidate)){next=candidate;changed=true;setOrbit(p,s,s.parked,orbitDay);}
+            else setOrbit(p,s,null,orbitDay);
         }
+        updateOrbit(p,s,local.add(next),orbitDay);
         if(s.enabled){
             Vec3 start=local.add(next);
             Vec3 step;boolean arriving=false,waypointReached=false;
@@ -300,7 +339,7 @@ public final class AstroFlight {
             Vec3 advance=step.scale(fraction);
             long day=p.level().getDayTime();
             Vec3 candidate=next.add(advance);
-            if(valid(candidate)){next=candidate;changed=advance.lengthSqr()>0;travelSpeed=advance.length()*20;}
+            if(valid(candidate)){next=candidate;changed=changed||advance.lengthSqr()>0;travelSpeed=advance.length()*20;}
             else fraction=0;
             if(fraction<1){
                 boolean manual=!s.automatic&&s.thrust;
@@ -317,13 +356,14 @@ public final class AstroFlight {
                 s.guideStart=local.add(next);s.guideWaypoint=null;s.guideTicks=0;
                 s.guideDuration=duration(s.guideStart.distanceTo(guideDestination(s,p.level().getDayTime())));
             }else if(arriving){
-                s.enabled=false;s.thrust=false;s.automatic=false;s.velocity=Vec3.ZERO;s.parked=BODIES.get(s.target);s.parkedDay=p.level().getDayTime();
+                s.enabled=false;s.thrust=false;s.automatic=false;s.velocity=Vec3.ZERO;setOrbit(p,s,BODIES.get(s.target),p.level().getDayTime());
                 if(changed)save(p,next);
                 boolean entering=s.enterOnArrival&&NaturalTravel.requestLanding(p,s.parked);
                 s.enterOnArrival=false;
                 if(!entering)p.displayClientMessage(Component.literal(s.parked.equals("sun")?"Holding near the Sun. Enable cosmic flight and fly into the plasma.":"Holding near "+s.parked+". Open the atlas to enter or resume travel."),true);
             }
         }
+        updateOrbit(p,s,local.add(next),p.level().getDayTime());
         // Local space is currently empty. Rebase coordinates without changing astronomical position.
         if(Math.max(Math.abs(local.x-anchor.x),Math.max(Math.abs(local.y-anchor.y),Math.abs(local.z-anchor.z)))>8192){
             Vec3 shifted=next.add(local.subtract(anchor));

@@ -122,3 +122,6 @@ No new mandatory feature scope. Integrate and balance all selected systems, scie
 ## Immediate next work
 
 Verify alpha.4 CI and client behaviour (disc layer, native caves and textures). Then start 0.5A with remaining material variation, regional terrain/strata foundation and scattered rocks in a small Moon/Mars slice, followed by shared illumination. Do not attempt all 43 in one build. Follow existing release gates and provide focused test checklists.
+
+## Owner-requested travel refinement (0.5.0-alpha.5)
+Automatic nearby-body orbital frame assist extends existing guided parking to manual/local flight. Capture/release hysteresis and stable relative position should make approach and landing easier. This is a corrective foundation for the selected roadmap, not a new feature category or a literal gravity solver. Actual gravitational fields, orbit trajectories and shared free-flight frames remain separate future engineering work. Verify before continuing 0.5A.

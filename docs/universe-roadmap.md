@@ -44,3 +44,6 @@ Replace consumable oxygen reserve and canister system with chest-mounted Atmosph
 
 ## 0.5 alpha.4 polish
 Owner wants wearable field attached to and overlaying character, visible from rear, and cave/terrain art closer to vanilla Minecraft. Native animated player render layer, dry vanilla-inspired cave geometry across all solid worlds, targeted natural-material texture pass. Preserve existing builds; new terrain only. No new destinations or mechanics until tested.
+
+## Automatic orbit assist
+Owner requests near-body tracking so moving planets do not drift away during approach. Use existing body-relative offset transform for automatic capture, persist frame/time, hysteresis release and no extra controls. Sun remains free traversal except explicit guided hold. Not a physical orbit solver; shared local frames and full orbital mechanics remain future design work.

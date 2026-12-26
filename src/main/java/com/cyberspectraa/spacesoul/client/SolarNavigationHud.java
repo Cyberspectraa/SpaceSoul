@@ -46,7 +46,7 @@ public final class SolarNavigationHud {
         double dist=AstroFlight.surfaceDistance(id,pos,sample.day(),sample.partial());
         String line=title(id)+"  "+distance(dist);
         String mode=state.automatic()?"Guided":state.enabled()?"Cruise":"Local";
-        String motion=mode+"  "+speed(state.speed());
+        String motion=mode+(state.orbit().isEmpty()?"":" / "+title(state.orbit()))+"  "+speed(state.speed());
         int x=w-7,y=7;
         right(g,line,x,y,0xffeeeeee);
         right(g,motion,x,y+11,0xffbcbcbc);

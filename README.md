@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.5.0-alpha.4 Character Field & Minecraft-like Caves (verification pending). Alpha.3 passed CI.
+Current test version: 0.5.0-alpha.5 Automatic Orbit Assist (verification pending). Alpha.4 passed CI.
 
 ## Development roadmap
 
@@ -21,6 +21,12 @@ Current test version: 0.5.0-alpha.4 Character Field & Minecraft-like Caves (veri
 5. If something breaks, share the SpaceSoul build version, what you did, and any crash report or latest.log (remove sensitive information before sharing publicly).
 
 You should not need to compile the mod yourself.
+
+## 0.5.0-alpha.5 orbit test
+1. Back up the world, install matching client/server after CI. Fly manually toward Moon/Mars and stop just outside landing range; check HUD displays body frame and distance remains stable as planet moves. Rotate camera and move locally.
+2. Enable V cruise while following a body, steer away until HUD returns to independent cruise. Re-enter range and check it recaptures. Guide to a different body and cancel.
+3. Reconnect near a moving body; verify relative position stays stable. Test ordinary takeoff/landing and giant atmospheres. The Sun should remain directly traversable; only guided solar hold follows it until manual cruise.
+4. Check for sudden jumps, unwanted rotation or landing boundary issues. This is rotating frame assist, not simulated attraction or physical elliptical orbits. Previous shield/cave tests remain relevant.
 
 ## 0.5.0-alpha.4 focused test checklist
 1. Back up your world and install matching client/server JAR after CI. Equip Atmosphere Disc; inspect both F5 views, crouch, swim, fly, turn, swing and check whether the disc stays fixed to chest. Rear projection should remain readable, not appear through walls. Test default and slim skins, multiplayer visibility and unequip.
