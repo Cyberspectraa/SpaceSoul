@@ -2,12 +2,18 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-alpha.7] — 2026-12-26 — Ore art & creative inventory
+
+- Reuse vanilla mineral patterns on matching planetary host-rock textures: gold on Mercury, copper on Venus, iron on Mars. Lunar ilmenite uses blue-gray recoloured iron mineral pixels. Generate derived sprites at build time from official Minecraft assets; no original vanilla PNGs committed. Ore mechanics and IDs unchanged.
+- Three dedicated creative tabs: Planetary Blocks, Construction, Equipment & Resources. Remove duplicate insertion into vanilla tabs; retired canister remains hidden.
+- Alpha.6 CI passed (51958876806). Alpha.7 build and client visual verification pending. No flight changes; protocol v13 retained.
+
 ## [0.5.0-alpha.6] — 2026-12-26 — Adaptive Manual Flight
 
 - Replace user-facing speed gears with adaptive cruise, progressive acceleration, automatic near-body braking and sprint boost. Six-direction movement using existing keys; stop cosmic movement on input release or heartbeat expiry.
 - Atlas Aim at target points the camera once without commencing travel. Optional gentle forward-only aim/course assistance follows selected moving body in a narrow cone, with bounded prediction. Updated HUD target indicator and control hints. Guided flight remains available.
 - Preserve orbit assist, landing boundaries, solar heating and existing local flight. No new keybinds or dimensions. Protocol v13; matching versions required.
-- Add adaptive cruise math and nominal straight-line duration tests. Client motion, moving-body approach and multiplayer remain unverified; alpha.6 CI pending.
+- Add adaptive cruise math and nominal straight-line duration tests. Client motion, moving-body approach and multiplayer remain unverified; alpha.6 CI passed (51958876806).
 
 ## [0.5.0-alpha.5] — 2026-12-26 — Automatic orbit assist
 

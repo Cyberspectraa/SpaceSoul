@@ -1,6 +1,7 @@
 """Structural resource checks; runtime worldgen codecs still need a Forge launch."""
 import json
 import pathlib
+import re
 import struct
 import zlib
 
@@ -76,6 +77,16 @@ palette = read(ROOT/"tools/planet-textures.json")
 lang = read(ASSETS/"lang/en_us.json")
 for tab in ("planetary_blocks","construction","equipment"):
     assert "tab.spacesoul."+tab in lang
+source=ROOT/"src/main/java/com/cyberspectraa/spacesoul"
+blocks=re.findall(r'=block\("([^"]+)"', (source/"block/LunarBlocks.java").read_text())
+construction={i for i in blocks if i.startswith(("polished_","habitat_")) or i in ("lunar_bricks","titanium_block")}
+ores={i for i in blocks if i.endswith("_ore")}
+natural=set(blocks)-construction-ores
+assert len(blocks)==len(natural)+len(construction)+len(ores)
+assert ores==set(ore_specs)
+tabs=(source/"item/SoulTabs.java").read_text()
+assert "OXYGEN_CANISTER" not in tabs and tabs.count("TABS.register(")==3
+print(f"Creative categories: {len(natural)} natural blocks, {len(construction)} construction blocks, {len(ores)} ores.")
 for entry in palette:
     id=entry["id"]
     item=entry.get("item",False)
