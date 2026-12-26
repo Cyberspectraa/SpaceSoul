@@ -19,7 +19,11 @@
     "misc": []
   },
   "spawn_costs": {},
-  "carvers": {},
+  "carvers": {
+    "air": [
+      "spacesoul:volcanic_cave"
+    ]
+  },
   "features": [
     [],
     [],
