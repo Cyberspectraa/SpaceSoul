@@ -5,4 +5,5 @@ import net.minecraftforge.registries.*;
 public final class SoulEntities {
     public static final DeferredRegister<EntityType<?>> TYPES=DeferredRegister.create(ForgeRegistries.ENTITY_TYPES,SpaceSoul.MOD_ID);
     public static final RegistryObject<EntityType<RockProjectile>> ROCK=TYPES.register("rock",()->EntityType.Builder.<RockProjectile>of(RockProjectile::new,MobCategory.MISC).sized(.20f,.20f).clientTrackingRange(8).updateInterval(1).build("spacesoul:rock"));
+    public static final RegistryObject<EntityType<com.cyberspectraa.spacesoul.ship.KestrelEntity>> KESTREL=TYPES.register("kestrel",()->EntityType.Builder.<com.cyberspectraa.spacesoul.ship.KestrelEntity>of(com.cyberspectraa.spacesoul.ship.KestrelEntity::new,MobCategory.MISC).sized(9.5f,2.5f).clientTrackingRange(12).updateInterval(1).build("spacesoul:kestrel"));
 }

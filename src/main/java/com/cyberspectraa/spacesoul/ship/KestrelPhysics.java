@@ -1,0 +1,24 @@
+package com.cyberspectraa.spacesoul.ship;
+
+/** Fixed-layout VTOL test policy. Acceleration is in blocks/tick squared. */
+public final class KestrelPhysics {
+    public static final int FORWARD=1,BACK=2,LEFT=4,RIGHT=8,UP=16,DOWN=32;
+    public static final double MASS=24,THRUST=4.8,MAX_ACCEL=THRUST/MASS;
+    public static boolean valid(int mask){return mask>=0&&mask<=63;}
+    public static int axis(int mask,int plus,int minus){return ((mask&plus)!=0?1:0)-((mask&minus)!=0?1:0);}
+    public static double gravity(double g){return .08*Math.max(0,g);}
+    public static double liftMargin(double g){return g<=0?Double.POSITIVE_INFINITY:MAX_ACCEL/gravity(g);}
+    public static boolean ready(double g){return Double.isFinite(g)&&g>=0&&liftMargin(g)>=1.2;}
+    public static double approach(double v,double desired,double step){return v+Math.max(-step,Math.min(step,desired-v));}
+    public static double tilt(double current,int forward,double g,boolean vertical){
+        double allowed=Math.toDegrees(Math.acos(Math.min(1,gravity(g)*1.2/MAX_ACCEL)));
+        double target=vertical?0:Math.max(-allowed,Math.min(allowed,forward*60.0));
+        return approach(current,target,6);
+    }
+    public static double vertical(double current,double target,double angle,double g){
+        double lift=MAX_ACCEL*Math.cos(Math.toRadians(angle));
+        return Math.max(-.3,Math.min(.35,current+Math.max(-gravity(g)-.035,Math.min(lift-gravity(g),target-current))));
+    }
+    public static double horizontalStep(double angle){return .025+.055*Math.abs(Math.sin(Math.toRadians(angle)));}
+    private KestrelPhysics(){}
+}
