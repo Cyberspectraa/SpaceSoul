@@ -55,6 +55,12 @@ try:
                 if time.monotonic()>end:
                     raise
         print("Representative dimension chunk ready:", body, flush=True)
+    # Spawn the real vehicle on a loaded lunar chunk and confirm unoccupied descent.
+    send('execute in spacesoul:moon run summon spacesoul:kestrel 0.5 225 0.5 {Tags:["sskestrel"]}')
+    time.sleep(3)
+    send("execute in spacesoul:moon if entity @e[type=spacesoul:kestrel,tag=sskestrel,x=0,y=190,z=0,dx=1,dy=34,dz=1] run say SPACESOUL_KESTREL_DESCENT")
+    wait_for(lambda line: "SPACESOUL_KESTREL_DESCENT" in line and "[Server]" in line,20)
+    send("execute in spacesoul:moon run kill @e[type=spacesoul:kestrel,tag=sskestrel]")
     # Force actual vanilla item/projectile classes to transform, then verify zero-g motion.
     send("execute in spacesoul:space run forceload add 0 0")
     end=time.monotonic()+90

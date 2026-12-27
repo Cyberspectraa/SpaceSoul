@@ -2,6 +2,13 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-alpha.11] — 2026-12-27 — Kestrel VTOL Prototype
+
+- Add owner-approved Slimline spacecraft geometry (56 cuboids, 13 groups) with four synchronized rotating thruster pivots, temporary flat colors and matching editable Blockbench source.
+- Creative-only deployment on solid planets, single pilot, owner access, local server-controlled movement, automatic hover/brake, gravity-aware lift, controlled descent and parked removal. Large conservative collision box and altitude limit for initial testing. Existing personal cosmic flight retained.
+- No actual astronomical ship travel, modular inventories, passenger cabins, paint, survival recipes or environmental protection yet. No model authoring application used, per prototype exception.
+- Protocol v14; add pure VTOL tests, model/runtime geometry check, server unoccupied descent check and JAR gates. Alpha.10 CI passed; alpha.11 pending. Stellar lighting/atmosphere milestone deferred.
+
 ## Spacecraft configuration and flight readiness — 2026-12-27 (documentation only)
 
 - Record owner-required rotating VTOL thrusters, configurable module layout and paint, and functional performance statistics. Propose context-sensitive hard flight validation, loaded-mass and thrust balance, and separate space performance ratings. No runtime or model changes; exact balancing remains to be tested.

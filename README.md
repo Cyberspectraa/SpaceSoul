@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.5.0-alpha.10 Celestial Foundations (verification pending). Alpha.9 passed CI.
+Current test version: 0.5.0-alpha.11 Kestrel VTOL Prototype (verification pending). Alpha.10 passed CI.
 
 ## Development roadmap
 
@@ -19,6 +19,10 @@ Technical inspiration: [Lanterns Space reference review](docs/lanterns-space-ref
 ## Editable model sources
 
 New custom non-cube 3D models are authored in Blockbench or Blender and supplied as editable Blockbench projects under [art/models](art/models/README.md). Blender source is retained when used. Model handoffs include links to the source and required textures.
+
+## Kestrel prototype — first flight test
+
+Use creative mode and matching client/server versions. Find **Kestrel Slimline (Test Vehicle)** in SpaceSoul: Equipment & Resources (temporary minecart icon). Fly above a flat clear area at least 10 x 10 blocks and right-click the ground with the item. Right-click ship to board; F5 for third person. Space lifts, mouse turns, WASD moves, sprint (default Ctrl) descends, releasing input holds/steadies the ship. Land before sneaking to exit. Crouch-right-click an empty parked ship to remove it. The ship automatically descends when unoccupied. Check the lift margin, size, camera, pivots, turns, collision, landing, save/reload and a low-gravity surface. In first person the ship is hidden as a temporary clear-view fallback. No cargo, extra seats, paint, space transfer or protection yet; keep personal flight for space, and wear the Disc on hostile worlds. Do not teleport while mounted. Conservative square collision footprint is larger than the visual hull. Model source: [Kestrel Slimline](art/models/ships/Kestrel_Slimline.bbmodel). CI exercises math, geometry consistency and unoccupied server motion, not an actual piloted client.
 
 ## Testing the mod (once builds are available)
 

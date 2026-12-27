@@ -24,6 +24,9 @@ public final class KestrelRenderer extends EntityRenderer<KestrelEntity>{
     @SubscribeEvent public static void register(EntityRenderersEvent.RegisterRenderers e){e.registerEntityRenderer(SoulEntities.KESTREL.get(),KestrelRenderer::new);}
     @Override public ResourceLocation getTextureLocation(KestrelEntity entity){return WHITE;}
     @Override public void render(KestrelEntity ship,float yaw,float partial,PoseStack pose,MultiBufferSource buffers,int light){
+        var mc=net.minecraft.client.Minecraft.getInstance();
+        // Temporary clear first-person view; a proper cockpit interior is later work.
+        if(mc.player!=null&&mc.player.getVehicle()==ship&&mc.options.getCameraType().isFirstPerson())return;
         pose.pushPose();
         pose.mulPose(Axis.YP.rotationDegrees(180-yaw));
         pose.scale(1/16f,1/16f,1/16f);

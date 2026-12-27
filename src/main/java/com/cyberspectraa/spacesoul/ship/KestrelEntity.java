@@ -27,7 +27,7 @@ public final class KestrelEntity extends Entity {
     private float oldTilt;
     private int lerpTicks;
     private double tx,ty,tz,tyaw;
-    public KestrelEntity(EntityType<? extends KestrelEntity> type,Level level){super(type,level);noCulling=true;}
+    public KestrelEntity(EntityType<? extends KestrelEntity> type,Level level){super(type,level);}
     public static boolean supported(Level level){
         var s=PlanetSurfaces.of(level.dimension());
         return Level.OVERWORLD.equals(level.dimension())||(s!=null&&!s.atmosphereOnly());
@@ -60,7 +60,7 @@ public final class KestrelEntity extends Entity {
         int strafe=KestrelPhysics.axis(mask,KestrelPhysics.RIGHT,KestrelPhysics.LEFT);
         int vertical=KestrelPhysics.axis(mask,KestrelPhysics.UP,KestrelPhysics.DOWN);
         double g=gravityFactor();
-        boolean launch=ready()&&!onGround()||ready()&&vertical>0;
+        boolean launch=ready()&&(!onGround()||vertical>0);
         // No taxi acceleration while parked: lift first.
         if(!launch){forward=0;strafe=0;if(vertical>0)vertical=0;}
         if(pilot!=null&&launch){
@@ -72,6 +72,7 @@ public final class KestrelEntity extends Entity {
         if(onGround()&&targetY<=0){
             setDeltaMovement(Vec3.ZERO);
             entityData.set(TILT,(float)KestrelPhysics.tilt(oldTilt,0,g,true));
+            if(pilot!=null&&tickCount%20==0)pilot.displayClientMessage(Component.literal(String.format(java.util.Locale.ROOT,"Kestrel | Parked | Lift %.2fx | Space to lift",KestrelPhysics.liftMargin(g))),true);
             return;
         }
         double angle=KestrelPhysics.tilt(oldTilt,forward,g,vertical!=0||pilot==null);
