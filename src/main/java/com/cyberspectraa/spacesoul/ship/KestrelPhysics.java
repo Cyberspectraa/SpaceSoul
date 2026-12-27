@@ -19,6 +19,11 @@ public final class KestrelPhysics {
         double lift=MAX_ACCEL*Math.cos(Math.toRadians(angle));
         return Math.max(-.3,Math.min(.35,current+Math.max(-gravity(g)-.035,Math.min(lift-gravity(g),target-current))));
     }
+    public static final int MIN_SPEED=1,MAX_SPEED=5,DEFAULT_SPEED=3;
+    public static boolean validSpeed(int speed){return speed>=MIN_SPEED&&speed<=MAX_SPEED;}
+    public static double localLimit(int speed){return new double[]{.35,.75,1.35,2.2,3.2}[Math.max(1,Math.min(5,speed))-1];}
+    public static double cruiseLimit(int speed){return new double[]{1e6,3e7,2997924580.0,8993773740.0,29979245800.0}[Math.max(1,Math.min(5,speed))-1];}
+    public static double bank(double old,int strafe,double turn,boolean parked){return approach(old,parked?0:Math.max(-18,Math.min(18,-strafe*13-turn*.65)),2.5);}
     public static double horizontalStep(double angle){return .025+.055*Math.abs(Math.sin(Math.toRadians(angle)));}
     private KestrelPhysics(){}
 }

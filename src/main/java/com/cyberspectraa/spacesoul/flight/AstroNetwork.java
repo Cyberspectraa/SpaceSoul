@@ -12,10 +12,10 @@ import java.util.function.Supplier;
 
 /** Server-owned snapshots; a buffered render clock samples position and celestial time together. */
 public final class AstroNetwork {
-    private static final String VERSION="14";
+    private static final String VERSION="15";
     private static final SimpleChannel CHANNEL=NetworkRegistry.newSimpleChannel(new ResourceLocation(SpaceSoul.MOD_ID,"astro"),()->VERSION,VERSION::equals,VERSION::equals);
     public record Input(TravelIntent intent){}
-    public record ShipInput(int mask){}
+    public record ShipInput(int mask,int speed){}
     public record Life(boolean shield,boolean hostile,int temperature){}
     private static Life life=new Life(false,false,15);
     public static Life life(){return life;}
@@ -45,7 +45,7 @@ public final class AstroNetwork {
     private static long renderNanos;
     private AstroNetwork(){}
     public static void register(){
-        CHANNEL.registerMessage(4,ShipInput.class,(m,buf)->buf.writeByte(m.mask()),buf->new ShipInput(buf.readUnsignedByte()),(m,s)->{var c=s.get();c.enqueueWork(()->{var p=c.getSender();if(p!=null&&p.getVehicle() instanceof com.cyberspectraa.spacesoul.ship.KestrelEntity ship)ship.controls(p,m.mask());});c.setPacketHandled(true);},Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(4,ShipInput.class,(m,buf)->{buf.writeByte(m.mask());buf.writeByte(m.speed());},buf->new ShipInput(buf.readUnsignedByte(),buf.readUnsignedByte()),(m,s)->{var c=s.get();c.enqueueWork(()->{var p=c.getSender();if(p!=null&&p.getVehicle() instanceof com.cyberspectraa.spacesoul.ship.KestrelEntity ship)ship.controls(p,m.mask(),m.speed());});c.setPacketHandled(true);},Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(0,Input.class,(m,b)->{b.writeEnum(m.intent().kind());b.writeUtf(m.intent().destination(),64);b.writeVarInt(m.intent().value());},b->new Input(new TravelIntent(b.readEnum(TravelIntent.Kind.class),b.readUtf(64),b.readVarInt())),AstroNetwork::handleInput,Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(3,Life.class,(m,b)->{b.writeBoolean(m.shield());b.writeBoolean(m.hostile());b.writeInt(m.temperature());},b->new Life(b.readBoolean(),b.readBoolean(),b.readInt()),(m,s)->{var ctx=s.get();ctx.enqueueWork(()->life=m);ctx.setPacketHandled(true);},Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(1,Snapshot.class,AstroNetwork::encode,AstroNetwork::decode,AstroNetwork::handleSnapshot,Optional.of(NetworkDirection.PLAY_TO_CLIENT));
@@ -89,7 +89,7 @@ public final class AstroNetwork {
     public static void sync(ServerPlayer p,Vec3 offset,boolean enabled,int gear,int target,double speed,boolean eligible,boolean automatic,long day,boolean snap,String orbit){
         CHANNEL.send(PacketDistributor.PLAYER.with(()->p),new Snapshot(offset,enabled,gear,target,speed,eligible,automatic,day,p.level().getGameTime(),snap,orbit));
     }
-    public static void shipInput(int mask){CHANNEL.sendToServer(new ShipInput(mask));}
+    public static void shipInput(int mask,int speed){CHANNEL.sendToServer(new ShipInput(mask,speed));}
     public static void send(TravelIntent intent){CHANNEL.sendToServer(new Input(intent));}
     public static Snapshot client(){return client;}
     /** Hold a two-tick buffer, never extrapolate through a planet or a correction. */

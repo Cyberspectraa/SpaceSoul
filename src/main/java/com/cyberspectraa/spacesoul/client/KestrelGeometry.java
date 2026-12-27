@@ -1,14 +1,13 @@
 package com.cyberspectraa.spacesoul.client;
-
-/** Runtime export of art/models/ships/Kestrel_Slimline.bbmodel. Model units: 16 per block. */
+/** Runtime export of editable Kestrel source. 16 model units = 1 block. */
 final class KestrelGeometry {
     record Cube(float x0,float y0,float z0,float x1,float y1,float z1,float px,float py,float pz,float rx,float ry,float rz,int color){}
     record Group(boolean tilting,float x,float y,float z,Cube[] cubes){}
     static final Group[] GROUPS={
         new Group(false,0f,0f,0f,new Cube[]{
-            new Cube(-14f,10f,-32f,14f,25f,43f,0f,17.5f,5.5f,0f,0f,0f,0x5e6771),
+            new Cube(-14f,10f,-32f,14f,16f,43f,0f,13f,5.5f,0f,0f,0f,0x5e6771),
             new Cube(-10f,6f,-45f,10f,10f,52f,0f,8f,3.5f,0f,0f,0f,0x5e6771),
-            new Cube(-11f,12f,-47f,11f,24f,-32f,0f,18f,-39.5f,0f,0f,0f,0xc1c6cb),
+            new Cube(-11f,12f,-47f,11f,16f,-32f,0f,14f,-39.5f,0f,0f,0f,0xc1c6cb),
             new Cube(-8f,13f,-60f,8f,21f,-47f,0f,17f,-53.5f,0f,0f,0f,0xc1c6cb),
             new Cube(-6f,14f,-64f,6f,20f,-60f,0f,17f,-62f,0f,0f,0f,0xc1c6cb),
             new Cube(-11f,12f,43f,11f,24f,55f,0f,18f,49f,0f,0f,0f,0xc1c6cb),
@@ -17,15 +16,26 @@ final class KestrelGeometry {
             new Cube(-9f,25f,-6f,9f,29f,42f,0f,27f,18f,0f,0f,0f,0xc1c6cb),
             new Cube(-9f,24f,40f,9f,28f,56f,0f,24f,40f,10f,0f,0f,0xc1c6cb),
             new Cube(-17f,15f,-11f,-14f,21f,22f,-15.5f,18f,5.5f,0f,0f,0f,0x5e6771),
-            new Cube(14f,15f,-11f,17f,21f,22f,15.5f,18f,5.5f,0f,0f,0f,0x5e6771)
+            new Cube(14f,15f,-11f,17f,21f,22f,15.5f,18f,5.5f,0f,0f,0f,0x5e6771),
+            new Cube(-14f,16f,-4f,14f,25f,43f,0f,20.5f,19.5f,0f,0f,0f,0x5e6771)
         }),
         new Group(false,0f,0f,0f,new Cube[]{
-            new Cube(-12f,24f,-40f,12f,27f,-7f,0f,25.5f,-23.5f,0f,0f,0f,0x858f99),
-            new Cube(-10f,27f,-32f,10f,35f,-9f,0f,31f,-20.5f,0f,0f,0f,0x527f98),
-            new Cube(-10f,26f,-40f,10f,34f,-31f,0f,26f,-40f,22.5f,0f,0f,0x527f98),
-            new Cube(-10f,35f,-30f,10f,38f,-10f,0f,36.5f,-20f,0f,0f,0f,0xc1c6cb),
-            new Cube(-12f,26f,-9f,12f,34f,-4f,0f,30f,-6.5f,0f,0f,0f,0x858f99),
-            new Cube(-9f,34f,-10f,9f,37f,-4f,0f,35.5f,-7f,0f,0f,0f,0x858f99)
+            new Cube(-13f,15f,-44f,13f,17f,-4f,0f,16f,-24f,0f,0f,0f,0x858f99),
+            new Cube(-13f,17f,-44f,-11f,29f,-4f,-12f,23f,-24f,0f,0f,0f,0xc1c6cb),
+            new Cube(11f,17f,-44f,13f,29f,-4f,12f,23f,-24f,0f,0f,0f,0xc1c6cb),
+            new Cube(-13f,17f,-44f,13f,29f,-42f,0f,23f,-43f,0f,0f,0f,0xc1c6cb),
+            new Cube(-13f,17f,-6f,13f,49f,-4f,0f,33f,-5f,0f,0f,0f,0x858f99),
+            new Cube(-13f,49f,-42f,13f,52f,-6f,0f,50.5f,-24f,0f,0f,0f,0xc1c6cb),
+            new Cube(-13f,29f,-44f,-11f,49f,-42f,-12f,39f,-43f,0f,0f,0f,0x858f99),
+            new Cube(-13f,29f,-8f,-11f,49f,-6f,-12f,39f,-7f,0f,0f,0f,0x858f99),
+            new Cube(-13f,29f,-42f,-11f,49f,-8f,-12f,39f,-25f,0f,0f,0f,0x527f98),
+            new Cube(11f,29f,-44f,13f,49f,-42f,12f,39f,-43f,0f,0f,0f,0x858f99),
+            new Cube(11f,29f,-8f,13f,49f,-6f,12f,39f,-7f,0f,0f,0f,0x858f99),
+            new Cube(11f,29f,-42f,13f,49f,-8f,12f,39f,-25f,0f,0f,0f,0x527f98),
+            new Cube(-11f,29f,-44f,11f,49f,-42f,0f,39f,-43f,0f,0f,0f,0x527f98),
+            new Cube(-6f,17f,-20f,6f,19f,-10f,0f,18f,-15f,0f,0f,0f,0x5e6771),
+            new Cube(-6f,19f,-11f,6f,38f,-9f,0f,28.5f,-10f,0f,0f,0f,0x5e6771),
+            new Cube(-10f,25f,-41f,10f,29f,-36f,0f,27f,-38.5f,0f,0f,0f,0x304c59)
         }),
         new Group(false,0f,0f,0f,new Cube[]{
             new Cube(-12f,2f,-37f,-8f,10f,-31f,-10f,6f,-34f,0f,0f,0f,0x5e6771),
