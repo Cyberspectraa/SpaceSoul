@@ -2,6 +2,10 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## Spacecraft configuration and flight readiness — 2026-12-27 (documentation only)
+
+- Record owner-required rotating VTOL thrusters, configurable module layout and paint, and functional performance statistics. Propose context-sensitive hard flight validation, loaded-mass and thrust balance, and separate space performance ratings. No runtime or model changes; exact balancing remains to be tested.
+
 ## Modular spacecraft direction — 2026-12-27 (documentation only)
 
 - Record owner's decision to introduce reusable modular ships with expandable seats and storage, not conventional rockets. Document proposed hardpoints, vehicle modules and staged multiplayer/persistence validation. Detailed design and milestones remain proposals. No new models, gameplay or release version.
