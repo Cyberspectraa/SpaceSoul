@@ -87,7 +87,7 @@ jobs:
           java -cp /tmp/spacesoul-math CelestialVisualTest
       - name: Test Kestrel VTOL math and source geometry
         run: |
-          javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/ship/KestrelPhysics.java tools/KestrelPhysicsTest.java
+          javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/ship/KestrelPhysics.java src/main/java/com/cyberspectraa/spacesoul/ship/KestrelFit.java tools/KestrelPhysicsTest.java
           java -cp /tmp/spacesoul-math KestrelPhysicsTest
           python3 tools/validate_kestrel.py
       - name: Build Forge JAR
@@ -125,6 +125,8 @@ jobs:
           grep -Fx 'com/cyberspectraa/spacesoul/item/SoulTabs.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/ship/KestrelEntity.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/client/KestrelRenderer.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/ship/KestrelFit.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/client/KestrelHud.class' jar-contents.txt
           grep -Fx 'assets/spacesoul/models/item/kestrel.json' jar-contents.txt
           grep -Fx 'assets/spacesoul/textures/entity/kestrel_white.png' jar-contents.txt
           if grep -F '.bbmodel' jar-contents.txt; then exit 1; fi

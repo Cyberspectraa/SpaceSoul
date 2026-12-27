@@ -137,3 +137,6 @@ See [technical reference review](lanterns-space-reference.md). Owner requests pl
 
 ## 0.5A implementation — Celestial Foundations (alpha.10)
 Start visual sequence with shared cube projection, screen-space LOD, material sampling, consistent celestial illumination and original galactic sky. Preserve existing bodies, rings, flight and saves. Verify client appearance and FPS before alpha.11 stellar glow, atmospheres and eclipses; then alpha.12 regional terrain/strata/rocks and alpha.13 terrain prefetch/transition prototype. These are planned release slices, not promises of exact feature completion in one alpha. No new scope or external assets.
+
+## Transport and communications refinement (2026-12-27)
+Owner requires all ship/module geometry sized around the player. Alpha.13 tests hollow cockpit, adjustable speeds, banking and one-pilot launch/arrival. Future long-distance communications planned in [communications.md](communications.md), after shared transport/address foundations; not a replacement for normal chat or an immediate implementation. Original planetary roadmap remains active.

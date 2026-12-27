@@ -29,6 +29,7 @@ public final class KestrelEntity extends Entity {
     private static final EntityDataAccessor<Float> ACTUAL_SPEED=SynchedEntityData.defineId(KestrelEntity.class,EntityDataSerializers.FLOAT);
     private int input,lastInput=-100;
     private UUID owner;
+    private boolean transferring;
     private float oldTilt,oldBank;
     private int lerpTicks;
     private double tx,ty,tz,tyaw;
@@ -44,8 +45,9 @@ public final class KestrelEntity extends Entity {
     public int speedLevel(){return entityData.get(SPEED);}
     public float actualSpeed(){return entityData.get(ACTUAL_SPEED);}
     public boolean space(){return com.cyberspectraa.spacesoul.space.SpaceTravel.SPACE.equals(level().dimension());}
+    public boolean transferring(){return transferring;}
     public boolean wantsLaunch(){return tickCount-lastInput<=8&&(input&KestrelPhysics.UP)!=0;}
-    public boolean pilotFits(Player p){return KestrelFit.fits(p.getBbWidth(),p.getBbHeight());}
+    public boolean pilotFits(Player p){return KestrelFit.fits(Math.max(.6,p.getBbWidth()),Math.max(1.8,p.getBbHeight()));}
     public double gravityFactor(){return EntityGravity.factor(level());}
     public boolean ready(){return supported(level())&&KestrelPhysics.ready(gravityFactor());}
     public void controls(ServerPlayer p,int mask,int speed){
@@ -88,7 +90,8 @@ public final class KestrelEntity extends Entity {
             change=Mth.wrapDegrees(pilot.getYRot()-getYRot());
             setYRot(getYRot()+Mth.clamp(change,-8,8));
         }
-        double targetY=pilot==null?-.14:vertical>0?.30:vertical<0?-.20:0;
+        double ground=level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,blockPosition().getX(),blockPosition().getZ());
+        double targetY=pilot==null?-.14:vertical>0?KestrelPhysics.ascent(speedLevel()):vertical<0?(getY()-ground>16?-.65:-.20):0;
         entityData.set(BANK,(float)KestrelPhysics.bank(oldBank,strafe,change,onGround()));
         if(onGround()&&targetY<=0){
             setDeltaMovement(Vec3.ZERO);entityData.set(ACTUAL_SPEED,0f);
@@ -112,6 +115,7 @@ public final class KestrelEntity extends Entity {
         Vec3 velocity=h.add(diff).add(0,KestrelPhysics.vertical(old.y,targetY,angle,g),0);
         // Keep an unoccupied or unqualified ship near the surface launch boundary.
         if(getY()>=level().getMaxBuildHeight()+32)velocity=new Vec3(velocity.x,Math.min(0,velocity.y),velocity.z);
+        if(!level().hasChunkAt(BlockPos.containing(position().add(velocity))))velocity=new Vec3(0,velocity.y,0);
         setDeltaMovement(velocity);
         move(MoverType.SELF,velocity);
         if(horizontalCollision)setDeltaMovement(0,getDeltaMovement().y,0);
@@ -172,6 +176,7 @@ public final class KestrelEntity extends Entity {
         if(!destination.noCollision(next)||!destination.addFreshEntity(next))return false;
         Vec3 old=p.position();float oldYaw=p.getYRot(),oldPitch=p.getXRot();
         boolean success=false;
+        transferring=true;
         try{
             p.stopRiding();
             p.teleportTo(destination,x,y,z,yaw,pitch);
@@ -179,6 +184,7 @@ public final class KestrelEntity extends Entity {
                 next.positionRider(p);p.setDeltaMovement(Vec3.ZERO);p.fallDistance=0;success=true;
             }
         }finally{
+            transferring=false;
             if(!success){
                 next.discard();
                 if(p.level()!=source)p.teleportTo(source,old.x,old.y,old.z,oldYaw,oldPitch);

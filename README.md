@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.5.0-alpha.12 Kestrel VTOL Prototype (CI correction; verification pending). Alpha.11 workflow failed before build; alpha.10 passed CI.
+Current test version: 0.5.0-alpha.13 Player-scale cockpit & ship spaceflight (verification pending). Alpha.12 passed CI.
 
 ## Development roadmap
 
@@ -20,7 +20,11 @@ Technical inspiration: [Lanterns Space reference review](docs/lanterns-space-ref
 
 New custom non-cube 3D models are authored in Blockbench or Blender and supplied as editable Blockbench projects under [art/models](art/models/README.md). Blender source is retained when used. Model handoffs include links to the source and required textures.
 
-## Kestrel prototype — first flight test
+## Kestrel alpha.13 — cockpit and spaceflight test
+
+Use a backup world and creative mode initially. Existing deployed ships use the new model. Board and check first-person windows, dash, pilot head/legs in F5, and all movement at speed 1 first. Scroll wheel changes speed 1–5 while piloting; Space ascends, sprint descends, mouse steers, WASD translates. Check sideways bank and return to level. Hold Space to launch at Y max build height +24 (normally 344); in space use V to enable cruise, B atlas to select/guide, W/S/A/D and Space/sprint for motion. Wheel adjusts cruise cap; release controls to stop. Approach Moon with guided travel or manual cruise, choose entry and descend from high altitude. Test Earth return, relog and ownership. Do not dismount in vacuum or teleport while mounted. Ship remains a single-pilot creative-deployment prototype; no gas-giant entry, environmental shield, functional cargo or full multiplayer region ownership. Carry Soul Core and Atmosphere Disc if testing survival. CI tests math and source geometry, not piloted transfers or client clipping. [Editable revised model](art/models/ships/Kestrel_Slimline.bbmodel). [Future communications](docs/communications.md).
+
+## Kestrel prototype — first flight test (historical alpha.12)
 
 Use creative mode and matching client/server versions. Find **Kestrel Slimline (Test Vehicle)** in SpaceSoul: Equipment & Resources (temporary minecart icon). Fly above a flat clear area at least 10 x 10 blocks and right-click the ground with the item. Right-click ship to board; F5 for third person. Space lifts, mouse turns, WASD moves, sprint (default Ctrl) descends, releasing input holds/steadies the ship. Land before sneaking to exit. Crouch-right-click an empty parked ship to remove it. The ship automatically descends when unoccupied. Check the lift margin, size, camera, pivots, turns, collision, landing, save/reload and a low-gravity surface. In first person the ship is hidden as a temporary clear-view fallback. No cargo, extra seats, paint, space transfer or protection yet; keep personal flight for space, and wear the Disc on hostile worlds. Do not teleport while mounted. Conservative square collision footprint is larger than the visual hull. Model source: [Kestrel Slimline](art/models/ships/Kestrel_Slimline.bbmodel). CI exercises math, geometry consistency and unoccupied server motion, not an actual piloted client.
 

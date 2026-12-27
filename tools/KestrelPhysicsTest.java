@@ -1,4 +1,5 @@
 import com.cyberspectraa.spacesoul.ship.KestrelPhysics;
+import com.cyberspectraa.spacesoul.ship.KestrelFit;
 public final class KestrelPhysicsTest {
     static void check(boolean condition,String message){if(!condition)throw new AssertionError(message);}
     public static void main(String[] args){
@@ -26,6 +27,17 @@ public final class KestrelPhysicsTest {
             for(int i=0;i<20;i++)v=KestrelPhysics.vertical(v,-.20,a,g);
             check(Math.abs(v+.20)<1e-8,"controlled descent");
         }
-        System.out.println("Kestrel lift, vectoring, braking and input tests passed.");
+        check(KestrelFit.fits(.6,1.8)&&!KestrelFit.fits(1.5,1.8)&&!KestrelFit.fits(.6,2.1),"pilot clearance");
+        check(!KestrelPhysics.validSpeed(0)&&!KestrelPhysics.validSpeed(6),"speed bounds");
+        for(int i=2;i<=5;i++){
+            check(KestrelPhysics.localLimit(i)>KestrelPhysics.localLimit(i-1),"local speed levels");
+            check(KestrelPhysics.cruiseLimit(i)>KestrelPhysics.cruiseLimit(i-1),"cruise levels");
+            check(KestrelPhysics.ascent(i)>KestrelPhysics.ascent(i-1),"launch speed levels");
+        }
+        double roll=0;for(int i=0;i<20;i++)roll=KestrelPhysics.bank(roll,1,8,false);
+        check(roll<0&&roll>=-18,"bounded bank");
+        for(int i=0;i<20;i++)roll=KestrelPhysics.bank(roll,0,0,true);
+        check(roll==0,"level on landing");
+        System.out.println("Kestrel lift, vectoring, braking, input, fit and speed tests passed.");
     }
 }

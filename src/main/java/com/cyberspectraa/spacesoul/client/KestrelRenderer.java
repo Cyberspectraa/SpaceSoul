@@ -29,7 +29,7 @@ public final class KestrelRenderer extends EntityRenderer<KestrelEntity>{
         pose.pushPose();
         pose.mulPose(Axis.YP.rotationDegrees(180-yaw));
         // Cosmetic roll only: preserve level seat and conservative collision envelope.
-        if(!inside){pose.translate(0,1.25,0);pose.mulPose(Axis.ZP.rotationDegrees(ship.bank(partial)));pose.translate(0,-1.25,0);}
+        if(!inside){pose.translate(0,2,0);pose.mulPose(Axis.ZP.rotationDegrees(ship.bank(partial)));pose.translate(0,-2,0);}
         pose.scale(1/16f,1/16f,1/16f);
         VertexConsumer buffer=buffers.getBuffer(RenderType.entityCutoutNoCull(WHITE));
         for(var group:KestrelGeometry.GROUPS){
