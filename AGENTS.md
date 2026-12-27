@@ -14,6 +14,9 @@ This file is the persistent project brief for contributors and AI development se
 ## Owner-approved feature roadmap (2026-12-26)
 Read [docs/feature-roadmap.md](docs/feature-roadmap.md) before choosing new features. Active scope: 43 selected features in dependency order: 0.5 planetary art/geology/science and protection (24); 0.6 procedural systems and interstellar travel (4); 0.7 alien worlds (7); 0.8 galactic frontiers (6); 0.9 intergalactic travel and creatures (2); 1.0 integration. Earlier conflicting roadmap sections are historical. Shared flight/address/storage foundations are prerequisites. Retain Atmosphere Disc indefinite breathing, no oxygen refills, compulsory rockets, asteroid/comet destinations or scripted cutscenes. Non-selected construction, station, structure and upgrade-tree ideas deferred. Reuse shared profile, terrain, flight, hazards and discovery infrastructure. Planning only; no game version change. Immediate priority: verify alpha.4 then 0.5A visual/geology slice.
 
+## Owner-approved transport direction (2026-12-27)
+Modular reusable spacecraft, not conventional rockets, are the new transport direction. Expandable seats, storage and other modules required. Read [docs/modular-spacecraft.md](docs/modular-spacecraft.md) for the proposed design, which is not yet an implementation specification. This supersedes earlier spacecraft deferral, not the separate deferral of stations or other unrelated systems. Recommend ship for long-distance travel and Soul Core for local personal flight; exact split, modules, recipes, power and milestones require owner review. No model authoring without Blockbench/Blender and editable .bbmodel deliverables.
+
 ## Proposed, not yet implemented or finalized
 - Mod ID and space dimension: `spacesoul` and `spacesoul:space`.
 - Operator-only `/spacesoul space` and `/spacesoul return` (return to the previous location safely).

@@ -14,6 +14,8 @@ Current test version: 0.5.0-alpha.10 Celestial Foundations (verification pending
 
 Technical inspiration: [Lanterns Space reference review](docs/lanterns-space-reference.md) and [gameplay footage review](docs/lanterns-video-reference.md) (space and planetary systems only; no external code/assets imported).
 
+[Modular spacecraft design proposal](docs/modular-spacecraft.md) — newly approved transport direction; detailed design is under review.
+
 ## Editable model sources
 
 New custom non-cube 3D models are authored in Blockbench or Blender and supplied as editable Blockbench projects under [art/models](art/models/README.md). Blender source is retained when used. Model handoffs include links to the source and required textures.

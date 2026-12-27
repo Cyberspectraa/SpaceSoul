@@ -2,6 +2,10 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## Modular spacecraft direction — 2026-12-27 (documentation only)
+
+- Record owner's decision to introduce reusable modular ships with expandable seats and storage, not conventional rockets. Document proposed hardpoints, vehicle modules and staged multiplayer/persistence validation. Detailed design and milestones remain proposals. No new models, gameplay or release version.
+
 ## Model authoring policy — 2026-12-27 (documentation only)
 
 - Record owner requirement that custom non-cube models be made in Blockbench or Blender and supplied as editable .bbmodel projects. Define source layout, Blender source retention, export/review and handoff expectations in art/models/README.md. No new assets or gameplay/release changes.

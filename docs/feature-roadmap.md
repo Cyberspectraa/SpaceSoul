@@ -4,8 +4,8 @@ Approved selection: 2026-12-26. This document is the authoritative active scope 
 
 ## Design constraints
 - Minecraft Java 1.20.1 Forge, Java 17; original vanilla-compatible pixel art, cube-shaped planets, one metre per block edge. No imported assets or generated audio. Preserve Sol and its approximate Milky Way / Orion Spur anchor; distinguish scientific inspiration from fictional life.
-- Personal flight remains central. Soul Core and Atmosphere Disc retain distinct roles; no compulsory rockets, no oxygen canister or consumable reserve revival, no scripted loading cutscene. Keep B/V controls and uncluttered atlas. Asteroid/comet destinations and automatic encounters remain retired; old saves preserved.
-- Optional spacecraft, stations, habitats, airlocks, satellites, structures/dungeons, outposts, ruins and equipment upgrade trees were not selected. Defer them; not permanent rejection or automatic prerequisites. Obtain owner approval before reviving.
+- Personal flight is retained while the modular spacecraft transport prototype is designed. Its eventual role relative to ships remains to be agreed. Soul Core and Atmosphere Disc retain distinct roles; no compulsory rockets, no oxygen canister or consumable reserve revival, no scripted loading cutscene. Keep B/V controls and uncluttered atlas. Asteroid/comet destinations and automatic encounters remain retired; old saves preserved.
+- Modular reusable spacecraft were subsequently approved as the new transport direction on 2026-12-27; see [spacecraft design proposal](modular-spacecraft.md). Other previously unselected stations, habitats, airlocks, satellites, structures/dungeons, outposts, ruins and equipment upgrade trees remain deferred unless approved. The original 43 selected features remain in scope.
 - Preserve generated chunks, registry IDs and player builds. Code compilation alone does not verify client visuals, gameplay or multiplayer. Keep each alpha independently testable.
 
 ## 0.5A — Planetary art and atmosphere (8 selected features)
