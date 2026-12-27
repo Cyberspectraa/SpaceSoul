@@ -35,7 +35,8 @@ public final class SoulCoreFlight {
         }
     }
     public static void arriveInSpace(ServerPlayer p){
-        update(p);if(!p.isSpectator()&&canEnter(p)){p.getAbilities().mayfly=true;p.getAbilities().flying=true;p.onUpdateAbilities();}
+        update(p);if(p.getVehicle() instanceof com.cyberspectraa.spacesoul.ship.KestrelEntity){p.getAbilities().flying=false;p.onUpdateAbilities();p.setDeltaMovement(Vec3.ZERO);return;}
+        if(!p.isSpectator()&&canEnter(p)){p.getAbilities().mayfly=true;p.getAbilities().flying=true;p.onUpdateAbilities();}
         p.setDeltaMovement(Vec3.ZERO);
     }
     public static void stopForTravel(ServerPlayer p){if(!p.isSpectator()){p.getAbilities().flying=false;p.onUpdateAbilities();}p.setDeltaMovement(Vec3.ZERO);}

@@ -10,7 +10,7 @@ public final class KestrelItem extends Item {
     public KestrelItem(Properties p){super(p);}
     @Override public InteractionResult useOn(UseOnContext ctx){
         var level=ctx.getLevel();var p=ctx.getPlayer();
-        if(p==null||!p.isCreative()||ctx.getClickedFace()!=Direction.UP||!KestrelEntity.supported(level))return InteractionResult.FAIL;
+        if(p==null||!p.isCreative()||ctx.getClickedFace()!=Direction.UP||!KestrelEntity.supported(level)||com.cyberspectraa.spacesoul.space.SpaceTravel.SPACE.equals(level.dimension()))return InteractionResult.FAIL;
         if(!level.isClientSide){
             var ship=SoulEntities.KESTREL.get().create(level);
             if(ship==null)return InteractionResult.FAIL;

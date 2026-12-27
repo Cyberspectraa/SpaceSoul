@@ -3,6 +3,8 @@ package com.cyberspectraa.spacesoul.space;
 import com.cyberspectraa.spacesoul.SpaceSoul;
 import com.cyberspectraa.spacesoul.flight.SoulCoreFlight;
 import com.cyberspectraa.spacesoul.flight.AstroFlight;
+import com.cyberspectraa.spacesoul.ship.KestrelEntity;
+import com.cyberspectraa.spacesoul.ship.KestrelFit;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -125,10 +127,27 @@ public final class SpaceTravel {
             yaw=(float)Math.toDegrees(Math.atan2(-worldLook.x,worldLook.z));
             pitch=(float)-Math.toDegrees(Math.atan2(worldLook.y,Math.hypot(worldLook.x,worldLook.z)));
         }
-        player.stopRiding();
+        KestrelEntity ship=player.getVehicle() instanceof KestrelEntity k?k:null;
+        if(ship!=null&&(!natural||!ship.ready()||player.getY()<NaturalTravel.launchAltitude(player.level()))){
+            source.sendFailure(Component.literal("Fly the Kestrel above the launch altitude first."));return 0;
+        }
         AstroFlight.clear(player);
         Vec3 sector=AstroFlight.entryAnchor(player);
-        player.teleportTo(destination,sector.x,sector.y,sector.z,yaw,pitch);
+        if(ship!=null){
+            // Face away from the departure face so the next thrust is outward.
+            if(near!=null){
+                String body=from==null?"earth":from.id;
+                Vec3 outward=near.subtract(SolarSystem.bodyCenter(body,day,0)).normalize();
+                yaw=(float)Math.toDegrees(Math.atan2(-outward.x,outward.z));
+                pitch=(float)-Math.toDegrees(Math.atan2(outward.y,Math.hypot(outward.x,outward.z)));
+            }
+            if(!ship.transferPilot(player,destination,sector.x,sector.y,sector.z,yaw,pitch)){
+                AstroFlight.clear(player);source.sendFailure(Component.literal("Kestrel transfer unavailable; ship retained on surface."));return 0;
+            }
+        }else{
+            player.stopRiding();
+            player.teleportTo(destination,sector.x,sector.y,sector.z,yaw,pitch);
+        }
         AstroFlight.place(player,near==null?new Vec3(.5,ENTRY_Y,.5):near);
         if(near!=null){
             AstroFlight.holdNear(player,from==null?"earth":from.id);
@@ -183,6 +202,7 @@ public final class SpaceTravel {
         ServerLevel destination=p.getServer().getLevel(surface.dimension);
         if(destination==null){p.displayClientMessage(Component.literal("Surface dimension unavailable."),true);return 0;}
         if(surface.atmosphereOnly()){
+            if(p.getVehicle() instanceof KestrelEntity){p.displayClientMessage(Component.literal("Kestrel is not rated for gas giant entry."),true);return 0;}
             p.stopRiding();p.teleportTo(destination,.5,245,.5,0,0);
             AstroFlight.clear(p);SoulCoreFlight.arriveInSpace(p);p.fallDistance=0;
             p.displayClientMessage(Component.literal("Entered "+surface.title()+"'s atmosphere. Fly upward to escape; avoid deep pressure layers."),false);return 1;
@@ -193,9 +213,14 @@ public final class SpaceTravel {
         if(pos==null)pos=findLanding(p,destination,saved.contains("x")?BlockPos.containing(saved.getDouble("x"),0,saved.getDouble("z")):BlockPos.ZERO);
         if(pos==null)pos=findLanding(p,destination,BlockPos.ZERO);
         if(pos==null){p.displayClientMessage(Component.literal("Landing site obstructed."),true);return 0;}
-        SoulCoreFlight.stopForTravel(p);p.stopRiding();
-        p.teleportTo(destination,pos.getX()+.5,pos.getY(),pos.getZ()+.5,0,0);p.setDeltaMovement(Vec3.ZERO);p.fallDistance=0;
-        AstroFlight.clear(p);p.displayClientMessage(Component.literal("Landed on "+surface.title()+". Sneak-use the Soul Core to depart."),false);return 1;
+        SoulCoreFlight.stopForTravel(p);
+        if(p.getVehicle() instanceof KestrelEntity ship){
+            if(!ship.transferPilot(p,destination,pos.getX()+.5,destination.getMaxBuildHeight()+5+KestrelFit.RIDER_Y,pos.getZ()+.5,0,0)){
+                p.displayClientMessage(Component.literal("Ship arrival failed; holding in space."),true);return 0;
+            }
+        }else{p.stopRiding();p.teleportTo(destination,pos.getX()+.5,pos.getY(),pos.getZ()+.5,0,0);}
+        p.setDeltaMovement(Vec3.ZERO);p.fallDistance=0;
+        AstroFlight.clear(p);p.displayClientMessage(Component.literal(p.getVehicle() instanceof KestrelEntity?"Entered "+surface.title()+". Descend with sprint to land.":"Landed on "+surface.title()+". Sneak-use the Soul Core to depart."),false);return 1;
     }
 
     public static int leave(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
@@ -232,8 +257,14 @@ public final class SpaceTravel {
             }
         }
         SoulCoreFlight.stopForTravel(player);
-        player.stopRiding();
-        player.teleportTo(destination, x, y, z, yaw, pitch);
+        if(player.getVehicle() instanceof KestrelEntity ship){
+            if(!ship.transferPilot(player,destination,x,destination.getMaxBuildHeight()+5+KestrelFit.RIDER_Y,z,yaw,0)){
+                source.sendFailure(Component.literal("Kestrel return failed; original ship retained."));return 0;
+            }
+        }else{
+            player.stopRiding();
+            player.teleportTo(destination, x, y, z, yaw, pitch);
+        }
         player.setDeltaMovement(Vec3.ZERO);
         player.fallDistance = 0;
         restoreFlight(player);

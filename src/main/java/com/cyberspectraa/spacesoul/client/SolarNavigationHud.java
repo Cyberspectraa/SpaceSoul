@@ -60,7 +60,7 @@ public final class SolarNavigationHud {
         if(event!=WorldHazards.Event.NONE)right(g,event.label,x,y+44,0xffffbf78);
         if(state.enabled()&&!state.automatic()){
             String boost=mc.options.keySprint.getTranslatedKeyMessage().getString();
-            right(g,"Move / "+boost+" boost / release to brake",x,y+55,0xff9bb4c5);
+            right(g,mc.player.getVehicle() instanceof com.cyberspectraa.spacesoul.ship.KestrelEntity?"Wheel speed / release to brake":"Move / "+boost+" boost / release to brake",x,y+55,0xff9bb4c5);
         }
         // A compact directional cue without numerical yaw/pitch instructions.
         Vec3 d=center.subtract(pos);

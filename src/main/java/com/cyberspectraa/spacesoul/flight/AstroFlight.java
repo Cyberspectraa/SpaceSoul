@@ -44,7 +44,15 @@ public final class AstroFlight {
     }
     private AstroFlight(){}
     private static boolean space(ServerPlayer p){return SpaceTravel.SPACE.equals(p.level().dimension());}
-    private static boolean eligible(ServerPlayer p){return space(p)&&p.isAlive()&&!p.isSpectator()&&!p.isPassenger()&&SoulCoreFlight.hasCore(p);}
+    private static boolean shipPilot(ServerPlayer p){return p.getVehicle() instanceof com.cyberspectraa.spacesoul.ship.KestrelEntity ship&&ship.getFirstPassenger()==p;}
+    private static boolean eligible(ServerPlayer p){return space(p)&&p.isAlive()&&!p.isSpectator()&&(!p.isPassenger()&&SoulCoreFlight.hasCore(p)||shipPilot(p)&&SoulCoreFlight.canEnter(p));}
+    private static void relocate(ServerPlayer p,Vec3 at){
+        if(shipPilot(p)){
+            var ship=(com.cyberspectraa.spacesoul.ship.KestrelEntity)p.getVehicle();
+            Vec3 pos=ship.position().add(at.subtract(p.position()));
+            ship.moveTo(pos.x,pos.y,pos.z,ship.getYRot(),0);ship.positionRider(p);
+        }else p.connection.teleport(at.x,at.y,at.z,p.getYRot(),p.getXRot());
+    }
     private static Session session(ServerPlayer p){return SESSIONS.computeIfAbsent(p.getUUID(),id->new Session());}
 
     // Local empty-space sectors are isolated by 65,536 blocks. Astronomical position stays unchanged.
@@ -79,7 +87,7 @@ public final class AstroFlight {
     }
     public static void place(ServerPlayer p,Vec3 position){
         Vec3 next=position.subtract(p.position());if(!valid(next))return;
-        save(p,next);p.getPersistentData().putString("spacesoul_region_address",RegionAddress.sol("free_space").key());Session s=session(p);s.previous=p.position();s.initialized=p.position().distanceToSqr(anchor(s))<.01;sync(p,s,true);
+        save(p,next);p.getPersistentData().putString("spacesoul_region_address",RegionAddress.sol("free_space").key());Session s=session(p);s.previous=p.position();s.initialized=shipPilot(p)||p.position().distanceToSqr(anchor(s))<.01;sync(p,s,true);
     }
     public static void holdNear(ServerPlayer p,String body){
         if(!space(p)||!BODIES.contains(body))return;
@@ -105,7 +113,7 @@ public final class AstroFlight {
         return best;
     }
     private static void updateOrbit(ServerPlayer p,Session s,Vec3 absolute,long day){
-        if(s.automatic||!p.isAlive()||p.isSpectator()||p.isPassenger())return;
+        if(s.automatic||!p.isAlive()||p.isSpectator()||p.isPassenger()&&!shipPilot(p))return;
         if(s.parked!=null){
             if(s.parked.equals("sun"))return; // explicit safe guided parking only
             if(!OrbitAssist.shouldRelease(surfaceDistance(s.parked,absolute,day,0),SolarSystem.half(s.parked)))return;
@@ -176,7 +184,7 @@ public final class AstroFlight {
         s.site=null;setOrbit(p,s,null,p.level().getDayTime());s.beltCell=-1;p.getPersistentData().putString("spacesoul_region_address",RegionAddress.sol("free_space").key());p.getPersistentData().remove(SITE);p.getPersistentData().remove(BELT_CELL);
         Vec3 anchor=anchor(s);
         save(p,absolute.subtract(anchor));
-        p.connection.teleport(anchor.x,anchor.y,anchor.z,p.getYRot(),p.getXRot());
+        relocate(p,anchor);
         p.setDeltaMovement(Vec3.ZERO);s.previous=anchor;
         sync(p,s,true);
     }
@@ -299,7 +307,7 @@ public final class AstroFlight {
                 else setOrbit(p,s,null,day);
             }else setOrbit(p,s,null,day);
             save(p,absolute.subtract(anchor));
-            p.connection.teleport(anchor.x,anchor.y,anchor.z,p.getYRot(),p.getXRot());
+            relocate(p,anchor);
             p.setDeltaMovement(Vec3.ZERO);s.previous=anchor;
             sync(p,s,true);
             return;
@@ -308,7 +316,7 @@ public final class AstroFlight {
         double localSpeed=s.previous==null?0:Math.min(100000,local.distanceTo(s.previous)*20);
         s.previous=local;
         if(!eligible(p)){s.enabled=false;s.thrust=false;s.controls=0;s.automatic=false;s.velocity=Vec3.ZERO;}
-        if(!p.isAlive()||p.isSpectator()||p.isPassenger())setOrbit(p,s,null,p.level().getDayTime());
+        if(!p.isAlive()||p.isSpectator()||p.isPassenger()&&!shipPilot(p))setOrbit(p,s,null,p.level().getDayTime());
         if(p.tickCount-s.lastInput>8){s.thrust=false;s.controls=0;s.velocity=Vec3.ZERO;}
         Vec3 next=offset(p);boolean changed=false,rebased=false;
         double travelSpeed=0;
@@ -366,7 +374,7 @@ public final class AstroFlight {
             Vec3 shifted=next.add(local.subtract(anchor));
             if(valid(shifted)){
                 next=shifted;changed=true;rebased=true;
-                p.connection.teleport(anchor.x,anchor.y,anchor.z,p.getYRot(),p.getXRot());
+                relocate(p,anchor);
                 p.setDeltaMovement(Vec3.ZERO);s.previous=anchor;
             }
         }
@@ -384,7 +392,7 @@ public final class AstroFlight {
             .add(new Vec3(Math.cos(yaw),0,Math.sin(yaw)).scale(AdaptiveCruise.axis(mask,AdaptiveCruise.LEFT,AdaptiveCruise.RIGHT)))
             .add(0,AdaptiveCruise.axis(mask,AdaptiveCruise.UP,AdaptiveCruise.DOWN),0).normalize();
         if(direction.lengthSqr()<1e-10){s.velocity=Vec3.ZERO;return Vec3.ZERO;}
-        double maximum=AdaptiveCruise.maximum(mask);
+        double maximum=shipPilot(p)?com.cyberspectraa.spacesoul.ship.KestrelPhysics.cruiseLimit(((com.cyberspectraa.spacesoul.ship.KestrelEntity)p.getVehicle()).speedLevel()):AdaptiveCruise.maximum(mask);
         if((mask&AdaptiveCruise.ASSIST)!=0&&AdaptiveCruise.forwardOnly(mask)){
             String target=BODIES.get(s.target);
             Vec3 toward=SolarSystem.bodyCenter(target,day,0).subtract(start);

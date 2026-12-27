@@ -59,6 +59,7 @@ public final class AstroControls {
             mc.player.setYRot(mc.player.getYRot()+Mth.wrapDegrees(yaw-mc.player.getYRot())*.28f);
             mc.player.setXRot(mc.player.getXRot()+(pitch-mc.player.getXRot())*.2f);
         }
+        boolean ship=mc.player.getVehicle() instanceof com.cyberspectraa.spacesoul.ship.KestrelEntity;
         int mask=0;
         if(snapshot.enabled()&&!snapshot.automatic()&&snapshot.eligible()&&mc.screen==null){
             if(mc.options.keyUp.isDown())mask|=AdaptiveCruise.FORWARD;
@@ -66,8 +67,8 @@ public final class AstroControls {
             if(mc.options.keyLeft.isDown())mask|=AdaptiveCruise.LEFT;
             if(mc.options.keyRight.isDown())mask|=AdaptiveCruise.RIGHT;
             if(mc.options.keyJump.isDown())mask|=AdaptiveCruise.UP;
-            if(mc.options.keyShift.isDown())mask|=AdaptiveCruise.DOWN;
-            if(mc.options.keySprint.isDown())mask|=AdaptiveCruise.BOOST;
+            if(ship?mc.options.keySprint.isDown():mc.options.keyShift.isDown())mask|=AdaptiveCruise.DOWN;
+            if(!ship&&mc.options.keySprint.isDown())mask|=AdaptiveCruise.BOOST;
             if(aimAssist)mask|=AdaptiveCruise.ASSIST;
         }
         // Only gentle tracking inside the player's existing aim cone, while holding forward.

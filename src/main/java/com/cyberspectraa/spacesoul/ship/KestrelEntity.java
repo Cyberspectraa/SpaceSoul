@@ -9,6 +9,8 @@ import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.syncher.*;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.*;
 import net.minecraft.world.entity.*;
@@ -19,7 +21,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.network.NetworkHooks;
 import java.util.UUID;
 
-/** Server-owned local vehicle. No player astronomical offsets or dimension transfers. */
+/** Server-owned one-pilot vehicle. Cosmic translation is integrated by AstroFlight. */
 public final class KestrelEntity extends Entity {
     private static final EntityDataAccessor<Float> TILT=SynchedEntityData.defineId(KestrelEntity.class,EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> BANK=SynchedEntityData.defineId(KestrelEntity.class,EntityDataSerializers.FLOAT);
@@ -42,6 +44,7 @@ public final class KestrelEntity extends Entity {
     public int speedLevel(){return entityData.get(SPEED);}
     public float actualSpeed(){return entityData.get(ACTUAL_SPEED);}
     public boolean space(){return com.cyberspectraa.spacesoul.space.SpaceTravel.SPACE.equals(level().dimension());}
+    public boolean wantsLaunch(){return tickCount-lastInput<=8&&(input&KestrelPhysics.UP)!=0;}
     public boolean pilotFits(Player p){return KestrelFit.fits(p.getBbWidth(),p.getBbHeight());}
     public double gravityFactor(){return EntityGravity.factor(level());}
     public boolean ready(){return supported(level())&&KestrelPhysics.ready(gravityFactor());}
@@ -122,7 +125,7 @@ public final class KestrelEntity extends Entity {
     @Override public void lerpTo(double x,double y,double z,float yaw,float pitch,int steps,boolean teleport){
         tx=x;ty=y;tz=z;tyaw=yaw;lerpTicks=Math.max(1,steps);
     }
-    @Override protected boolean canAddPassenger(Entity p){return getPassengers().isEmpty()&&p instanceof Player;}
+    @Override protected boolean canAddPassenger(Entity p){return getPassengers().isEmpty()&&p instanceof Player player&&pilotFits(player);}
     @Override public double getPassengersRidingOffset(){return KestrelFit.RIDER_Y;}
     @Override protected void positionRider(Entity p,MoveFunction move){
         if(!hasPassenger(p))return;
@@ -133,21 +136,57 @@ public final class KestrelEntity extends Entity {
         if(hand!=InteractionHand.MAIN_HAND)return InteractionResult.PASS;
         if(!level().isClientSide){
             if(!supported(level()))return InteractionResult.FAIL;
-            if(owner!=null&&!owner.equals(p.getUUID())&&!p.isCreative()){
+            if(owner!=null&&!owner.equals(p.getUUID())&&(space()||!p.isCreative())){
                 p.displayClientMessage(Component.literal("This test ship belongs to another player."),true);return InteractionResult.FAIL;
             }
             if(p.isShiftKeyDown()){
-                if(!isVehicle()&&onGround()){
+                if(!space()&&!isVehicle()&&onGround()){
                     if(!p.isCreative())spawnAtLocation(SoulItems.KESTREL.get());
                     discard();
                 }
-            }else if(!isVehicle()&&ready()&&pilotFits(p)){
+            }else if(!isVehicle()&&ready()&&pilotFits(p)&&!space()){
                 if(owner==null)assignOwner(p);
                 p.startRiding(this);
                 p.displayClientMessage(Component.literal("Space: lift | WASD: fly | Sprint: descend | Wheel: speed | Sneak: exit"),true);
             }
         }
         return InteractionResult.sidedSuccess(level().isClientSide);
+    }
+    /** Preflight and transfer the only pilot with the same ship UUID. No cargo/passengers yet.
+     * Leave the original untouched until the destination copy is spawned and boarded. */
+    public boolean transferPilot(ServerPlayer p,ServerLevel destination,double x,double y,double z,float yaw,float pitch){
+        if(p.getVehicle()!=this||getFirstPassenger()!=p||!(level() instanceof ServerLevel source)||source==destination||!supported(destination)||!pilotFits(p))return false;
+        if(destination.getEntity(getUUID())!=null)return false;
+        var next=com.cyberspectraa.spacesoul.item.SoulEntities.KESTREL.get().create(destination);
+        if(next==null)return false;
+        next.setUUID(getUUID());next.owner=owner;next.entityData.set(SPEED,speedLevel());
+        double heading=Math.toRadians(yaw);
+        // x/y/z designate the pilot feet, not the hull centre.
+        next.moveTo(x+Math.sin(heading)*KestrelFit.RIDER_Z,y-KestrelFit.RIDER_Y,z-Math.cos(heading)*KestrelFit.RIDER_Z,yaw,0);
+        var bounds=next.getBoundingBox();
+        for(double cx:new double[]{bounds.minX,bounds.maxX})for(double cz:new double[]{bounds.minZ,bounds.maxZ}){
+            BlockPos at=BlockPos.containing(cx,next.getY(),cz);
+            if(!destination.getWorldBorder().isWithinBounds(at))return false;
+            destination.getChunkAt(at);
+        }
+        if(!destination.noCollision(next)||!destination.addFreshEntity(next))return false;
+        Vec3 old=p.position();float oldYaw=p.getYRot(),oldPitch=p.getXRot();
+        boolean success=false;
+        try{
+            p.stopRiding();
+            p.teleportTo(destination,x,y,z,yaw,pitch);
+            if(p.level()==destination&&p.startRiding(next,true)){
+                next.positionRider(p);p.setDeltaMovement(Vec3.ZERO);p.fallDistance=0;success=true;
+            }
+        }finally{
+            if(!success){
+                next.discard();
+                if(p.level()!=source)p.teleportTo(source,old.x,old.y,old.z,oldYaw,oldPitch);
+                if(p.level()==source&&!p.isPassenger())p.startRiding(this,true);
+            }
+        }
+        if(success)discard();
+        return success;
     }
     @Override public Vec3 getDismountLocationForPassenger(LivingEntity p){
         if(onGround()){

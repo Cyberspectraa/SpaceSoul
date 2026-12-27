@@ -1,6 +1,7 @@
 package com.cyberspectraa.spacesoul.space;
 import com.cyberspectraa.spacesoul.SpaceSoul;
 import com.cyberspectraa.spacesoul.flight.*;
+import com.cyberspectraa.spacesoul.ship.KestrelEntity;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
@@ -26,9 +27,10 @@ public final class NaturalTravel {
     public static boolean landable(String id){return !id.equals("sun")&&(id.equals("earth")||PlanetSurfaces.named(id)!=null);}
     public static double entryRange(String id){return 350000;}
     public static int launchAltitude(Level level){return level.getMaxBuildHeight()+24;}
-    private static boolean allowed(ServerPlayer p){return p.isAlive()&&!p.isSpectator()&&!p.isPassenger()&&SoulCoreFlight.hasCore(p);}
+    private static boolean allowed(ServerPlayer p){return p.isAlive()&&!p.isSpectator()&&(!p.isPassenger()&&SoulCoreFlight.hasCore(p)||p.getVehicle() instanceof KestrelEntity&&SoulCoreFlight.canEnter(p));}
     public static boolean requestLanding(ServerPlayer p,String body){
         if(!SpaceTravel.SPACE.equals(p.level().dimension())||!allowed(p)||!landable(body)||busy(p))return false;
+        if(p.getVehicle() instanceof KestrelEntity&&PlanetSurfaces.atmosphereOnly(body))return false;
         if(AstroFlight.surfaceDistance(body,AstroFlight.position(p),p.level().getDayTime(),0)>entryRange(body))return false;
         State s=state(p);if(s.cooldown>0)return false;
         s.dimension=p.level().dimension();s.destination=body;s.remaining=4;
@@ -61,6 +63,14 @@ public final class NaturalTravel {
             return true;
         }
         boolean surface=Level.OVERWORLD.equals(dim)||PlanetSurfaces.of(dim)!=null;
+        if(surface&&p.getVehicle() instanceof KestrelEntity ship){
+            if(s.cooldown==0&&allowed(p)&&ship.wantsLaunch()&&p.getY()>=launchAltitude(p.level())){
+                s.cooldown=60;
+                try{SpaceTravel.enterNatural(p.createCommandSourceStack());}catch(com.mojang.brigadier.exceptions.CommandSyntaxException ignored){}
+                s.dimension=p.level().dimension();s.lastY=p.getY();return true;
+            }
+            return false;
+        }
         if(surface&&s.cooldown==0&&allowed(p)&&p.getAbilities().flying
                 &&p.getY()>=launchAltitude(p.level())&&climb>.035){
             s.destination="space";s.remaining=4;
