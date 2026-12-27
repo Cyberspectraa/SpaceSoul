@@ -2,6 +2,10 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-alpha.12] — 2026-12-27 — Kestrel CI correction
+
+- Restore valid build workflow after alpha.11 failed before any jobs started. Preserve all math, geometry, server and packaging gates. No gameplay changes. Protocol v14 unchanged; verification pending.
+
 ## [0.5.0-alpha.11] — 2026-12-27 — Kestrel VTOL Prototype
 
 - Add owner-approved Slimline spacecraft geometry (56 cuboids, 13 groups) with four synchronized rotating thruster pivots, temporary flat colors and matching editable Blockbench source.

@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.5.0-alpha.11 Kestrel VTOL Prototype (verification pending). Alpha.10 passed CI.
+Current test version: 0.5.0-alpha.12 Kestrel VTOL Prototype (CI correction; verification pending). Alpha.11 workflow failed before build; alpha.10 passed CI.
 
 ## Development roadmap
 
