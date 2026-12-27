@@ -14,6 +14,10 @@ Current test version: 0.5.0-alpha.10 Celestial Foundations (verification pending
 
 Technical inspiration: [Lanterns Space reference review](docs/lanterns-space-reference.md) and [gameplay footage review](docs/lanterns-video-reference.md) (space and planetary systems only; no external code/assets imported).
 
+## Editable model sources
+
+New custom non-cube 3D models are authored in Blockbench or Blender and supplied as editable Blockbench projects under [art/models](art/models/README.md). Blender source is retained when used. Model handoffs include links to the source and required textures.
+
 ## Testing the mod (once builds are available)
 
 1. Use Minecraft 1.20.1 with Forge 47.4.10 (or compatible newer 47.x) and Java 17.

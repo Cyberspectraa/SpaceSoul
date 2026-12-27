@@ -2,6 +2,10 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## Model authoring policy — 2026-12-27 (documentation only)
+
+- Record owner requirement that custom non-cube models be made in Blockbench or Blender and supplied as editable .bbmodel projects. Define source layout, Blender source retention, export/review and handoff expectations in art/models/README.md. No new assets or gameplay/release changes.
+
 ## [0.5.0-alpha.10] — 2026-12-26 — Celestial Foundations
 
 - Unify near and distant cube rendering, including Earth surface, cloud and atmospheric layers. Screen-space mesh detail, adaptive near-face subdivisions, interpolated material colours, consistent lighting and bounded point rendering for unresolved objects.
