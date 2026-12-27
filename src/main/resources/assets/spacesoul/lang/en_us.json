@@ -88,5 +88,7 @@
   "tab.spacesoul.planetary_blocks": "SpaceSoul: Planetary Blocks",
   "tab.spacesoul.construction": "SpaceSoul: Construction",
   "tab.spacesoul.equipment": "SpaceSoul: Equipment & Resources",
-  "item.spacesoul.raw_ilmenite": "Raw Ilmenite"
+  "item.spacesoul.raw_ilmenite": "Raw Ilmenite",
+  "item.spacesoul.kestrel": "Kestrel Slimline (Test Vehicle)",
+  "entity.spacesoul.kestrel": "Kestrel Slimline"
 }
