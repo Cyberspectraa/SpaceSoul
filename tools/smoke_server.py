@@ -124,7 +124,7 @@ try:
     time.sleep(1)
     send("execute in spacesoul:moon unless entity @e[tag=ss_test_ship] unless entity @e[tag=ss_test_pilot] run say SPACESOUL_TEST_PILOT_REMOVED")
     wait_for(lambda line: "SPACESOUL_TEST_PILOT_REMOVED" in line and "[Server]" in line,20)
-    send("execute in spacesoul:moon run forceload remove -32 -32 32 32")
+    # Keep lunar chunks loaded until the later lunar gravity probes have finished.
     # Force actual vanilla item/projectile classes to transform, then verify zero-g motion.
     send("execute in spacesoul:space run forceload add 0 0")
     end=time.monotonic()+90
@@ -149,6 +149,16 @@ try:
         wait_for(lambda line: marker in line and "[Server]" in line, 20)
         send(f"execute in spacesoul:space run kill @e[tag={tag}]")
     # Also require nonzero lunar gravity, so a no-op or unconditional zero-g hook cannot pass.
+    # Explicit readiness checkpoint, independent of earlier spacecraft tests.
+    send("execute in spacesoul:moon run forceload add 0 0")
+    end=time.monotonic()+90
+    while True:
+        send("execute in spacesoul:moon if loaded 0 200 0 if loaded 3 200 0 run say SPACESOUL_LUNAR_GRAVITY_READY")
+        try:
+            wait_for(lambda line: "SPACESOUL_LUNAR_GRAVITY_READY" in line and "[Server]" in line,5)
+            break
+        except TimeoutError:
+            if time.monotonic()>end:raise
     send('execute in spacesoul:moon run summon minecraft:arrow 0.5 200 0.5 {Tags:["ssmoonarrow"],NoGravity:0b,Motion:[0.0d,0.0d,0.0d]}')
     send('execute in spacesoul:moon run summon minecraft:item 3.5 200 0.5 {Tags:["ssmoonitem"],NoGravity:0b,Motion:[0.0d,0.0d,0.0d],Item:{id:"minecraft:stone",Count:1b}}')
     time.sleep(2)
@@ -158,6 +168,7 @@ try:
         send(f"execute if score {tag} ssgrav matches 150000..199999 run say {marker}")
         wait_for(lambda line: marker in line and "[Server]" in line, 20)
         send(f"execute in spacesoul:moon run kill @e[tag={tag}]")
+    send("execute in spacesoul:moon run forceload remove -32 -32 32 32")
     # Evaluate the actual loot tables with ordinary and Silk Touch pickaxes.
     # The loot command does not break the block, so this checks drops, not mining speed/tool gating.
     ores=(("mercurian_gold_ore","minecraft:raw_gold"),("venusian_copper_ore","minecraft:raw_copper"),

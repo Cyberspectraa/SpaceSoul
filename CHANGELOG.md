@@ -2,6 +2,12 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-alpha.21] — 2026-12-28 — Server smoke test chunk lifecycle
+
+- Alpha.20 passed compilation, deck and both ramp support probes, NPC spawn/mount/removal and all eight zero-gravity projectile probes (CI 52311355225).
+- Fix test sequencing: keep lunar chunks force-loaded through the later lunar gravity probes, explicitly check readiness before summoning, and unload only after both probes pass. The previous cleanup removed their chunk too early.
+- No gameplay or protocol changes; all existing tests retained. Full CI verification pending.
+
 ## [0.5.0-alpha.20] — 2026-12-28 — Long-ship collision lookup correction
 
 - Alpha.19 compiled and passed deck support, but failed the low ramp support probe on the dedicated server (CI 52310237008; measured Y225.000).

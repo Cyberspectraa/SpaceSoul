@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.5.0-alpha.20 Nomad ramp collision lookup correction and test villager (verification pending). Alpha.19 compiled but failed ramp support smoke; alpha.18 passed CI.
+Current test version: 0.5.0-alpha.21 Nomad ramp and test villager (smoke-test chunk lifecycle correction; verification pending). Alpha.20 passed ramp and NPC tests but failed the later lunar gravity probe after premature chunk unloading. Alpha.18 passed full CI.
 
 ## Development roadmap
 
