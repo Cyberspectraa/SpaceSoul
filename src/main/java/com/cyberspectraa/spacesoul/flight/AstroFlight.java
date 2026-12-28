@@ -397,9 +397,10 @@ public final class AstroFlight {
             if(nearbyContacts(p)){
                 Vec3 fresh=SpaceFrameStore.fresh(p);
                 if(fresh!=null){
-                    Vec3 absolute=local.add(next);
                     relocate(p,fresh);
-                    next=absolute.subtract(p.position());
+                    next=new Vec3(SpaceFramePolicy.rebase(next.x,local.x,p.getX()),
+                            SpaceFramePolicy.rebase(next.y,local.y,p.getY()),
+                            SpaceFramePolicy.rebase(next.z,local.z,p.getZ()));
                     s.anchor=fresh;anchor=fresh;local=p.position();s.previous=local;
                     p.setDeltaMovement(Vec3.ZERO);
                     changed=true;rebased=true;

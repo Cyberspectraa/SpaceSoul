@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.5.0-alpha.22 Nomad interactive cockpit and free-look (verification pending). Alpha.21 passed full CI.
+Current test version: 0.5.0-alpha.23 private space-frame separation (verification pending). Alpha.22 passed full CI.
 
 ## Development roadmap
 
@@ -19,6 +19,10 @@ Technical inspiration: [Lanterns Space reference review](docs/lanterns-space-ref
 ## Editable model sources
 
 New custom non-cube 3D models are authored in Blockbench or Blender and supplied as editable Blockbench projects under [art/models](art/models/README.md). Blender source is retained when used. Model handoffs include links to the source and required textures.
+
+## Alpha.23 — space separation test
+
+Back up the world and use matching client/server JARs. In space in HOLD, summon a test pilot using `/nomadcomms summon` (cheats/operator). Confirm both ships are visible. Begin manual or guided cosmic travel; after at least 256m of accepted powered displacement, nearby independent entities should be left in their old private sector. Check that the Nomad remains boarded, the destination/distance are correct, other ship disappears and no large camera swing occurs. Cancel and re-enter HOLD; save/relog in space, verify position. The temporary NPC call can disconnect when the old area unloads; `/nomadcomms remove` retires it during the current server session even if unloaded. New local sectors are finite and not recycled. Players still cannot naturally rendezvous across private astronomical sectors; shared identity/contact index and radar are future work. Client and two-player tests pending.
 
 ## Nomad N-01 — alpha.22 cockpit controls
 
