@@ -13,3 +13,6 @@ The release build attempts to fetch exact, checksum-pinned originals from Wikime
 See [NASA media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/). The build records included recordings in assets/spacesoul/audio-manifest.json; if a source is unavailable or differs from its pinned checksum, the mod retains its existing Minecraft sound event instead. No runtime downloads. No external audio generation.
 
 Alpha.1 CI downloaded the recordings but did not have FFmpeg, so no external recordings were packaged. Alpha.2 explicitly installs the converter. Actual alpha.2 packaging and listening verification depend on CI and in-game tests. The script is deliberately optional for source-only local builds.
+
+## Nomad alpha.16
+Reuses Minecraft's existing sound events (beacon ambient/activate/deactivate, piston extend, iron door close, anvil land), not redistributed audio or synthesized files. Voice call PCM processing is live band-limiting/compression of consenting players' own speech, not asset generation or recording.

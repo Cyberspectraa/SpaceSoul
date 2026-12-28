@@ -21,8 +21,8 @@ public final class KestrelItem extends Item {
             var pos=ctx.getClickedPos();
             ship.moveTo(pos.getX()+.5,pos.getY()+1.01,pos.getZ()+.5,Math.round(p.getYRot()/90f)*90f,0);
             ship.setBoundingBox(NomadInterior.envelope(ship));
-            if(!ship.ready()||!level.noCollision(ship)||ship.getBoundingBox().intersects(p.getBoundingBox())){
-                p.displayClientMessage(Component.literal("Ship needs a clear "+(variant==2?"16 x 16":"10 x 10")+" block landing area. Place from above in creative."),true);return InteractionResult.FAIL;
+            if(!ship.ready()||!level.noCollision(ship)||ship.getBoundingBox().intersects(p.getBoundingBox())||!level.getEntitiesOfClass(KestrelEntity.class,ship.getBoundingBox()).isEmpty()){
+                p.displayClientMessage(Component.literal("Ship needs a clear "+(variant==2?"7 x 15 (plus clearance)":"10 x 10")+" block landing area. Place from above in creative."),true);return InteractionResult.FAIL;
             }
             ship.assignOwner(p);if(!level.addFreshEntity(ship))return InteractionResult.FAIL;
         }

@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.5.0-alpha.15 Nomad N-01 (verification pending). Alpha.14 passed CI.
+Current test version: 0.5.0-alpha.16 Nomad boarding and COMMS (verification pending). Alpha.15 passed CI.
 
 ## Development roadmap
 
@@ -20,7 +20,13 @@ Technical inspiration: [Lanterns Space reference review](docs/lanterns-space-ref
 
 New custom non-cube 3D models are authored in Blockbench or Blender and supplied as editable Blockbench projects under [art/models](art/models/README.md). Blender source is retained when used. Model handoffs include links to the source and required textures.
 
-## Nomad N-01 — alpha.15 test
+## Nomad N-01 — alpha.16 test
+
+Use a backup world and matching client/server JARs. Nomad is the only newly deployable ship. Place above a flat clear area (7 x 15 blocks plus clearance; placement snaps to cardinal headings). Wait for the rear ramp to open, walk up, walk to the cockpit and right-click the seat. Sneak to dismount after landing; walk out. Exterior clicks cannot board. F3+B shows the enclosing white broad box and cyan approximate parked collision shapes. Test at diagonal headings too. Interior walking while moving is not supported.
+
+**C** opens communications while seated. Enable availability, select another seated Nomad pilot, and accept on the receiving console. Both must be on the same server/current galaxy; no range limit within current Solar System. Calls use a skin-based low-rate avatar and, if installed, Simple Voice Chat Forge 1.20.1 2.6.13 or compatible newer API, on both clients and the server. Configure the voice server UDP port (normally 24454); use its existing push-to-talk/mute controls. Normal proximity chat works outside calls, accepted radio replaces proximity transmission for active participants. No real webcam, audio recording or full video packets. If voice is unavailable, avatar-only link shows VOICE OFF. Calls end on dismount/logout or timeout. Old ship IDs retained for existing saves, not new deployment. Client and two-player voice testing pending.
+
+## Nomad N-01 — alpha.15 test (historical)
 
 Back up the world; install matching client/server builds. In creative, find **Nomad N-01 (Test Vehicle)** in SpaceSoul: Equipment & Resources. Fly above a flat clear area at least 16 x 16 blocks and deploy with right-click on the ground. Right-click a parked ship to board. Ramp opens when parked and empty, closes before lift. Space ascend, WASD move, mouse steer, sprint descend, wheel speed, F5 perspective. Inspect all three dashboard panels, windows, seat/armour, ramp seam, gear folding, engine pivots, exhaust/ground dust and braking. Hold Space past launch altitude, V cosmic cruise, B atlas; test entry to Moon and Earth return with same variant. Land before leaving; don't dismount in vacuum or teleport mounted. Kestrel and Wayfarer remain. Nomad uses a conservative square collider, fixed simplified flight, no walkable/collidable cabin or working cargo, no pressure/shield systems (bring Core/Disc in survival). [Editable Nomad source](art/models/ships/Nomad_N01.bbmodel). Mathematical tests are not visual/client or actual piloted transfer verification.
 

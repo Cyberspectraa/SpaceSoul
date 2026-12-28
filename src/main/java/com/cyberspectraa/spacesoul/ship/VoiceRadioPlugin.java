@@ -17,7 +17,7 @@ public final class VoiceRadioPlugin implements VoicechatPlugin,ShipRadio {
         final OpusDecoder decoder;
         final OpusEncoder encoder;
         final RadioFilter filter=new RadioFilter();
-        int level;
+        int level;boolean failed;
         long last;
         Link(UUID peer,StaticAudioChannel channel,OpusDecoder decoder,OpusEncoder encoder){this.peer=peer;this.channel=channel;this.decoder=decoder;this.encoder=encoder;}
         void close(){channel.clearTargets();channel.flush();decoder.close();encoder.close();}
@@ -33,7 +33,7 @@ public final class VoiceRadioPlugin implements VoicechatPlugin,ShipRadio {
         var c=api.getConnectionOf(id);
         return c!=null&&c.isConnected()&&!c.isDisabled()&&!c.isInGroup()?c:null;
     }
-    @Override public synchronized boolean connected(UUID id){return connection(id)!=null;}
+    @Override public synchronized boolean connected(UUID id){return connection(id)!=null&&(!links.containsKey(id)||!links.get(id).failed);}
     private Link open(UUID peer,VoicechatConnection target){
         var channel=api.createStaticAudioChannel(UUID.randomUUID());
         if(channel==null)return null;
@@ -62,7 +62,7 @@ public final class VoiceRadioPlugin implements VoicechatPlugin,ShipRadio {
         if(link==null)return;
         // A connected private radio call never also broadcasts the same mic packet to proximity.
         e.cancel();
-        if(connection(id)==null||connection(link.peer)==null)return;
+        if(link.failed||connection(id)==null||connection(link.peer)==null)return;
         byte[] opus=e.getPacket().getOpusEncodedData();
         if(opus==null||opus.length==0||opus.length>4096)return;
         try{
@@ -70,6 +70,6 @@ public final class VoiceRadioPlugin implements VoicechatPlugin,ShipRadio {
             if(pcm==null||pcm.length!=960)return;
             link.level=link.filter.apply(pcm);link.last=System.nanoTime();
             link.channel.send(link.encoder.encode(pcm));
-        }catch(RuntimeException ex){end(id);}
+        }catch(RuntimeException ex){link.failed=true;}
     }
 }

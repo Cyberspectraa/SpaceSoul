@@ -100,6 +100,10 @@ jobs:
           javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/ship/KestrelPhysics.java src/main/java/com/cyberspectraa/spacesoul/ship/NomadFit.java src/main/java/com/cyberspectraa/spacesoul/client/KestrelGeometry.java src/main/java/com/cyberspectraa/spacesoul/client/NomadGeometry.java src/main/java/com/cyberspectraa/spacesoul/client/NomadMesh.java tools/NomadMeshTest.java
           java -cp /tmp/spacesoul-math com.cyberspectraa.spacesoul.client.NomadMeshTest
           python3 tools/validate_nomad.py
+      - name: Test radio filter response
+        run: |
+          javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/ship/RadioFilter.java tools/RadioFilterTest.java
+          java -cp /tmp/spacesoul-math RadioFilterTest
       - name: Build Forge JAR
         run: gradle --no-daemon build
       - name: Verify generated mixin reference map
@@ -146,6 +150,13 @@ jobs:
           grep -Fx 'com/cyberspectraa/spacesoul/client/NomadRenderer.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/ship/NomadFit.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/ship/NomadEffects.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/ship/NomadInterior.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/mixin/NomadCollision.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/ship/ShipComms.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/ship/VoiceRadioPlugin.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/client/NomadCommsScreen.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/client/NomadAudio.class' jar-contents.txt
+          if grep -q '^de/maxhenkel/voicechat/' jar-contents.txt; then exit 1; fi
           grep -Fx 'assets/spacesoul/models/item/nomad.json' jar-contents.txt
           grep -Fx 'assets/spacesoul/models/item/kestrel.json' jar-contents.txt
           grep -Fx 'assets/spacesoul/textures/entity/kestrel_white.png' jar-contents.txt

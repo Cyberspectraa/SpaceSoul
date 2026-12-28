@@ -65,7 +65,12 @@ public final class NomadRenderer extends EntityRenderer<KestrelEntity> {
             if(group.kind()==1)plume(pose,transparent,group.x(),group.z(),lengths[i],true);
             pose.popPose();
         }
-        pose.popPose();super.render(ship,yaw,partial,pose,buffers,light);
+        pose.popPose();
+        if(ship.parked()&&mc.getEntityRenderDispatcher().shouldRenderHitBoxes()&&mc.player!=null&&mc.player.distanceToSqr(ship)<24*24){
+            var lines=buffers.getBuffer(RenderType.lines());int n=0;
+            for(var box:ship.interiorBoxes()){if(n++>=768)break;net.minecraft.client.renderer.LevelRenderer.renderLineBox(pose,lines,box.move(-ship.getX(),-ship.getY(),-ship.getZ()),.1f,.8f,.95f,.8f);}
+        }
+        super.render(ship,yaw,partial,pose,buffers,light);
     }
     private static void animate(PoseStack p,NomadGeometry.Group g,KestrelEntity ship,float partial){
         float angle=switch(g.kind()){

@@ -2,6 +2,14 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-alpha.16] — 2026-12-28 — Nomad boarding and COMMS
+
+- Retire Kestrel and Wayfarer from creative deployment while retaining save compatibility.
+- Heading-aware broad collision, parked compound deck/wall/furniture/ramp shapes, seat-only boarding from inside, cockpit dismount and occupancy interlock. Cyan F3+B parked shapes distinguish real movement collision from enclosing white box.
+- Add adaptive engine loop, mechanical cues, ground-contact dust/smoke and particle quality/distance budgets using existing recorded vanilla audio. Add electronic screen styling and flight status.
+- Left COMMS screen, C console, opt-in same-galaxy directory and private accepted calls. Five-Hz skin portrait/head pose and real audio meter, no actual video stream. Optional Simple Voice Chat 2.6.13 API bridge routes filtered voice to the accepted peer only. Voice remains unverified in live multiplayer.
+- Keep earlier geometry and flight checks, add actual parked deck collision smoke and radio filter test. Alpha.15 passed CI; alpha.16 pending, protocol v18. No walking while moving, cargo/refit or cabin pressure yet.
+
 ## [0.5.0-alpha.15] — 2026-12-28 — Nomad N-01
 
 - Integrate approved sealed-nose Nomad revision 3 as a third independent test vehicle. Correct disconnected console and jet mounts, ramp hinge/header/threshold and add a seal lip; retain hull shape, four engine pivots and palette. 220 editable cuboids, 20 groups, source/runtime fingerprint.

@@ -46,7 +46,11 @@ public final class NomadInterior {
         return SEAT.clip(a,b).isPresent()||SEAT.contains(a);
     }
     public static boolean occupiedByOther(KestrelEntity ship,Entity pilot){
-        return ship.level().getEntities(ship,ship.getBoundingBox(),e->e!=pilot&&e instanceof net.minecraft.world.entity.LivingEntity&&!e.isSpectator()&&inside(ship,e)).size()>0;
+        return ship.level().getEntities(ship,ship.getBoundingBox(),e->e!=pilot&&e instanceof net.minecraft.world.entity.LivingEntity&&!e.isSpectator()&&(inside(ship,e)||onRamp(ship,e))).size()>0;
+    }
+    private static boolean onRamp(KestrelEntity ship,Entity e){
+        Vec3 v=local(ship,e.position());
+        return Math.abs(v.x)<1.12&&v.z>=84/16.&&v.z<119/16.&&v.y>=-.1&&v.y<1.6;
     }
     public static AABB envelope(KestrelEntity ship){
         double a=Math.toRadians(ship.getYRot()),c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a));

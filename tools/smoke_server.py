@@ -71,6 +71,20 @@ try:
     send("execute in spacesoul:moon if entity @e[type=spacesoul:nomad,tag=ssnomad,x=0,y=190,z=0,dx=1,dy=34,dz=1] run say SPACESOUL_NOMAD_DESCENT")
     wait_for(lambda line: "SPACESOUL_NOMAD_DESCENT" in line and "[Server]" in line,20)
     send("execute in spacesoul:moon run kill @e[type=spacesoul:nomad,tag=ssnomad]")
+    # Real stationary compound collision: a freely falling stand must stop on the
+    # entity deck, not the stone pad a block below it.
+    send("execute in spacesoul:moon run forceload add -8 -8 8 8")
+    send("execute in spacesoul:moon run fill -8 224 -8 8 224 8 minecraft:stone")
+    send('execute in spacesoul:moon run summon spacesoul:nomad 0.5 225.01 0.5 {Tags:["ssdeck"]}')
+    time.sleep(3)
+    send('execute in spacesoul:moon run summon minecraft:armor_stand 0.5 226.35 0.5 {Tags:["ssdeckstand"]}')
+    time.sleep(3)
+    send("scoreboard objectives add ssdeck dummy")
+    send("execute in spacesoul:moon store result score ssdeckheight ssdeck run data get entity @e[tag=ssdeckstand,limit=1] Pos[1] 1000")
+    send("execute if score ssdeckheight ssdeck matches 226180..226200 run say SPACESOUL_NOMAD_DECK_COLLISION")
+    wait_for(lambda line: "SPACESOUL_NOMAD_DECK_COLLISION" in line and "[Server]" in line,20)
+    send("execute in spacesoul:moon run kill @e[tag=ssdeckstand]")
+    send("execute in spacesoul:moon run kill @e[tag=ssdeck]")
     # Force actual vanilla item/projectile classes to transform, then verify zero-g motion.
     send("execute in spacesoul:space run forceload add 0 0")
     end=time.monotonic()+90
