@@ -11,6 +11,15 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid=SpaceSoul.MOD_ID,value=Dist.CLIENT)
 public final class KestrelControls {
     private static int last=-1,shipId=-1,speed=KestrelPhysics.DEFAULT_SPEED,lastSpeed=-1;
+    static int selectedSpeed(KestrelEntity ship){
+        if(shipId!=ship.getId()){shipId=ship.getId();speed=ship.speedLevel();last=-1;}
+        return speed;
+    }
+    static void selectSpeed(KestrelEntity ship,int level){
+        if(!KestrelPhysics.validSpeed(level))return;
+        selectedSpeed(ship);speed=level;
+        AstroNetwork.shipInput(0,speed);last=0;lastSpeed=speed;
+    }
     @SubscribeEvent public static void scroll(net.minecraftforge.client.event.InputEvent.MouseScrollingEvent e){
         var mc=Minecraft.getInstance();
         if(mc.screen==null&&mc.player!=null&&mc.player.getVehicle() instanceof KestrelEntity ship){

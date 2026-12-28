@@ -1,0 +1,51 @@
+package com.cyberspectraa.spacesoul.client;
+
+import com.cyberspectraa.spacesoul.SpaceSoul;
+import com.cyberspectraa.spacesoul.flight.AstroNetwork;
+import com.cyberspectraa.spacesoul.ship.KestrelEntity;
+import com.cyberspectraa.spacesoul.ship.NomadPanel;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.InputEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+/** First-person dashboard interaction. Opens the existing menus; the server still
+ * validates every flight, speed and communications action. */
+@Mod.EventBusSubscriber(modid=SpaceSoul.MOD_ID,value=Dist.CLIENT)
+public final class NomadCockpit {
+    static boolean holding(KestrelEntity ship){
+        var state=AstroNetwork.client();
+        return NomadPanel.interactive(ship.space(),ship.space()&&state.automatic(),ship.space()&&state.enabled(),ship.actualSpeed());
+    }
+    static NomadPanel.Panel target(KestrelEntity ship,float partial){
+        var mc=Minecraft.getInstance();
+        if(mc.screen!=null||mc.player==null||mc.player.getVehicle()!=ship||!mc.options.getCameraType().isFirstPerson())return NomadPanel.Panel.NONE;
+        var eye=mc.player.getEyePosition(partial).subtract(ship.getPosition(partial));
+        var look=mc.player.getViewVector(partial);
+        float yaw=Mth.rotLerp(partial,ship.yRotO,ship.getYRot());
+        return NomadPanel.hit(eye.x,eye.y,eye.z,look.x,look.y,look.z,yaw);
+    }
+    @SubscribeEvent public static void use(InputEvent.InteractionKeyMappingTriggered e){
+        if(!e.isUseItem()||e.getHand()!=net.minecraft.world.InteractionHand.MAIN_HAND)return;
+        var mc=Minecraft.getInstance();
+        if(mc.player==null||!(mc.player.getVehicle() instanceof KestrelEntity ship)||!ship.nomad())return;
+        var panel=target(ship,mc.getFrameTime());if(panel==NomadPanel.Panel.NONE)return;
+        e.setCanceled(true);e.setSwingHand(false);
+        if(!holding(ship)){
+            mc.player.displayClientMessage(Component.literal("Hold position to operate the cockpit screens."),true);return;
+        }
+        switch(panel){
+            case COMMS->mc.setScreen(new NomadCommsScreen());
+            case NAVIGATION->{
+                if(ship.space())mc.setScreen(new DestinationAtlas());
+                else mc.player.displayClientMessage(Component.literal("Launch into space to use the navigation atlas."),true);
+            }
+            case FLIGHT->mc.setScreen(new NomadFlightScreen());
+            default->{}
+        }
+    }
+    private NomadCockpit(){}
+}

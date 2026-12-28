@@ -1,0 +1,31 @@
+package com.cyberspectraa.spacesoul.ship;
+
+/** Shared dashboard coordinates, 16 model units per block. A ray is tested against
+ * the actual tilted screen face rather than the broad vehicle hitbox. */
+public final class NomadPanel {
+    public enum Panel {NONE,COMMS,NAVIGATION,FLIGHT}
+    public static final double PIVOT_Y=27,PIVOT_Z=-58,ANGLE=-12;
+    public static final double FACE_Z=-55.48,BOTTOM=27.82,TOP=35.08;
+    public static final double[][] X={{-18.4,-8.6},{-6.4,6.4},{8.6,18.4}};
+    public static Panel hit(double ox,double oy,double oz,double dx,double dy,double dz,double shipYaw){
+        // Inverse of the renderer's 180-yaw world rotation, then inverse screen tilt.
+        double a=Math.toRadians(shipYaw-180),c=Math.cos(a),s=Math.sin(a);
+        double x=(ox*c+oz*s)*16,y=oy*16,z=(-ox*s+oz*c)*16;
+        double u=(dx*c+dz*s)*16,v=dy*16,w=(-dx*s+dz*c)*16;
+        a=Math.toRadians(-ANGLE);c=Math.cos(a);s=Math.sin(a);
+        double py=y-PIVOT_Y,pz=z-PIVOT_Z;
+        y=py*c-pz*s+PIVOT_Y;z=py*s+pz*c+PIVOT_Z;
+        double vy=v*c-w*s;w=v*s+w*c;v=vy;
+        if(w>=-1e-6)return Panel.NONE;
+        double t=(FACE_Z-z)/w;
+        if(t<0||t>4)return Panel.NONE;
+        double hx=x+t*u,hy=y+t*v;
+        if(hy<BOTTOM||hy>TOP)return Panel.NONE;
+        for(int i=0;i<X.length;i++)if(hx>=X[i][0]&&hx<=X[i][1])return Panel.values()[i+1];
+        return Panel.NONE;
+    }
+    public static boolean interactive(boolean space,boolean automatic,boolean enabled,double speed){
+        return !automatic&&(space?!enabled:Math.abs(speed)<.5);
+    }
+    private NomadPanel(){}
+}

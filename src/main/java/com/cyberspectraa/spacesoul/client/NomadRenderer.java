@@ -58,7 +58,7 @@ public final class NomadRenderer extends EntityRenderer<KestrelEntity> {
             }
             pose.popPose();
         }
-        if(pilot&&!mc.options.hideGui)dashboard(pose,buffers,ship);
+        if(pilot&&!mc.options.hideGui)dashboard(pose,buffers,ship,partial);
         // Glass is queued for a late colour-only pass after all opaque entities, including passengers.
         NomadGlazing.queue(ship,pose.last().pose(),inside?.10f:.35f);
         VertexConsumer transparent=buffers.getBuffer(RenderType.entityTranslucent(WHITE));
@@ -118,7 +118,7 @@ public final class NomadRenderer extends EntityRenderer<KestrelEntity> {
             KestrelRenderer.box(p,v,cube,FULL,aura?.13f*(1-i*.16f):1);
         }
     }
-    private static void dashboard(PoseStack p,MultiBufferSource buffers,KestrelEntity ship){
+    private static void dashboard(PoseStack p,MultiBufferSource buffers,KestrelEntity ship,float partial){
         var mc=Minecraft.getInstance();var state=AstroNetwork.client();String mode;
         String nav,dist;
         if(ship.space()){
@@ -136,11 +136,11 @@ public final class NomadRenderer extends EntityRenderer<KestrelEntity> {
         String gear=ship.gear(1)>.9?"GEAR DOWN":ship.gear(1)<.1?"GEAR UP":"GEAR MOV";
         String ramp=ship.ramp(1)>.9?"RAMP OPEN":ship.ramp(1)>.04?"RAMP MOV":"RAMP SHUT";
         p.pushPose();p.translate(0,27,-58);p.mulPose(Axis.XP.rotationDegrees(-12));p.translate(0,-27,58);
-        screen(p,buffers,-18.4f,-8.6f);
-        screen(p,buffers,-6.4f,6.4f);
-        screen(p,buffers,8.6f,18.4f);
+        var hot=NomadCockpit.holding(ship)?NomadCockpit.target(ship,partial):com.cyberspectraa.spacesoul.ship.NomadPanel.Panel.NONE;
+        var ranges=com.cyberspectraa.spacesoul.ship.NomadPanel.X;
+        for(int i=0;i<ranges.length;i++)screen(p,buffers,(float)ranges[i][0],(float)ranges[i][1],hot.ordinal()==i+1);
         commsPanel(p,buffers);
-        panel(p,buffers,-6.2f,12.4f,"NAV / "+mode,nav,dist,"RMB ATLAS");
+        panel(p,buffers,-6.2f,12.4f,"NAV / "+mode,nav,dist,ship.space()?"RMB ATLAS":"LAUNCH FIRST");
         panel(p,buffers,8.8f,9.4f,speed,"LEVEL "+ship.speedLevel()+"/5",gear,ramp);
         p.popPose();
     }
@@ -149,14 +149,14 @@ public final class NomadRenderer extends EntityRenderer<KestrelEntity> {
         float[][] q={{x,y,u,T},{X,y,U,T},{X,Y,U,t},{x,Y,u,t}};
         for(float[] a:q)v.vertex(p.last().pose(),a[0],a[1],z).color(r,g,b,alpha).uv(a[2],a[3]).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(FULL).normal(p.last().normal(),0,0,1).endVertex();
     }
-    private static void screen(PoseStack p,MultiBufferSource buffers,float x,float X){
+    private static void screen(PoseStack p,MultiBufferSource buffers,float x,float X,boolean hot){
         var v=buffers.getBuffer(RenderType.entityCutoutNoCull(WHITE));
         flat(p,v,x,27.82f,X,35.08f,-55.48f,0x102d35,1,0,0,1,1);
         for(int i=0;i<18;i++){
             float y=27.9f+i*.39f;
             flat(p,v,x+.08f,y,X-.08f,y+.075f,-55.46f,0x0b222a,1,0,0,1,1);
         }
-        flat(p,v,x+.12f,34.88f,X-.12f,35.02f,-55.45f,0x3a6570,1,0,0,1,1);
+        flat(p,v,x+.12f,34.88f,X-.12f,35.02f,-55.45f,hot?0x9cf2df:0x3a6570,1,0,0,1,1);
     }
     private static void commsPanel(PoseStack p,MultiBufferSource buffers){
         var state=AstroNetwork.comms();
