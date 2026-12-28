@@ -2,6 +2,11 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-alpha.17] — 2026-12-28 — Nomad validation correction
+
+- Fix the resource validator's obsolete five-mixin count which stopped alpha.16 before compilation (CI 52305909345).
+- Require all six named mixins and their source files, mandatory injection policy, and Nomad-only creative deployment. Keep all previous tests, including the new deck and radio tests. No gameplay changes; protocol v18 unchanged. Verification pending.
+
 ## [0.5.0-alpha.16] — 2026-12-28 — Nomad boarding and COMMS
 
 - Retire Kestrel and Wayfarer from creative deployment while retaining save compatibility.

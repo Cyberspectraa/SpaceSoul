@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.5.0-alpha.16 Nomad boarding and COMMS (verification pending). Alpha.15 passed CI.
+Current test version: 0.5.0-alpha.17 Nomad boarding and COMMS (validation correction; verification pending). Alpha.16 failed before compilation; alpha.15 passed CI.
 
 ## Development roadmap
 

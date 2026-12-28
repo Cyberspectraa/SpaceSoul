@@ -169,7 +169,13 @@ read(ASSETS/"models/item/atmosphere_disc.json")
 read(DATA/"recipes/atmosphere_disc.json")
 assert "item.spacesoul.atmosphere_disc" in lang
 mixins=read(RES/"spacesoul.mixins.json")
-assert mixins["required"] and len(mixins["mixins"])==5
+expected_mixins={"ItemEntityGravity","ArrowGravity","ThrowableGravity","PotionGravity","ExperienceBottleGravity","NomadCollision"}
+assert mixins["required"] and mixins["injectors"]["defaultRequire"]==1
+assert len(mixins["mixins"])==len(expected_mixins) and set(mixins["mixins"])==expected_mixins, "Required gravity and Nomad collision mixins must all be registered"
+for name in expected_mixins:
+    assert (ROOT/"src/main/java/com/cyberspectraa/spacesoul/mixin"/(name+".java")).is_file(), name
+assert "output.accept(SoulItems.NOMAD.get())" in tabs
+assert "output.accept(SoulItems.KESTREL.get())" not in tabs and "output.accept(SoulItems.WAYFARER.get())" not in tabs, "Retired ship prototypes must stay hidden"
 assert "item.spacesoul.oxygen_canister" in lang
 # Retired destinations must stay absent from both atlas and server catalogue.
 for file in ("client/DestinationAtlas.java","flight/AstroFlight.java"):
