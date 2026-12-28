@@ -39,6 +39,8 @@ public final class KestrelEntity extends Entity {
     private int input,lastInput=-100;
     private UUID owner;
     private boolean transferring;
+    private UUID testOwner;
+    private Vec3 patrolHome;
     private float oldTilt,oldBank,oldGear=1,oldExhaust,renderTilt,renderBank,renderGear=1,renderExhaust;
     private int lerpTicks;
     private double tx,ty,tz,tyaw;
@@ -48,6 +50,36 @@ public final class KestrelEntity extends Entity {
         return com.cyberspectraa.spacesoul.space.SpaceTravel.SPACE.equals(level.dimension())||Level.OVERWORLD.equals(level.dimension())||(s!=null&&!s.atmosphereOnly());
     }
     public void assignOwner(Player p){owner=p.getUUID();}
+    public boolean testPilot(){return testOwner!=null&&patrolHome!=null;}
+    public void configureTestPilot(UUID owner,Vec3 home){this.testOwner=owner;this.patrolHome=home;entityData.set(SPEED,1);}
+    public void removeTestPilot(){
+        if(testOwner==null)return;
+        TestPilot.forget(this,testOwner);
+        for(Entity rider:List.copyOf(getPassengers()))if(rider.getTags().contains(TestPilot.PILOT_TAG))rider.discard();
+        discard();
+    }
+    private void patrol(){
+        if(!(level() instanceof ServerLevel server))return;
+        if(!TestPilot.claim(this,testOwner)||!TestPilot.ownerOnline(server.getServer(),testOwner)||!(getFirstPassenger() instanceof net.minecraft.world.entity.npc.Villager pilot)||!pilot.isAlive()){
+            removeTestPilot();return;
+        }
+        entityData.set(PARKED,false);entityData.set(RAMP,0f);
+        double t=tickCount*.025;
+        // Gentle bounded local patrol, not astronomical travel or a real NPC navigation AI.
+        Vec3 target=patrolHome.add(Math.sin(t)*2.5,Math.sin(t*.7)*.5,Math.cos(t)*2.5);
+        Vec3 velocity=target.subtract(position()).scale(.09);
+        if(velocity.length()>.12)velocity=velocity.normalize().scale(.12);
+        if(!server.hasChunkAt(BlockPos.containing(position().add(velocity)))||!server.noCollision(this,getBoundingBox().move(velocity)))velocity=Vec3.ZERO;
+        setDeltaMovement(velocity);move(MoverType.SELF,velocity);
+        double yaw=Math.toRadians(getYRot());Vec3 forward=new Vec3(-Math.sin(yaw),0,Math.cos(yaw));
+        int direction=Math.abs(velocity.dot(forward))<.015?0:velocity.dot(forward)>0?1:-1;
+        entityData.set(TILT,(float)KestrelPhysics.tilt(oldTilt,direction,gravityFactor(),false));
+        entityData.set(BANK,(float)NomadFit.bank(oldBank,Math.abs(velocity.x)<.02?0:velocity.x>0?1:-1,0,false));
+        animate(0,space()?.65:.55);entityData.set(ACTUAL_SPEED,(float)(velocity.length()*20));
+        float look=(float)(Math.sin(t*1.8)*32);
+        pilot.setYRot(getYRot()+look);pilot.setYHeadRot(getYRot()+look);pilot.setYBodyRot(getYRot());
+        pilot.setXRot((float)(Math.sin(t*1.2)*8));pilot.fallDistance=0;fallDistance=0;
+    }
     @Override protected void defineSynchedData(){entityData.define(TILT,0f);entityData.define(BANK,0f);entityData.define(SPEED,KestrelPhysics.DEFAULT_SPEED);entityData.define(ACTUAL_SPEED,0f);entityData.define(GEAR,1f);entityData.define(EXHAUST,0f);entityData.define(RAMP,0f);entityData.define(PARKED,false);}
     public float tilt(float partial){return Mth.lerp(partial,oldTilt,renderTilt);}
     public float bank(float partial){return Mth.lerp(partial,oldBank,renderBank);}
@@ -57,7 +89,7 @@ public final class KestrelEntity extends Entity {
     public float rampState(){return entityData.get(RAMP);}
     @Override protected AABB makeBoundingBox(){return nomad()?NomadInterior.envelope(this):super.makeBoundingBox();}
     public List<AABB> interiorBoxes(){
-        boolean open=rampState()>=.95;
+        boolean open=rampState()>=NomadRamp.OPEN;
         if(cachedX!=getX()||cachedY!=getY()||cachedZ!=getZ()||cachedYaw!=getYRot()||cachedOpen!=open){
             cachedInterior=List.copyOf(NomadInterior.boxes(this));cachedX=getX();cachedY=getY();cachedZ=getZ();cachedYaw=getYRot();cachedOpen=open;
         }
@@ -104,6 +136,7 @@ public final class KestrelEntity extends Entity {
         }
         oldTilt=entityData.get(TILT);oldBank=entityData.get(BANK);
         if(!supported(level())){ejectPassengers();setDeltaMovement(Vec3.ZERO);return;}
+        if(testPilot()){patrol();return;}
         Player pilot=getFirstPassenger() instanceof Player p&&p.isAlive()&&!p.isSpectator()?p:null;
         int mask=pilot!=null&&tickCount-lastInput<=8?input:0;
         if(pilot==null){input=0;lastInput=-100;}
@@ -183,7 +216,7 @@ public final class KestrelEntity extends Entity {
     @Override public void lerpTo(double x,double y,double z,float yaw,float pitch,int steps,boolean teleport){
         tx=x;ty=y;tz=z;tyaw=yaw;lerpTicks=Math.max(1,steps);
     }
-    @Override protected boolean canAddPassenger(Entity p){return getPassengers().isEmpty()&&p instanceof Player player&&pilotFits(player);}
+    @Override protected boolean canAddPassenger(Entity p){return getPassengers().isEmpty()&&(testPilot()?p instanceof net.minecraft.world.entity.npc.Villager&&p.getTags().contains(TestPilot.PILOT_TAG):p instanceof Player player&&pilotFits(player));}
     @Override public double getPassengersRidingOffset(){return nomad()?NomadFit.RIDER_Y:wayfarer()?WayfarerFit.RIDER_Y:KestrelFit.RIDER_Y;}
     @Override protected void positionRider(Entity p,MoveFunction move){
         if(!hasPassenger(p))return;
@@ -193,6 +226,7 @@ public final class KestrelEntity extends Entity {
     @Override public InteractionResult interact(Player p,InteractionHand hand){
         if(hand!=InteractionHand.MAIN_HAND)return InteractionResult.PASS;
         if(!level().isClientSide){
+            if(testPilot()){p.displayClientMessage(Component.literal("Test pilot ship. Contact it using C from your own Nomad."),true);return InteractionResult.FAIL;}
             if(!supported(level()))return InteractionResult.FAIL;
             if(owner!=null&&!owner.equals(p.getUUID())&&(space()||!p.isCreative())){
                 p.displayClientMessage(Component.literal("This test ship belongs to another player."),true);return InteractionResult.FAIL;
@@ -265,7 +299,9 @@ public final class KestrelEntity extends Entity {
     @Override public boolean canBeCollidedWith(){return !isRemoved()&&!parked();}
     @Override public boolean isPushable(){return false;}
     @Override public boolean hurt(DamageSource source,float amount){return false;}
-    @Override protected void readAdditionalSaveData(CompoundTag tag){owner=tag.hasUUID("Owner")?tag.getUUID("Owner"):null;input=0;lastInput=-100;int speed=tag.getInt("SpeedLevel");if(KestrelPhysics.validSpeed(speed))entityData.set(SPEED,speed);}
-    @Override protected void addAdditionalSaveData(CompoundTag tag){if(owner!=null)tag.putUUID("Owner",owner);tag.putInt("SpeedLevel",speedLevel());}
+    @Override protected void readAdditionalSaveData(CompoundTag tag){owner=tag.hasUUID("Owner")?tag.getUUID("Owner"):null;
+        if(tag.hasUUID("TestOwner")){testOwner=tag.getUUID("TestOwner");patrolHome=new Vec3(tag.getDouble("PatrolX"),tag.getDouble("PatrolY"),tag.getDouble("PatrolZ"));}
+        input=0;lastInput=-100;int speed=tag.getInt("SpeedLevel");if(KestrelPhysics.validSpeed(speed))entityData.set(SPEED,speed);}
+    @Override protected void addAdditionalSaveData(CompoundTag tag){if(owner!=null)tag.putUUID("Owner",owner);if(testPilot()){tag.putUUID("TestOwner",testOwner);tag.putDouble("PatrolX",patrolHome.x);tag.putDouble("PatrolY",patrolHome.y);tag.putDouble("PatrolZ",patrolHome.z);}tag.putInt("SpeedLevel",speedLevel());}
     @Override public Packet<ClientGamePacketListener> getAddEntityPacket(){return NetworkHooks.getEntitySpawningPacket(this);}
 }

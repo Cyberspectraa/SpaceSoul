@@ -73,10 +73,10 @@ public final class NomadInterior {
         }
         // Ramp stair collision matches the deployed slope. During transition keep rear door blocked
         // until it is nearly open; only open/close while parked.
-        if(ship.rampState()>=.95){
-            for(int i=0;i<8;i++){
-                double z=87+i*3.72,top=19-i*2.23;
-                append(ship,result,new double[]{-15,Math.max(0,top-3),z,15,top,z+3.75});
+        if(ship.rampState()>=NomadRamp.OPEN){
+            // Full-height, adjoining low risers: walking up cannot catch beneath a thin tread.
+            for(int i=0;i<NomadRamp.STEPS;i++){
+                append(ship,result,new double[]{-NomadRamp.WIDTH/2,0,NomadRamp.start(i),NomadRamp.WIDTH/2,NomadRamp.top(i),NomadRamp.start(i+1)+.02});
             }
         }else append(ship,result,new double[]{-15,19,84,15,54,88});
         return result;
@@ -100,10 +100,12 @@ public final class NomadInterior {
         }
     }
     public static List<VoxelShape> collisions(Entity mover,AABB query,List<VoxelShape> original){
-        var ships=mover.level().getEntitiesOfClass(KestrelEntity.class,query.inflate(.05),s->s!=mover&&s.nomad()&&s.parked()&&!s.hasPassenger(mover));
+        // Vanilla reuses this list when testing a step-up move. Include the full step envelope.
+        AABB stepQuery=query.inflate(.06,0,.06).expandTowards(0,Math.max(.6,mover.maxUpStep()),0);
+        var ships=mover.level().getEntitiesOfClass(KestrelEntity.class,stepQuery,s->s!=mover&&s.nomad()&&s.parked()&&!s.hasPassenger(mover));
         if(ships.isEmpty())return original;
         List<VoxelShape> result=new ArrayList<>(original);
-        for(var ship:ships)for(AABB box:ship.interiorBoxes())if(box.intersects(query))result.add(Shapes.create(box));
+        for(var ship:ships)for(AABB box:ship.interiorBoxes())if(box.intersects(stepQuery))result.add(Shapes.create(box));
         return result;
     }
     private NomadInterior(){}
