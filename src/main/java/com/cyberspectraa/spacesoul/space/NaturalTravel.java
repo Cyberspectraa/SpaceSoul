@@ -23,6 +23,7 @@ public final class NaturalTravel {
         double lastY;
         int cooldown,remaining,launchWait;
         String destination;
+        boolean directLaunch;
         UUID expectedShip,lastShip;
         int lastMounted=-1000;
     }
@@ -32,6 +33,12 @@ public final class NaturalTravel {
     public static double entryRange(String id){return 350000;}
     public static int launchAltitude(Level level){return level.getMaxBuildHeight()+24;}
     private static boolean allowed(ServerPlayer p){return p.isAlive()&&!p.isSpectator()&&(!p.isPassenger()&&SoulCoreFlight.hasCore(p)||p.getVehicle() instanceof KestrelEntity&&SoulCoreFlight.canEnter(p));}
+    public static boolean requestPersonalLaunch(ServerPlayer p){
+        if(p.isPassenger()||!p.isAlive()||p.isSpectator()||!SoulCoreFlight.canEnter(p)||busy(p))return false;
+        State s=state(p);s.dimension=p.level().dimension();s.lastY=p.getY();
+        s.launchWait=1;s.expectedShip=null;s.directLaunch=true;
+        p.displayClientMessage(Component.literal("Preparing space sector..."),true);return true;
+    }
     public static boolean requestLanding(ServerPlayer p,String body){
         if(!SpaceTravel.SPACE.equals(p.level().dimension())||!allowed(p)||!landable(body)||busy(p))return false;
         if(p.getVehicle() instanceof KestrelEntity&&PlanetSurfaces.atmosphereOnly(body))return false;
@@ -45,7 +52,7 @@ public final class NaturalTravel {
     public static boolean tick(ServerPlayer p){
         State s=state(p);var dim=p.level().dimension();
         if(s.dimension==null||!s.dimension.equals(dim)){
-            s.dimension=dim;s.lastY=p.getY();s.destination=null;s.cooldown=40;s.expectedShip=null;s.lastShip=null;s.launchWait=0;
+            s.dimension=dim;s.lastY=p.getY();s.destination=null;s.cooldown=40;s.expectedShip=null;s.lastShip=null;s.launchWait=0;s.directLaunch=false;
         }
         double climb=p.getY()-s.lastY;s.lastY=p.getY();
         if(s.cooldown>0)s.cooldown--;
@@ -53,13 +60,13 @@ public final class NaturalTravel {
         UUID currentShip=p.getVehicle() instanceof KestrelEntity mounted?mounted.getUUID():null;
         if(currentShip!=null){s.lastShip=currentShip;s.lastMounted=p.tickCount;}
         if(s.launchWait>0){
-            if(!allowed(p)||!ShipTransferPolicy.matches(s.expectedShip,currentShip)||p.getY()<launchAltitude(p.level())-16||++s.launchWait>LaunchChunks.TIMEOUT){
-                s.launchWait=0;s.expectedShip=null;s.cooldown=60;AstroFlight.clear(p);
+            if(!(s.directLaunch?p.isAlive()&&!p.isPassenger()&&SoulCoreFlight.canEnter(p):allowed(p))||!ShipTransferPolicy.matches(s.expectedShip,currentShip)||(!s.directLaunch&&p.getY()<launchAltitude(p.level())-16)||++s.launchWait>LaunchChunks.TIMEOUT){
+                s.launchWait=0;s.expectedShip=null;s.directLaunch=false;s.cooldown=60;AstroFlight.clear(p);
                 p.displayClientMessage(Component.literal("Launch cancelled: destination not ready or seat changed."),true);return true;
             }
             if(!SpaceTravel.launchReady(p))return true;
-            UUID expected=s.expectedShip;s.launchWait=0;s.expectedShip=null;s.cooldown=60;
-            try{SpaceTravel.enterNatural(p.createCommandSourceStack(),expected);}catch(com.mojang.brigadier.exceptions.CommandSyntaxException ignored){}
+            UUID expected=s.expectedShip;boolean direct=s.directLaunch;s.launchWait=0;s.directLaunch=false;s.expectedShip=null;s.cooldown=60;
+            try{if(direct)SpaceTravel.enter(p.createCommandSourceStack());else SpaceTravel.enterNatural(p.createCommandSourceStack(),expected);}catch(com.mojang.brigadier.exceptions.CommandSyntaxException ignored){}
             s.dimension=p.level().dimension();s.lastY=p.getY();return true;
         }
         if(s.destination!=null){
@@ -70,7 +77,7 @@ public final class NaturalTravel {
             p.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
             if(!launch)AstroFlight.tick(p);
             if(--s.remaining>0)return true;
-            if(launch&&!SpaceTravel.launchReady(p)){s.destination=null;s.launchWait=1;return true;}
+            if(launch&&!SpaceTravel.launchReady(p)){s.destination=null;s.launchWait=1;s.directLaunch=false;return true;}
             String destination=s.destination;UUID expected=s.expectedShip;s.destination=null;s.expectedShip=null;s.cooldown=60;
             int result=0;
             try{
@@ -83,7 +90,7 @@ public final class NaturalTravel {
         boolean surface=Level.OVERWORLD.equals(dim)||PlanetSurfaces.of(dim)!=null;
         if(surface&&p.getVehicle() instanceof KestrelEntity ship){
             if(s.cooldown==0&&allowed(p)&&ship.wantsLaunch()&&p.getY()>=launchAltitude(p.level())){
-                s.launchWait=1;s.expectedShip=ship.getUUID();
+                s.launchWait=1;s.directLaunch=false;s.expectedShip=ship.getUUID();
                 p.displayClientMessage(Component.literal("Preparing space sector..."),true);
                 return true;
             }

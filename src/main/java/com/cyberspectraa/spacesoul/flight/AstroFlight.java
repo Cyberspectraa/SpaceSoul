@@ -29,7 +29,8 @@ public final class AstroFlight {
     private static final class Session {
         boolean enabled,thrust,automatic,enterOnArrival;
         int gear=DEFAULT_GEAR,target=0,lastInput=-10000,lastControl=-10000,controls;
-        Vec3 previous,anchor;
+        Vec3 previous,anchor,pendingFrame;
+        int frameWait;
         MinorBodies site;
         boolean suppressBelt;
         int beltCell=-1,guideBelt=-1;
@@ -52,7 +53,8 @@ public final class AstroFlight {
         return s!=null&&com.cyberspectraa.spacesoul.ship.NomadHelm.manual(s.enabled,s.automatic,s.thrust,AdaptiveCruise.moving(s.controls),p.tickCount-s.lastInput<=8);
     }
     private static boolean eligible(ServerPlayer p){return space(p)&&p.isAlive()&&!p.isSpectator()&&(!p.isPassenger()&&SoulCoreFlight.hasCore(p)||shipPilot(p)&&SoulCoreFlight.canEnter(p));}
-    private static void relocate(ServerPlayer p,Vec3 at){
+    private static boolean relocate(ServerPlayer p,Vec3 at){
+        if(!LaunchChunks.ready(p,p.serverLevel(),at))return false;
         if(shipPilot(p)){
             var ship=(com.cyberspectraa.spacesoul.ship.KestrelEntity)p.getVehicle();
             Vec3 pos=ship.position().add(at.subtract(p.position()));
@@ -61,10 +63,14 @@ public final class AstroFlight {
             var block=net.minecraft.core.BlockPos.containing(at);
             level.getChunkSource().addRegionTicket(net.minecraft.server.level.TicketType.POST_TELEPORT,new net.minecraft.world.level.ChunkPos(block),1,p.getId());
             var bounds=ship.getBoundingBox().move(pos.subtract(ship.position()));
-            for(double x:new double[]{bounds.minX,bounds.maxX})for(double z:new double[]{bounds.minZ,bounds.maxZ})level.getChunkAt(net.minecraft.core.BlockPos.containing(x,pos.y,z));
+            for(double x:new double[]{bounds.minX,bounds.maxX})for(double z:new double[]{bounds.minZ,bounds.maxZ}){
+                var corner=net.minecraft.core.BlockPos.containing(x,pos.y,z);
+                if(level.getChunkSource().getChunkNow(corner.getX()>>4,corner.getZ()>>4)==null)return false;
+            }
             ship.moveTo(pos.x,pos.y,pos.z,ship.getYRot(),0);ship.positionRider(p);
             p.connection.teleport(p.getX(),p.getY(),p.getZ(),p.getYRot(),p.getXRot());
         }else p.connection.teleport(at.x,at.y,at.z,p.getYRot(),p.getXRot());
+        return true;
     }
     private static Session session(ServerPlayer p){return SESSIONS.computeIfAbsent(p.getUUID(),id->new Session());}
 
@@ -152,7 +158,7 @@ public final class AstroFlight {
         AstroNetwork.sync(p,offset(p),s.enabled,s.gear,s.target,s.speed,eligible(p),s.automatic,p.level().getDayTime(),snap,s.parked==null?"":s.parked);
     }
     private static void startGuide(ServerPlayer p,Session s){
-        detachSite(p,s);
+        detachSite(p,s);if(s.site!=null)return;
         s.enterOnArrival=false;s.enabled=true;s.automatic=true;s.thrust=false;s.controls=0;setOrbit(p,s,null,p.level().getDayTime());s.speed=0;s.velocity=Vec3.ZERO;
         SoulCoreFlight.arriveInSpace(p);
         s.guideStart=position(p);s.guideTicks=0;
@@ -199,13 +205,12 @@ public final class AstroFlight {
     }
     private static void detachSite(ServerPlayer p,Session s){
         if(s.site==null)return;
-        Vec3 absolute=position(p);
+        Vec3 absolute=position(p),anchor=anchor(p,s);
+        if(!relocate(p,anchor))return;
         if(s.site==MinorBodies.BELT){s.suppressBelt=true;p.getPersistentData().putBoolean(BELT_EXIT,true);}
         s.site=null;setOrbit(p,s,null,p.level().getDayTime());s.beltCell=-1;p.getPersistentData().putString("spacesoul_region_address",RegionAddress.sol("free_space").key());p.getPersistentData().remove(SITE);p.getPersistentData().remove(BELT_CELL);
-        Vec3 anchor=anchor(p,s);
-        save(p,absolute.subtract(anchor));
-        relocate(p,anchor);
-        p.setDeltaMovement(Vec3.ZERO);s.previous=anchor;
+        save(p,absolute.subtract(p.position()));
+        p.setDeltaMovement(Vec3.ZERO);s.previous=p.position();
         sync(p,s,true);
     }
     private static Vec3 siteAnchor(Session s,MinorBodies body){return body==MinorBodies.BELT?AsteroidSites.beltAnchor(s.beltCell):AsteroidSites.anchor(body);}
@@ -259,7 +264,8 @@ public final class AstroFlight {
         if(!eligible(p))return;
         switch(kind){
             case TOGGLE -> {
-                if(!s.enabled)detachSite(p,s);
+                if(!s.enabled){detachSite(p,s);if(s.site!=null)return;}
+                if(s.pendingFrame!=null){s.pendingFrame=null;s.frameWait=0;}
                 s.enabled=!s.enabled;s.thrust=false;s.controls=0;s.automatic=false;s.enterOnArrival=false;
                 if(s.enabled&&"sun".equals(s.parked))setOrbit(p,s,null,p.level().getDayTime());
                 s.speed=0;s.velocity=Vec3.ZERO;
@@ -304,13 +310,15 @@ public final class AstroFlight {
         if(s.site!=null){
             Vec3 center=siteAnchor(s,s.site);
             save(p,siteCenter(s,s.site,p.level().getDayTime()).subtract(center));
-            if(p.position().distanceTo(center)>512){detachSite(p,s);return;}
+            // All legacy asteroid destinations are retired; retry when the private frame is ready.
+            detachSite(p,s);if(s.site==null)return;
             s.speed=s.previous==null?0:p.position().distanceTo(s.previous)*20;s.previous=p.position();
             sync(p,s);return;
         }
         Vec3 anchor=anchor(p,s);
         if(!s.initialized){
-            s.initialized=true;p.getPersistentData().putString("spacesoul_region_address",RegionAddress.sol("free_space").key());
+            if(p.position().distanceToSqr(anchor)>.01&&!LaunchChunks.ready(p,p.serverLevel(),anchor))return;
+            p.getPersistentData().putString("spacesoul_region_address",RegionAddress.sol("free_space").key());
             CompoundTag stored=p.getPersistentData().getCompound(OFFSET);
             if(p.getPersistentData().contains(OFFSET)&&stored.getInt("version")!=COORDINATE_VERSION){
                 save(p,ANCHOR.subtract(p.position()));
@@ -326,11 +334,26 @@ public final class AstroFlight {
                 if(valid(carried)&&inRange&&!p.isSpectator()){absolute=carried;setOrbit(p,s,savedOrbit,day);}
                 else setOrbit(p,s,null,day);
             }else setOrbit(p,s,null,day);
-            save(p,absolute.subtract(anchor));
-            relocate(p,anchor);
-            p.setDeltaMovement(Vec3.ZERO);s.previous=anchor;
+            if(p.position().distanceToSqr(anchor)>.01&&!relocate(p,anchor))return;
+            s.initialized=true;save(p,absolute.subtract(p.position()));
+            p.setDeltaMovement(Vec3.ZERO);s.previous=p.position();
             sync(p,s,true);
             return;
+        }
+        if(s.pendingFrame!=null){
+            if(!eligible(p)||++s.frameWait>LaunchChunks.TIMEOUT){
+                s.pendingFrame=null;s.frameWait=0;s.enabled=false;s.automatic=false;s.thrust=false;s.controls=0;s.velocity=Vec3.ZERO;s.speed=0;
+                p.displayClientMessage(Component.literal("Space sector preparation cancelled; holding position."),true);sync(p,s);return;
+            }
+            if(!LaunchChunks.commitAllowed(p.getServer())||!LaunchChunks.ready(p,p.serverLevel(),s.pendingFrame)){
+                s.speed=0;sync(p,s);return;
+            }
+            Vec3 absolute=position(p),fresh=s.pendingFrame;
+            if(!relocate(p,fresh)){s.speed=0;sync(p,s);return;}
+            LaunchChunks.committed(p.getServer());SpaceFrameStore.adopt(p,fresh);
+            s.pendingFrame=null;s.frameWait=0;s.anchor=fresh;s.previous=p.position();
+            save(p,absolute.subtract(p.position()));p.setDeltaMovement(Vec3.ZERO);
+            s.speed=0;sync(p,s,true);return;
         }
         Vec3 local=p.position();
         double localSpeed=s.previous==null?0:Math.min(100000,local.distanceTo(s.previous)*20);
@@ -403,15 +426,11 @@ public final class AstroFlight {
         if(SpaceFramePolicy.probe(s.frameTravel,travelSpeed,p.tickCount-s.lastFrameProbe)){
             s.lastFrameProbe=p.tickCount;s.frameTravel=0;
             if(nearbyContacts(p)){
-                Vec3 fresh=SpaceFrameStore.fresh(p);
+                Vec3 fresh=SpaceFrameStore.reserve(p);
                 if(fresh!=null){
-                    relocate(p,fresh);
-                    next=new Vec3(SpaceFramePolicy.rebase(next.x,local.x,p.getX()),
-                            SpaceFramePolicy.rebase(next.y,local.y,p.getY()),
-                            SpaceFramePolicy.rebase(next.z,local.z,p.getZ()));
-                    s.anchor=fresh;anchor=fresh;local=p.position();s.previous=local;
-                    p.setDeltaMovement(Vec3.ZERO);
-                    changed=true;rebased=true;
+                    s.pendingFrame=fresh;s.frameWait=0;
+                    LaunchChunks.ready(p,p.serverLevel(),fresh);
+                    p.displayClientMessage(Component.literal("Preparing next space sector..."),true);
                 }else{
                     s.enabled=false;s.automatic=false;s.thrust=false;s.controls=0;s.velocity=Vec3.ZERO;
                     p.displayClientMessage(Component.literal("Private space frames exhausted; travel stopped. Return to a planet."),true);
@@ -419,12 +438,11 @@ public final class AstroFlight {
             }
         }
         // Rebase local motion without changing astronomical position.
-        if(!rebased&&Math.max(Math.abs(local.x-anchor.x),Math.max(Math.abs(local.y-anchor.y),Math.abs(local.z-anchor.z)))>8192){
+        if(s.pendingFrame==null&&!rebased&&Math.max(Math.abs(local.x-anchor.x),Math.max(Math.abs(local.y-anchor.y),Math.abs(local.z-anchor.z)))>8192){
             Vec3 shifted=next.add(local.subtract(anchor));
-            if(valid(shifted)){
-                next=shifted;changed=true;rebased=true;
-                relocate(p,anchor);
-                p.setDeltaMovement(Vec3.ZERO);s.previous=anchor;
+            if(valid(shifted)&&relocate(p,anchor)){
+                next=new Vec3(SpaceFramePolicy.rebase(next.x,local.x,p.getX()),SpaceFramePolicy.rebase(next.y,local.y,p.getY()),SpaceFramePolicy.rebase(next.z,local.z,p.getZ()));
+                changed=true;rebased=true;p.setDeltaMovement(Vec3.ZERO);s.previous=p.position();
             }
         }
         if(changed)save(p,next);

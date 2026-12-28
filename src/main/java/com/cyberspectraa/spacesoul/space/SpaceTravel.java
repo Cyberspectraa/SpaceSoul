@@ -115,7 +115,10 @@ public final class SpaceTravel {
         }
         Vec3 sector=AstroFlight.reserveEntryAnchor(player);
         if(sector==null){AstroFlight.clear(player);source.sendFailure(Component.literal("No private space frame available; launch cancelled."));return 0;}
-        if(!LaunchChunks.ready(player,destination,sector)||!LaunchChunks.commitAllowed(source.getServer()))return 0;
+        if(!LaunchChunks.ready(player,destination,sector)||!LaunchChunks.commitAllowed(source.getServer())){
+            if(!natural&&ship==null)return NaturalTravel.requestPersonalLaunch(player)?1:0;
+            return 0;
+        }
         // Preserve the original departure point across a Moon visit.
         restoreFlight(player);
         CompoundTag data = new CompoundTag();
@@ -126,7 +129,7 @@ public final class SpaceTravel {
         data.putFloat("yaw", player.getYRot());
         data.putFloat("pitch", player.getXRot());
         if((from==null||!from.atmosphereOnly())&&(natural||!safeReturn(player,player.serverLevel(),player.getX(),player.getY(),player.getZ()))){
-            BlockPos safe=findLanding(player,player.serverLevel(),player.blockPosition());
+            BlockPos safe=findLanding(player,player.serverLevel(),player.blockPosition(),true);
             if(safe!=null){data.putDouble("x",safe.getX()+.5);data.putDouble("y",safe.getY());data.putDouble("z",safe.getZ()+.5);}
         }
         if(from!=null&&!from.atmosphereOnly()){CompoundTag sites=player.getPersistentData().getCompound(SITES);sites.put(from.id,data.copy());player.getPersistentData().put(SITES,sites);}
@@ -307,10 +310,13 @@ public final class SpaceTravel {
         }else SoulCoreFlight.arriveInSpace(player);
     }
 
-    private static BlockPos findLanding(ServerPlayer p,ServerLevel level,BlockPos center){
+    private static BlockPos findLanding(ServerPlayer p,ServerLevel level,BlockPos center){return findLanding(p,level,center,false);}
+    private static BlockPos findLanding(ServerPlayer p,ServerLevel level,BlockPos center,boolean loadedOnly){
         for(int radius=0;radius<=16;radius+=4){
             for(int x=-radius;x<=radius;x+=4)for(int z=-radius;z<=radius;z+=4){
                 if(radius>0&&Math.max(Math.abs(x),Math.abs(z))!=radius)continue;
+                BlockPos column=center.offset(x,0,z);
+                if(loadedOnly&&level.getChunkSource().getChunkNow(column.getX()>>4,column.getZ()>>4)==null)continue;
                 BlockPos pos=level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,center.offset(x,0,z));
                 if(safeReturn(p,level,pos.getX()+.5,pos.getY(),pos.getZ()+.5))return pos;
             }
