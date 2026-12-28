@@ -2,12 +2,18 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-alpha.24] — 2026-12-28 — Multiplayer ship transfer safeguards
+
+- Require exact expected ship identity through natural launch and landing, preventing a lost seat from becoming a personal launch. Reserve private destination before moving, reject destination ship overlap and keep both transfer chunks ticketed.
+- Verify actual mounted state before committing; keep source vessel on immediate failure. Per-player three-second arrival window resends passenger packets and repairs only the correct nearby empty seat. If recovery fails, attempt safe surface return without duplicating ships.
+- Add identity, recovery bounds and packet resend policy tests, retain all earlier CI checks. Alpha.23 passed full CI (52319552459); alpha.24 verification pending. Concurrent real-client launch bug not reproduced yet; protocol v19 unchanged.
+
 ## [0.5.0-alpha.23] — 2026-12-28 — Private space-frame separation foundation
 
 - Fix architectural source of nearby entities appearing to follow a pilot during cosmic travel: accepted powered travel exceeding 256m triggers a bounded local contact probe and, if occupied, a fresh private sector handoff. Only the pilot and their vehicle move; preserve astronomical position and route, orbit carry does not trigger handoffs.
 - Persist non-recycled local frame slots in world saved data/player NBT; separate from old local anchors and asteroid sites. Prepare mounted relocation destination and snap large client ship position corrections. Retain slot across relog in space, allocate on new planetary departure.
 - Permit retiring an unloaded temporary test pilot without loading its old sector; retirement is scoped to the current server session.
-- Add allocation, rebase and departure-policy tests, retain all existing gates. Alpha.22 passed full CI. Alpha.23 verification pending; protocol v19 unchanged. This is a bounded private-frame correction, not true shared astronomical simulation. Ship identity/radar work follows.
+- Add allocation, rebase and departure-policy tests, retain all existing gates. Alpha.22 passed full CI. Alpha.23 CI passed (52319552459); protocol v19 unchanged. This is a bounded private-frame correction, not true shared astronomical simulation. Ship identity/radar work follows.
 
 ## [0.5.0-alpha.22] — 2026-12-28 — Interactive cockpit and free-look
 

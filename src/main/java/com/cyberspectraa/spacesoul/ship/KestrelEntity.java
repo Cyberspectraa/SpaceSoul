@@ -312,7 +312,7 @@ public final class KestrelEntity extends Entity {
                     next.discard();
                     if(p.level()!=source)p.teleportTo(source,old.x,old.y,old.z,oldYaw,oldPitch);
                     if(p.level()==source&&!p.isPassenger()&&p.startRiding(this,true))positionRider(p);
-                    if(p.getVehicle()==this&&getFirstPassenger()==p)ShipArrival.begin(p,this);
+                    if(p.level()==source&&!isRemoved()&&(p.getVehicle()==this||!p.isPassenger()))ShipArrival.begin(p,this);
                     else p.sendSystemMessage(Component.literal("Transfer cancelled: ship retained at its original location; seat recovery failed."));
                 }
             }finally{transferring=false;}

@@ -46,6 +46,8 @@ public final class ShipArrival {
         }
         int age=p.getServer().getTickCount()-a.started();
         var entity=p.serverLevel().getEntity(a.ship());
+        // A normal grounded dismount after arrival is not a lost airborne seat.
+        if(age>5&&entity instanceof KestrelEntity landed&&!landed.space()&&landed.onGround()&&p.getVehicle()!=landed){pending.remove(p.getUUID());return false;}
         if(entity instanceof KestrelEntity ship&&!ship.isRemoved()&&remount(p,ship)){
             if(ShipTransferPolicy.resend(age))p.connection.send(new ClientboundSetPassengersPacket(ship));
             if(age>=ShipTransferPolicy.CONFIRM_TICKS)pending.remove(p.getUUID());

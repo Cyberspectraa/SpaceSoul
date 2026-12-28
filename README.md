@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.5.0-alpha.23 private space-frame separation (verification pending). Alpha.22 passed full CI.
+Current test version: 0.5.0-alpha.24 multiplayer ship transfer safeguards (verification pending). Alpha.23 passed full CI.
 
 ## Development roadmap
 
@@ -19,6 +19,10 @@ Technical inspiration: [Lanterns Space reference review](docs/lanterns-space-ref
 ## Editable model sources
 
 New custom non-cube 3D models are authored in Blockbench or Blender and supplied as editable Blockbench projects under [art/models](art/models/README.md). Blender source is retained when used. Model handoffs include links to the source and required textures.
+
+## Alpha.24 — simultaneous launch test
+
+Back up the world. Install matching JARs on the server and both clients. Two players board separate Nomads on the same planet, ascend past the launch boundary as close together as possible, and verify each arrives aboard the original ship. Repeat from Earth and the Moon, vary who crosses first, then test return/entry. Check both first-person cockpit controls and F5, verify no swapped or duplicated ships, and confirm the original ship remains on the planet if launch is rejected. A short three-second seat synchronization window may block new travel commands; it does not require another key. Report whether the missing ship is visible in third person, whether C/flight controls work, and server logs if failure recurs. Pure transfer policy and existing server smoke tests are automated; no real two-client test has been performed.
 
 ## Alpha.23 — space separation test
 
