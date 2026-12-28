@@ -4,6 +4,9 @@ import com.cyberspectraa.spacesoul.SpaceSoul;
 import com.cyberspectraa.spacesoul.flight.SoulCoreFlight;
 import com.cyberspectraa.spacesoul.flight.AstroFlight;
 import com.cyberspectraa.spacesoul.ship.KestrelEntity;
+import com.cyberspectraa.spacesoul.ship.ShipArrival;
+import com.cyberspectraa.spacesoul.ship.ShipTransferPolicy;
+import java.util.UUID;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -71,13 +74,19 @@ public final class SpaceTravel {
     }
 
     public static int enter(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
-        return enter(source,false);
+        return enter(source,false,null);
     }
-    public static int enterNatural(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
-        return enter(source,true);
+    public static int enterNatural(CommandSourceStack source,UUID expectedShip) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        return enter(source,true,expectedShip);
     }
-    private static int enter(CommandSourceStack source,boolean natural) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+    private static int enter(CommandSourceStack source,boolean natural,UUID expectedShip) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
+        if(ShipArrival.active(player)){source.sendFailure(Component.literal("Wait for spacecraft arrival synchronization."));return 0;}
+        KestrelEntity ship=player.getVehicle() instanceof KestrelEntity k?k:null;
+        if(natural&&!ShipTransferPolicy.matches(expectedShip,ship==null?null:ship.getUUID())){
+            source.sendFailure(Component.literal("Launch cancelled: pilot seat changed."));return 0;
+        }
+        if(player.isPassenger()&&ship==null){source.sendFailure(Component.literal("Leave the current vehicle before entering space."));return 0;}
         if (inSpace(player)) {
             source.sendFailure(Component.literal("You are already in space."));
             return 0;
@@ -126,12 +135,12 @@ public final class SpaceTravel {
             yaw=(float)Math.toDegrees(Math.atan2(-worldLook.x,worldLook.z));
             pitch=(float)-Math.toDegrees(Math.atan2(worldLook.y,Math.hypot(worldLook.x,worldLook.z)));
         }
-        KestrelEntity ship=player.getVehicle() instanceof KestrelEntity k?k:null;
         if(ship!=null&&(!natural||!ship.ready()||player.getY()<NaturalTravel.launchAltitude(player.level()))){
             source.sendFailure(Component.literal("Fly the ship above the launch altitude first."));return 0;
         }
         AstroFlight.clear(player);
-        Vec3 sector=AstroFlight.entryAnchor(player);
+        Vec3 sector=AstroFlight.reserveEntryAnchor(player);
+        if(sector==null){AstroFlight.clear(player);source.sendFailure(Component.literal("No private space frame available; launch cancelled."));return 0;}
         if(ship!=null){
             // Face away from the departure face so the next thrust is outward.
             if(near!=null){
@@ -191,7 +200,7 @@ public final class SpaceTravel {
     }
 
     public static int landSelected(ServerPlayer p,String body){
-        if(!inSpace(p)||!SoulCoreFlight.canEnter(p))return 0;
+        if(ShipArrival.active(p)||!inSpace(p)||!SoulCoreFlight.canEnter(p))return 0;
         PlanetSurfaces surface=PlanetSurfaces.named(body);
         if(!NaturalTravel.landable(body)){p.displayClientMessage(Component.literal("This body has no landing destination. Fly through the Sun directly in space."),true);return 0;}
         if(AstroFlight.surfaceDistance(body,AstroFlight.position(p),p.level().getDayTime(),0)>NaturalTravel.entryRange(body)){
@@ -227,6 +236,7 @@ public final class SpaceTravel {
     }
 
     private static int returnToSurface(ServerPlayer player, CommandSourceStack source, boolean earthLanding) {
+        if(ShipArrival.active(player)){source.sendFailure(Component.literal("Wait for spacecraft arrival synchronization."));return 0;}
         if (!inSpace(player)&&PlanetSurfaces.of(player.level().dimension())==null) {
             source.sendFailure(Component.literal("You are already on Earth or outside SpaceSoul."));
             return 0;
@@ -274,6 +284,20 @@ public final class SpaceTravel {
         return 1;
     }
 
+    /** Last-resort escape for a lost seat, never create or delete a ship here. */
+    public static void recoverMissingShip(ServerPlayer player){
+        if(player.isPassenger()||!player.isAlive())return;
+        if(inSpace(player)){
+            if(returnToSurface(player,player.createCommandSourceStack(),false)==0)SoulCoreFlight.arriveInSpace(player);
+            return;
+        }
+        BlockPos safe=findLanding(player,player.serverLevel(),player.blockPosition());
+        if(safe!=null){
+            player.connection.teleport(safe.getX()+.5,safe.getY(),safe.getZ()+.5,player.getYRot(),player.getXRot());
+            player.fallDistance=0;
+        }else SoulCoreFlight.arriveInSpace(player);
+    }
+
     private static BlockPos findLanding(ServerPlayer p,ServerLevel level,BlockPos center){
         for(int radius=0;radius<=16;radius+=4){
             for(int x=-radius;x<=radius;x+=4)for(int z=-radius;z<=radius;z+=4){
@@ -303,6 +327,7 @@ public final class SpaceTravel {
         // Restore pre-alpha.7 managed flight state once when upgrading.
         restoreFlight(player);
         SoulCoreFlight.update(player);
+        if(ShipArrival.tick(player))return;
         if(NaturalTravel.tick(player))return;
         AstroFlight.tick(player);
         if (!inSpace(player)) return;

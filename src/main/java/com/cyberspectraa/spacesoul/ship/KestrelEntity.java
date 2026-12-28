@@ -274,7 +274,7 @@ public final class KestrelEntity extends Entity {
     /** Preflight and transfer the only pilot with the same ship UUID. No cargo/passengers yet.
      * Leave the original untouched until the destination copy is spawned and boarded. */
     public boolean transferPilot(ServerPlayer p,ServerLevel destination,double x,double y,double z,float yaw,float pitch){
-        if(p.getVehicle()!=this||getFirstPassenger()!=p||!(level() instanceof ServerLevel source)||source==destination||!supported(destination)||!pilotFits(p))return false;
+        if(transferring||ShipArrival.active(p)||p.getVehicle()!=this||getFirstPassenger()!=p||!(level() instanceof ServerLevel source)||source==destination||!supported(destination)||!pilotFits(p))return false;
         if(destination.getEntity(getUUID())!=null)return false;
         if(!(getType().create(destination) instanceof KestrelEntity next))return false;
         next.setUUID(getUUID());next.owner=owner;next.entityData.set(SPEED,speedLevel());
@@ -287,23 +287,35 @@ public final class KestrelEntity extends Entity {
             if(!destination.getWorldBorder().isWithinBounds(at))return false;
             destination.getChunkAt(at);
         }
-        if(!destination.noCollision(next)||!destination.addFreshEntity(next))return false;
+        if(!destination.noCollision(next)||!destination.getEntitiesOfClass(KestrelEntity.class,bounds).isEmpty())return false;
+        // Keep both sides ticking while the client changes dimensions. Each pilot
+        // has its own ticket identifier and distinct reserved space frame.
+        destination.getChunkSource().addRegionTicket(net.minecraft.server.level.TicketType.POST_TELEPORT,new net.minecraft.world.level.ChunkPos(BlockPos.containing(x,y,z)),2,p.getId());
+        source.getChunkSource().addRegionTicket(net.minecraft.server.level.TicketType.POST_TELEPORT,new net.minecraft.world.level.ChunkPos(blockPosition()),2,p.getId());
+        if(!destination.addFreshEntity(next))return false;
         Vec3 old=p.position();float oldYaw=p.getYRot(),oldPitch=p.getXRot();
         boolean success=false;
         transferring=true;
         try{
             p.stopRiding();
+            if(p.isPassenger())return false;
             p.teleportTo(destination,x,y,z,yaw,pitch);
-            if(p.level()==destination&&p.startRiding(next,true)){
+            if(p.level()==destination&&p.startRiding(next,true)&&p.getVehicle()==next&&next.getFirstPassenger()==p){
                 next.positionRider(p);p.setDeltaMovement(Vec3.ZERO);p.fallDistance=0;success=true;
+                ShipArrival.begin(p,next);
             }
         }finally{
-            transferring=false;
-            if(!success){
-                next.discard();
-                if(p.level()!=source)p.teleportTo(source,old.x,old.y,old.z,oldYaw,oldPitch);
-                if(p.level()==source&&!p.isPassenger())p.startRiding(this,true);
-            }
+            try{
+                if(!success){
+                    next.transferring=true;
+                    if(p.getVehicle()==next)p.stopRiding();
+                    next.discard();
+                    if(p.level()!=source)p.teleportTo(source,old.x,old.y,old.z,oldYaw,oldPitch);
+                    if(p.level()==source&&!p.isPassenger()&&p.startRiding(this,true))positionRider(p);
+                    if(p.getVehicle()==this&&getFirstPassenger()==p)ShipArrival.begin(p,this);
+                    else p.sendSystemMessage(Component.literal("Transfer cancelled: ship retained at its original location; seat recovery failed."));
+                }
+            }finally{transferring=false;}
         }
         if(success)discard();
         return success;

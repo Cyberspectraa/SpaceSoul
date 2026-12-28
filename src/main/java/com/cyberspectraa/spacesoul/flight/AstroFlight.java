@@ -76,6 +76,10 @@ public final class AstroFlight {
         return s.anchor;
     }
     public static Vec3 entryAnchor(ServerPlayer p){return anchor(p,session(p));}
+    /** Reserve before moving a player; exhaustion is a normal cancelled launch. */
+    public static Vec3 reserveEntryAnchor(ServerPlayer p){
+        Session s=session(p);if(s.anchor==null)s.anchor=SpaceFrameStore.current(p);return s.anchor;
+    }
     private static boolean nearbyContacts(ServerPlayer p){
         var root=p.getRootVehicle();
         return !p.level().getEntities(p,p.getBoundingBox().inflate(SpaceFramePolicy.CONTACT_RANGE),
