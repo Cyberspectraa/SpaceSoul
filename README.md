@@ -6,9 +6,11 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.5.0-alpha.26 space departure stability and key mapping correction (verification pending). Alpha.25 passed full CI.
+Current test version: 0.5.0-alpha.26 space departure stability and key mapping correction. Full CI passed (52331343332); real multiplayer verification pending.
 
 ## Development roadmap
+
+[Ship roles and walkable interiors](docs/ship-interiors.md) — owner direction: cargo-focused Nomad, ship-owned flight and persistent cargo, walkable cabin during guided travel, distinct hull roles and modular refit. Planned, not implemented.
 
 [Owner-approved feature roadmap](docs/feature-roadmap.md) — 43 planned features across planetary visuals, geology, science, procedural worlds and extraterrestrial life. See [universe architecture](docs/universe-roadmap.md) for technical background. Planned features are not claims of implemented gameplay.
 

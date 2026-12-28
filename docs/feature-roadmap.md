@@ -8,6 +8,9 @@ Approved selection: 2026-12-26. This document is the authoritative active scope 
 - Modular reusable spacecraft were subsequently approved as the new transport direction on 2026-12-27; see [spacecraft design proposal](modular-spacecraft.md). Other previously unselected stations, habitats, airlocks, satellites, structures/dungeons, outposts, ruins and equipment upgrade trees remain deferred unless approved. The original 43 selected features remain in scope.
 - Preserve generated chunks, registry IDs and player builds. Code compilation alone does not verify client visuals, gameplay or multiplayer. Keep each alpha independently testable.
 
+## Transport dependency refinement (2026-12-28)
+The owner further requires a cargo-oriented Nomad and walkable in-flight cabins. See [ship interior specification](ship-interiors.md). Transport reliability and stable ship-owned coordinates, inventories and occupant frames now precede moving cabin gameplay and modular expansion; no change to the 43 selected planetary/universe features. New hulls and independent NPC traffic build on that common foundation. This is a planning amendment, not a gameplay release.
+
 ## 0.5A — Planetary art and atmosphere (8 selected features)
 
 | Feature | Implementation direction |

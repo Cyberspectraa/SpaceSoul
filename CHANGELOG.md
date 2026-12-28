@@ -2,12 +2,17 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## Unreleased — design specification only
+
+- Record owner-approved cargo-oriented Nomad role and walkable cabins while travelling; plan ship-owned route, stable crew frame, locker inventory, phased moving collision and modular refit. No gameplay changes or new JAR.
+- Record alpha.26 full CI success and fuller alpha.25 incident evidence: unknown-entity passenger packets at arrival, no fatal stack trace. Real multiplayer validation remains a prerequisite.
+
 ## [0.5.0-alpha.26] — 2026-12-28 — Multiplayer stability and key mappings
 
 - Register all four SpaceSoul key mappings from one guarded owner; retain mapping IDs and user bindings. Add registration source checks.
 - Preflight space destinations using expiring chunk tickets, non-blocking readiness, staggered request/commit pacing and bounded cancellation; keep exact ship identity and previous arrival recovery. Preserve direct personal launch via the same readiness queue.
 - Defer powered sector handoff, legacy detachment, relog and local rebase until destination chunks are ready. Preserve saved frame until completed move; hold progression while preparing a new sector.
-- Keep previous tests and add launch pacing checks. Alpha.25 CI passed; alpha.26 pending. The supplied client log ends at startup and does not identify the reported crash. Vanilla transfer and planetary landing still have synchronous work; actual Essential/two-client tests required. Protocol v20 unchanged.
+- Keep previous tests and add launch pacing checks. Alpha.25 and alpha.26 CI passed (52331343332). The supplied client log ends at startup and does not identify the reported crash. Vanilla transfer and planetary landing still have synchronous work; actual Essential/two-client tests required. Protocol v20 unchanged.
 
 ## [0.5.0-alpha.25] — 2026-12-28 — Toggleable mouse helm
 
