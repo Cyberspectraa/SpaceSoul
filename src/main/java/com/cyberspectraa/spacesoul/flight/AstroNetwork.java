@@ -12,7 +12,7 @@ import java.util.function.Supplier;
 
 /** Server-owned snapshots; a buffered render clock samples position and celestial time together. */
 public final class AstroNetwork {
-    private static final String VERSION="18";
+    private static final String VERSION="19";
     private static final SimpleChannel CHANNEL=NetworkRegistry.newSimpleChannel(new ResourceLocation(SpaceSoul.MOD_ID,"astro"),()->VERSION,VERSION::equals,VERSION::equals);
     public record Input(TravelIntent intent){}
     public record ShipInput(int mask,int speed){}
@@ -53,8 +53,8 @@ public final class AstroNetwork {
     private AstroNetwork(){}
     public static void register(){
         CHANNEL.registerMessage(5,com.cyberspectraa.spacesoul.ship.ShipComms.State.class,(m,b)->{
-            b.writeByte(m.mode());b.writeUUID(m.peer());b.writeUtf(m.name(),16);b.writeFloat(m.yaw());b.writeFloat(m.pitch());b.writeByte(m.activity());b.writeBoolean(m.audio());b.writeBoolean(m.discoverable());
-        },b->new com.cyberspectraa.spacesoul.ship.ShipComms.State(b.readUnsignedByte(),b.readUUID(),b.readUtf(16),b.readFloat(),b.readFloat(),b.readUnsignedByte(),b.readBoolean(),b.readBoolean()),(m,s)->{var c=s.get();c.enqueueWork(()->comms=m);c.setPacketHandled(true);},Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+            b.writeByte(m.mode());b.writeUUID(m.peer());b.writeUtf(m.name(),16);b.writeFloat(m.yaw());b.writeFloat(m.pitch());b.writeByte(m.activity());b.writeBoolean(m.audio());b.writeBoolean(m.discoverable());b.writeBoolean(m.npc());
+        },b->new com.cyberspectraa.spacesoul.ship.ShipComms.State(b.readUnsignedByte(),b.readUUID(),b.readUtf(16),b.readFloat(),b.readFloat(),b.readUnsignedByte(),b.readBoolean(),b.readBoolean(),b.readBoolean()),(m,s)->{var c=s.get();c.enqueueWork(()->comms=m);c.setPacketHandled(true);},Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(6,com.cyberspectraa.spacesoul.ship.ShipComms.Directory.class,(m,b)->{
             b.writeVarInt(m.pilots().size());for(String name:m.pilots())b.writeUtf(name,16);
         },b->{int n=b.readVarInt();if(n<0||n>64)throw new IllegalArgumentException("Invalid directory");var list=new java.util.ArrayList<String>();for(int i=0;i<n;i++)list.add(b.readUtf(16));return new com.cyberspectraa.spacesoul.ship.ShipComms.Directory(java.util.List.copyOf(list));},(m,s)->{var c=s.get();c.enqueueWork(()->directory=m);c.setPacketHandled(true);},Optional.of(NetworkDirection.PLAY_TO_CLIENT));
