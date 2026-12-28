@@ -84,6 +84,8 @@ try:
     send("execute if score ssdeckheight ssdeck matches 226180..226200 run say SPACESOUL_NOMAD_DECK_COLLISION")
     wait_for(lambda line: "SPACESOUL_NOMAD_DECK_COLLISION" in line and "[Server]" in line,20)
     send("execute in spacesoul:moon run kill @e[tag=ssdeckstand]")
+    # Both treads are across a chunk-section boundary from the ship origin.
+    # Do not move these probes nearer to the origin: this catches missed long-ship candidates.
     # Check both ends of the real deployed ramp (yaw zero, rear is negative world Z).
     send('execute in spacesoul:moon run summon minecraft:armor_stand 0.5 226.8 -6.76 {Tags:["ssramp_low"]}')
     send('execute in spacesoul:moon run summon minecraft:armor_stand 0.5 227 -5.39 {Tags:["ssramp_high"]}')
@@ -102,6 +104,15 @@ try:
         send("execute in spacesoul:moon if loaded 18 225 0 if loaded 30 225 0 if loaded 0 225 -16 run say SPACESOUL_PILOT_AREA_READY")
         try:
             wait_for(lambda line: "SPACESOUL_PILOT_AREA_READY" in line and "[Server]" in line,5)
+            break
+        except TimeoutError:
+            if time.monotonic()>end:raise
+    # Wait for all corners of the first patrol's inflated collision envelope.
+    end=time.monotonic()+90
+    while True:
+        send("execute in spacesoul:moon if loaded 10 225 -12 if loaded 10 225 12 if loaded 26 225 -12 if loaded 26 225 12 run say SPACESOUL_PILOT_CORNERS_READY")
+        try:
+            wait_for(lambda line: "SPACESOUL_PILOT_CORNERS_READY" in line and "[Server]" in line,5)
             break
         except TimeoutError:
             if time.monotonic()>end:raise

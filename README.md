@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.5.0-alpha.19 Nomad ramp and test villager (verification pending). Alpha.18 passed CI.
+Current test version: 0.5.0-alpha.20 Nomad ramp collision lookup correction and test villager (verification pending). Alpha.19 compiled but failed ramp support smoke; alpha.18 passed CI.
 
 ## Development roadmap
 

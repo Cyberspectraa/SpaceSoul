@@ -102,7 +102,13 @@ public final class NomadInterior {
     public static List<VoxelShape> collisions(Entity mover,AABB query,List<VoxelShape> original){
         // Vanilla reuses this list when testing a step-up move. Include the full step envelope.
         AABB stepQuery=query.inflate(.06,0,.06).expandTowards(0,Math.max(.6,mover.maxUpStep()),0);
-        var ships=mover.level().getEntitiesOfClass(KestrelEntity.class,stepQuery,s->s!=mover&&s.nomad()&&s.parked()&&!s.hasPassenger(mover));
+        // Entity section lookup indexes the ship by its origin, not its full length.
+        // At the rear of an eleven-metre hull the origin can be in a different
+        // chunk section, outside vanilla's small entity-search margin.
+        // Only widen candidate discovery; never widen the physical collision.
+        double reach=Math.hypot(3.15,7.5)+.5;
+        var ships=mover.level().getEntitiesOfClass(KestrelEntity.class,stepQuery.inflate(reach,0,reach),
+                s->s!=mover&&s.nomad()&&s.parked()&&!s.hasPassenger(mover)&&s.getBoundingBox().intersects(stepQuery));
         if(ships.isEmpty())return original;
         List<VoxelShape> result=new ArrayList<>(original);
         for(var ship:ships)for(AABB box:ship.interiorBoxes())if(box.intersects(stepQuery))result.add(Shapes.create(box));

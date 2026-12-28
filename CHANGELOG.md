@@ -2,6 +2,11 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-alpha.20] — 2026-12-28 — Long-ship collision lookup correction
+
+- Alpha.19 compiled and passed deck support, but failed the low ramp support probe on the dedicated server (CI 52310237008; measured Y225.000).
+- Expand Nomad candidate discovery to account for origin-indexed entity sections, then filter against the unchanged physical collision surfaces. Preserve both ramp probes and all previous tests. Wait for patrol spawn-area corners to load before the NPC smoke command. Protocol v19 unchanged. Verification pending.
+
 ## [0.5.0-alpha.19] — 2026-12-28 — Walkable ramp and NPC radio test
 
 - Replace approximate thin ramp slabs with continuous collision treads derived from the deployed hinge, include upper treads in vanilla step checks; retain parked hull and deck shapes.
