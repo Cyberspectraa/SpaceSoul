@@ -66,7 +66,9 @@ public final class NaturalTravel {
             }
             if(!SpaceTravel.launchReady(p))return true;
             UUID expected=s.expectedShip;boolean direct=s.directLaunch;s.launchWait=0;s.directLaunch=false;s.expectedShip=null;s.cooldown=60;
-            try{if(direct)SpaceTravel.enter(p.createCommandSourceStack());else SpaceTravel.enterNatural(p.createCommandSourceStack(),expected);}catch(com.mojang.brigadier.exceptions.CommandSyntaxException ignored){}
+            int result=0;
+            try{result=direct?SpaceTravel.enter(p.createCommandSourceStack()):SpaceTravel.enterNatural(p.createCommandSourceStack(),expected);}catch(com.mojang.brigadier.exceptions.CommandSyntaxException ignored){}
+            if(result==0){AstroFlight.clear(p);p.displayClientMessage(Component.literal("Launch cancelled; try again."),true);}
             s.dimension=p.level().dimension();s.lastY=p.getY();return true;
         }
         if(s.destination!=null){

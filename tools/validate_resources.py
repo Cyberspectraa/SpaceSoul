@@ -190,4 +190,16 @@ for event in sounds.values():
     for sound in event["sounds"]:
         if sound["name"].startswith("spacesoul:"):
             assert (ASSETS/"sounds"/(sound["name"].split(":")[1]+".ogg")).read_bytes().startswith(b"OggS")
+# Every shortcut has exactly one constructor and one registration owner.
+client=ROOT/"src/main/java/com/cyberspectraa/spacesoul/client"
+key_source=(client/"SpaceKeys.java").read_text()
+key_ids=("atlas","cosmic","comms","mouse_helm")
+for key in key_ids:
+    assert key_source.count('"key.spacesoul.'+key+'"')==1 and "key.spacesoul."+key in lang, key
+assert key_source.count("new KeyMapping(")==4 and key_source.count("e.register(")==4
+for name in ("AstroControls.java","KestrelControls.java","NomadCommsScreen.java"):
+    source=(client/name).read_text()
+    assert "new KeyMapping(" not in source and "RegisterKeyMappingsEvent" not in source, name
+flight=(ROOT/"src/main/java/com/cyberspectraa/spacesoul/flight/AstroFlight.java").read_text()
+assert "getChunkAt(" not in flight and "SpaceFrameStore.adopt(p,fresh)" in flight
 print(f"Validated fourteen solid surface and five atmospheric/plasma dimension definitions, {len(palette)} new textures and JSON assets.")

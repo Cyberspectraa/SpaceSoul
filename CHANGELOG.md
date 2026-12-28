@@ -2,11 +2,18 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-alpha.26] — 2026-12-28 — Multiplayer stability and key mappings
+
+- Register all four SpaceSoul key mappings from one guarded owner; retain mapping IDs and user bindings. Add registration source checks.
+- Preflight space destinations using expiring chunk tickets, non-blocking readiness, staggered request/commit pacing and bounded cancellation; keep exact ship identity and previous arrival recovery. Preserve direct personal launch via the same readiness queue.
+- Defer powered sector handoff, legacy detachment, relog and local rebase until destination chunks are ready. Preserve saved frame until completed move; hold progression while preparing a new sector.
+- Keep previous tests and add launch pacing checks. Alpha.25 CI passed; alpha.26 pending. The supplied client log ends at startup and does not identify the reported crash. Vanilla transfer and planetary landing still have synchronous work; actual Essential/two-client tests required. Protocol v20 unchanged.
+
 ## [0.5.0-alpha.25] — 2026-12-28 — Toggleable mouse helm
 
 - Add rebindable R shortcut and flight-console toggle (default off) for mouse-driven yaw/pitch during manual space cruise, including idle rotation without thrust. W/S forward/reverse on the actual hull direction; lateral/vertical translation retained. HOLD/autopilot remain free-look; VTOL unchanged.
 - Sync bounded hull pitch, eye-centred hull/glazing/instruments/exhaust rotation, conservative space bounds and inverse pitched screen ray. Legacy helm remains selectable; no new roll controls or moving-frame player animation yet.
-- Fix alpha.24 compilation failure in legacy Sun evacuation by passing explicit expected ship argument. Retain multiplayer transfer protections and all test gates. Add helm/toggle/pitch ray tests. Protocol v20, alpha.25 CI pending. Alpha.23 last passing full CI.
+- Fix alpha.24 compilation failure in legacy Sun evacuation by passing explicit expected ship argument. Retain multiplayer transfer protections and all test gates. Add helm/toggle/pitch ray tests. Protocol v20, alpha.25 CI passed (52325875226).
 
 ## [0.5.0-alpha.24] — 2026-12-28 — Multiplayer ship transfer safeguards
 

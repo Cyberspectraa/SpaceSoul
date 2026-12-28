@@ -259,7 +259,7 @@ public final class AstroFlight {
         int target=BODIES.indexOf(intent.destination());
         if(kind==TravelIntent.Kind.TARGET){
             if(target<0)return;
-            s.lastControl=p.tickCount;target(p,intent.destination());return;
+            s.pendingFrame=null;s.frameWait=0;s.lastControl=p.tickCount;target(p,intent.destination());return;
         }
         if(!eligible(p))return;
         switch(kind){
@@ -277,7 +277,7 @@ public final class AstroFlight {
                 if(target<0)return;
                 String id=intent.destination();
                 if(kind!=TravelIntent.Kind.GUIDE&&!NaturalTravel.landable(id))return;
-                s.target=target;
+                s.pendingFrame=null;s.frameWait=0;s.target=target;
                 if(kind!=TravelIntent.Kind.GUIDE&&surfaceDistance(id,position(p),p.level().getDayTime(),0)<=NaturalTravel.entryRange(id)
                         &&NaturalTravel.requestLanding(p,id)){
                     s.enabled=false;s.automatic=false;s.thrust=false;s.controls=0;s.velocity=Vec3.ZERO;holdNear(p,id);
@@ -423,7 +423,7 @@ public final class AstroFlight {
         // Accepted powered travel is different from being carried in a planet's orbital
         // frame. Once nearby independent entities have been left behind, change the
         // private Minecraft sector instead of dragging them along with our offset.
-        if(SpaceFramePolicy.probe(s.frameTravel,travelSpeed,p.tickCount-s.lastFrameProbe)){
+        if(!NaturalTravel.busy(p)&&SpaceFramePolicy.probe(s.frameTravel,travelSpeed,p.tickCount-s.lastFrameProbe)){
             s.lastFrameProbe=p.tickCount;s.frameTravel=0;
             if(nearbyContacts(p)){
                 Vec3 fresh=SpaceFrameStore.reserve(p);

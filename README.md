@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.5.0-alpha.25 optional mouse helm (verification pending). Alpha.24 compile failure corrected; alpha.23 passed full CI.
+Current test version: 0.5.0-alpha.26 space departure stability and key mapping correction (verification pending). Alpha.25 passed full CI.
 
 ## Development roadmap
 
@@ -19,6 +19,10 @@ Technical inspiration: [Lanterns Space reference review](docs/lanterns-space-ref
 ## Editable model sources
 
 New custom non-cube 3D models are authored in Blockbench or Blender and supplied as editable Blockbench projects under [art/models](art/models/README.md). Blender source is retained when used. Model handoffs include links to the source and required textures.
+
+## Alpha.26 — multiplayer stability test
+
+Back up the world. Install the same JAR on both clients and the host/server. Check Controls: exactly one each of Atlas (B), Cosmic flight (V), Ship communications (C), Mouse steering (R); key IDs preserved. Test one launch from Earth, then simultaneous separate Nomad launches. A brief "Preparing space sector..." message while the destination loads is expected; the pilot stays in the original dimension until ready and launch can cancel. Test cosmic departure from a nearby NPC, re-log in space, return to a planet, and COMMS. A new sector may pause travel while loading. No new protocol. If freezing/crashing continues, save the affected run's complete logs/latest.log before relaunching, plus any crash-reports file and host log; startup-only logs cannot identify the failure. Test lower render distance and compare a dedicated-server session without Essential if practical. Actual two-client/Essential testing pending.
 
 ## Alpha.25 — mouse helm test
 

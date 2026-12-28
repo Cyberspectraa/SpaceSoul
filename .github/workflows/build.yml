@@ -120,6 +120,10 @@ jobs:
         run: |
           javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/ship/ShipTransferPolicy.java tools/ShipTransferTest.java
           java -cp /tmp/spacesoul-math ShipTransferTest
+      - name: Test bounded space launch queue
+        run: |
+          javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/flight/LaunchQueuePolicy.java tools/LaunchQueueTest.java
+          java -cp /tmp/spacesoul-math LaunchQueueTest
       - name: Build Forge JAR
         run: gradle --no-daemon build
       - name: Verify generated mixin reference map
@@ -150,6 +154,9 @@ jobs:
           grep -Fx 'com/cyberspectraa/spacesoul/flight/AstroFlight.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/flight/SpaceFramePolicy.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/flight/SpaceFrameStore.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/flight/LaunchChunks.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/flight/LaunchQueuePolicy.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/client/SpaceKeys.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/flight/AstroNetwork.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/client/SolarNavigationHud.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/client/AstroControls.class' jar-contents.txt
