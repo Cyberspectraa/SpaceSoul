@@ -26,7 +26,7 @@ public final class NomadCockpit {
         var eye=mc.player.getEyePosition(partial).subtract(ship.getPosition(partial));
         var look=mc.player.getViewVector(partial);
         float yaw=Mth.rotLerp(partial,ship.yRotO,ship.getYRot());
-        return NomadPanel.hit(eye.x,eye.y,eye.z,look.x,look.y,look.z,yaw);
+        return NomadPanel.hit(eye.x,eye.y,eye.z,look.x,look.y,look.z,yaw,ship.hullPitch(partial));
     }
     private static boolean suppressOffhand;
     @SubscribeEvent public static void use(InputEvent.InteractionKeyMappingTriggered e){

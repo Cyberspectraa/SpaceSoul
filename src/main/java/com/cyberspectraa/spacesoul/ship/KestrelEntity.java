@@ -25,6 +25,9 @@ import java.util.UUID;
 
 /** Server-owned one-pilot vehicle. Cosmic translation is integrated by AstroFlight. */
 public final class KestrelEntity extends Entity {
+    private static final EntityDataAccessor<Float> HULL_PITCH=SynchedEntityData.defineId(KestrelEntity.class,EntityDataSerializers.FLOAT);
+    private float hullPitch,oldHullPitch,renderHullPitch;
+    private boolean mousePreferred;
     private static final EntityDataAccessor<Float> TILT=SynchedEntityData.defineId(KestrelEntity.class,EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> BANK=SynchedEntityData.defineId(KestrelEntity.class,EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> SPEED=SynchedEntityData.defineId(KestrelEntity.class,EntityDataSerializers.INT);
@@ -80,7 +83,21 @@ public final class KestrelEntity extends Entity {
         pilot.setYRot(getYRot()+look);pilot.setYHeadRot(getYRot()+look);pilot.setYBodyRot(getYRot());
         pilot.setXRot((float)(Math.sin(t*1.2)*8));pilot.fallDistance=0;fallDistance=0;
     }
-    @Override protected void defineSynchedData(){entityData.define(TILT,0f);entityData.define(BANK,0f);entityData.define(SPEED,KestrelPhysics.DEFAULT_SPEED);entityData.define(ACTUAL_SPEED,0f);entityData.define(GEAR,1f);entityData.define(EXHAUST,0f);entityData.define(RAMP,0f);entityData.define(PARKED,false);}
+    @Override protected void defineSynchedData(){entityData.define(HULL_PITCH,0f);entityData.define(TILT,0f);entityData.define(BANK,0f);entityData.define(SPEED,KestrelPhysics.DEFAULT_SPEED);entityData.define(ACTUAL_SPEED,0f);entityData.define(GEAR,1f);entityData.define(EXHAUST,0f);entityData.define(RAMP,0f);entityData.define(PARKED,false);}
+    public boolean mouseSteering(){return nomad()&&space()&&mousePreferred&&tickCount-lastInput<=8;}
+    public float hullPitch(){return level().isClientSide?renderHullPitch:hullPitch;}
+    public float hullPitch(float partial){return level().isClientSide?Mth.lerp(partial,oldHullPitch,renderHullPitch):hullPitch;}
+    public void steerMouse(ServerPlayer p){
+        if(!mouseSteering()||getFirstPassenger()!=p)return;
+        turnCosmic(p.getYRot(),p);
+        setHullPitch(NomadHelm.pitchStep(hullPitch,p.getXRot()));
+    }
+    public void levelHull(){setHullPitch(NomadHelm.pitchStep(hullPitch,0));}
+    private void setHullPitch(float next){
+        if(hullPitch==next)return;
+        hullPitch=next;entityData.set(HULL_PITCH,next);
+        if(nomad())setBoundingBox(makeBoundingBox());
+    }
     public float tilt(float partial){return Mth.lerp(partial,oldTilt,renderTilt);}
     public float bank(float partial){return Mth.lerp(partial,oldBank,renderBank);}
     public boolean wayfarer(){return getType()==com.cyberspectraa.spacesoul.item.SoulEntities.WAYFARER.get();}
@@ -130,14 +147,15 @@ public final class KestrelEntity extends Entity {
     public double gravityFactor(){return EntityGravity.factor(level());}
     public boolean ready(){return supported(level())&&KestrelPhysics.ready(gravityFactor());}
     public void controls(ServerPlayer p,int mask,int speed){
-        if(p==getFirstPassenger()&&p.isAlive()&&!p.isSpectator()&&KestrelPhysics.valid(mask)&&KestrelPhysics.validSpeed(speed)){
+        if(p==getFirstPassenger()&&p.isAlive()&&!p.isSpectator()&&(nomad()?NomadHelm.validInput(mask):KestrelPhysics.valid(mask))&&KestrelPhysics.validSpeed(speed)){
             entityData.set(SPEED,speed);
-            input=mask;lastInput=tickCount;
+            input=NomadHelm.movement(mask);mousePreferred=nomad()&&NomadHelm.mouse(mask);lastInput=tickCount;
         }
     }
     @Override public void tick(){
         super.tick();
         if(level().isClientSide){
+            oldHullPitch=renderHullPitch;renderHullPitch=Mth.lerp(.65f,renderHullPitch,entityData.get(HULL_PITCH));
             oldTilt=renderTilt;oldBank=renderBank;oldGear=renderGear;oldExhaust=renderExhaust;oldRamp=renderRamp;
             renderTilt=Mth.lerp(.50f,renderTilt,entityData.get(TILT));renderBank=Mth.lerp(.50f,renderBank,entityData.get(BANK));
             renderGear=Mth.lerp(.50f,renderGear,entityData.get(GEAR));renderExhaust=Mth.lerp(.50f,renderExhaust,entityData.get(EXHAUST));renderRamp=Mth.lerp(.50f,renderRamp,entityData.get(RAMP));
@@ -170,16 +188,17 @@ public final class KestrelEntity extends Entity {
             // Astronomical displacement is owned by AstroFlight, not by vanilla entity motion.
             boolean manual=pilot instanceof ServerPlayer serverPilot&&com.cyberspectraa.spacesoul.flight.AstroFlight.manualShipSteering(serverPilot);
             float turn=manual?Mth.wrapDegrees(pilot.getYRot()-getYRot()):0;
-            if(manual)turnCosmic(pilot.getYRot(),pilot);
+            if(manual&&!mouseSteering())turnCosmic(pilot.getYRot(),pilot);
             if(!manual){forward=0;strafe=0;vertical=0;}
             entityData.set(BANK,(float)(nomad()?NomadFit.bank(oldBank,strafe,turn,false):KestrelPhysics.bank(oldBank,strafe,turn,false)));
             boolean active=pilot!=null&&actualSpeed()>1;
             if(forward==0&&strafe==0&&vertical==0&&active)forward=1;
             entityData.set(TILT,(float)KestrelPhysics.tilt(oldTilt,active?forward:0,g,vertical!=0||!active));
             animate(0,WayfarerFit.exhaustTarget(true,false,pilot!=null,active,vertical,g));
-            if(pilot==null)entityData.set(ACTUAL_SPEED,0f);
+            if(pilot==null){entityData.set(ACTUAL_SPEED,0f);levelHull();}
             setDeltaMovement(Vec3.ZERO);fallDistance=0;return;
         }
+        levelHull();
         boolean launch=ready()&&(!onGround()||vertical>0);
         // No taxi acceleration while parked: lift first.
         if(!launch){forward=0;strafe=0;if(vertical>0)vertical=0;}
@@ -277,7 +296,7 @@ public final class KestrelEntity extends Entity {
         if(transferring||ShipArrival.active(p)||p.getVehicle()!=this||getFirstPassenger()!=p||!(level() instanceof ServerLevel source)||source==destination||!supported(destination)||!pilotFits(p))return false;
         if(destination.getEntity(getUUID())!=null)return false;
         if(!(getType().create(destination) instanceof KestrelEntity next))return false;
-        next.setUUID(getUUID());next.owner=owner;next.entityData.set(SPEED,speedLevel());
+        next.setUUID(getUUID());next.owner=owner;next.entityData.set(SPEED,speedLevel());next.mousePreferred=mousePreferred;
         double heading=Math.toRadians(yaw);
         // x/y/z designate the pilot feet, not the hull centre.
         next.moveTo(x+Math.sin(heading)*riderZ(),y-getPassengersRidingOffset(),z-Math.cos(heading)*riderZ(),yaw,0);

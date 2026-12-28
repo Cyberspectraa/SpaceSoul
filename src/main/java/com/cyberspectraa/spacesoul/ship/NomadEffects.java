@@ -27,10 +27,13 @@ public final class NomadEffects {
     public static Vec3 world(KestrelEntity ship,double x,double y,double z,double px,double pz,float tilt,float bank){
         Vec3 v=rotateX(new Vec3(x-px,y-31,z-pz),-tilt).add(px,31,pz);
         v=rotateZ(v.subtract(0,21,0),bank).add(0,21,0);
-        return ship.position().add(rotateY(v.scale(1.0/16),180-ship.getYRot()));
+        v=v.scale(1.0/16);
+        float pitch=ship.hullPitch(1);
+        v=new Vec3(v.x,NomadHelm.pitchY(v.y,v.z,pitch),NomadHelm.pitchZ(v.y,v.z,pitch));
+        return ship.position().add(rotateY(v,180-ship.getYRot()));
     }
     public static Vec3 direction(KestrelEntity ship,float tilt,float bank){
-        return rotateY(rotateZ(rotateX(new Vec3(0,-1,0),-tilt),bank),180-ship.getYRot());
+        return rotateY(rotateX(rotateZ(rotateX(new Vec3(0,-1,0),-tilt),bank),-ship.hullPitch(1)),180-ship.getYRot());
     }
     public static double clearLength(KestrelEntity ship,Vec3 start,Vec3 direction,double metres){
         if(ship.space())return metres;

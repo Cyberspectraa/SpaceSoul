@@ -18,7 +18,7 @@ public final class GiantAtmosphere {
         if(surface==PlanetSurfaces.SUN){
             try{
                 if(SoulCoreFlight.canEnter(p)){
-                    if(SpaceTravel.enterNatural(p.createCommandSourceStack())!=0)
+                    if(SpaceTravel.enterNatural(p.createCommandSourceStack(),null)!=0)
                         p.displayClientMessage(Component.literal("Solar exploration now takes place directly in space."),false);
                 }else SpaceTravel.leave(p.createCommandSourceStack());
             }catch(com.mojang.brigadier.exceptions.CommandSyntaxException ignored){}

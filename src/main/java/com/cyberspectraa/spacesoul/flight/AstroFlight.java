@@ -264,7 +264,7 @@ public final class AstroFlight {
                 if(s.enabled&&"sun".equals(s.parked))setOrbit(p,s,null,p.level().getDayTime());
                 s.speed=0;s.velocity=Vec3.ZERO;
                 if(s.enabled)SoulCoreFlight.arriveInSpace(p);
-                p.displayClientMessage(Component.literal(s.enabled?"Cruise enabled. WASD, jump/sneak, sprint boost.":"Cruise disabled."),true);
+                p.displayClientMessage(Component.literal(s.enabled?(shipPilot(p)?"Manual cruise. W/S thrust, mouse steering toggle in flight console.":"Cruise enabled. WASD, jump/sneak, sprint boost."):"Cruise disabled."),true);
             }
             case SET_GEAR -> {return;} // Manual gears retired; adaptive cruise owns speed.
             case GUIDE,GUIDE_ENTER,ENTER -> {
@@ -347,6 +347,10 @@ public final class AstroFlight {
             else setOrbit(p,s,null,orbitDay);
         }
         updateOrbit(p,s,local.add(next),orbitDay);
+        if(p.getVehicle() instanceof com.cyberspectraa.spacesoul.ship.KestrelEntity ship&&ship.nomad()){
+            if(com.cyberspectraa.spacesoul.ship.NomadHelm.mouseActive(s.enabled,s.automatic,ship.mouseSteering(),p.tickCount-s.lastInput<=8))ship.steerMouse(p);
+            else ship.levelHull();
+        }
         if(s.enabled){
             Vec3 start=local.add(next);
             Vec3 step;boolean arriving=false,waypointReached=false;
@@ -431,14 +435,16 @@ public final class AstroFlight {
     private static Vec3 manualStep(ServerPlayer p,Session s,Vec3 start,long day){
         if(!s.thrust||!AdaptiveCruise.moving(s.controls)){s.velocity=Vec3.ZERO;return Vec3.ZERO;}
         int mask=s.controls;
-        Vec3 look=p.getLookAngle().normalize();
-        double yaw=Math.toRadians(p.getYRot());
+        var vessel=p.getVehicle() instanceof com.cyberspectraa.spacesoul.ship.KestrelEntity k?k:null;
+        boolean mouse=vessel!=null&&vessel.mouseSteering();
+        Vec3 look=mouse?Vec3.directionFromRotation(vessel.hullPitch(),vessel.getYRot()):p.getLookAngle().normalize();
+        double yaw=Math.toRadians(mouse?vessel.getYRot():p.getYRot());
         Vec3 direction=look.scale(AdaptiveCruise.axis(mask,AdaptiveCruise.FORWARD,AdaptiveCruise.BACK))
             .add(new Vec3(Math.cos(yaw),0,Math.sin(yaw)).scale(AdaptiveCruise.axis(mask,AdaptiveCruise.LEFT,AdaptiveCruise.RIGHT)))
             .add(0,AdaptiveCruise.axis(mask,AdaptiveCruise.UP,AdaptiveCruise.DOWN),0).normalize();
         if(direction.lengthSqr()<1e-10){s.velocity=Vec3.ZERO;return Vec3.ZERO;}
         double maximum=shipPilot(p)?com.cyberspectraa.spacesoul.ship.KestrelPhysics.cruiseLimit(((com.cyberspectraa.spacesoul.ship.KestrelEntity)p.getVehicle()).speedLevel()):AdaptiveCruise.maximum(mask);
-        if((mask&AdaptiveCruise.ASSIST)!=0&&AdaptiveCruise.forwardOnly(mask)){
+        if(!mouse&&(mask&AdaptiveCruise.ASSIST)!=0&&AdaptiveCruise.forwardOnly(mask)){
             String target=BODIES.get(s.target);
             Vec3 toward=SolarSystem.bodyCenter(target,day,0).subtract(start);
             double weight=AdaptiveCruise.assistWeight(look.dot(toward.normalize()));

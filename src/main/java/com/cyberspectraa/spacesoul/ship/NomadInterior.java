@@ -54,8 +54,16 @@ public final class NomadInterior {
     }
     public static AABB envelope(KestrelEntity ship){
         double a=Math.toRadians(ship.getYRot()),c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a));
-        double x=c*3.15+s*7.5,z=s*3.15+c*7.5;
-        return new AABB(ship.getX()-x,ship.getY(),ship.getZ()-z,ship.getX()+x,ship.getY()+4.2,ship.getZ()+z);
+        double length=7.5,minY=0,maxY=4.2;
+        float pitch=ship.hullPitch();
+        if(ship.space()&&Math.abs(pitch)>.001){
+            for(double y:new double[]{0,4.2})for(double z:new double[]{-7.5,7.5}){
+                double py=NomadHelm.pitchY(y,z,pitch),pz=NomadHelm.pitchZ(y,z,pitch);
+                minY=Math.min(minY,py);maxY=Math.max(maxY,py);length=Math.max(length,Math.abs(pz));
+            }
+        }
+        double x=c*3.15+s*length,z=s*3.15+c*length;
+        return new AABB(ship.getX()-x,ship.getY()+minY,ship.getZ()-z,ship.getX()+x,ship.getY()+maxY,ship.getZ()+z);
     }
     public static List<AABB> boxes(KestrelEntity ship){
         List<AABB> result=new ArrayList<>();

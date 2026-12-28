@@ -45,6 +45,11 @@ public final class NomadRenderer extends EntityRenderer<KestrelEntity> {
         float bank=inside?0:ship.bank(partial);
         pose.pushPose();pose.mulPose(Axis.YP.rotationDegrees(180-yaw));
         pose.scale(1/16f,1/16f,1/16f);
+        float pitch=ship.hullPitch(partial);
+        if(Math.abs(pitch)>.001f){
+            double py=com.cyberspectraa.spacesoul.ship.NomadHelm.EYE_Y*16,pz=com.cyberspectraa.spacesoul.ship.NomadHelm.EYE_Z*16;
+            pose.translate(0,py,pz);pose.mulPose(Axis.XP.rotationDegrees(-pitch));pose.translate(0,-py,-pz);
+        }
         pose.translate(0,21,0);pose.mulPose(Axis.ZP.rotationDegrees(bank));pose.translate(0,-21,0);
         float[] lengths=new float[NomadGeometry.GROUPS.length];
         VertexConsumer opaque=buffers.getBuffer(RenderType.entityCutoutNoCull(WHITE));
@@ -126,7 +131,7 @@ public final class NomadRenderer extends EntityRenderer<KestrelEntity> {
             var sample=AstroNetwork.sample(ship.level().getDayTime(),0);
             nav=SolarNavigationHud.title(id);
             dist=SolarNavigationHud.distance(AstroFlight.surfaceDistance(id,mc.player.position().add(sample.offset()),sample.day(),sample.partial()));
-            mode=state.automatic()?"GUIDED":state.enabled()?"CRUISE":"HOLD";
+            mode=state.automatic()?"GUIDED":state.enabled()?(KestrelControls.mouseSteering()?"MOUSE":"CRUISE"):"HOLD";
         }else{
             nav=String.format(Locale.ROOT,"ALT %.0f m",ship.getY());
             dist="EXIT Y "+NaturalTravel.launchAltitude(ship.level());

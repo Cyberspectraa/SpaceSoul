@@ -8,10 +8,19 @@ public final class NomadPanel {
     public static final double FACE_Z=-55.48,BOTTOM=27.82,TOP=35.08;
     public static final double[][] X={{-18.4,-8.6},{-6.4,6.4},{8.6,18.4}};
     public static Panel hit(double ox,double oy,double oz,double dx,double dy,double dz,double shipYaw){
+        return hit(ox,oy,oz,dx,dy,dz,shipYaw,0);
+    }
+    public static Panel hit(double ox,double oy,double oz,double dx,double dy,double dz,double shipYaw,float hullPitch){
         // Inverse of the renderer's 180-yaw world rotation, then inverse screen tilt.
         double a=Math.toRadians(shipYaw-180),c=Math.cos(a),s=Math.sin(a);
         double x=(ox*c+oz*s)*16,y=oy*16,z=(-ox*s+oz*c)*16;
         double u=(dx*c+dz*s)*16,v=dy*16,w=(-dx*s+dz*c)*16;
+        // Undo the hull's pitch about the nominal eye before the screen tilt.
+        double ey=NomadHelm.EYE_Y*16,ez=NomadHelm.EYE_Z*16;
+        a=Math.toRadians(hullPitch);c=Math.cos(a);s=Math.sin(a);
+        double hy0=y-ey,hz0=z-ez;
+        y=hy0*c-hz0*s+ey;z=hy0*s+hz0*c+ez;
+        double v0=v*c-w*s;w=v*s+w*c;v=v0;
         a=Math.toRadians(-ANGLE);c=Math.cos(a);s=Math.sin(a);
         double py=y-PIVOT_Y,pz=z-PIVOT_Z;
         y=py*c-pz*s+PIVOT_Y;z=py*s+pz*c+PIVOT_Z;
