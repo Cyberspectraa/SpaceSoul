@@ -14,7 +14,7 @@ public final class KestrelHud {
         e.registerAboveAll("kestrel_instruments",(gui,g,partial,w,h)->{
             var mc=Minecraft.getInstance();
             if(mc.player==null||mc.screen!=null||mc.options.hideGui||!(mc.player.getVehicle() instanceof KestrelEntity ship))return;
-            if(ship.wayfarer()&&mc.options.getCameraType().isFirstPerson())return;
+            if(ship.physicalInstruments()&&mc.options.getCameraType().isFirstPerson())return;
             int width=Math.min(200,w-16),x=(w-width)/2,y=h-88;
             if(y<35||width<100)return;
             boolean space=ship.space();double speed=space?AstroNetwork.client().speed():ship.actualSpeed();

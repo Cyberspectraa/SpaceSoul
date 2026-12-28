@@ -92,5 +92,7 @@
   "item.spacesoul.kestrel": "Kestrel Slimline (Test Vehicle)",
   "entity.spacesoul.kestrel": "Kestrel Slimline",
   "item.spacesoul.wayfarer": "Wayfarer S2 (Test Vehicle)",
-  "entity.spacesoul.wayfarer": "Wayfarer S2"
+  "entity.spacesoul.wayfarer": "Wayfarer S2",
+  "item.spacesoul.nomad": "Nomad N-01 (Test Vehicle)",
+  "entity.spacesoul.nomad": "Nomad N-01"
 }

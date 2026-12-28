@@ -42,5 +42,6 @@ public final class SoulItems {
     public static final RegistryObject<Item> RAW_ILMENITE=ITEMS.register("raw_ilmenite",()->new Item(new Item.Properties()));
     public static final RegistryObject<Item> KESTREL=ITEMS.register("kestrel",()->new com.cyberspectraa.spacesoul.ship.KestrelItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> WAYFARER=ITEMS.register("wayfarer",()->new com.cyberspectraa.spacesoul.ship.KestrelItem(new Item.Properties().stacksTo(1),true));
+    public static final RegistryObject<Item> NOMAD=ITEMS.register("nomad",()->new com.cyberspectraa.spacesoul.ship.KestrelItem(new Item.Properties().stacksTo(1),2));
     private SoulItems(){}
 }
