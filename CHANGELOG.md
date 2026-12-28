@@ -2,12 +2,19 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-alpha.14] — 2026-12-28 — Wayfarer S2
+
+- Add second creative test vehicle with owner-approved 102-cuboid twin-nacelle hull, original editable geometry/palette and player-scale seat. Preserve Kestrel as a distinct four-thruster variant.
+- Share server flight, wheel speed, orbit assist, planetary transfer and ownership; preserve exact vehicle type during transfer. Interpolate engine rotation/bank; animated three-part gear and layered emissive exhaust vary with flight state. Cosmetic gear and exhaust, same simplified flight physics.
+- Render live speed, altitude/target and gear/mode on the actual angled cockpit console, not a floating ship HUD. Keep third-person navigation and personal environment warnings.
+- Add source fingerprint, variant fit/animation tests, server summon/descent checks and packaging gates. Alpha.13 CI passed (52166088599); alpha.14 verification pending. Protocol v16. No modular inventory/paint functionality, survival crafting or finished textures yet.
+
 ## [0.5.0-alpha.13] — 2026-12-27 — Player-scale cockpit & ship spaceflight
 
 - Hollow taller Kestrel cabin sized around standard Minecraft player; seat, dashboard, transparent windows, actual first-person geometry and instrument HUD. Same 4.38 x 8.25m footprint; 67 editable cuboids, four pivots, conservative collision.
 - Five persistent speed settings by mouse wheel, quicker local and vertical flight, cosmetic banking, automatic braking retained.
 - Integrate single-pilot launch, existing adaptive cosmic flight, orbit assist, atlas and solid-planet arrival. Transfer preserves UUID/owner/speed, preflights destination and attempts rollback on failure; no new dimensions or multiplayer passengers. Creative/Core permission and personal environmental protection retained; gas giant entry unsupported. Avoid dismount in space.
-- Add clearance, speed and bank tests. Communications concept recorded for later; no actual comms yet. Alpha.12 CI passed (52158579947); alpha.13 verification pending, protocol v15.
+- Add clearance, speed and bank tests. Communications concept recorded for later; no actual comms yet. Alpha.12 CI passed (52158579947); alpha.13 CI passed (52166088599), protocol v15.
 
 ## [0.5.0-alpha.12] — 2026-12-27 — Kestrel CI correction
 

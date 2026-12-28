@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.5.0-alpha.13 Player-scale cockpit & ship spaceflight (verification pending). Alpha.12 passed CI.
+Current test version: 0.5.0-alpha.14 Wayfarer S2 (verification pending). Alpha.13 passed CI.
 
 ## Development roadmap
 
@@ -19,6 +19,10 @@ Technical inspiration: [Lanterns Space reference review](docs/lanterns-space-ref
 ## Editable model sources
 
 New custom non-cube 3D models are authored in Blockbench or Blender and supplied as editable Blockbench projects under [art/models](art/models/README.md). Blender source is retained when used. Model handoffs include links to the source and required textures.
+
+## Wayfarer S2 — alpha.14 test
+
+Back up the world and install matching client/server versions. In creative, find **Wayfarer S2 (Test Vehicle)** in SpaceSoul: Equipment & Resources (temporary minecart icon), deploy from above on a clear flat 10 x 10 area, right-click to board. Existing Kestrel remains available. Test first-person seat and sloped canopy; look down toward the physical dashboard and check live readings, look away to confirm it is part of the ship. F5 shows rotating engines, variable-length exhaust, bank and automatic folding landing gear. Space lift, WASD, mouse steering, sprint descend, wheel speed; V cosmic cruise, B atlas. Check launch from Earth, Moon entry and return with the correct variant, and save/reload. Do not dismount in vacuum. Both vehicles share experimental single-pilot transfer and collision limitations; keep Core/Disc for survival. Cargo pods decorative, no paint/refit UI or crew yet. [Editable Wayfarer model](art/models/ships/Wayfarer_S2.bbmodel). CI does not test actual first-person clipping or piloted flight.
 
 ## Kestrel alpha.13 — cockpit and spaceflight test
 

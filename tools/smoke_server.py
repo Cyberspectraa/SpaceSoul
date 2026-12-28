@@ -61,6 +61,11 @@ try:
     send("execute in spacesoul:moon if entity @e[type=spacesoul:kestrel,tag=sskestrel,x=0,y=190,z=0,dx=1,dy=34,dz=1] run say SPACESOUL_KESTREL_DESCENT")
     wait_for(lambda line: "SPACESOUL_KESTREL_DESCENT" in line and "[Server]" in line,20)
     send("execute in spacesoul:moon run kill @e[type=spacesoul:kestrel,tag=sskestrel]")
+    send('execute in spacesoul:moon run summon spacesoul:wayfarer 0.5 225 0.5 {Tags:["sswayfarer"]}')
+    time.sleep(3)
+    send("execute in spacesoul:moon if entity @e[type=spacesoul:wayfarer,tag=sswayfarer,x=0,y=190,z=0,dx=1,dy=34,dz=1] run say SPACESOUL_WAYFARER_DESCENT")
+    wait_for(lambda line: "SPACESOUL_WAYFARER_DESCENT" in line and "[Server]" in line,20)
+    send("execute in spacesoul:moon run kill @e[type=spacesoul:wayfarer,tag=sswayfarer]")
     # Force actual vanilla item/projectile classes to transform, then verify zero-g motion.
     send("execute in spacesoul:space run forceload add 0 0")
     end=time.monotonic()+90
