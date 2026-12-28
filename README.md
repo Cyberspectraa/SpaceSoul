@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.5.0-alpha.18 Nomad boarding and COMMS (compilation correction; verification pending). Alpha.17 passed resource checks but failed Java compilation; alpha.15 passed CI.
+Current test version: 0.5.0-alpha.19 Nomad ramp and test villager (verification pending). Alpha.18 passed CI.
 
 ## Development roadmap
 
@@ -19,6 +19,10 @@ Technical inspiration: [Lanterns Space reference review](docs/lanterns-space-ref
 ## Editable model sources
 
 New custom non-cube 3D models are authored in Blockbench or Blender and supplied as editable Blockbench projects under [art/models](art/models/README.md). Blender source is retained when used. Model handoffs include links to the source and required textures.
+
+## Nomad N-01 — alpha.19 ramp and solo COMMS test
+
+With cheats enabled/operator permission, use `/nomadcomms summon` in an open loaded area. A real villager in a second Nomad will hover/patrol nearby. Board your own Nomad via the revised rear ramp, right-click the pilot seat, press C, enable availability and select **NPC-TestPilot**. It automatically accepts, then close the menu to see the physical left display. The portrait uses real villager head pose and vanilla chatter with simulated speaking activity; no microphone/voice chat mod required for the NPC demo. `/nomadcomms end` ends the link and `/nomadcomms remove` removes the test ship and villager. One temporary craft per command owner; stay nearby so its chunk remains loaded. No trading or autonomous planetary NPC travel yet. Walk up and down without jumping on flat ground; report any step or threshold where movement catches. Match client/server alpha.19 protocol v19.
 
 ## Nomad N-01 — alpha.16 test
 

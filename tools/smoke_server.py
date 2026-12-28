@@ -84,7 +84,36 @@ try:
     send("execute if score ssdeckheight ssdeck matches 226180..226200 run say SPACESOUL_NOMAD_DECK_COLLISION")
     wait_for(lambda line: "SPACESOUL_NOMAD_DECK_COLLISION" in line and "[Server]" in line,20)
     send("execute in spacesoul:moon run kill @e[tag=ssdeckstand]")
+    # Check both ends of the real deployed ramp (yaw zero, rear is negative world Z).
+    send('execute in spacesoul:moon run summon minecraft:armor_stand 0.5 226.8 -6.76 {Tags:["ssramp_low"]}')
+    send('execute in spacesoul:moon run summon minecraft:armor_stand 0.5 227 -5.39 {Tags:["ssramp_high"]}')
+    time.sleep(3)
+    for tag,range_ in (("ssramp_low","225200..225650"),("ssramp_high","226000..226500")):
+        send(f"execute in spacesoul:moon store result score {tag} ssdeck run data get entity @e[tag={tag},limit=1] Pos[1] 1000")
+        marker="SPACESOUL_RAMP_"+tag.upper()
+        send(f"execute if score {tag} ssdeck matches {range_} run say {marker}")
+        wait_for(lambda line: marker in line and "[Server]" in line,20)
+        send(f"execute in spacesoul:moon run kill @e[tag={tag}]")
     send("execute in spacesoul:moon run kill @e[tag=ssdeck]")
+    # Use the actual summon command from a positioned server source, no fake player.
+    send("execute in spacesoul:moon run forceload add -32 -32 32 32")
+    end=time.monotonic()+90
+    while True:
+        send("execute in spacesoul:moon if loaded 18 225 0 if loaded 30 225 0 if loaded 0 225 -16 run say SPACESOUL_PILOT_AREA_READY")
+        try:
+            wait_for(lambda line: "SPACESOUL_PILOT_AREA_READY" in line and "[Server]" in line,5)
+            break
+        except TimeoutError:
+            if time.monotonic()>end:raise
+    send("execute in spacesoul:moon positioned 0.5 225 0.5 run nomadcomms summon")
+    time.sleep(3)
+    send('execute in spacesoul:moon if entity @e[type=spacesoul:nomad,tag=ss_test_ship,nbt={Passengers:[{id:"minecraft:villager"}]}] run say SPACESOUL_TEST_PILOT_MOUNTED')
+    wait_for(lambda line: "SPACESOUL_TEST_PILOT_MOUNTED" in line and "[Server]" in line,20)
+    send("execute in spacesoul:moon run nomadcomms remove")
+    time.sleep(1)
+    send("execute in spacesoul:moon unless entity @e[tag=ss_test_ship] unless entity @e[tag=ss_test_pilot] run say SPACESOUL_TEST_PILOT_REMOVED")
+    wait_for(lambda line: "SPACESOUL_TEST_PILOT_REMOVED" in line and "[Server]" in line,20)
+    send("execute in spacesoul:moon run forceload remove -32 -32 32 32")
     # Force actual vanilla item/projectile classes to transform, then verify zero-g motion.
     send("execute in spacesoul:space run forceload add 0 0")
     end=time.monotonic()+90

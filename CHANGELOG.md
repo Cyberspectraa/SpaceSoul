@@ -2,9 +2,15 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-alpha.19] — 2026-12-28 — Walkable ramp and NPC radio test
+
+- Replace approximate thin ramp slabs with continuous collision treads derived from the deployed hinge, include upper treads in vanilla step checks; retain parked hull and deck shapes.
+- Add /nomadcomms summon and remove (cheats/operator), an actual villager piloting a temporary Nomad on a bounded local patrol. Owner-only directory contact NPC-TestPilot auto answers, displays animated villager portrait at five updates/s, plays simulated vanilla chatter and meter. No voice-chat dependency for this test or real microphone recording.
+- Keep player-to-player calls, add explicit NPC state and protocol v19. Add pure ramp and server support/mount/removal checks. Alpha.18 passed CI (52307192056); alpha.19 verification pending. NPC trade, dialogue and autonomous interplanetary routes deferred.
+
 ## [0.5.0-alpha.18] — 2026-12-28 — Nomad compilation correction
 
-- Fix both Java compilation errors from alpha.17 (CI 52306515858): expose the existing yaw rotation helper within the ship package so NomadInterior can reuse it. No rotation math, feature, protocol or test changes. Resource checks passed in alpha.17; compile and runtime verification remain pending.
+- Fix both Java compilation errors from alpha.17 (CI 52306515858): expose the existing yaw rotation helper within the ship package so NomadInterior can reuse it. No rotation math, feature, protocol or test changes. Resource checks passed in alpha.17; alpha.18 CI passed (52307192056).
 
 ## [0.5.0-alpha.17] — 2026-12-28 — Nomad validation correction
 
