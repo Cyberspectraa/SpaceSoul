@@ -11,18 +11,14 @@ import net.minecraft.util.Mth;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
-import org.lwjgl.glfw.GLFW;
 
 @Mod.EventBusSubscriber(modid=SpaceSoul.MOD_ID,value=Dist.CLIENT)
 public final class AstroControls {
-    private static final String CAT="key.categories.spacesoul";
-    private static final KeyMapping TOGGLE=new KeyMapping("key.spacesoul.cosmic",GLFW.GLFW_KEY_V,CAT);
-    private static final KeyMapping ATLAS=new KeyMapping("key.spacesoul.atlas",GLFW.GLFW_KEY_B,CAT);
+    private static final KeyMapping TOGGLE=SpaceKeys.TOGGLE, ATLAS=SpaceKeys.ATLAS;
     static boolean showMinimap=false;
     static double atlasBodyScale=1;
     static boolean autoEntry=false;
@@ -31,12 +27,6 @@ public final class AstroControls {
     static String flightKey(){return TOGGLE.getTranslatedKeyMessage().getString();}
     private static int sent=-1;
     private AstroControls(){}
-    @Mod.EventBusSubscriber(modid=SpaceSoul.MOD_ID,value=Dist.CLIENT,bus=Mod.EventBusSubscriber.Bus.MOD)
-    public static final class Keys{
-        @SubscribeEvent public static void register(RegisterKeyMappingsEvent e){
-            e.register(ATLAS);e.register(TOGGLE);
-        }
-    }
     @SubscribeEvent public static void tick(TickEvent.ClientTickEvent e){
         if(e.phase!=TickEvent.Phase.END)return;
         Minecraft mc=Minecraft.getInstance();

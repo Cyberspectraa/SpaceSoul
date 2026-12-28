@@ -304,7 +304,9 @@ public final class KestrelEntity extends Entity {
         for(double cx:new double[]{bounds.minX,bounds.maxX})for(double cz:new double[]{bounds.minZ,bounds.maxZ}){
             BlockPos at=BlockPos.containing(cx,next.getY(),cz);
             if(!destination.getWorldBorder().isWithinBounds(at))return false;
-            destination.getChunkAt(at);
+            if(destination.dimension().equals(com.cyberspectraa.spacesoul.space.SpaceTravel.SPACE)){
+                if(destination.getChunkSource().getChunkNow(at.getX()>>4,at.getZ()>>4)==null)return false;
+            }else destination.getChunkAt(at);
         }
         if(!destination.noCollision(next)||!destination.getEntitiesOfClass(KestrelEntity.class,bounds).isEmpty())return false;
         // Keep both sides ticking while the client changes dimensions. Each pilot

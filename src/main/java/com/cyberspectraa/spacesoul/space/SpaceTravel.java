@@ -3,6 +3,7 @@ package com.cyberspectraa.spacesoul.space;
 import com.cyberspectraa.spacesoul.SpaceSoul;
 import com.cyberspectraa.spacesoul.flight.SoulCoreFlight;
 import com.cyberspectraa.spacesoul.flight.AstroFlight;
+import com.cyberspectraa.spacesoul.flight.LaunchChunks;
 import com.cyberspectraa.spacesoul.ship.KestrelEntity;
 import com.cyberspectraa.spacesoul.ship.ShipArrival;
 import com.cyberspectraa.spacesoul.ship.ShipTransferPolicy;
@@ -79,6 +80,12 @@ public final class SpaceTravel {
     public static int enterNatural(CommandSourceStack source,UUID expectedShip) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         return enter(source,true,expectedShip);
     }
+    /** Natural launch waits on a non-blocking readiness check, retaining its reservation. */
+    public static boolean launchReady(ServerPlayer p){
+        ServerLevel level=p.getServer().getLevel(SPACE);
+        Vec3 at=AstroFlight.reserveEntryAnchor(p);
+        return level!=null&&at!=null&&LaunchChunks.ready(p,level,at)&&LaunchChunks.commitAllowed(p.getServer());
+    }
     private static int enter(CommandSourceStack source,boolean natural,UUID expectedShip) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
         if(ShipArrival.active(player)){source.sendFailure(Component.literal("Wait for spacecraft arrival synchronization."));return 0;}
@@ -102,6 +109,13 @@ public final class SpaceTravel {
         }
         PlanetSurfaces from=PlanetSurfaces.of(player.level().dimension());
         if(from==null&&!Level.OVERWORLD.equals(player.level().dimension())){source.sendFailure(Component.literal("Depart from Earth or a SpaceSoul surface."));return 0;}
+        // Reserve and request the destination before mutating any travel state.
+        if(ship!=null&&(!natural||!ship.ready()||player.getY()<NaturalTravel.launchAltitude(player.level()))){
+            source.sendFailure(Component.literal("Fly the ship above the launch altitude first."));return 0;
+        }
+        Vec3 sector=AstroFlight.reserveEntryAnchor(player);
+        if(sector==null){AstroFlight.clear(player);source.sendFailure(Component.literal("No private space frame available; launch cancelled."));return 0;}
+        if(!LaunchChunks.ready(player,destination,sector)||!LaunchChunks.commitAllowed(source.getServer()))return 0;
         // Preserve the original departure point across a Moon visit.
         restoreFlight(player);
         CompoundTag data = new CompoundTag();
@@ -135,12 +149,7 @@ public final class SpaceTravel {
             yaw=(float)Math.toDegrees(Math.atan2(-worldLook.x,worldLook.z));
             pitch=(float)-Math.toDegrees(Math.atan2(worldLook.y,Math.hypot(worldLook.x,worldLook.z)));
         }
-        if(ship!=null&&(!natural||!ship.ready()||player.getY()<NaturalTravel.launchAltitude(player.level()))){
-            source.sendFailure(Component.literal("Fly the ship above the launch altitude first."));return 0;
-        }
-        AstroFlight.clear(player);
-        Vec3 sector=AstroFlight.reserveEntryAnchor(player);
-        if(sector==null){AstroFlight.clear(player);source.sendFailure(Component.literal("No private space frame available; launch cancelled."));return 0;}
+        LaunchChunks.committed(source.getServer());
         if(ship!=null){
             // Face away from the departure face so the next thrust is outward.
             if(near!=null){

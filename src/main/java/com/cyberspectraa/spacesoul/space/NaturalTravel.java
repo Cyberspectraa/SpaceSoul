@@ -21,13 +21,13 @@ public final class NaturalTravel {
     private static final class State {
         ResourceKey<Level> dimension;
         double lastY;
-        int cooldown,remaining;
+        int cooldown,remaining,launchWait;
         String destination;
         UUID expectedShip,lastShip;
         int lastMounted=-1000;
     }
     private static State state(ServerPlayer p){return STATES.computeIfAbsent(p.getUUID(),id->new State());}
-    public static boolean busy(ServerPlayer p){State s=STATES.get(p.getUUID());return ShipArrival.active(p)||s!=null&&s.destination!=null;}
+    public static boolean busy(ServerPlayer p){State s=STATES.get(p.getUUID());return ShipArrival.active(p)||s!=null&&(s.destination!=null||s.launchWait>0);}
     public static boolean landable(String id){return !id.equals("sun")&&(id.equals("earth")||PlanetSurfaces.named(id)!=null);}
     public static double entryRange(String id){return 350000;}
     public static int launchAltitude(Level level){return level.getMaxBuildHeight()+24;}
@@ -45,13 +45,23 @@ public final class NaturalTravel {
     public static boolean tick(ServerPlayer p){
         State s=state(p);var dim=p.level().dimension();
         if(s.dimension==null||!s.dimension.equals(dim)){
-            s.dimension=dim;s.lastY=p.getY();s.destination=null;s.cooldown=40;s.expectedShip=null;s.lastShip=null;
+            s.dimension=dim;s.lastY=p.getY();s.destination=null;s.cooldown=40;s.expectedShip=null;s.lastShip=null;s.launchWait=0;
         }
         double climb=p.getY()-s.lastY;s.lastY=p.getY();
         if(s.cooldown>0)s.cooldown--;
         if(ShipArrival.active(p))return false;
         UUID currentShip=p.getVehicle() instanceof KestrelEntity mounted?mounted.getUUID():null;
         if(currentShip!=null){s.lastShip=currentShip;s.lastMounted=p.tickCount;}
+        if(s.launchWait>0){
+            if(!allowed(p)||!ShipTransferPolicy.matches(s.expectedShip,currentShip)||p.getY()<launchAltitude(p.level())-16||++s.launchWait>LaunchChunks.TIMEOUT){
+                s.launchWait=0;s.expectedShip=null;s.cooldown=60;AstroFlight.clear(p);
+                p.displayClientMessage(Component.literal("Launch cancelled: destination not ready or seat changed."),true);return true;
+            }
+            if(!SpaceTravel.launchReady(p))return true;
+            UUID expected=s.expectedShip;s.launchWait=0;s.expectedShip=null;s.cooldown=60;
+            try{SpaceTravel.enterNatural(p.createCommandSourceStack(),expected);}catch(com.mojang.brigadier.exceptions.CommandSyntaxException ignored){}
+            s.dimension=p.level().dimension();s.lastY=p.getY();return true;
+        }
         if(s.destination!=null){
             boolean launch=s.destination.equals("space");
             if(!ShipTransferPolicy.matches(s.expectedShip,currentShip)||!allowed(p)||(launch&&(!p.getAbilities().flying||p.getY()<launchAltitude(p.level())-16))){
@@ -60,6 +70,7 @@ public final class NaturalTravel {
             p.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
             if(!launch)AstroFlight.tick(p);
             if(--s.remaining>0)return true;
+            if(launch&&!SpaceTravel.launchReady(p)){s.destination=null;s.launchWait=1;return true;}
             String destination=s.destination;UUID expected=s.expectedShip;s.destination=null;s.expectedShip=null;s.cooldown=60;
             int result=0;
             try{
@@ -72,9 +83,9 @@ public final class NaturalTravel {
         boolean surface=Level.OVERWORLD.equals(dim)||PlanetSurfaces.of(dim)!=null;
         if(surface&&p.getVehicle() instanceof KestrelEntity ship){
             if(s.cooldown==0&&allowed(p)&&ship.wantsLaunch()&&p.getY()>=launchAltitude(p.level())){
-                s.cooldown=60;
-                try{SpaceTravel.enterNatural(p.createCommandSourceStack(),ship.getUUID());}catch(com.mojang.brigadier.exceptions.CommandSyntaxException ignored){}
-                s.dimension=p.level().dimension();s.lastY=p.getY();return true;
+                s.launchWait=1;s.expectedShip=ship.getUUID();
+                p.displayClientMessage(Component.literal("Preparing space sector..."),true);
+                return true;
             }
             return false;
         }

@@ -5,8 +5,6 @@ import com.cyberspectraa.spacesoul.flight.AstroNetwork;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.network.chat.Component;
-import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
-import org.lwjgl.glfw.GLFW;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -15,11 +13,7 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid=SpaceSoul.MOD_ID,value=Dist.CLIENT)
 public final class KestrelControls {
     private static boolean mouseSteering=false;
-    private static final KeyMapping MOUSE=new KeyMapping("key.spacesoul.mouse_helm",GLFW.GLFW_KEY_R,"key.categories.spacesoul");
-    @Mod.EventBusSubscriber(modid=SpaceSoul.MOD_ID,value=Dist.CLIENT,bus=Mod.EventBusSubscriber.Bus.MOD)
-    public static final class Keys{
-        @SubscribeEvent public static void register(RegisterKeyMappingsEvent e){e.register(MOUSE);}
-    }
+    private static final KeyMapping MOUSE=SpaceKeys.MOUSE;
     static boolean mouseSteering(){return mouseSteering;}
     static String mouseKey(){return MOUSE.getTranslatedKeyMessage().getString();}
     static String helmLabel(){return mouseSteering?"Mouse steering: ON":"Mouse steering: OFF";}

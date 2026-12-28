@@ -10,21 +10,15 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
-import org.lwjgl.glfw.GLFW;
 import java.util.List;
 
 /** Small ship console control GUI; the actual video/flight displays remain inside the cockpit. */
 @Mod.EventBusSubscriber(modid=SpaceSoul.MOD_ID,value=Dist.CLIENT)
 public final class NomadCommsScreen extends Screen {
-    private static final KeyMapping OPEN=new KeyMapping("key.spacesoul.comms",GLFW.GLFW_KEY_C,"key.categories.spacesoul");
-    @Mod.EventBusSubscriber(modid=SpaceSoul.MOD_ID,value=Dist.CLIENT,bus=Mod.EventBusSubscriber.Bus.MOD)
-    public static final class Keys {
-        @SubscribeEvent public static void register(RegisterKeyMappingsEvent e){e.register(OPEN);}
-    }
+    private static final KeyMapping OPEN=SpaceKeys.COMMS;
     @SubscribeEvent public static void tickClient(TickEvent.ClientTickEvent e){
         if(e.phase!=TickEvent.Phase.END)return;
         var mc=Minecraft.getInstance();
