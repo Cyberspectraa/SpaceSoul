@@ -2,11 +2,17 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-alpha.25] — 2026-12-28 — Toggleable mouse helm
+
+- Add rebindable R shortcut and flight-console toggle (default off) for mouse-driven yaw/pitch during manual space cruise, including idle rotation without thrust. W/S forward/reverse on the actual hull direction; lateral/vertical translation retained. HOLD/autopilot remain free-look; VTOL unchanged.
+- Sync bounded hull pitch, eye-centred hull/glazing/instruments/exhaust rotation, conservative space bounds and inverse pitched screen ray. Legacy helm remains selectable; no new roll controls or moving-frame player animation yet.
+- Fix alpha.24 compilation failure in legacy Sun evacuation by passing explicit expected ship argument. Retain multiplayer transfer protections and all test gates. Add helm/toggle/pitch ray tests. Protocol v20, alpha.25 CI pending. Alpha.23 last passing full CI.
+
 ## [0.5.0-alpha.24] — 2026-12-28 — Multiplayer ship transfer safeguards
 
 - Require exact expected ship identity through natural launch and landing, preventing a lost seat from becoming a personal launch. Reserve private destination before moving, reject destination ship overlap and keep both transfer chunks ticketed.
 - Verify actual mounted state before committing; keep source vessel on immediate failure. Per-player three-second arrival window resends passenger packets and repairs only the correct nearby empty seat. If recovery fails, attempt safe surface return without duplicating ships.
-- Add identity, recovery bounds and packet resend policy tests, retain all earlier CI checks. Alpha.23 passed full CI (52319552459); alpha.24 verification pending. Concurrent real-client launch bug not reproduced yet; protocol v19 unchanged.
+- Add identity, recovery bounds and packet resend policy tests, retain all earlier CI checks. Alpha.23 passed full CI (52319552459); alpha.24 failed compilation (52323248205), fixed in alpha.25. Concurrent real-client launch bug not reproduced yet; protocol v19 unchanged.
 
 ## [0.5.0-alpha.23] — 2026-12-28 — Private space-frame separation foundation
 

@@ -73,3 +73,6 @@ Owner wants actual clickable screens in hold and free camera during autopilot. E
 
 ## Next ship milestones (owner interested, alpha.23 foundation)
 Prioritise correct independent astronomical movement before radar and naturally spawning pilots. Alpha.23 separates local contact-bearing frames on powered departure. Follow with persistent callsigns/registration/ownership, shared astronomical contact indexing and radar, then independent named NPC professions/routes, COMMS dialogue and docking, trade/cargo, passengers/life support, and modular refit. Exact scope and acceptance tests per release; do not add fuel grind or separate overlapping coordinate systems. Real player-to-player radio and shared rendezvous remain unverified/not implemented respectively.
+
+## Alpha.25 optional mouse helm
+Owner explicitly requests toggleable mouse rotation. R key and right flight console switch between existing control scheme and mouse yaw/pitch in manual cosmic cruise only. Thrust is separate; W/S move along bounded ship orientation, lateral/vertical translation stays available. Hold and guided flight free-look retained, level pitch for panel access, local VTOL unchanged. Eye-centred visual attitude, matching effects and inverse panel rays; third-person passenger body pose is still upright. No dedicated roll/6DOF or camera overhaul, no new geometry. Real client test required.

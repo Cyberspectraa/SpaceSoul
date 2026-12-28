@@ -70,7 +70,7 @@ public final class AstroControls {
             if(mc.options.keyJump.isDown())mask|=AdaptiveCruise.UP;
             if(ship?mc.options.keySprint.isDown():mc.options.keyShift.isDown())mask|=AdaptiveCruise.DOWN;
             if(!ship&&mc.options.keySprint.isDown())mask|=AdaptiveCruise.BOOST;
-            if(aimAssist)mask|=AdaptiveCruise.ASSIST;
+            if(aimAssist&&!(ship&&KestrelControls.mouseSteering()))mask|=AdaptiveCruise.ASSIST;
         }
         // Only gentle tracking inside the player's existing aim cone, while holding forward.
         if((mask&AdaptiveCruise.ASSIST)!=0&&AdaptiveCruise.forwardOnly(mask)){

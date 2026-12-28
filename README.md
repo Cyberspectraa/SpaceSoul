@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.5.0-alpha.24 multiplayer ship transfer safeguards (verification pending). Alpha.23 passed full CI.
+Current test version: 0.5.0-alpha.25 optional mouse helm (verification pending). Alpha.24 compile failure corrected; alpha.23 passed full CI.
 
 ## Development roadmap
 
@@ -19,6 +19,10 @@ Technical inspiration: [Lanterns Space reference review](docs/lanterns-space-ref
 ## Editable model sources
 
 New custom non-cube 3D models are authored in Blockbench or Blender and supplied as editable Blockbench projects under [art/models](art/models/README.md). Blender source is retained when used. Model handoffs include links to the source and required textures.
+
+## Alpha.25 — mouse helm test
+
+In space, use V to enable manual cruise. Press R (rebindable) to toggle mouse steering, or right-click the right flight screen in HOLD and change Mouse steering before enabling cruise. Default is OFF; preference lasts for the client session. With ON, moving the mouse rotates the Nomad's yaw and pitch without thrust; W/S move along the hull direction, A/D strafe, jump/sprint translate vertically, wheel selects speed. Aim assist is disabled in mouse mode. V cancels cruise; HOLD and guided travel retain free-look, pitch levels, planetary VTOL remains unchanged. Test steep pitch in first and third person, panel clicks after HOLD, exhaust alignment, toggle OFF, autopilot and simultaneous launches. Third-person pilot pose is still upright; this is not a full six-axis attitude system. Matching client/server protocol v20 required. Alpha.24 compiler error corrected in this build; no actual client tests yet.
 
 ## Alpha.24 — simultaneous launch test
 
