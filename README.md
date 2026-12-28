@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.5.0-alpha.21 Nomad ramp and test villager (smoke-test chunk lifecycle correction; verification pending). Alpha.20 passed ramp and NPC tests but failed the later lunar gravity probe after premature chunk unloading. Alpha.18 passed full CI.
+Current test version: 0.5.0-alpha.22 Nomad interactive cockpit and free-look (verification pending). Alpha.21 passed full CI.
 
 ## Development roadmap
 
@@ -19,6 +19,10 @@ Technical inspiration: [Lanterns Space reference review](docs/lanterns-space-ref
 ## Editable model sources
 
 New custom non-cube 3D models are authored in Blockbench or Blender and supplied as editable Blockbench projects under [art/models](art/models/README.md). Blender source is retained when used. Model handoffs include links to the source and required textures.
+
+## Nomad N-01 — alpha.22 cockpit controls
+
+In first person while in HOLD (or stationary on a surface), aim at a physical dashboard screen; the top edge highlights. Right-click the left screen to open COMMS, the middle screen for the existing atlas in space, or the right screen for speed selection and enabling manual cruise. The atlas still requires being in space. B/C/V and scroll wheel remain shortcuts; V cancels guided travel. While the ship automatically flies, freely look around the cockpit; the hull follows its own route. HOLD no longer turns the ship with your head. Check another ship and its passenger through the canopy, compare F5, and confirm the COMMS screen stays connected on planetary surfaces. Late glass pass and ray/steering math have automated checks only for the math; actual client rendering and piloted travel require gameplay verification.
 
 ## Nomad N-01 — alpha.19 ramp and solo COMMS test
 

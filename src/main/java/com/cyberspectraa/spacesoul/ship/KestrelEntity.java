@@ -117,12 +117,11 @@ public final class KestrelEntity extends Entity {
         turnCosmic((float)Math.toDegrees(Math.atan2(-direction.x,direction.z)),p);
     }
     private void turnCosmic(float heading,Player pilot){
-        double turn=Mth.clamp(Mth.wrapDegrees(heading-getYRot()),-10,10);
-        if(Math.abs(turn)<.001)return;
+        float next=NomadHelm.yawStep(getYRot(),heading);
+        if(Math.abs(next-getYRot())<.001)return;
         Vec3 seat=pilot.position();
-        setYRot(getYRot()+(float)turn);
-        double yaw=Math.toRadians(getYRot());
-        setPos(seat.x+Math.sin(yaw)*riderZ(),seat.y-getPassengersRidingOffset(),seat.z-Math.cos(yaw)*riderZ());
+        setYRot(next);
+        setPos(NomadHelm.originX(seat.x,next,riderZ()),seat.y-getPassengersRidingOffset(),NomadHelm.originZ(seat.z,next,riderZ()));
         if(nomad())setBoundingBox(makeBoundingBox());
         positionRider(pilot);
     }

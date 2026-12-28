@@ -28,12 +28,18 @@ public final class NomadCockpit {
         float yaw=Mth.rotLerp(partial,ship.yRotO,ship.getYRot());
         return NomadPanel.hit(eye.x,eye.y,eye.z,look.x,look.y,look.z,yaw);
     }
+    private static boolean suppressOffhand;
     @SubscribeEvent public static void use(InputEvent.InteractionKeyMappingTriggered e){
-        if(!e.isUseItem()||e.getHand()!=net.minecraft.world.InteractionHand.MAIN_HAND)return;
+        if(!e.isUseItem())return;
+        if(e.getHand()!=net.minecraft.world.InteractionHand.MAIN_HAND){
+            if(suppressOffhand){e.setCanceled(true);e.setSwingHand(false);suppressOffhand=false;}
+            return;
+        }
+        suppressOffhand=false;
         var mc=Minecraft.getInstance();
         if(mc.player==null||!(mc.player.getVehicle() instanceof KestrelEntity ship)||!ship.nomad())return;
         var panel=target(ship,mc.getFrameTime());if(panel==NomadPanel.Panel.NONE)return;
-        e.setCanceled(true);e.setSwingHand(false);
+        suppressOffhand=true;e.setCanceled(true);e.setSwingHand(false);
         if(!holding(ship)){
             mc.player.displayClientMessage(Component.literal("Hold position to operate the cockpit screens."),true);return;
         }

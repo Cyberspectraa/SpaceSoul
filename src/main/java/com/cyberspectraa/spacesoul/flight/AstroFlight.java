@@ -48,7 +48,7 @@ public final class AstroFlight {
     /** Hold and guided travel must never use the player's head yaw to steer the hull. */
     public static boolean manualShipSteering(ServerPlayer p){
         Session s=SESSIONS.get(p.getUUID());
-        return s!=null&&s.enabled&&!s.automatic&&s.thrust&&AdaptiveCruise.moving(s.controls)&&p.tickCount-s.lastInput<=8;
+        return s!=null&&com.cyberspectraa.spacesoul.ship.NomadHelm.manual(s.enabled,s.automatic,s.thrust,AdaptiveCruise.moving(s.controls),p.tickCount-s.lastInput<=8);
     }
     private static boolean eligible(ServerPlayer p){return space(p)&&p.isAlive()&&!p.isSpectator()&&(!p.isPassenger()&&SoulCoreFlight.hasCore(p)||shipPilot(p)&&SoulCoreFlight.canEnter(p));}
     private static void relocate(ServerPlayer p,Vec3 at){

@@ -2,6 +2,13 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-alpha.22] — 2026-12-28 — Interactive cockpit and free-look
+
+- Fix suspected first-person depth occlusion of other ships and pilots: defer Nomad glazing to a late depth-tested, non-depth-writing pass.
+- Add actual tilted-screen ray interaction while holding or stationary on a surface. Left opens COMMS, centre opens atlas in space, right opens flight controls and speed selection. Highlight targeted panel; retain B/C/V shortcuts and cancellation.
+- Guided spacecraft turn independently along their travel path, not the player's camera. Preserve pilot world position while turning the hull; idle/hold keeps heading. Manual thrust steering remains.
+- Separate COMMS state from flight reset on planetary surfaces, retain all ramp/NPC/server tests, add ray and helm checks. Alpha.21 CI passed (52312625278); alpha.22 pending, protocol v19 unchanged.
+
 ## [0.5.0-alpha.21] — 2026-12-28 — Server smoke test chunk lifecycle
 
 - Alpha.20 passed compilation, deck and both ramp support probes, NPC spawn/mount/removal and all eight zero-gravity projectile probes (CI 52311355225).

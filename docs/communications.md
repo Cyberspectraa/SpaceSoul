@@ -11,3 +11,6 @@ Owner approved FaceTime-like ship-to-ship radio and physical left console. Opt-i
 
 ## Alpha.19 solo test pilot
 /nomadcomms summon and remove require cheats/OP2. A real no-AI villager mounted in a separate Nomad follows a small collision-checked patrol in loaded local space. Only command owner sees NPC-TestPilot, auto-accept after 20 ticks, live head orientation/vanilla villager portrait at 5Hz, simulated meter and periodic vanilla villager chatter. Explicit NPC state prevents fake real voice connection; no microphone required, no changes to private player radio. Close GUI to see physical left screen. One per owner, cleanup on removal/logout when loaded. Actual solo cockpit appearance and real multiplayer voice still unverified. Future NPC ships should use persistent identities, professions, route scheduling and trade permissions, not this temporary test harness.
+
+## Alpha.22 cockpit access
+Left physical screen is right-clickable while HOLD or stationary on a planetary surface. The C key remains an accessibility fallback. Separate navigation reset from COMMS state, preventing surface ticks from clearing current call and directory. Test NPC and player calls with actual client. No changes to packet layout, permissions or audio routing.
