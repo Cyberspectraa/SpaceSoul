@@ -1,13 +1,12 @@
 package com.cyberspectraa.spacesoul.client;
-/** Exact editable revision 3 export, 16 units per metre. Geometry fingerprint d4fc5013. */
+/** Approved revision 3 with flight integration attachment corrections. 16 units per metre. Fingerprint f6046fe4. */
 final class NomadGeometry {
     record Part(KestrelGeometry.Cube cube,boolean glass,boolean emissive){}
     record Group(int kind,float x,float y,float z,Part[] parts){}
-    // 0 fixed; 1 engine; 2 front gear; 3 rear gear; 5 ramp.
     static final Group[] GROUPS={
         new Group(0,0.000000f,0.000000f,0.000000f,new Part[]{
             new Part(new KestrelGeometry.Cube(-18.000000f,5.000000f,-69.000000f,18.000000f,12.000000f,79.000000f,0.000000f,8.500000f,5.000000f,0.000000f,0.000000f,0.000000f,0x4a4e56),false,false),
-            new Part(new KestrelGeometry.Cube(-27.000000f,12.000000f,-70.000000f,27.000000f,18.000000f,88.000000f,0.000000f,15.000000f,9.000000f,0.000000f,0.000000f,0.000000f,0x96969b),false,false),
+            new Part(new KestrelGeometry.Cube(-27.000000f,12.000000f,-70.000000f,27.000000f,18.000000f,87.000000f,0.000000f,15.000000f,8.500000f,0.000000f,0.000000f,0.000000f,0x96969b),false,false),
             new Part(new KestrelGeometry.Cube(-22.000000f,18.000000f,-65.000000f,22.000000f,19.000000f,84.000000f,0.000000f,18.500000f,9.500000f,0.000000f,0.000000f,0.000000f,0x6d6c6a),false,false),
             new Part(new KestrelGeometry.Cube(-16.000000f,16.000000f,-91.500000f,-8.000000f,20.000000f,-90.500000f,-12.000000f,18.000000f,-91.000000f,0.000000f,0.000000f,0.000000f,0xffbd64),false,true),
             new Part(new KestrelGeometry.Cube(-27.000000f,14.000000f,-72.000000f,-22.000000f,29.000000f,-50.000000f,-24.500000f,21.500000f,-61.000000f,0.000000f,0.000000f,0.000000f,0xbcb8b1),false,false),
@@ -19,7 +18,7 @@ final class NomadGeometry {
             new Part(new KestrelGeometry.Cube(25.000000f,12.000000f,-51.000000f,29.000000f,27.000000f,80.000000f,27.000000f,19.500000f,14.500000f,0.000000f,0.000000f,0.000000f,0xbcb8b1),false,false),
             new Part(new KestrelGeometry.Cube(28.800000f,17.000000f,-49.000000f,29.500000f,22.000000f,75.000000f,29.150000f,19.500000f,13.000000f,0.000000f,0.000000f,0.000000f,0x4a4e56),false,false),
             new Part(new KestrelGeometry.Cube(23.000000f,12.000000f,80.000000f,27.000000f,25.000000f,89.000000f,25.000000f,18.500000f,84.500000f,0.000000f,0.000000f,0.000000f,0x96969b),false,false),
-            new Part(new KestrelGeometry.Cube(-15.000000f,12.000000f,84.000000f,15.000000f,19.000000f,88.000000f,0.000000f,15.500000f,86.000000f,0.000000f,0.000000f,0.000000f,0x96969b),false,false),
+            new Part(new KestrelGeometry.Cube(-15.000000f,12.000000f,84.000000f,15.000000f,19.000000f,87.000000f,0.000000f,15.500000f,85.500000f,0.000000f,0.000000f,0.000000f,0x96969b),false,false),
             new Part(new KestrelGeometry.Cube(-16.000000f,10.000000f,-91.000000f,16.000000f,23.000000f,-86.000000f,0.000000f,16.500000f,-88.500000f,0.000000f,0.000000f,0.000000f,0xbcb8b1),false,false),
             new Part(new KestrelGeometry.Cube(-16.050000f,15.000000f,-91.250000f,16.050000f,21.000000f,-91.000000f,0.000000f,18.000000f,-91.125000f,0.000000f,0.000000f,0.000000f,0x4a4e56),false,false),
             new Part(new KestrelGeometry.Cube(-16.200000f,10.000000f,-91.250000f,16.200000f,14.000000f,-90.900000f,0.000000f,12.000000f,-91.075000f,0.000000f,0.000000f,0.000000f,0x292f37),false,false),
@@ -106,7 +105,8 @@ final class NomadGeometry {
             new Part(new KestrelGeometry.Cube(25.100000f,50.798438f,-15.000000f,27.900000f,57.201562f,13.000000f,26.500000f,54.000000f,-1.000000f,0.000000f,0.000000f,38.659808f,0xbcb8b1),false,false),
             new Part(new KestrelGeometry.Cube(25.100000f,50.798438f,15.000000f,27.900000f,57.201562f,45.000000f,26.500000f,54.000000f,30.000000f,0.000000f,0.000000f,38.659808f,0xbcb8b1),false,false),
             new Part(new KestrelGeometry.Cube(25.100000f,50.798438f,47.000000f,27.900000f,57.201562f,80.000000f,26.500000f,54.000000f,63.500000f,0.000000f,0.000000f,38.659808f,0xbcb8b1),false,false),
-            new Part(new KestrelGeometry.Cube(-15.000000f,53.000000f,83.000000f,15.000000f,59.000000f,88.000000f,0.000000f,56.000000f,85.500000f,0.000000f,0.000000f,0.000000f,0xbcb8b1),false,false)
+            new Part(new KestrelGeometry.Cube(-15.000000f,53.900000f,83.000000f,15.000000f,59.000000f,88.000000f,0.000000f,56.450000f,85.500000f,0.000000f,0.000000f,0.000000f,0xbcb8b1),false,false),
+            new Part(new KestrelGeometry.Cube(-15.000000f,53.500000f,82.900000f,15.000000f,54.100000f,83.300000f,0.000000f,53.800000f,83.100000f,0.000000f,0.000000f,0.000000f,0xbcb8b1),false,false)
         }),
         new Group(0,0.000000f,0.000000f,0.000000f,new Part[]{
             new Part(new KestrelGeometry.Cube(-27.000000f,54.000000f,-18.000000f,27.000000f,58.000000f,84.000000f,0.000000f,56.000000f,33.000000f,0.000000f,0.000000f,0.000000f,0xbcb8b1),false,false),
@@ -144,7 +144,9 @@ final class NomadGeometry {
             new Part(new KestrelGeometry.Cube(-16.000000f,27.000000f,-55.000000f,-14.000000f,28.000000f,-53.000000f,-15.000000f,27.500000f,-54.000000f,0.000000f,0.000000f,0.000000f,0xffbd64),false,true),
             new Part(new KestrelGeometry.Cube(-12.000000f,27.000000f,-55.000000f,-10.000000f,28.000000f,-53.000000f,-11.000000f,27.500000f,-54.000000f,0.000000f,0.000000f,0.000000f,0xffbd64),false,true),
             new Part(new KestrelGeometry.Cube(12.000000f,27.000000f,-55.000000f,14.000000f,28.000000f,-53.000000f,13.000000f,27.500000f,-54.000000f,0.000000f,0.000000f,0.000000f,0xffbd64),false,true),
-            new Part(new KestrelGeometry.Cube(16.000000f,27.000000f,-55.000000f,18.000000f,28.000000f,-53.000000f,17.000000f,27.500000f,-54.000000f,0.000000f,0.000000f,0.000000f,0xffbd64),false,true)
+            new Part(new KestrelGeometry.Cube(16.000000f,27.000000f,-55.000000f,18.000000f,28.000000f,-53.000000f,17.000000f,27.500000f,-54.000000f,0.000000f,0.000000f,0.000000f,0xffbd64),false,true),
+            new Part(new KestrelGeometry.Cube(-12.000000f,19.000000f,-39.000000f,-8.000000f,25.000000f,-32.000000f,-10.000000f,22.000000f,-35.500000f,0.000000f,0.000000f,0.000000f,0x4a4e56),false,false),
+            new Part(new KestrelGeometry.Cube(8.000000f,19.000000f,-39.000000f,12.000000f,25.000000f,-32.000000f,10.000000f,22.000000f,-35.500000f,0.000000f,0.000000f,0.000000f,0x4a4e56),false,false)
         }),
         new Group(0,0.000000f,0.000000f,0.000000f,new Part[]{
             new Part(new KestrelGeometry.Cube(-21.000000f,19.000000f,3.000000f,-11.000000f,40.000000f,19.000000f,-16.000000f,29.500000f,11.000000f,0.000000f,0.000000f,0.000000f,0x7e7466),false,false),
@@ -167,8 +169,8 @@ final class NomadGeometry {
             new Part(new KestrelGeometry.Cube(-9.000000f,19.010000f,55.000000f,-7.000000f,19.150000f,61.000000f,-8.000000f,19.080000f,58.000000f,0.000000f,0.000000f,0.000000f,0xd4a24d),false,false),
             new Part(new KestrelGeometry.Cube(-9.000000f,19.010000f,75.000000f,-7.000000f,19.150000f,81.000000f,-8.000000f,19.080000f,78.000000f,0.000000f,0.000000f,0.000000f,0xd4a24d),false,false)
         }),
-        new Group(5,0.000000f,19.000000f,84.000000f,new Part[]{
-            new Part(new KestrelGeometry.Cube(-15.000000f,19.000000f,84.000000f,15.000000f,54.000000f,87.000000f,0.000000f,36.500000f,85.500000f,0.000000f,0.000000f,0.000000f,0x4a4e56),false,false),
+        new Group(5,0.000000f,19.000000f,87.000000f,new Part[]{
+            new Part(new KestrelGeometry.Cube(-15.000000f,19.000000f,84.000000f,15.000000f,53.750000f,87.000000f,0.000000f,36.375000f,85.500000f,0.000000f,0.000000f,0.000000f,0x4a4e56),false,false),
             new Part(new KestrelGeometry.Cube(-13.000000f,20.000000f,83.800000f,13.000000f,53.000000f,84.000000f,0.000000f,36.500000f,83.900000f,0.000000f,0.000000f,0.000000f,0x6d6c6a),false,false),
             new Part(new KestrelGeometry.Cube(-12.000000f,23.000000f,83.500000f,12.000000f,24.000000f,84.000000f,0.000000f,23.500000f,83.750000f,0.000000f,0.000000f,0.000000f,0x292f37),false,false),
             new Part(new KestrelGeometry.Cube(-12.000000f,30.000000f,83.500000f,12.000000f,31.000000f,84.000000f,0.000000f,30.500000f,83.750000f,0.000000f,0.000000f,0.000000f,0x292f37),false,false),
@@ -258,7 +260,9 @@ final class NomadGeometry {
             new Part(new KestrelGeometry.Cube(19.000000f,26.000000f,89.000000f,27.000000f,34.000000f,92.000000f,23.000000f,30.000000f,90.500000f,0.000000f,0.000000f,0.000000f,0x292f37),false,false),
             new Part(new KestrelGeometry.Cube(20.000000f,27.000000f,92.000000f,26.000000f,33.000000f,92.500000f,23.000000f,30.000000f,92.250000f,0.000000f,0.000000f,0.000000f,0x85e6ee),false,true),
             new Part(new KestrelGeometry.Cube(-3.000000f,61.000000f,72.000000f,3.000000f,63.000000f,78.000000f,0.000000f,62.000000f,75.000000f,0.000000f,0.000000f,0.000000f,0x292f37),false,false),
-            new Part(new KestrelGeometry.Cube(-2.000000f,63.000000f,73.000000f,2.000000f,65.000000f,77.000000f,0.000000f,64.000000f,75.000000f,0.000000f,0.000000f,0.000000f,0xffbd64),false,true)
+            new Part(new KestrelGeometry.Cube(-2.000000f,63.000000f,73.000000f,2.000000f,65.000000f,77.000000f,0.000000f,64.000000f,75.000000f,0.000000f,0.000000f,0.000000f,0xffbd64),false,true),
+            new Part(new KestrelGeometry.Cube(-26.000000f,27.000000f,87.800000f,-20.000000f,33.000000f,89.200000f,-23.000000f,30.000000f,88.500000f,0.000000f,0.000000f,0.000000f,0x292f37),false,false),
+            new Part(new KestrelGeometry.Cube(20.000000f,27.000000f,87.800000f,26.000000f,33.000000f,89.200000f,23.000000f,30.000000f,88.500000f,0.000000f,0.000000f,0.000000f,0x292f37),false,false)
         })
     };
     private NomadGeometry(){}

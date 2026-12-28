@@ -10,7 +10,7 @@ import org.joml.Vector3f;
 /** Sparse client-only exhaust motes. The main plume remains a model-attached effect. */
 public final class NomadEffects {
     private static final DustParticleOptions ION=new DustParticleOptions(new Vector3f(.25f,.76f,1f),.65f);
-    private static final int[][] ENGINES={{-39,2},{39,2},{-39,63},{39,63}};
+    private static final int[][] ENGINES={{-39,2},{39,2},{39,63},{-39,63}};
     public static Vec3 rotateX(Vec3 v,double degrees){
         double a=Math.toRadians(degrees),c=Math.cos(a),s=Math.sin(a);
         return new Vec3(v.x,v.y*c-v.z*s,v.y*s+v.z*c);

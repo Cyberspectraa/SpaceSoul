@@ -4,7 +4,7 @@
     "model_format": "free",
     "box_uv": false
   },
-  "name": "Nomad N-01 — Revision 3",
+  "name": "Nomad N-01 — Revision 3 flight integration",
   "model_identifier": "nomad_n01_v2",
   "resolution": {
     "width": 64,
@@ -110,12 +110,12 @@
       "to": [
         27,
         18,
-        88
+        87
       ],
       "origin": [
         0,
         15,
-        9
+        8.5
       ],
       "rotation": [
         0,
@@ -1145,6 +1145,1224 @@
         23,
         12,
         80
+      ]
+    },
+    {
+      "name": "Rear ramp threshold",
+      "type": "cube",
+      "uuid": "c2c8b5a4-79a3-476e-b68d-8b96bfeea886",
+      "to": [
+        15,
+        19,
+        87
+      ],
+      "origin": [
+        0,
+        15.5,
+        85.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            9,
+            1,
+            15,
+            7
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            9,
+            1,
+            15,
+            7
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            9,
+            1,
+            15,
+            7
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            9,
+            1,
+            15,
+            7
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            9,
+            1,
+            15,
+            7
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            9,
+            1,
+            15,
+            7
+          ],
+          "texture": 0
+        }
+      },
+      "rescale": false,
+      "locked": false,
+      "visibility": true,
+      "export": true,
+      "from": [
+        -15,
+        12,
+        84
+      ]
+    },
+    {
+      "name": "Sealed front bumper",
+      "type": "cube",
+      "uuid": "911c0d35-0ac2-4a12-850f-8ffcf6e5ca08",
+      "to": [
+        16,
+        23,
+        -86
+      ],
+      "origin": [
+        0,
+        16.5,
+        -88.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        }
+      },
+      "rescale": false,
+      "locked": false,
+      "visibility": true,
+      "export": true,
+      "from": [
+        -16,
+        10,
+        -91
+      ]
+    },
+    {
+      "name": "Recessed front fascia",
+      "type": "cube",
+      "uuid": "1fd4ecc5-ebb5-494a-a806-535540c7980a",
+      "to": [
+        16.05,
+        21,
+        -91
+      ],
+      "origin": [
+        0,
+        18,
+        -91.125
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            17,
+            1,
+            23,
+            7
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            17,
+            1,
+            23,
+            7
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            17,
+            1,
+            23,
+            7
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            17,
+            1,
+            23,
+            7
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            17,
+            1,
+            23,
+            7
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            17,
+            1,
+            23,
+            7
+          ],
+          "texture": 0
+        }
+      },
+      "rescale": false,
+      "locked": false,
+      "visibility": true,
+      "export": true,
+      "from": [
+        -16.05,
+        15,
+        -91.25
+      ]
+    },
+    {
+      "name": "Front lower valance",
+      "type": "cube",
+      "uuid": "587c77a6-2881-4c08-9791-79a29cfb2ba3",
+      "to": [
+        16.2,
+        14,
+        -90.9
+      ],
+      "origin": [
+        0,
+        12,
+        -91.075
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            25,
+            1,
+            31,
+            7
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            25,
+            1,
+            31,
+            7
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            25,
+            1,
+            31,
+            7
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            25,
+            1,
+            31,
+            7
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            25,
+            1,
+            31,
+            7
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            25,
+            1,
+            31,
+            7
+          ],
+          "texture": 0
+        }
+      },
+      "rescale": false,
+      "locked": false,
+      "visibility": true,
+      "export": true,
+      "from": [
+        -16.2,
+        10,
+        -91.25
+      ]
+    },
+    {
+      "name": "Nose continuous backing 1",
+      "type": "cube",
+      "uuid": "0559b094-f18e-4b33-ba9f-fc0fcc786ef7",
+      "to": [
+        22,
+        22.791176470588237,
+        -84
+      ],
+      "origin": [
+        0,
+        15.395588235294118,
+        -85
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        }
+      },
+      "rescale": false,
+      "locked": false,
+      "visibility": true,
+      "export": true,
+      "from": [
+        -22,
+        8,
+        -86
+      ]
+    },
+    {
+      "name": "Nose continuous backing 2",
+      "type": "cube",
+      "uuid": "b9f58398-e670-4058-adcc-a206b73ad9f1",
+      "to": [
+        22,
+        23.732352941176472,
+        -82
+      ],
+      "origin": [
+        0,
+        15.866176470588236,
+        -83
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        }
+      },
+      "rescale": false,
+      "locked": false,
+      "visibility": true,
+      "export": true,
+      "from": [
+        -22,
+        8,
+        -84
+      ]
+    },
+    {
+      "name": "Nose continuous backing 3",
+      "type": "cube",
+      "uuid": "135ef2f0-9488-4a85-8436-5960b61a0c70",
+      "to": [
+        22,
+        24.673529411764708,
+        -80
+      ],
+      "origin": [
+        0,
+        16.336764705882352,
+        -81
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        }
+      },
+      "rescale": false,
+      "locked": false,
+      "visibility": true,
+      "export": true,
+      "from": [
+        -22,
+        8,
+        -82
+      ]
+    },
+    {
+      "name": "Nose continuous backing 4",
+      "type": "cube",
+      "uuid": "c903c680-45c7-4846-9070-c9372a073618",
+      "to": [
+        22,
+        25.614705882352943,
+        -78
+      ],
+      "origin": [
+        0,
+        16.80735294117647,
+        -79
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        }
+      },
+      "rescale": false,
+      "locked": false,
+      "visibility": true,
+      "export": true,
+      "from": [
+        -22,
+        8,
+        -80
+      ]
+    },
+    {
+      "name": "Nose continuous backing 5",
+      "type": "cube",
+      "uuid": "55be9076-db2c-4ca0-aada-cc929936f697",
+      "to": [
+        22,
+        26.55588235294118,
+        -76
+      ],
+      "origin": [
+        0,
+        17.27794117647059,
+        -77
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        }
+      },
+      "rescale": false,
+      "locked": false,
+      "visibility": true,
+      "export": true,
+      "from": [
+        -22,
+        8,
+        -78
+      ]
+    },
+    {
+      "name": "Nose continuous backing 6",
+      "type": "cube",
+      "uuid": "05faa8ea-6b3e-4d45-9de4-cef6c8aeb9e4",
+      "to": [
+        22,
+        27.497058823529414,
+        -74
+      ],
+      "origin": [
+        0,
+        17.748529411764707,
+        -75
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        }
+      },
+      "rescale": false,
+      "locked": false,
+      "visibility": true,
+      "export": true,
+      "from": [
+        -22,
+        8,
+        -76
+      ]
+    },
+    {
+      "name": "Nose continuous backing 7",
+      "type": "cube",
+      "uuid": "119c93a3-7cea-41c5-9263-f0d12b5fd26a",
+      "to": [
+        22,
+        28.438235294117646,
+        -72
+      ],
+      "origin": [
+        0,
+        18.219117647058823,
+        -73
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        }
+      },
+      "rescale": false,
+      "locked": false,
+      "visibility": true,
+      "export": true,
+      "from": [
+        -22,
+        8,
+        -74
+      ]
+    },
+    {
+      "name": "Nose continuous backing 8",
+      "type": "cube",
+      "uuid": "ba03d0e8-0b1b-4812-aaff-3dd0a3759c8c",
+      "to": [
+        25,
+        29.379411764705885,
+        -70
+      ],
+      "origin": [
+        0,
+        18.689705882352943,
+        -71
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        }
+      },
+      "rescale": false,
+      "locked": false,
+      "visibility": true,
+      "export": true,
+      "from": [
+        -25,
+        8,
+        -72
+      ]
+    },
+    {
+      "name": "Nose aft structural join",
+      "type": "cube",
+      "uuid": "af152780-c5bc-4f84-8a0d-f63b6d07047a",
+      "to": [
+        26,
+        31.8,
+        -68
+      ],
+      "origin": [
+        0,
+        21.9,
+        -69
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        }
+      },
+      "rescale": false,
+      "locked": false,
+      "visibility": true,
+      "export": true,
+      "from": [
+        -26,
+        12,
+        -70
+      ]
+    },
+    {
+      "name": "Continuous sloped nose armour",
+      "type": "cube",
+      "uuid": "94586cd3-f4b5-4366-9b72-550ab46d7908",
+      "to": [
+        22,
+        36.394147114027966,
+        -76
+      ],
+      "origin": [
+        0,
+        27,
+        -77.5
+      ],
+      "rotation": [
+        64.79887635452492,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        }
+      },
+      "rescale": false,
+      "locked": false,
+      "visibility": true,
+      "export": true,
+      "from": [
+        -22,
+        17.605852885972034,
+        -79
       ]
     },
     {
@@ -2279,6 +3497,180 @@
       ]
     },
     {
+      "name": "Lower windshield crossmember",
+      "type": "cube",
+      "uuid": "581adff6-4c56-462d-b025-3b51dd40d062",
+      "to": [
+        26,
+        33,
+        -68
+      ],
+      "origin": [
+        0,
+        31,
+        -69.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            25,
+            1,
+            31,
+            7
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            25,
+            1,
+            31,
+            7
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            25,
+            1,
+            31,
+            7
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            25,
+            1,
+            31,
+            7
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            25,
+            1,
+            31,
+            7
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            25,
+            1,
+            31,
+            7
+          ],
+          "texture": 0
+        }
+      },
+      "rescale": false,
+      "locked": false,
+      "visibility": true,
+      "export": true,
+      "from": [
+        -26,
+        29,
+        -71
+      ]
+    },
+    {
+      "name": "Upper windshield crossmember",
+      "type": "cube",
+      "uuid": "3dd11255-5751-4803-9d0c-d456df9f06a3",
+      "to": [
+        26,
+        56,
+        -43
+      ],
+      "origin": [
+        0,
+        54,
+        -44
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            25,
+            1,
+            31,
+            7
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            25,
+            1,
+            31,
+            7
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            25,
+            1,
+            31,
+            7
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            25,
+            1,
+            31,
+            7
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            25,
+            1,
+            31,
+            7
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            25,
+            1,
+            31,
+            7
+          ],
+          "texture": 0
+        }
+      },
+      "rescale": false,
+      "locked": false,
+      "visibility": true,
+      "export": true,
+      "from": [
+        -26,
+        52,
+        -45
+      ]
+    },
+    {
       "name": "Central windscreen mullion",
       "type": "cube",
       "uuid": "5ec51c58-f681-42d6-91b5-4a75e5238a99",
@@ -2363,6 +3755,1311 @@
         -1,
         26.0623557340525,
         -57.7
+      ]
+    },
+    {
+      "name": "Panoramic windshield",
+      "type": "cube",
+      "uuid": "8624b244-663a-40af-897c-f8595f31c43b",
+      "to": [
+        22.15,
+        60.10753458637705,
+        -56.6
+      ],
+      "origin": [
+        0,
+        42.85,
+        -57
+      ],
+      "rotation": [
+        48.87653954599719,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        }
+      },
+      "rescale": false,
+      "locked": false,
+      "visibility": true,
+      "export": true,
+      "from": [
+        -22.15,
+        25.592465413622953,
+        -57.4
+      ]
+    },
+    {
+      "name": "Continuous side glazing -1 -68",
+      "type": "cube",
+      "uuid": "96b9ba3c-42d3-4d09-bbfe-b377f0b512ea",
+      "to": [
+        -22,
+        36.90769230769231,
+        -64
+      ],
+      "origin": [
+        -22.5,
+        35.20384615384616,
+        -66
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        }
+      },
+      "rescale": false,
+      "locked": false,
+      "visibility": true,
+      "export": true,
+      "from": [
+        -23,
+        33.5,
+        -68
+      ]
+    },
+    {
+      "name": "Continuous side glazing -1 -64",
+      "type": "cube",
+      "uuid": "cf9579db-7d7c-4409-b130-eb5e98fd7ff3",
+      "to": [
+        -22,
+        40.44615384615385,
+        -60
+      ],
+      "origin": [
+        -22.5,
+        36.973076923076924,
+        -62
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        }
+      },
+      "rescale": false,
+      "locked": false,
+      "visibility": true,
+      "export": true,
+      "from": [
+        -23,
+        33.5,
+        -64
+      ]
+    },
+    {
+      "name": "Continuous side glazing -1 -60",
+      "type": "cube",
+      "uuid": "9e3893e5-2312-4dda-8070-35497aed5a69",
+      "to": [
+        -22,
+        43.98461538461539,
+        -56
+      ],
+      "origin": [
+        -22.5,
+        38.74230769230769,
+        -58
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        }
+      },
+      "rescale": false,
+      "locked": false,
+      "visibility": true,
+      "export": true,
+      "from": [
+        -23,
+        33.5,
+        -60
+      ]
+    },
+    {
+      "name": "Continuous side glazing -1 -56",
+      "type": "cube",
+      "uuid": "ea905bc3-0f24-43d6-a1ed-8ef9922306a8",
+      "to": [
+        -22,
+        47.52307692307692,
+        -52
+      ],
+      "origin": [
+        -22.5,
+        40.511538461538464,
+        -54
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        }
+      },
+      "rescale": false,
+      "locked": false,
+      "visibility": true,
+      "export": true,
+      "from": [
+        -23,
+        33.5,
+        -56
+      ]
+    },
+    {
+      "name": "Continuous side glazing -1 -52",
+      "type": "cube",
+      "uuid": "0bf03d4e-436d-4c0c-8222-0ffb9d773878",
+      "to": [
+        -22,
+        51.06153846153846,
+        -48
+      ],
+      "origin": [
+        -22.5,
+        42.28076923076923,
+        -50
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        }
+      },
+      "rescale": false,
+      "locked": false,
+      "visibility": true,
+      "export": true,
+      "from": [
+        -23,
+        33.5,
+        -52
+      ]
+    },
+    {
+      "name": "Continuous side glazing -1 -48",
+      "type": "cube",
+      "uuid": "8255db6a-fe97-48dc-9cdb-2242776e233d",
+      "to": [
+        -22,
+        54,
+        -44
+      ],
+      "origin": [
+        -22.5,
+        43.75,
+        -46
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        }
+      },
+      "rescale": false,
+      "locked": false,
+      "visibility": true,
+      "export": true,
+      "from": [
+        -23,
+        33.5,
+        -48
+      ]
+    },
+    {
+      "name": "Continuous side glazing -1 -44",
+      "type": "cube",
+      "uuid": "df115ccc-6cbf-4477-aec3-3dbc7c594508",
+      "to": [
+        -22,
+        54,
+        -22
+      ],
+      "origin": [
+        -22.5,
+        43.75,
+        -33
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        }
+      },
+      "rescale": false,
+      "locked": false,
+      "visibility": true,
+      "export": true,
+      "from": [
+        -23,
+        33.5,
+        -44
+      ]
+    },
+    {
+      "name": "Continuous side glazing 1 -68",
+      "type": "cube",
+      "uuid": "d003c405-dce4-4a10-92a3-bd7cd8ad87c3",
+      "to": [
+        23,
+        36.90769230769231,
+        -64
+      ],
+      "origin": [
+        22.5,
+        35.20384615384616,
+        -66
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        }
+      },
+      "rescale": false,
+      "locked": false,
+      "visibility": true,
+      "export": true,
+      "from": [
+        22,
+        33.5,
+        -68
+      ]
+    },
+    {
+      "name": "Continuous side glazing 1 -64",
+      "type": "cube",
+      "uuid": "313af700-a7fb-4b00-9319-82f1e62ada99",
+      "to": [
+        23,
+        40.44615384615385,
+        -60
+      ],
+      "origin": [
+        22.5,
+        36.973076923076924,
+        -62
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        }
+      },
+      "rescale": false,
+      "locked": false,
+      "visibility": true,
+      "export": true,
+      "from": [
+        22,
+        33.5,
+        -64
+      ]
+    },
+    {
+      "name": "Continuous side glazing 1 -60",
+      "type": "cube",
+      "uuid": "0d868503-dbd4-4269-9109-3670d2a6127b",
+      "to": [
+        23,
+        43.98461538461539,
+        -56
+      ],
+      "origin": [
+        22.5,
+        38.74230769230769,
+        -58
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        }
+      },
+      "rescale": false,
+      "locked": false,
+      "visibility": true,
+      "export": true,
+      "from": [
+        22,
+        33.5,
+        -60
+      ]
+    },
+    {
+      "name": "Continuous side glazing 1 -56",
+      "type": "cube",
+      "uuid": "d8fd9037-f9e3-4e57-a7a3-5e7728e4534c",
+      "to": [
+        23,
+        47.52307692307692,
+        -52
+      ],
+      "origin": [
+        22.5,
+        40.511538461538464,
+        -54
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        }
+      },
+      "rescale": false,
+      "locked": false,
+      "visibility": true,
+      "export": true,
+      "from": [
+        22,
+        33.5,
+        -56
+      ]
+    },
+    {
+      "name": "Continuous side glazing 1 -52",
+      "type": "cube",
+      "uuid": "86ec2065-bdd9-4d24-96ea-f9ba89d5bded",
+      "to": [
+        23,
+        51.06153846153846,
+        -48
+      ],
+      "origin": [
+        22.5,
+        42.28076923076923,
+        -50
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        }
+      },
+      "rescale": false,
+      "locked": false,
+      "visibility": true,
+      "export": true,
+      "from": [
+        22,
+        33.5,
+        -52
+      ]
+    },
+    {
+      "name": "Continuous side glazing 1 -48",
+      "type": "cube",
+      "uuid": "76b42d01-da8f-4ae2-aaca-f5bd92a1bf57",
+      "to": [
+        23,
+        54,
+        -44
+      ],
+      "origin": [
+        22.5,
+        43.75,
+        -46
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        }
+      },
+      "rescale": false,
+      "locked": false,
+      "visibility": true,
+      "export": true,
+      "from": [
+        22,
+        33.5,
+        -48
+      ]
+    },
+    {
+      "name": "Continuous side glazing 1 -44",
+      "type": "cube",
+      "uuid": "101f764e-e6ed-40dd-b1bf-57a16cfb825a",
+      "to": [
+        23,
+        54,
+        -22
+      ],
+      "origin": [
+        22.5,
+        43.75,
+        -33
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            33,
+            1,
+            39,
+            7
+          ],
+          "texture": 0
+        }
+      },
+      "rescale": false,
+      "locked": false,
+      "visibility": true,
+      "export": true,
+      "from": [
+        22,
+        33.5,
+        -44
       ]
     },
     {
@@ -5508,7 +8205,7 @@
       ],
       "origin": [
         0,
-        56,
+        56.45,
         85.5
       ],
       "rotation": [
@@ -5580,8 +8277,95 @@
       "export": true,
       "from": [
         -15,
-        53,
+        53.9,
         83
+      ]
+    },
+    {
+      "name": "Ramp upper seal lip",
+      "type": "cube",
+      "uuid": "00000000-0000-4000-8002-000000001000",
+      "to": [
+        15,
+        54.1,
+        83.3
+      ],
+      "origin": [
+        0,
+        53.8,
+        83.1
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        }
+      },
+      "rescale": false,
+      "locked": false,
+      "visibility": true,
+      "export": true,
+      "from": [
+        -15,
+        53.5,
+        82.9
       ]
     },
     {
@@ -6452,6 +9236,354 @@
         -12,
         53.3,
         73
+      ]
+    },
+    {
+      "name": "Port shoulder seam backing",
+      "type": "cube",
+      "uuid": "68787611-020d-450d-8ad2-9d0fd8dd7f7e",
+      "to": [
+        -25,
+        55,
+        83
+      ],
+      "origin": [
+        -27,
+        53.5,
+        32.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            9,
+            1,
+            15,
+            7
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            9,
+            1,
+            15,
+            7
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            9,
+            1,
+            15,
+            7
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            9,
+            1,
+            15,
+            7
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            9,
+            1,
+            15,
+            7
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            9,
+            1,
+            15,
+            7
+          ],
+          "texture": 0
+        }
+      },
+      "rescale": false,
+      "locked": false,
+      "visibility": true,
+      "export": true,
+      "from": [
+        -29,
+        52,
+        -18
+      ]
+    },
+    {
+      "name": "Starboard shoulder seam backing",
+      "type": "cube",
+      "uuid": "76526c7c-6532-4ee9-a7db-07100618da2a",
+      "to": [
+        29,
+        55,
+        83
+      ],
+      "origin": [
+        27,
+        53.5,
+        32.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            9,
+            1,
+            15,
+            7
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            9,
+            1,
+            15,
+            7
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            9,
+            1,
+            15,
+            7
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            9,
+            1,
+            15,
+            7
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            9,
+            1,
+            15,
+            7
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            9,
+            1,
+            15,
+            7
+          ],
+          "texture": 0
+        }
+      },
+      "rescale": false,
+      "locked": false,
+      "visibility": true,
+      "export": true,
+      "from": [
+        25,
+        52,
+        -18
+      ]
+    },
+    {
+      "name": "Cockpit to cabin roof joint",
+      "type": "cube",
+      "uuid": "e672459b-9b08-4338-86b5-3e99fd2dd02c",
+      "to": [
+        27,
+        58,
+        -16
+      ],
+      "origin": [
+        0,
+        56,
+        -17.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            1,
+            1,
+            7,
+            7
+          ],
+          "texture": 0
+        }
+      },
+      "rescale": false,
+      "locked": false,
+      "visibility": true,
+      "export": true,
+      "from": [
+        -27,
+        54,
+        -19
+      ]
+    },
+    {
+      "name": "Aft roof joint",
+      "type": "cube",
+      "uuid": "996687de-b2c5-49c2-8af8-ffa7eed015f7",
+      "to": [
+        27,
+        58,
+        88
+      ],
+      "origin": [
+        0,
+        56,
+        85.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            9,
+            1,
+            15,
+            7
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            9,
+            1,
+            15,
+            7
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            9,
+            1,
+            15,
+            7
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            9,
+            1,
+            15,
+            7
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            9,
+            1,
+            15,
+            7
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            9,
+            1,
+            15,
+            7
+          ],
+          "texture": 0
+        }
+      },
+      "rescale": false,
+      "locked": false,
+      "visibility": true,
+      "export": true,
+      "from": [
+        -27,
+        54,
+        83
       ]
     },
     {
@@ -8195,6 +11327,180 @@
       ]
     },
     {
+      "name": "Arm console pedestal -1",
+      "type": "cube",
+      "uuid": "00000000-0000-4000-8002-000000001001",
+      "to": [
+        -8,
+        25,
+        -32
+      ],
+      "origin": [
+        -10,
+        22,
+        -35.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            17,
+            1,
+            23,
+            7
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            17,
+            1,
+            23,
+            7
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            17,
+            1,
+            23,
+            7
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            17,
+            1,
+            23,
+            7
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            17,
+            1,
+            23,
+            7
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            17,
+            1,
+            23,
+            7
+          ],
+          "texture": 0
+        }
+      },
+      "rescale": false,
+      "locked": false,
+      "visibility": true,
+      "export": true,
+      "from": [
+        -12,
+        19,
+        -39
+      ]
+    },
+    {
+      "name": "Arm console pedestal 1",
+      "type": "cube",
+      "uuid": "00000000-0000-4000-8002-000000001003",
+      "to": [
+        12,
+        25,
+        -32
+      ],
+      "origin": [
+        10,
+        22,
+        -35.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            17,
+            1,
+            23,
+            7
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            17,
+            1,
+            23,
+            7
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            17,
+            1,
+            23,
+            7
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            17,
+            1,
+            23,
+            7
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            17,
+            1,
+            23,
+            7
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            17,
+            1,
+            23,
+            7
+          ],
+          "texture": 0
+        }
+      },
+      "rescale": false,
+      "locked": false,
+      "visibility": true,
+      "export": true,
+      "from": [
+        8,
+        19,
+        -39
+      ]
+    },
+    {
       "name": "Port modular locker 3",
       "type": "cube",
       "uuid": "a0f56542-683c-4052-ac61-eb5696b55fb2",
@@ -9853,12 +13159,12 @@
       "uuid": "05f2365f-34a1-4e89-bb76-c3dafc8786af",
       "to": [
         15,
-        54,
+        53.75,
         87
       ],
       "origin": [
         0,
-        36.5,
+        36.375,
         85.5
       ],
       "rotation": [
@@ -15677,18 +18983,18 @@
       ]
     },
     {
-      "name": "Port shoulder seam backing",
+      "name": "Manoeuvre jet mounting plate -1",
       "type": "cube",
-      "uuid": "68787611-020d-450d-8ad2-9d0fd8dd7f7e",
+      "uuid": "00000000-0000-4000-8002-000000001002",
       "to": [
-        -25,
-        55,
-        83
+        -20,
+        33,
+        89.2
       ],
       "origin": [
-        -27,
-        53.5,
-        32.5
+        -23,
+        30,
+        88.5
       ],
       "rotation": [
         0,
@@ -15700,54 +19006,54 @@
       "faces": {
         "north": {
           "uv": [
-            9,
+            25,
             1,
-            15,
+            31,
             7
           ],
           "texture": 0
         },
         "south": {
           "uv": [
-            9,
+            25,
             1,
-            15,
+            31,
             7
           ],
           "texture": 0
         },
         "east": {
           "uv": [
-            9,
+            25,
             1,
-            15,
+            31,
             7
           ],
           "texture": 0
         },
         "west": {
           "uv": [
-            9,
+            25,
             1,
-            15,
+            31,
             7
           ],
           "texture": 0
         },
         "up": {
           "uv": [
-            9,
+            25,
             1,
-            15,
+            31,
             7
           ],
           "texture": 0
         },
         "down": {
           "uv": [
-            9,
+            25,
             1,
-            15,
+            31,
             7
           ],
           "texture": 0
@@ -15758,111 +19064,24 @@
       "visibility": true,
       "export": true,
       "from": [
-        -29,
-        52,
-        -18
-      ]
-    },
-    {
-      "name": "Starboard shoulder seam backing",
-      "type": "cube",
-      "uuid": "76526c7c-6532-4ee9-a7db-07100618da2a",
-      "to": [
-        29,
-        55,
-        83
-      ],
-      "origin": [
+        -26,
         27,
-        53.5,
-        32.5
-      ],
-      "rotation": [
-        0,
-        0,
-        0
-      ],
-      "autouv": 0,
-      "color": 0,
-      "faces": {
-        "north": {
-          "uv": [
-            9,
-            1,
-            15,
-            7
-          ],
-          "texture": 0
-        },
-        "south": {
-          "uv": [
-            9,
-            1,
-            15,
-            7
-          ],
-          "texture": 0
-        },
-        "east": {
-          "uv": [
-            9,
-            1,
-            15,
-            7
-          ],
-          "texture": 0
-        },
-        "west": {
-          "uv": [
-            9,
-            1,
-            15,
-            7
-          ],
-          "texture": 0
-        },
-        "up": {
-          "uv": [
-            9,
-            1,
-            15,
-            7
-          ],
-          "texture": 0
-        },
-        "down": {
-          "uv": [
-            9,
-            1,
-            15,
-            7
-          ],
-          "texture": 0
-        }
-      },
-      "rescale": false,
-      "locked": false,
-      "visibility": true,
-      "export": true,
-      "from": [
-        25,
-        52,
-        -18
+        87.8
       ]
     },
     {
-      "name": "Lower windshield crossmember",
+      "name": "Manoeuvre jet mounting plate 1",
       "type": "cube",
-      "uuid": "581adff6-4c56-462d-b025-3b51dd40d062",
+      "uuid": "00000000-0000-4000-8002-000000001004",
       "to": [
         26,
         33,
-        -68
+        89.2
       ],
       "origin": [
-        0,
-        31,
-        -69.5
+        23,
+        30,
+        88.5
       ],
       "rotation": [
         0,
@@ -15932,2793 +19151,9 @@
       "visibility": true,
       "export": true,
       "from": [
-        -26,
-        29,
-        -71
-      ]
-    },
-    {
-      "name": "Upper windshield crossmember",
-      "type": "cube",
-      "uuid": "3dd11255-5751-4803-9d0c-d456df9f06a3",
-      "to": [
-        26,
-        56,
-        -43
-      ],
-      "origin": [
-        0,
-        54,
-        -44
-      ],
-      "rotation": [
-        0,
-        0,
-        0
-      ],
-      "autouv": 0,
-      "color": 0,
-      "faces": {
-        "north": {
-          "uv": [
-            25,
-            1,
-            31,
-            7
-          ],
-          "texture": 0
-        },
-        "south": {
-          "uv": [
-            25,
-            1,
-            31,
-            7
-          ],
-          "texture": 0
-        },
-        "east": {
-          "uv": [
-            25,
-            1,
-            31,
-            7
-          ],
-          "texture": 0
-        },
-        "west": {
-          "uv": [
-            25,
-            1,
-            31,
-            7
-          ],
-          "texture": 0
-        },
-        "up": {
-          "uv": [
-            25,
-            1,
-            31,
-            7
-          ],
-          "texture": 0
-        },
-        "down": {
-          "uv": [
-            25,
-            1,
-            31,
-            7
-          ],
-          "texture": 0
-        }
-      },
-      "rescale": false,
-      "locked": false,
-      "visibility": true,
-      "export": true,
-      "from": [
-        -26,
-        52,
-        -45
-      ]
-    },
-    {
-      "name": "Rear ramp threshold",
-      "type": "cube",
-      "uuid": "c2c8b5a4-79a3-476e-b68d-8b96bfeea886",
-      "to": [
-        15,
-        19,
-        88
-      ],
-      "origin": [
-        0,
-        15.5,
-        86
-      ],
-      "rotation": [
-        0,
-        0,
-        0
-      ],
-      "autouv": 0,
-      "color": 0,
-      "faces": {
-        "north": {
-          "uv": [
-            9,
-            1,
-            15,
-            7
-          ],
-          "texture": 0
-        },
-        "south": {
-          "uv": [
-            9,
-            1,
-            15,
-            7
-          ],
-          "texture": 0
-        },
-        "east": {
-          "uv": [
-            9,
-            1,
-            15,
-            7
-          ],
-          "texture": 0
-        },
-        "west": {
-          "uv": [
-            9,
-            1,
-            15,
-            7
-          ],
-          "texture": 0
-        },
-        "up": {
-          "uv": [
-            9,
-            1,
-            15,
-            7
-          ],
-          "texture": 0
-        },
-        "down": {
-          "uv": [
-            9,
-            1,
-            15,
-            7
-          ],
-          "texture": 0
-        }
-      },
-      "rescale": false,
-      "locked": false,
-      "visibility": true,
-      "export": true,
-      "from": [
-        -15,
-        12,
-        84
-      ]
-    },
-    {
-      "name": "Cockpit to cabin roof joint",
-      "type": "cube",
-      "uuid": "e672459b-9b08-4338-86b5-3e99fd2dd02c",
-      "to": [
+        20,
         27,
-        58,
-        -16
-      ],
-      "origin": [
-        0,
-        56,
-        -17.5
-      ],
-      "rotation": [
-        0,
-        0,
-        0
-      ],
-      "autouv": 0,
-      "color": 0,
-      "faces": {
-        "north": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "south": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "east": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "west": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "up": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "down": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        }
-      },
-      "rescale": false,
-      "locked": false,
-      "visibility": true,
-      "export": true,
-      "from": [
-        -27,
-        54,
-        -19
-      ]
-    },
-    {
-      "name": "Aft roof joint",
-      "type": "cube",
-      "uuid": "996687de-b2c5-49c2-8af8-ffa7eed015f7",
-      "to": [
-        27,
-        58,
-        88
-      ],
-      "origin": [
-        0,
-        56,
-        85.5
-      ],
-      "rotation": [
-        0,
-        0,
-        0
-      ],
-      "autouv": 0,
-      "color": 0,
-      "faces": {
-        "north": {
-          "uv": [
-            9,
-            1,
-            15,
-            7
-          ],
-          "texture": 0
-        },
-        "south": {
-          "uv": [
-            9,
-            1,
-            15,
-            7
-          ],
-          "texture": 0
-        },
-        "east": {
-          "uv": [
-            9,
-            1,
-            15,
-            7
-          ],
-          "texture": 0
-        },
-        "west": {
-          "uv": [
-            9,
-            1,
-            15,
-            7
-          ],
-          "texture": 0
-        },
-        "up": {
-          "uv": [
-            9,
-            1,
-            15,
-            7
-          ],
-          "texture": 0
-        },
-        "down": {
-          "uv": [
-            9,
-            1,
-            15,
-            7
-          ],
-          "texture": 0
-        }
-      },
-      "rescale": false,
-      "locked": false,
-      "visibility": true,
-      "export": true,
-      "from": [
-        -27,
-        54,
-        83
-      ]
-    },
-    {
-      "name": "Panoramic windshield",
-      "type": "cube",
-      "uuid": "8624b244-663a-40af-897c-f8595f31c43b",
-      "to": [
-        22.15,
-        60.10753458637705,
-        -56.6
-      ],
-      "origin": [
-        0,
-        42.85,
-        -57
-      ],
-      "rotation": [
-        48.87653954599719,
-        0,
-        0
-      ],
-      "autouv": 0,
-      "color": 0,
-      "faces": {
-        "north": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "south": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "east": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "west": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "up": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "down": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        }
-      },
-      "rescale": false,
-      "locked": false,
-      "visibility": true,
-      "export": true,
-      "from": [
-        -22.15,
-        25.592465413622953,
-        -57.4
-      ]
-    },
-    {
-      "name": "Continuous side glazing -1 -68",
-      "type": "cube",
-      "uuid": "96b9ba3c-42d3-4d09-bbfe-b377f0b512ea",
-      "to": [
-        -22,
-        36.90769230769231,
-        -64
-      ],
-      "origin": [
-        -22.5,
-        35.20384615384616,
-        -66
-      ],
-      "rotation": [
-        0,
-        0,
-        0
-      ],
-      "autouv": 0,
-      "color": 0,
-      "faces": {
-        "north": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "south": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "east": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "west": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "up": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "down": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        }
-      },
-      "rescale": false,
-      "locked": false,
-      "visibility": true,
-      "export": true,
-      "from": [
-        -23,
-        33.5,
-        -68
-      ]
-    },
-    {
-      "name": "Continuous side glazing -1 -64",
-      "type": "cube",
-      "uuid": "cf9579db-7d7c-4409-b130-eb5e98fd7ff3",
-      "to": [
-        -22,
-        40.44615384615385,
-        -60
-      ],
-      "origin": [
-        -22.5,
-        36.973076923076924,
-        -62
-      ],
-      "rotation": [
-        0,
-        0,
-        0
-      ],
-      "autouv": 0,
-      "color": 0,
-      "faces": {
-        "north": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "south": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "east": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "west": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "up": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "down": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        }
-      },
-      "rescale": false,
-      "locked": false,
-      "visibility": true,
-      "export": true,
-      "from": [
-        -23,
-        33.5,
-        -64
-      ]
-    },
-    {
-      "name": "Continuous side glazing -1 -60",
-      "type": "cube",
-      "uuid": "9e3893e5-2312-4dda-8070-35497aed5a69",
-      "to": [
-        -22,
-        43.98461538461539,
-        -56
-      ],
-      "origin": [
-        -22.5,
-        38.74230769230769,
-        -58
-      ],
-      "rotation": [
-        0,
-        0,
-        0
-      ],
-      "autouv": 0,
-      "color": 0,
-      "faces": {
-        "north": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "south": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "east": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "west": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "up": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "down": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        }
-      },
-      "rescale": false,
-      "locked": false,
-      "visibility": true,
-      "export": true,
-      "from": [
-        -23,
-        33.5,
-        -60
-      ]
-    },
-    {
-      "name": "Continuous side glazing -1 -56",
-      "type": "cube",
-      "uuid": "ea905bc3-0f24-43d6-a1ed-8ef9922306a8",
-      "to": [
-        -22,
-        47.52307692307692,
-        -52
-      ],
-      "origin": [
-        -22.5,
-        40.511538461538464,
-        -54
-      ],
-      "rotation": [
-        0,
-        0,
-        0
-      ],
-      "autouv": 0,
-      "color": 0,
-      "faces": {
-        "north": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "south": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "east": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "west": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "up": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "down": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        }
-      },
-      "rescale": false,
-      "locked": false,
-      "visibility": true,
-      "export": true,
-      "from": [
-        -23,
-        33.5,
-        -56
-      ]
-    },
-    {
-      "name": "Continuous side glazing -1 -52",
-      "type": "cube",
-      "uuid": "0bf03d4e-436d-4c0c-8222-0ffb9d773878",
-      "to": [
-        -22,
-        51.06153846153846,
-        -48
-      ],
-      "origin": [
-        -22.5,
-        42.28076923076923,
-        -50
-      ],
-      "rotation": [
-        0,
-        0,
-        0
-      ],
-      "autouv": 0,
-      "color": 0,
-      "faces": {
-        "north": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "south": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "east": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "west": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "up": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "down": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        }
-      },
-      "rescale": false,
-      "locked": false,
-      "visibility": true,
-      "export": true,
-      "from": [
-        -23,
-        33.5,
-        -52
-      ]
-    },
-    {
-      "name": "Continuous side glazing -1 -48",
-      "type": "cube",
-      "uuid": "8255db6a-fe97-48dc-9cdb-2242776e233d",
-      "to": [
-        -22,
-        54,
-        -44
-      ],
-      "origin": [
-        -22.5,
-        43.75,
-        -46
-      ],
-      "rotation": [
-        0,
-        0,
-        0
-      ],
-      "autouv": 0,
-      "color": 0,
-      "faces": {
-        "north": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "south": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "east": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "west": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "up": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "down": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        }
-      },
-      "rescale": false,
-      "locked": false,
-      "visibility": true,
-      "export": true,
-      "from": [
-        -23,
-        33.5,
-        -48
-      ]
-    },
-    {
-      "name": "Continuous side glazing -1 -44",
-      "type": "cube",
-      "uuid": "df115ccc-6cbf-4477-aec3-3dbc7c594508",
-      "to": [
-        -22,
-        54,
-        -22
-      ],
-      "origin": [
-        -22.5,
-        43.75,
-        -33
-      ],
-      "rotation": [
-        0,
-        0,
-        0
-      ],
-      "autouv": 0,
-      "color": 0,
-      "faces": {
-        "north": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "south": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "east": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "west": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "up": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "down": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        }
-      },
-      "rescale": false,
-      "locked": false,
-      "visibility": true,
-      "export": true,
-      "from": [
-        -23,
-        33.5,
-        -44
-      ]
-    },
-    {
-      "name": "Continuous side glazing 1 -68",
-      "type": "cube",
-      "uuid": "d003c405-dce4-4a10-92a3-bd7cd8ad87c3",
-      "to": [
-        23,
-        36.90769230769231,
-        -64
-      ],
-      "origin": [
-        22.5,
-        35.20384615384616,
-        -66
-      ],
-      "rotation": [
-        0,
-        0,
-        0
-      ],
-      "autouv": 0,
-      "color": 0,
-      "faces": {
-        "north": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "south": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "east": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "west": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "up": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "down": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        }
-      },
-      "rescale": false,
-      "locked": false,
-      "visibility": true,
-      "export": true,
-      "from": [
-        22,
-        33.5,
-        -68
-      ]
-    },
-    {
-      "name": "Continuous side glazing 1 -64",
-      "type": "cube",
-      "uuid": "313af700-a7fb-4b00-9319-82f1e62ada99",
-      "to": [
-        23,
-        40.44615384615385,
-        -60
-      ],
-      "origin": [
-        22.5,
-        36.973076923076924,
-        -62
-      ],
-      "rotation": [
-        0,
-        0,
-        0
-      ],
-      "autouv": 0,
-      "color": 0,
-      "faces": {
-        "north": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "south": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "east": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "west": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "up": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "down": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        }
-      },
-      "rescale": false,
-      "locked": false,
-      "visibility": true,
-      "export": true,
-      "from": [
-        22,
-        33.5,
-        -64
-      ]
-    },
-    {
-      "name": "Continuous side glazing 1 -60",
-      "type": "cube",
-      "uuid": "0d868503-dbd4-4269-9109-3670d2a6127b",
-      "to": [
-        23,
-        43.98461538461539,
-        -56
-      ],
-      "origin": [
-        22.5,
-        38.74230769230769,
-        -58
-      ],
-      "rotation": [
-        0,
-        0,
-        0
-      ],
-      "autouv": 0,
-      "color": 0,
-      "faces": {
-        "north": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "south": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "east": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "west": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "up": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "down": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        }
-      },
-      "rescale": false,
-      "locked": false,
-      "visibility": true,
-      "export": true,
-      "from": [
-        22,
-        33.5,
-        -60
-      ]
-    },
-    {
-      "name": "Continuous side glazing 1 -56",
-      "type": "cube",
-      "uuid": "d8fd9037-f9e3-4e57-a7a3-5e7728e4534c",
-      "to": [
-        23,
-        47.52307692307692,
-        -52
-      ],
-      "origin": [
-        22.5,
-        40.511538461538464,
-        -54
-      ],
-      "rotation": [
-        0,
-        0,
-        0
-      ],
-      "autouv": 0,
-      "color": 0,
-      "faces": {
-        "north": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "south": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "east": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "west": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "up": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "down": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        }
-      },
-      "rescale": false,
-      "locked": false,
-      "visibility": true,
-      "export": true,
-      "from": [
-        22,
-        33.5,
-        -56
-      ]
-    },
-    {
-      "name": "Continuous side glazing 1 -52",
-      "type": "cube",
-      "uuid": "86ec2065-bdd9-4d24-96ea-f9ba89d5bded",
-      "to": [
-        23,
-        51.06153846153846,
-        -48
-      ],
-      "origin": [
-        22.5,
-        42.28076923076923,
-        -50
-      ],
-      "rotation": [
-        0,
-        0,
-        0
-      ],
-      "autouv": 0,
-      "color": 0,
-      "faces": {
-        "north": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "south": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "east": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "west": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "up": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "down": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        }
-      },
-      "rescale": false,
-      "locked": false,
-      "visibility": true,
-      "export": true,
-      "from": [
-        22,
-        33.5,
-        -52
-      ]
-    },
-    {
-      "name": "Continuous side glazing 1 -48",
-      "type": "cube",
-      "uuid": "76b42d01-da8f-4ae2-aaca-f5bd92a1bf57",
-      "to": [
-        23,
-        54,
-        -44
-      ],
-      "origin": [
-        22.5,
-        43.75,
-        -46
-      ],
-      "rotation": [
-        0,
-        0,
-        0
-      ],
-      "autouv": 0,
-      "color": 0,
-      "faces": {
-        "north": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "south": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "east": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "west": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "up": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "down": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        }
-      },
-      "rescale": false,
-      "locked": false,
-      "visibility": true,
-      "export": true,
-      "from": [
-        22,
-        33.5,
-        -48
-      ]
-    },
-    {
-      "name": "Continuous side glazing 1 -44",
-      "type": "cube",
-      "uuid": "101f764e-e6ed-40dd-b1bf-57a16cfb825a",
-      "to": [
-        23,
-        54,
-        -22
-      ],
-      "origin": [
-        22.5,
-        43.75,
-        -33
-      ],
-      "rotation": [
-        0,
-        0,
-        0
-      ],
-      "autouv": 0,
-      "color": 0,
-      "faces": {
-        "north": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "south": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "east": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "west": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "up": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        },
-        "down": {
-          "uv": [
-            33,
-            1,
-            39,
-            7
-          ],
-          "texture": 0
-        }
-      },
-      "rescale": false,
-      "locked": false,
-      "visibility": true,
-      "export": true,
-      "from": [
-        22,
-        33.5,
-        -44
-      ]
-    },
-    {
-      "name": "Sealed front bumper",
-      "type": "cube",
-      "uuid": "911c0d35-0ac2-4a12-850f-8ffcf6e5ca08",
-      "to": [
-        16,
-        23,
-        -86
-      ],
-      "origin": [
-        0,
-        16.5,
-        -88.5
-      ],
-      "rotation": [
-        0,
-        0,
-        0
-      ],
-      "autouv": 0,
-      "color": 0,
-      "faces": {
-        "north": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "south": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "east": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "west": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "up": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "down": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        }
-      },
-      "rescale": false,
-      "locked": false,
-      "visibility": true,
-      "export": true,
-      "from": [
-        -16,
-        10,
-        -91
-      ]
-    },
-    {
-      "name": "Recessed front fascia",
-      "type": "cube",
-      "uuid": "1fd4ecc5-ebb5-494a-a806-535540c7980a",
-      "to": [
-        16.05,
-        21,
-        -91
-      ],
-      "origin": [
-        0,
-        18,
-        -91.125
-      ],
-      "rotation": [
-        0,
-        0,
-        0
-      ],
-      "autouv": 0,
-      "color": 0,
-      "faces": {
-        "north": {
-          "uv": [
-            17,
-            1,
-            23,
-            7
-          ],
-          "texture": 0
-        },
-        "south": {
-          "uv": [
-            17,
-            1,
-            23,
-            7
-          ],
-          "texture": 0
-        },
-        "east": {
-          "uv": [
-            17,
-            1,
-            23,
-            7
-          ],
-          "texture": 0
-        },
-        "west": {
-          "uv": [
-            17,
-            1,
-            23,
-            7
-          ],
-          "texture": 0
-        },
-        "up": {
-          "uv": [
-            17,
-            1,
-            23,
-            7
-          ],
-          "texture": 0
-        },
-        "down": {
-          "uv": [
-            17,
-            1,
-            23,
-            7
-          ],
-          "texture": 0
-        }
-      },
-      "rescale": false,
-      "locked": false,
-      "visibility": true,
-      "export": true,
-      "from": [
-        -16.05,
-        15,
-        -91.25
-      ]
-    },
-    {
-      "name": "Front lower valance",
-      "type": "cube",
-      "uuid": "587c77a6-2881-4c08-9791-79a29cfb2ba3",
-      "to": [
-        16.2,
-        14,
-        -90.9
-      ],
-      "origin": [
-        0,
-        12,
-        -91.075
-      ],
-      "rotation": [
-        0,
-        0,
-        0
-      ],
-      "autouv": 0,
-      "color": 0,
-      "faces": {
-        "north": {
-          "uv": [
-            25,
-            1,
-            31,
-            7
-          ],
-          "texture": 0
-        },
-        "south": {
-          "uv": [
-            25,
-            1,
-            31,
-            7
-          ],
-          "texture": 0
-        },
-        "east": {
-          "uv": [
-            25,
-            1,
-            31,
-            7
-          ],
-          "texture": 0
-        },
-        "west": {
-          "uv": [
-            25,
-            1,
-            31,
-            7
-          ],
-          "texture": 0
-        },
-        "up": {
-          "uv": [
-            25,
-            1,
-            31,
-            7
-          ],
-          "texture": 0
-        },
-        "down": {
-          "uv": [
-            25,
-            1,
-            31,
-            7
-          ],
-          "texture": 0
-        }
-      },
-      "rescale": false,
-      "locked": false,
-      "visibility": true,
-      "export": true,
-      "from": [
-        -16.2,
-        10,
-        -91.25
-      ]
-    },
-    {
-      "name": "Nose continuous backing 1",
-      "type": "cube",
-      "uuid": "0559b094-f18e-4b33-ba9f-fc0fcc786ef7",
-      "to": [
-        22,
-        22.791176470588237,
-        -84
-      ],
-      "origin": [
-        0,
-        15.395588235294118,
-        -85
-      ],
-      "rotation": [
-        0,
-        0,
-        0
-      ],
-      "autouv": 0,
-      "color": 0,
-      "faces": {
-        "north": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "south": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "east": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "west": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "up": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "down": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        }
-      },
-      "rescale": false,
-      "locked": false,
-      "visibility": true,
-      "export": true,
-      "from": [
-        -22,
-        8,
-        -86
-      ]
-    },
-    {
-      "name": "Nose continuous backing 2",
-      "type": "cube",
-      "uuid": "b9f58398-e670-4058-adcc-a206b73ad9f1",
-      "to": [
-        22,
-        23.732352941176472,
-        -82
-      ],
-      "origin": [
-        0,
-        15.866176470588236,
-        -83
-      ],
-      "rotation": [
-        0,
-        0,
-        0
-      ],
-      "autouv": 0,
-      "color": 0,
-      "faces": {
-        "north": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "south": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "east": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "west": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "up": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "down": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        }
-      },
-      "rescale": false,
-      "locked": false,
-      "visibility": true,
-      "export": true,
-      "from": [
-        -22,
-        8,
-        -84
-      ]
-    },
-    {
-      "name": "Nose continuous backing 3",
-      "type": "cube",
-      "uuid": "135ef2f0-9488-4a85-8436-5960b61a0c70",
-      "to": [
-        22,
-        24.673529411764708,
-        -80
-      ],
-      "origin": [
-        0,
-        16.336764705882352,
-        -81
-      ],
-      "rotation": [
-        0,
-        0,
-        0
-      ],
-      "autouv": 0,
-      "color": 0,
-      "faces": {
-        "north": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "south": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "east": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "west": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "up": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "down": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        }
-      },
-      "rescale": false,
-      "locked": false,
-      "visibility": true,
-      "export": true,
-      "from": [
-        -22,
-        8,
-        -82
-      ]
-    },
-    {
-      "name": "Nose continuous backing 4",
-      "type": "cube",
-      "uuid": "c903c680-45c7-4846-9070-c9372a073618",
-      "to": [
-        22,
-        25.614705882352943,
-        -78
-      ],
-      "origin": [
-        0,
-        16.80735294117647,
-        -79
-      ],
-      "rotation": [
-        0,
-        0,
-        0
-      ],
-      "autouv": 0,
-      "color": 0,
-      "faces": {
-        "north": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "south": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "east": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "west": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "up": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "down": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        }
-      },
-      "rescale": false,
-      "locked": false,
-      "visibility": true,
-      "export": true,
-      "from": [
-        -22,
-        8,
-        -80
-      ]
-    },
-    {
-      "name": "Nose continuous backing 5",
-      "type": "cube",
-      "uuid": "55be9076-db2c-4ca0-aada-cc929936f697",
-      "to": [
-        22,
-        26.55588235294118,
-        -76
-      ],
-      "origin": [
-        0,
-        17.27794117647059,
-        -77
-      ],
-      "rotation": [
-        0,
-        0,
-        0
-      ],
-      "autouv": 0,
-      "color": 0,
-      "faces": {
-        "north": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "south": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "east": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "west": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "up": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "down": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        }
-      },
-      "rescale": false,
-      "locked": false,
-      "visibility": true,
-      "export": true,
-      "from": [
-        -22,
-        8,
-        -78
-      ]
-    },
-    {
-      "name": "Nose continuous backing 6",
-      "type": "cube",
-      "uuid": "05faa8ea-6b3e-4d45-9de4-cef6c8aeb9e4",
-      "to": [
-        22,
-        27.497058823529414,
-        -74
-      ],
-      "origin": [
-        0,
-        17.748529411764707,
-        -75
-      ],
-      "rotation": [
-        0,
-        0,
-        0
-      ],
-      "autouv": 0,
-      "color": 0,
-      "faces": {
-        "north": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "south": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "east": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "west": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "up": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "down": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        }
-      },
-      "rescale": false,
-      "locked": false,
-      "visibility": true,
-      "export": true,
-      "from": [
-        -22,
-        8,
-        -76
-      ]
-    },
-    {
-      "name": "Nose continuous backing 7",
-      "type": "cube",
-      "uuid": "119c93a3-7cea-41c5-9263-f0d12b5fd26a",
-      "to": [
-        22,
-        28.438235294117646,
-        -72
-      ],
-      "origin": [
-        0,
-        18.219117647058823,
-        -73
-      ],
-      "rotation": [
-        0,
-        0,
-        0
-      ],
-      "autouv": 0,
-      "color": 0,
-      "faces": {
-        "north": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "south": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "east": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "west": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "up": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "down": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        }
-      },
-      "rescale": false,
-      "locked": false,
-      "visibility": true,
-      "export": true,
-      "from": [
-        -22,
-        8,
-        -74
-      ]
-    },
-    {
-      "name": "Nose continuous backing 8",
-      "type": "cube",
-      "uuid": "ba03d0e8-0b1b-4812-aaff-3dd0a3759c8c",
-      "to": [
-        25,
-        29.379411764705885,
-        -70
-      ],
-      "origin": [
-        0,
-        18.689705882352943,
-        -71
-      ],
-      "rotation": [
-        0,
-        0,
-        0
-      ],
-      "autouv": 0,
-      "color": 0,
-      "faces": {
-        "north": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "south": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "east": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "west": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "up": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "down": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        }
-      },
-      "rescale": false,
-      "locked": false,
-      "visibility": true,
-      "export": true,
-      "from": [
-        -25,
-        8,
-        -72
-      ]
-    },
-    {
-      "name": "Nose aft structural join",
-      "type": "cube",
-      "uuid": "af152780-c5bc-4f84-8a0d-f63b6d07047a",
-      "to": [
-        26,
-        31.8,
-        -68
-      ],
-      "origin": [
-        0,
-        21.9,
-        -69
-      ],
-      "rotation": [
-        0,
-        0,
-        0
-      ],
-      "autouv": 0,
-      "color": 0,
-      "faces": {
-        "north": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "south": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "east": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "west": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "up": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "down": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        }
-      },
-      "rescale": false,
-      "locked": false,
-      "visibility": true,
-      "export": true,
-      "from": [
-        -26,
-        12,
-        -70
-      ]
-    },
-    {
-      "name": "Continuous sloped nose armour",
-      "type": "cube",
-      "uuid": "94586cd3-f4b5-4366-9b72-550ab46d7908",
-      "to": [
-        22,
-        36.394147114027966,
-        -76
-      ],
-      "origin": [
-        0,
-        27,
-        -77.5
-      ],
-      "rotation": [
-        64.79887635452492,
-        0,
-        0
-      ],
-      "autouv": 0,
-      "color": 0,
-      "faces": {
-        "north": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "south": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "east": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "west": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "up": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        },
-        "down": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": 0
-        }
-      },
-      "rescale": false,
-      "locked": false,
-      "visibility": true,
-      "export": true,
-      "from": [
-        -22,
-        17.605852885972034,
-        -79
+        87.8
       ]
     }
   ],
@@ -18895,7 +19330,8 @@
         "d82d542d-f5bd-4df8-b05b-56c6e16ad0e7",
         "b4e6f37f-2825-4152-9620-fb6a9fdc65ea",
         "f9780f1a-67ab-4dd0-b9d6-cdfab4492ec2",
-        "61c7b534-f31f-4f27-8ae4-dd778540089a"
+        "61c7b534-f31f-4f27-8ae4-dd778540089a",
+        "00000000-0000-4000-8002-000000001000"
       ]
     },
     {
@@ -18969,7 +19405,9 @@
         "20f8ae34-11ea-4fcc-9e33-13166d819055",
         "b5c04ea3-654b-42ec-b257-629be7c91961",
         "1da718d0-ca67-40f5-ba20-804d365b117c",
-        "c781e0d1-091f-4bc0-9e58-34e64d92823f"
+        "c781e0d1-091f-4bc0-9e58-34e64d92823f",
+        "00000000-0000-4000-8002-000000001001",
+        "00000000-0000-4000-8002-000000001003"
       ]
     },
     {
@@ -19017,7 +19455,7 @@
       "origin": [
         0,
         19,
-        84
+        87
       ],
       "rotation": [
         0,
@@ -19335,7 +19773,9 @@
         "5e9911cc-2354-4ed6-9456-7beb07081fda",
         "e8b9f3cb-4961-479f-8a20-4e44f2b1bff4",
         "21a09b7d-3fb9-4fd4-8110-6e9e90e9592a",
-        "332070dd-a529-43d8-ab30-29c5bb864ad6"
+        "332070dd-a529-43d8-ab30-29c5bb864ad6",
+        "00000000-0000-4000-8002-000000001002",
+        "00000000-0000-4000-8002-000000001004"
       ]
     }
   ],

@@ -2,9 +2,9 @@ package com.cyberspectraa.spacesoul.ship;
 
 /** Approved N-01 revision 3 cabin and hardware coordinates. Units are metres except model pivots. */
 public final class NomadFit {
-    public static final double RIDER_Y=13.0/16,RIDER_Z=36.5/16;
+    public static final double RIDER_Y=16.0/16,RIDER_Z=36.5/16;
     public static final double SEAT_TOP=25,ROOF=54,CABIN_WIDTH=44;
-    public static final double COLLISION_WIDTH=15,COLLISION_HEIGHT=5;
+    public static final double COLLISION_WIDTH=15.5,COLLISION_HEIGHT=5;
     public static boolean fits(double width,double height){
         return width>0&&height>0&&width*16<20&&(RIDER_Y+height)*16<ROOF;
     }

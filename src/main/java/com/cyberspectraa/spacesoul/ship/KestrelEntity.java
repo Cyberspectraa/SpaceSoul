@@ -226,7 +226,7 @@ public final class KestrelEntity extends Entity {
     }
     @Override public Vec3 getDismountLocationForPassenger(LivingEntity p){
         if(onGround()){
-            int d=nomad()?8:5;
+            int d=nomad()?9:5;
             for(int[] offset:new int[][]{{d,0},{-d,0},{0,d},{0,-d}}){
                 Vec3 at=position().add(offset[0],.05,offset[1]);
                 if(level().noCollision(p,p.getBoundingBox().move(at.subtract(p.position())))&&level().getBlockState(net.minecraft.core.BlockPos.containing(at.subtract(0,.2,0))).isSolidRender(level(),net.minecraft.core.BlockPos.containing(at.subtract(0,.2,0))))return at;
