@@ -14,11 +14,12 @@ public final class KestrelHud {
         e.registerAboveAll("kestrel_instruments",(gui,g,partial,w,h)->{
             var mc=Minecraft.getInstance();
             if(mc.player==null||mc.screen!=null||mc.options.hideGui||!(mc.player.getVehicle() instanceof KestrelEntity ship))return;
+            if(ship.wayfarer()&&mc.options.getCameraType().isFirstPerson())return;
             int width=Math.min(200,w-16),x=(w-width)/2,y=h-88;
             if(y<35||width<100)return;
             boolean space=ship.space();double speed=space?AstroNetwork.client().speed():ship.actualSpeed();
             g.fill(x,y,x+width,y+36,0xd91b2730);g.fill(x,y,x+width,y+1,0xff78aebd);
-            g.drawString(mc.font,"KESTREL / "+(space?"SPACE":ship.onGround()?"PARKED":"VTOL"),x+5,y+5,0xff99c8d3,false);
+            g.drawString(mc.font,ship.shipName().toUpperCase(Locale.ROOT)+" / "+(space?"SPACE":ship.onGround()?"PARKED":"VTOL"),x+5,y+5,0xff99c8d3,false);
             String setting="SPD "+ship.speedLevel()+"/5";
             g.drawString(mc.font,setting,x+width-5-mc.font.width(setting),y+5,0xffd3e5eb,false);
             g.drawString(mc.font,SolarNavigationHud.speed(speed),x+5,y+17,0xffe6f2f6,false);

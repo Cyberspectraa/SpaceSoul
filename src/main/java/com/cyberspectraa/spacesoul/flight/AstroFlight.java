@@ -129,6 +129,7 @@ public final class AstroFlight {
     }
     private static void sync(ServerPlayer p,Session s){sync(p,s,false);}
     private static void sync(ServerPlayer p,Session s,boolean snap){
+        if(p.getVehicle() instanceof com.cyberspectraa.spacesoul.ship.KestrelEntity ship)ship.cosmicSpeed(s.speed);
         AstroNetwork.sync(p,offset(p),s.enabled,s.gear,s.target,s.speed,eligible(p),s.automatic,p.level().getDayTime(),snap,s.parked==null?"":s.parked);
     }
     private static void startGuide(ServerPlayer p,Session s){

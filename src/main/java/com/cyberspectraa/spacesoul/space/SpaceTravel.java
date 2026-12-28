@@ -4,7 +4,6 @@ import com.cyberspectraa.spacesoul.SpaceSoul;
 import com.cyberspectraa.spacesoul.flight.SoulCoreFlight;
 import com.cyberspectraa.spacesoul.flight.AstroFlight;
 import com.cyberspectraa.spacesoul.ship.KestrelEntity;
-import com.cyberspectraa.spacesoul.ship.KestrelFit;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -129,7 +128,7 @@ public final class SpaceTravel {
         }
         KestrelEntity ship=player.getVehicle() instanceof KestrelEntity k?k:null;
         if(ship!=null&&(!natural||!ship.ready()||player.getY()<NaturalTravel.launchAltitude(player.level()))){
-            source.sendFailure(Component.literal("Fly the Kestrel above the launch altitude first."));return 0;
+            source.sendFailure(Component.literal("Fly the ship above the launch altitude first."));return 0;
         }
         AstroFlight.clear(player);
         Vec3 sector=AstroFlight.entryAnchor(player);
@@ -142,7 +141,7 @@ public final class SpaceTravel {
                 pitch=(float)-Math.toDegrees(Math.atan2(outward.y,Math.hypot(outward.x,outward.z)));
             }
             if(!ship.transferPilot(player,destination,sector.x,sector.y,sector.z,yaw,pitch)){
-                AstroFlight.clear(player);source.sendFailure(Component.literal("Kestrel transfer unavailable; ship retained on surface."));return 0;
+                AstroFlight.clear(player);source.sendFailure(Component.literal("Ship transfer unavailable; ship retained on surface."));return 0;
             }
         }else{
             player.stopRiding();
@@ -202,7 +201,7 @@ public final class SpaceTravel {
         ServerLevel destination=p.getServer().getLevel(surface.dimension);
         if(destination==null){p.displayClientMessage(Component.literal("Surface dimension unavailable."),true);return 0;}
         if(surface.atmosphereOnly()){
-            if(p.getVehicle() instanceof KestrelEntity){p.displayClientMessage(Component.literal("Kestrel is not rated for gas giant entry."),true);return 0;}
+            if(p.getVehicle() instanceof KestrelEntity){p.displayClientMessage(Component.literal("This ship is not rated for gas giant entry."),true);return 0;}
             p.stopRiding();p.teleportTo(destination,.5,245,.5,0,0);
             AstroFlight.clear(p);SoulCoreFlight.arriveInSpace(p);p.fallDistance=0;
             p.displayClientMessage(Component.literal("Entered "+surface.title()+"'s atmosphere. Fly upward to escape; avoid deep pressure layers."),false);return 1;
@@ -215,7 +214,7 @@ public final class SpaceTravel {
         if(pos==null){p.displayClientMessage(Component.literal("Landing site obstructed."),true);return 0;}
         SoulCoreFlight.stopForTravel(p);
         if(p.getVehicle() instanceof KestrelEntity ship){
-            if(!ship.transferPilot(p,destination,pos.getX()+.5,destination.getMaxBuildHeight()+5+KestrelFit.RIDER_Y,pos.getZ()+.5,0,0)){
+            if(!ship.transferPilot(p,destination,pos.getX()+.5,destination.getMaxBuildHeight()+5+ship.getPassengersRidingOffset(),pos.getZ()+.5,0,0)){
                 p.displayClientMessage(Component.literal("Ship arrival failed; holding in space."),true);return 0;
             }
         }else{p.stopRiding();p.teleportTo(destination,pos.getX()+.5,pos.getY(),pos.getZ()+.5,0,0);}
@@ -258,8 +257,8 @@ public final class SpaceTravel {
         }
         SoulCoreFlight.stopForTravel(player);
         if(player.getVehicle() instanceof KestrelEntity ship){
-            if(!ship.transferPilot(player,destination,x,destination.getMaxBuildHeight()+5+KestrelFit.RIDER_Y,z,yaw,0)){
-                source.sendFailure(Component.literal("Kestrel return failed; original ship retained."));return 0;
+            if(!ship.transferPilot(player,destination,x,destination.getMaxBuildHeight()+5+ship.getPassengersRidingOffset(),z,yaw,0)){
+                source.sendFailure(Component.literal("Ship return failed; original ship retained."));return 0;
             }
         }else{
             player.stopRiding();

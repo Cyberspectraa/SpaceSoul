@@ -39,6 +39,7 @@ public final class SolarNavigationHud {
     private static void render(GuiGraphics g,float partial,int w,int h){
         Minecraft mc=Minecraft.getInstance();
         if(mc.player==null||mc.level==null||mc.screen!=null||mc.options.hideGui||!SpaceTravel.SPACE.equals(mc.level.dimension()))return;
+        if(mc.player.getVehicle() instanceof com.cyberspectraa.spacesoul.ship.KestrelEntity ship&&ship.wayfarer()&&mc.options.getCameraType().isFirstPerson())return;
         var state=AstroNetwork.client();
         var sample=AstroNetwork.sample(mc.level.getDayTime(),partial);
         String id=AstroFlight.BODIES.get(Math.max(0,Math.min(AstroFlight.BODIES.size()-1,state.target())));

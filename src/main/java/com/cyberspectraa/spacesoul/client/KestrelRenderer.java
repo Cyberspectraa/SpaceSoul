@@ -21,7 +21,7 @@ import net.minecraftforge.fml.common.Mod;
 public final class KestrelRenderer extends EntityRenderer<KestrelEntity>{
     private static final ResourceLocation WHITE=new ResourceLocation(SpaceSoul.MOD_ID,"textures/entity/kestrel_white.png");
     public KestrelRenderer(EntityRendererProvider.Context context){super(context);shadowRadius=1.5f;}
-    @SubscribeEvent public static void register(EntityRenderersEvent.RegisterRenderers e){e.registerEntityRenderer(SoulEntities.KESTREL.get(),KestrelRenderer::new);}
+    @SubscribeEvent public static void register(EntityRenderersEvent.RegisterRenderers e){e.registerEntityRenderer(SoulEntities.KESTREL.get(),KestrelRenderer::new);e.registerEntityRenderer(SoulEntities.WAYFARER.get(),WayfarerRenderer::new);}
     @Override public ResourceLocation getTextureLocation(KestrelEntity entity){return WHITE;}
     @Override public void render(KestrelEntity ship,float yaw,float partial,PoseStack pose,MultiBufferSource buffers,int light){
         var mc=net.minecraft.client.Minecraft.getInstance();
@@ -60,7 +60,7 @@ public final class KestrelRenderer extends EntityRenderer<KestrelEntity>{
         pose.popPose();
         super.render(ship,yaw,partial,pose,buffers,light);
     }
-    private static void box(PoseStack pose,VertexConsumer v,KestrelGeometry.Cube c,int light,float alpha){
+    static void box(PoseStack pose,VertexConsumer v,KestrelGeometry.Cube c,int light,float alpha){
         float x=c.x0(),y=c.y0(),z=c.z0(),X=c.x1(),Y=c.y1(),Z=c.z1();
         int rgb=c.color();
         face(pose,v,rgb,light,alpha,0,0,-1,new float[]{X,y,z,x,y,z,x,Y,z,X,Y,z});

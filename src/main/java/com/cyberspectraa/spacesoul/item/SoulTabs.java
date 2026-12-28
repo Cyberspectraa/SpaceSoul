@@ -27,6 +27,7 @@ public final class SoulTabs {
         .title(Component.translatable("tab.spacesoul.equipment"))
         .icon(()->new ItemStack(SoulItems.SOUL_CORE.get()))
         .displayItems((parameters,output)->{
+            output.accept(SoulItems.WAYFARER.get());
             output.accept(SoulItems.KESTREL.get());
             output.accept(SoulItems.SOUL_CORE.get());
             output.accept(SoulItems.ATMOSPHERE_DISC.get());
