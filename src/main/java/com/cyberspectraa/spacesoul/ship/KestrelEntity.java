@@ -99,7 +99,7 @@ public final class KestrelEntity extends Entity {
                 setYRot(getYRot()+Mth.wrapDegrees((float)tyaw-getYRot())/lerpTicks);
                 lerpTicks--;
             }
-            if(nomad()){setBoundingBox(makeBoundingBox());NomadEffects.tick(this);}
+            if(nomad())setBoundingBox(makeBoundingBox());
             return;
         }
         oldTilt=entityData.get(TILT);oldBank=entityData.get(BANK);

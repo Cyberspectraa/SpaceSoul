@@ -128,10 +128,50 @@ public final class NomadRenderer extends EntityRenderer<KestrelEntity> {
         String gear=ship.gear(1)>.9?"GEAR DOWN":ship.gear(1)<.1?"GEAR UP":"GEAR MOV";
         String ramp=ship.ramp(1)>.9?"RAMP OPEN":ship.ramp(1)>.04?"RAMP MOV":"RAMP SHUT";
         p.pushPose();p.translate(0,27,-58);p.mulPose(Axis.XP.rotationDegrees(-12));p.translate(0,-27,58);
-        panel(p,buffers,-18.2f,9.4f,"SYSTEMS",mode,gear,ramp);
-        panel(p,buffers,-6.2f,12.4f,"NAVIGATION",nav,dist,"[B] ATLAS");
-        panel(p,buffers,8.8f,9.4f,"SPEED",speed,"LEVEL "+ship.speedLevel()+"/5","WHEEL");
+        screen(p,buffers,-18.4f,-8.6f);
+        screen(p,buffers,-6.4f,6.4f);
+        screen(p,buffers,8.6f,18.4f);
+        commsPanel(p,buffers);
+        panel(p,buffers,-6.2f,12.4f,"NAV / "+mode,nav,dist,"[B] ATLAS");
+        panel(p,buffers,8.8f,9.4f,speed,"LEVEL "+ship.speedLevel()+"/5",gear,ramp);
         p.popPose();
+    }
+    private static void flat(PoseStack p,VertexConsumer v,float x,float y,float X,float Y,float z,int color,float alpha,float u,float t,float U,float T){
+        float r=((color>>16)&255)/255f,g=((color>>8)&255)/255f,b=(color&255)/255f;
+        float[][] q={{x,y,u,T},{X,y,U,T},{X,Y,U,t},{x,Y,u,t}};
+        for(float[] a:q)v.vertex(p.last().pose(),a[0],a[1],z).color(r,g,b,alpha).uv(a[2],a[3]).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(FULL).normal(p.last().normal(),0,0,1).endVertex();
+    }
+    private static void screen(PoseStack p,MultiBufferSource buffers,float x,float X){
+        var v=buffers.getBuffer(RenderType.entityCutoutNoCull(WHITE));
+        flat(p,v,x,27.82f,X,35.08f,-55.48f,0x102d35,1,0,0,1,1);
+        for(int i=0;i<18;i++){
+            float y=27.9f+i*.39f;
+            flat(p,v,x+.08f,y,X-.08f,y+.075f,-55.46f,0x0b222a,1,0,0,1,1);
+        }
+        flat(p,v,x+.12f,34.88f,X-.12f,35.02f,-55.45f,0x3a6570,1,0,0,1,1);
+    }
+    private static void commsPanel(PoseStack p,MultiBufferSource buffers){
+        var state=AstroNetwork.comms();
+        if(state.mode()!=3){
+            panel(p,buffers,-18.2f,9.4f,"COMMS",state.mode()==1?"CALLING":state.mode()==2?"INCOMING":state.discoverable()?"AVAILABLE":"OFFLINE",state.mode()!=0?state.name():state.audio()?"RADIO READY":"VOICE OFF","[C] CONSOLE");
+            return;
+        }
+        var mc=Minecraft.getInstance();
+        var info=mc.getConnection()==null?null:mc.getConnection().getPlayerInfo(state.peer());
+        var skin=info==null?net.minecraft.client.resources.DefaultPlayerSkin.getDefaultSkin(state.peer()):info.getSkinLocation();
+        var v=buffers.getBuffer(RenderType.entityCutoutNoCull(skin));
+        // A live low-rate pixel portrait: actual skin, quantized head direction and audio meter.
+        float center=-13.5f+state.yaw()/65f*.6f,half=1.5f-.35f*Math.abs(state.yaw()/65f);
+        float top=33.4f-state.pitch()/40f*.35f;
+        flat(p,v,center-2.05f,29.5f,center+2.05f,top-2.2f,-55.43f,0xb0e3df,1,20/64f,20/64f,28/64f,32/64f);
+        flat(p,v,center-half,top-3,center+half,top,-55.42f,0xbce9e0,1,8/64f,8/64f,16/64f,16/64f);
+        var overlay=buffers.getBuffer(RenderType.entityTranslucent(skin));
+        flat(p,overlay,center-half,top-3,center+half,top,-55.40f,0xbce9e0,1,40/64f,8/64f,48/64f,16/64f);
+        var meter=buffers.getBuffer(RenderType.entityCutoutNoCull(WHITE));
+        for(int i=0;i<10;i++)flat(p,meter,-18.1f+i*.9f,28.05f,-17.4f+i*.9f,28.28f,-55.39f,i<state.activity()/10?0x78e7bf:0x214a51,1,0,0,1,1);
+        Font font=mc.font;p.pushPose();p.translate(-18.1f,34.85f,-55.38f);p.scale(.15f,-.15f,.15f);
+        font.drawInBatch(font.plainSubstrByWidth(state.name(),60),0,0,0xffc1f4ed,false,p.last().pose(),buffers,Font.DisplayMode.NORMAL,0,FULL);
+        font.drawInBatch(state.audio()?"LIVE / 5 FPS":"VOICE OFF",0,35,0xffa0d8d4,false,p.last().pose(),buffers,Font.DisplayMode.NORMAL,0,FULL);p.popPose();
     }
     private static void panel(PoseStack p,MultiBufferSource buffers,float x,float width,String... lines){
         Font font=Minecraft.getInstance().font;

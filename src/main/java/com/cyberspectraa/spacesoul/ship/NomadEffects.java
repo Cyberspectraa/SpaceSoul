@@ -36,24 +36,35 @@ public final class NomadEffects {
         var hit=ship.level().clip(new ClipContext(start,start.add(direction.scale(metres)),ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,ship));
         return hit.getType()==HitResult.Type.MISS?metres:Math.max(0,start.distanceTo(hit.getLocation())-.04);
     }
-    public static void tick(KestrelEntity ship){
-        if(!ship.level().isClientSide||ship.exhaust(1)<.12f||ship.onGround()||ship.tickCount%2!=0)return;
-        if(ship.level().players().stream().noneMatch(p->p.distanceToSqr(ship)<48*48))return;
+    public static int tick(KestrelEntity ship,int quality,int budget){
+        if(!ship.level().isClientSide||ship.exhaust(1)<.09f||ship.tickCount%2!=0||budget<=0)return 0;
         float tilt=ship.tilt(1),bank=ship.bank(1);
-        // Alternate diagonally; at most one mote per engine every four ticks.
-        for(int i=ship.tickCount%4==0?0:1;i<4;i+=2){
+        int used=0;
+        for(int i=0;i<4&&used<budget;i++){
             int x=ENGINES[i][0],z=ENGINES[i][1];
             Vec3 start=world(ship,x,12.5,z,x,z,tilt,bank),dir=direction(ship,tilt,bank);
-            double clear=clearLength(ship,start,dir,1.6);
-            if(clear<.12)continue;
-            Vec3 at=start.add(dir.scale(Math.min(.4,clear*.4)));
-            Vec3 motion=dir.scale(.08+.12*ship.exhaust(1));
-            ship.level().addParticle(ION,at.x,at.y,at.z,motion.x,motion.y,motion.z);
-            if(!ship.space()&&clear<1.2&&ship.tickCount%8==0){
-                Vec3 dust=start.add(dir.scale(Math.max(.05,clear-.04)));
-                ship.level().addParticle(ParticleTypes.POOF,dust.x,dust.y+.04,dust.z,dir.x*.04,.025,dir.z*.04);
+            double clear=clearLength(ship,start,dir,3.2);
+            if(clear>.10&&quality<2&&i%2==ship.tickCount/2%2){
+                Vec3 at=start.add(dir.scale(Math.min(.35,clear*.4))),motion=dir.scale(.12+.16*ship.exhaust(1));
+                ship.level().addParticle(ION,at.x,at.y,at.z,motion.x,motion.y,motion.z);used++;
+            }
+            if(!ship.space()&&dir.y<-.3&&clear<3.15){
+                Vec3 dust=start.add(dir.scale(Math.max(.02,clear-.03)));
+                int count=quality==0?3:quality==1?1:ship.tickCount%8==0?1:0;
+                var random=ship.level().random;
+                var block=ship.level().getBlockState(net.minecraft.core.BlockPos.containing(dust.add(0,-.12,0)));
+                for(int j=0;j<count&&used<budget;j++){
+                    double angle=random.nextDouble()*Math.PI*2,spread=.15+random.nextDouble()*.35;
+                    double dx=Math.cos(angle),dz=Math.sin(angle);
+                    var particle=block.isAir()?ParticleTypes.POOF:new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK,block);
+                    ship.level().addParticle(particle,dust.x+dx*.16,dust.y+.06,dust.z+dz*.16,dx*spread,.035+random.nextDouble()*.055,dz*spread);used++;
+                }
+                if(quality==0&&used<budget&&ship.tickCount%6==0){
+                    ship.level().addParticle(ParticleTypes.POOF,dust.x,dust.y+.08,dust.z,dir.x*.06,.025,dir.z*.06);used++;
+                }
             }
         }
+        return used;
     }
     private NomadEffects(){}
 }
