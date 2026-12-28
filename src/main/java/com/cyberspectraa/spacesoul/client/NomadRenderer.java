@@ -28,6 +28,7 @@ public final class NomadRenderer extends EntityRenderer<KestrelEntity> {
     private static final int FULL=LightTexture.FULL_BRIGHT;
     private static final class Mesh {
         static final List<List<NomadMesh.Face>> GROUPS=build();
+        static final List<NomadMesh.Face> GLASS=GROUPS.stream().flatMap(List::stream).filter(NomadMesh.Face::glass).toList();
         static List<List<NomadMesh.Face>> build(){
             List<List<NomadMesh.Face>> result=new ArrayList<>();
             for(var ignored:NomadGeometry.GROUPS)result.add(new ArrayList<>());
@@ -58,10 +59,11 @@ public final class NomadRenderer extends EntityRenderer<KestrelEntity> {
             pose.popPose();
         }
         if(pilot&&!mc.options.hideGui)dashboard(pose,buffers,ship);
+        // Glass is queued for a late colour-only pass after all opaque entities, including passengers.
+        NomadGlazing.queue(ship,pose.last().pose(),inside?.10f:.35f);
         VertexConsumer transparent=buffers.getBuffer(RenderType.entityTranslucent(WHITE));
         for(int i=0;i<NomadGeometry.GROUPS.length;i++){
             var group=NomadGeometry.GROUPS[i];pose.pushPose();animate(pose,group,ship,partial);
-            for(var face:Mesh.GROUPS.get(i))if(face.glass())draw(pose,transparent,face,light,inside?.10f:.35f);
             if(group.kind()==1)plume(pose,transparent,group.x(),group.z(),lengths[i],true);
             pose.popPose();
         }
@@ -72,6 +74,7 @@ public final class NomadRenderer extends EntityRenderer<KestrelEntity> {
         }
         super.render(ship,yaw,partial,pose,buffers,light);
     }
+    static List<NomadMesh.Face> glazing(){return Mesh.GLASS;}
     private static void animate(PoseStack p,NomadGeometry.Group g,KestrelEntity ship,float partial){
         float angle=switch(g.kind()){
             case 1->-ship.tilt(partial);
@@ -137,7 +140,7 @@ public final class NomadRenderer extends EntityRenderer<KestrelEntity> {
         screen(p,buffers,-6.4f,6.4f);
         screen(p,buffers,8.6f,18.4f);
         commsPanel(p,buffers);
-        panel(p,buffers,-6.2f,12.4f,"NAV / "+mode,nav,dist,"[B] ATLAS");
+        panel(p,buffers,-6.2f,12.4f,"NAV / "+mode,nav,dist,"RMB ATLAS");
         panel(p,buffers,8.8f,9.4f,speed,"LEVEL "+ship.speedLevel()+"/5",gear,ramp);
         p.popPose();
     }
@@ -158,7 +161,7 @@ public final class NomadRenderer extends EntityRenderer<KestrelEntity> {
     private static void commsPanel(PoseStack p,MultiBufferSource buffers){
         var state=AstroNetwork.comms();
         if(state.mode()!=3){
-            panel(p,buffers,-18.2f,9.4f,"COMMS",state.mode()==1?"CALLING":state.mode()==2?"INCOMING":state.discoverable()?"AVAILABLE":"OFFLINE",state.mode()!=0?state.name():state.audio()?"RADIO READY":"VOICE OFF","[C] CONSOLE");
+            panel(p,buffers,-18.2f,9.4f,"COMMS",state.mode()==1?"CALLING":state.mode()==2?"INCOMING":state.discoverable()?"AVAILABLE":"OFFLINE",state.mode()!=0?state.name():state.audio()?"RADIO READY":"VOICE OFF","RMB COMMS");
             return;
         }
         var mc=Minecraft.getInstance();

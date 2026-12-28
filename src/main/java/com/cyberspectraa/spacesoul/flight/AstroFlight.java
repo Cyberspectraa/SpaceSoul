@@ -45,6 +45,11 @@ public final class AstroFlight {
     private AstroFlight(){}
     private static boolean space(ServerPlayer p){return SpaceTravel.SPACE.equals(p.level().dimension());}
     private static boolean shipPilot(ServerPlayer p){return p.getVehicle() instanceof com.cyberspectraa.spacesoul.ship.KestrelEntity ship&&ship.getFirstPassenger()==p;}
+    /** Hold and guided travel must never use the player's head yaw to steer the hull. */
+    public static boolean manualShipSteering(ServerPlayer p){
+        Session s=SESSIONS.get(p.getUUID());
+        return s!=null&&s.enabled&&!s.automatic&&s.thrust&&AdaptiveCruise.moving(s.controls)&&p.tickCount-s.lastInput<=8;
+    }
     private static boolean eligible(ServerPlayer p){return space(p)&&p.isAlive()&&!p.isSpectator()&&(!p.isPassenger()&&SoulCoreFlight.hasCore(p)||shipPilot(p)&&SoulCoreFlight.canEnter(p));}
     private static void relocate(ServerPlayer p,Vec3 at){
         if(shipPilot(p)){
@@ -343,6 +348,10 @@ public final class AstroFlight {
             }
             double fraction=step.lengthSqr()<.01?1:allowedFraction(start,step,p.level().getDayTime());
             Vec3 advance=step.scale(fraction);
+            if(s.automatic&&advance.lengthSqr()>1&&p.getVehicle() instanceof com.cyberspectraa.spacesoul.ship.KestrelEntity ship){
+                ship.guideHeading(advance);
+                // guideHeading preserves the pilot's world position; only the hull rotates.
+            }
             long day=p.level().getDayTime();
             Vec3 candidate=next.add(advance);
             if(valid(candidate)){next=candidate;changed=changed||advance.lengthSqr()>0;travelSpeed=advance.length()*20;}

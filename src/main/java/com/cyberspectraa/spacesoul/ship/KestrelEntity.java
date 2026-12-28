@@ -110,6 +110,22 @@ public final class KestrelEntity extends Entity {
     public float actualSpeed(){return entityData.get(ACTUAL_SPEED);}
     public boolean space(){return com.cyberspectraa.spacesoul.space.SpaceTravel.SPACE.equals(level().dimension());}
     public boolean transferring(){return transferring;}
+    /** Turn about the seat so yaw changes cannot shift the player's astronomical position. */
+    public void guideHeading(Vec3 direction){
+        if(!space()||level().isClientSide||!(getFirstPassenger() instanceof ServerPlayer p))return;
+        if(Math.hypot(direction.x,direction.z)<1e-5)return;
+        turnCosmic((float)Math.toDegrees(Math.atan2(-direction.x,direction.z)),p);
+    }
+    private void turnCosmic(float heading,Player pilot){
+        double turn=Mth.clamp(Mth.wrapDegrees(heading-getYRot()),-10,10);
+        if(Math.abs(turn)<.001)return;
+        Vec3 seat=pilot.position();
+        setYRot(getYRot()+(float)turn);
+        double yaw=Math.toRadians(getYRot());
+        setPos(seat.x+Math.sin(yaw)*riderZ(),seat.y-getPassengersRidingOffset(),seat.z-Math.cos(yaw)*riderZ());
+        if(nomad())setBoundingBox(makeBoundingBox());
+        positionRider(pilot);
+    }
     public boolean wantsLaunch(){return tickCount-lastInput<=8&&(input&KestrelPhysics.UP)!=0&&(!nomad()||NomadFit.canLift(entityData.get(RAMP)));}
     public boolean pilotFits(Player p){double w=Math.max(.6,p.getBbWidth()),h=Math.max(1.8,p.getBbHeight());return nomad()?NomadFit.fits(w,h):wayfarer()?WayfarerFit.fits(w,h):KestrelFit.fits(w,h);}
     public double gravityFactor(){return EntityGravity.factor(level());}
@@ -153,8 +169,10 @@ public final class KestrelEntity extends Entity {
         }
         if(space()){
             // Astronomical displacement is owned by AstroFlight, not by vanilla entity motion.
-            float turn=pilot==null?0:Mth.wrapDegrees(pilot.getYRot()-getYRot());
-            setYRot(getYRot()+Mth.clamp(turn,-10,10));
+            boolean manual=pilot instanceof ServerPlayer serverPilot&&com.cyberspectraa.spacesoul.flight.AstroFlight.manualShipSteering(serverPilot);
+            float turn=manual?Mth.wrapDegrees(pilot.getYRot()-getYRot()):0;
+            if(manual)turnCosmic(pilot.getYRot(),pilot);
+            if(!manual){forward=0;strafe=0;vertical=0;}
             entityData.set(BANK,(float)(nomad()?NomadFit.bank(oldBank,strafe,turn,false):KestrelPhysics.bank(oldBank,strafe,turn,false)));
             boolean active=pilot!=null&&actualSpeed()>1;
             if(forward==0&&strafe==0&&vertical==0&&active)forward=1;
@@ -167,7 +185,7 @@ public final class KestrelEntity extends Entity {
         // No taxi acceleration while parked: lift first.
         if(!launch){forward=0;strafe=0;if(vertical>0)vertical=0;}
         float change=0;
-        if(pilot!=null&&launch){
+        if(pilot!=null&&launch&&(forward!=0||strafe!=0||vertical!=0)){
             change=Mth.wrapDegrees(pilot.getYRot()-getYRot());
             float prior=getYRot();setYRot(prior+Mth.clamp(change,-8,8));
             if(nomad()){

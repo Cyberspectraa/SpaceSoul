@@ -41,7 +41,8 @@ public final class AstroControls {
         if(e.phase!=TickEvent.Phase.END)return;
         Minecraft mc=Minecraft.getInstance();
         if(mc.player==null||mc.level==null||!SpaceTravel.SPACE.equals(mc.level.dimension())){
-            AstroNetwork.resetClient();sent=-1;
+            AstroNetwork.resetFlightClient();sent=-1;
+            if(mc.player==null||!(mc.player.getVehicle() instanceof com.cyberspectraa.spacesoul.ship.KestrelEntity ship)||!ship.nomad())AstroNetwork.resetCommsClient();
             while(TOGGLE.consumeClick()){}while(ATLAS.consumeClick()){}
             return;
         }
@@ -50,7 +51,8 @@ public final class AstroControls {
             else if(TOGGLE.consumeClick())AstroNetwork.send(TravelIntent.control(TravelIntent.Kind.TOGGLE));
         }
         var snapshot=AstroNetwork.client();
-        if(snapshot.automatic()&&mc.screen==null){
+        boolean ship=mc.player.getVehicle() instanceof com.cyberspectraa.spacesoul.ship.KestrelEntity;
+        if(snapshot.automatic()&&!ship&&mc.screen==null){
             String body=AstroFlight.BODIES.get(Math.max(0,Math.min(AstroFlight.BODIES.size()-1,snapshot.target())));
             var sample=AstroNetwork.sample(mc.level.getDayTime(),0);
             var eye=mc.player.getEyePosition().add(sample.offset());
@@ -59,7 +61,6 @@ public final class AstroControls {
             mc.player.setYRot(mc.player.getYRot()+Mth.wrapDegrees(yaw-mc.player.getYRot())*.28f);
             mc.player.setXRot(mc.player.getXRot()+(pitch-mc.player.getXRot())*.2f);
         }
-        boolean ship=mc.player.getVehicle() instanceof com.cyberspectraa.spacesoul.ship.KestrelEntity;
         int mask=0;
         if(snapshot.enabled()&&!snapshot.automatic()&&snapshot.eligible()&&mc.screen==null){
             if(mc.options.keyUp.isDown())mask|=AdaptiveCruise.FORWARD;

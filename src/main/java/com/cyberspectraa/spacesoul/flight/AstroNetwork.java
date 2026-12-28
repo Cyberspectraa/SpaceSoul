@@ -121,5 +121,7 @@ public final class AstroNetwork {
         long day=(long)Math.floor(celestialDay);
         return new RenderSample(a.offset().lerp(b.offset(),blend),day,(float)(celestialDay-day));
     }
-    public static void resetClient(){comms=com.cyberspectraa.spacesoul.ship.ShipComms.EMPTY;directory=new com.cyberspectraa.spacesoul.ship.ShipComms.Directory(java.util.List.of());client=EMPTY;history.clear();renderDay=Double.NaN;renderNanos=0;}
+    public static void resetCommsClient(){comms=com.cyberspectraa.spacesoul.ship.ShipComms.EMPTY;directory=new com.cyberspectraa.spacesoul.ship.ShipComms.Directory(java.util.List.of());}
+    public static void resetFlightClient(){client=EMPTY;history.clear();renderDay=Double.NaN;renderNanos=0;}
+    public static void resetClient(){resetCommsClient();resetFlightClient();}
 }
