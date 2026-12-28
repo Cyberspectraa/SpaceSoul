@@ -19,7 +19,8 @@ public final class NomadEffects {
         double a=Math.toRadians(degrees),c=Math.cos(a),s=Math.sin(a);
         return new Vec3(v.x*c-v.y*s,v.x*s+v.y*c,v.z);
     }
-    private static Vec3 rotateY(Vec3 v,double degrees){
+    // Shared with parked interior world/local coordinate transforms.
+    static Vec3 rotateY(Vec3 v,double degrees){
         double a=Math.toRadians(degrees),c=Math.cos(a),s=Math.sin(a);
         return new Vec3(v.x*c+v.z*s,v.y,-v.x*s+v.z*c);
     }

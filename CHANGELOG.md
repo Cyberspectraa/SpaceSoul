@@ -2,6 +2,10 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-alpha.18] — 2026-12-28 — Nomad compilation correction
+
+- Fix both Java compilation errors from alpha.17 (CI 52306515858): expose the existing yaw rotation helper within the ship package so NomadInterior can reuse it. No rotation math, feature, protocol or test changes. Resource checks passed in alpha.17; compile and runtime verification remain pending.
+
 ## [0.5.0-alpha.17] — 2026-12-28 — Nomad validation correction
 
 - Fix the resource validator's obsolete five-mixin count which stopped alpha.16 before compilation (CI 52305909345).

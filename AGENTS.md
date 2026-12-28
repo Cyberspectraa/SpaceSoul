@@ -54,6 +54,9 @@ Modular reusable spacecraft, not conventional rockets, are the new transport dir
 10. Start each new session by reading these files and the current repo state; end each development iteration by recording changes and outstanding issues.
 
 ## Current status
+0.5.0-alpha.18 — Fix alpha.17 Java compilation failure (CI 52306515858). Resource validation and pre-build checks now passed; compiler reported exactly two errors, both NomadInterior calls to private NomadEffects.rotateY. Make this helper package-private so both classes share identical rotation math. No physics, feature or test changes; protocol v18 unchanged. Full compilation, dedicated server collision smoke and actual piloted/client/voice testing still pending. Alpha.15 remains last confirmed successful build.
+
+## 0.5.0-alpha.17 baseline
 0.5.0-alpha.17 — Correct alpha.16 pre-compilation resource validation failure (CI 52305909345, tools/validate_resources.py line 172). The old validator hardcoded five registered mixins; NomadCollision is the sixth. Require exact six names, required injection policy and each source file, plus test retired ships hidden. No gameplay change, no removed test gates, protocol v18 unchanged. Alpha.15 last confirmed successful; alpha.16 never reached Java compilation, so alpha.17 compilation, interior collision smoke, optional voice API and client/multiplayer checks remain unverified.
 
 ## 0.5.0-alpha.16 baseline
