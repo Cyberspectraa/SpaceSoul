@@ -2,6 +2,13 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-alpha.15] — 2026-12-28 — Nomad N-01
+
+- Integrate approved sealed-nose Nomad revision 3 as a third independent test vehicle. Correct disconnected console and jet mounts, ramp hinge/header/threshold and add a seal lip; retain hull shape, four engine pivots and palette. 220 editable cuboids, 20 groups, source/runtime fingerprint.
+- Cache visible boundary mesh to reduce internal faces and coplanar flicker; actual cockpit screens, transparent windows, gear, bank and automatic ramp with launch interlock. Model-attached exhaust with terrain clipping, sparse client particles and near-ground dust.
+- Shared flight, owner persistence and same-variant transfers; conservative 15.5m square collider covering ramp sweep, fixed physics and single-pilot boarding only. No walkable interior, environmental systems, working cargo or module refit yet.
+- Add mesh union, source equality, connected-joint, moving-part envelope, approximate pilot fit and server descent tests. Alpha.14 CI passed (52195061849); alpha.15 verification pending, protocol v17. Client testing remains required.
+
 ## [0.5.0-alpha.14] — 2026-12-28 — Wayfarer S2
 
 - Add second creative test vehicle with owner-approved 102-cuboid twin-nacelle hull, original editable geometry/palette and player-scale seat. Preserve Kestrel as a distinct four-thruster variant.

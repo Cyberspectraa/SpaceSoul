@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.5.0-alpha.14 Wayfarer S2 (verification pending). Alpha.13 passed CI.
+Current test version: 0.5.0-alpha.15 Nomad N-01 (verification pending). Alpha.14 passed CI.
 
 ## Development roadmap
 
@@ -19,6 +19,10 @@ Technical inspiration: [Lanterns Space reference review](docs/lanterns-space-ref
 ## Editable model sources
 
 New custom non-cube 3D models are authored in Blockbench or Blender and supplied as editable Blockbench projects under [art/models](art/models/README.md). Blender source is retained when used. Model handoffs include links to the source and required textures.
+
+## Nomad N-01 — alpha.15 test
+
+Back up the world; install matching client/server builds. In creative, find **Nomad N-01 (Test Vehicle)** in SpaceSoul: Equipment & Resources. Fly above a flat clear area at least 16 x 16 blocks and deploy with right-click on the ground. Right-click a parked ship to board. Ramp opens when parked and empty, closes before lift. Space ascend, WASD move, mouse steer, sprint descend, wheel speed, F5 perspective. Inspect all three dashboard panels, windows, seat/armour, ramp seam, gear folding, engine pivots, exhaust/ground dust and braking. Hold Space past launch altitude, V cosmic cruise, B atlas; test entry to Moon and Earth return with same variant. Land before leaving; don't dismount in vacuum or teleport mounted. Kestrel and Wayfarer remain. Nomad uses a conservative square collider, fixed simplified flight, no walkable/collidable cabin or working cargo, no pressure/shield systems (bring Core/Disc in survival). [Editable Nomad source](art/models/ships/Nomad_N01.bbmodel). Mathematical tests are not visual/client or actual piloted transfer verification.
 
 ## Wayfarer S2 — alpha.14 test
 
