@@ -231,6 +231,13 @@ public final class KestrelEntity extends Entity {
         }
     }
     @Override public void lerpTo(double x,double y,double z,float yaw,float pitch,int steps,boolean teleport){
+        // Sector handoffs are discrete changes of local frame, never a flight
+        // animation through tens of kilometres of vanilla coordinates.
+        if(distanceToSqr(x,y,z)>512.0*512){
+            setPos(x,y,z);setYRot(yaw);
+            xo=x;yo=y;zo=z;yRotO=yaw;
+            lerpTicks=0;return;
+        }
         tx=x;ty=y;tz=z;tyaw=yaw;lerpTicks=Math.max(1,steps);
     }
     @Override protected boolean canAddPassenger(Entity p){return getPassengers().isEmpty()&&(testPilot()?p instanceof net.minecraft.world.entity.npc.Villager&&p.getTags().contains(TestPilot.PILOT_TAG):p instanceof Player player&&pilotFits(player));}

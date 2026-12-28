@@ -35,7 +35,8 @@ public final class AstroFlight {
         int beltCell=-1,guideBelt=-1;
         String parked;
         long parkedDay;
-        double speed;
+        double speed,frameTravel;
+        int lastFrameProbe=-1000;
         Vec3 velocity=Vec3.ZERO;
         boolean initialized;
         Vec3 guideStart;
@@ -55,23 +56,31 @@ public final class AstroFlight {
         if(shipPilot(p)){
             var ship=(com.cyberspectraa.spacesoul.ship.KestrelEntity)p.getVehicle();
             Vec3 pos=ship.position().add(at.subtract(p.position()));
+            // Prepare the destination before moving the ridden entity across chunk sections.
+            var level=p.serverLevel();
+            var block=net.minecraft.core.BlockPos.containing(at);
+            level.getChunkSource().addRegionTicket(net.minecraft.server.level.TicketType.POST_TELEPORT,new net.minecraft.world.level.ChunkPos(block),1,p.getId());
+            var bounds=ship.getBoundingBox().move(pos.subtract(ship.position()));
+            for(double x:new double[]{bounds.minX,bounds.maxX})for(double z:new double[]{bounds.minZ,bounds.maxZ})level.getChunkAt(net.minecraft.core.BlockPos.containing(x,pos.y,z));
             ship.moveTo(pos.x,pos.y,pos.z,ship.getYRot(),0);ship.positionRider(p);
+            p.connection.teleport(p.getX(),p.getY(),p.getZ(),p.getYRot(),p.getXRot());
         }else p.connection.teleport(at.x,at.y,at.z,p.getYRot(),p.getXRot());
     }
     private static Session session(ServerPlayer p){return SESSIONS.computeIfAbsent(p.getUUID(),id->new Session());}
 
-    // Local empty-space sectors are isolated by 65,536 blocks. Astronomical position stays unchanged.
-    private static Vec3 anchor(Session s){
+    // Private local sectors are never reused for unrelated astronomical positions.
+    private static Vec3 anchor(ServerPlayer p,Session s){
         if(s.anchor!=null)return s.anchor;
-        for(int i=0;i<65536;i++){
-            Vec3 candidate=new Vec3((i%256)*65536+.5,128,(i/256)*65536+.5);
-            boolean used=false;
-            for(Session other:SESSIONS.values())if(candidate.equals(other.anchor)){used=true;break;}
-            if(!used){s.anchor=candidate;return candidate;}
-        }
-        throw new IllegalStateException("SpaceSoul local sectors exhausted");
+        s.anchor=SpaceFrameStore.current(p);
+        if(s.anchor==null)throw new IllegalStateException("SpaceSoul private frames exhausted");
+        return s.anchor;
     }
-    public static Vec3 entryAnchor(ServerPlayer p){return anchor(session(p));}
+    public static Vec3 entryAnchor(ServerPlayer p){return anchor(p,session(p));}
+    private static boolean nearbyContacts(ServerPlayer p){
+        var root=p.getRootVehicle();
+        return !p.level().getEntities(p,p.getBoundingBox().inflate(SpaceFramePolicy.CONTACT_RANGE),
+                e->!e.isRemoved()&&!e.isSpectator()&&e.getRootVehicle()!=root).isEmpty();
+    }
     public static Vec3 offset(ServerPlayer p){
         CompoundTag t=p.getPersistentData().getCompound(OFFSET);
         Vec3 v=new Vec3(t.getDouble("x"),t.getDouble("y"),t.getDouble("z"));
@@ -87,12 +96,13 @@ public final class AstroFlight {
     }
     public static Vec3 position(ServerPlayer p){return p.position().add(offset(p));}
     public static void clear(ServerPlayer p){
+        SpaceFrameStore.clear(p);
         p.getPersistentData().remove(OFFSET);p.getPersistentData().remove(ORBIT_BODY);p.getPersistentData().remove(ORBIT_DAY);p.getPersistentData().remove(SITE);p.getPersistentData().remove(BELT_CELL);p.getPersistentData().remove(BELT_EXIT);p.getPersistentData().remove("spacesoul_region_address");SESSIONS.remove(p.getUUID());
         AstroNetwork.sync(p,Vec3.ZERO,false,DEFAULT_GEAR,0,0,false,false,p.level().getDayTime(),true);
     }
     public static void place(ServerPlayer p,Vec3 position){
         Vec3 next=position.subtract(p.position());if(!valid(next))return;
-        save(p,next);p.getPersistentData().putString("spacesoul_region_address",RegionAddress.sol("free_space").key());Session s=session(p);s.previous=p.position();s.initialized=shipPilot(p)||p.position().distanceToSqr(anchor(s))<.01;sync(p,s,true);
+        save(p,next);p.getPersistentData().putString("spacesoul_region_address",RegionAddress.sol("free_space").key());Session s=session(p);s.previous=p.position();s.initialized=shipPilot(p)||p.position().distanceToSqr(anchor(p,s))<.01;sync(p,s,true);
     }
     public static void holdNear(ServerPlayer p,String body){
         if(!space(p)||!BODIES.contains(body))return;
@@ -188,7 +198,7 @@ public final class AstroFlight {
         Vec3 absolute=position(p);
         if(s.site==MinorBodies.BELT){s.suppressBelt=true;p.getPersistentData().putBoolean(BELT_EXIT,true);}
         s.site=null;setOrbit(p,s,null,p.level().getDayTime());s.beltCell=-1;p.getPersistentData().putString("spacesoul_region_address",RegionAddress.sol("free_space").key());p.getPersistentData().remove(SITE);p.getPersistentData().remove(BELT_CELL);
-        Vec3 anchor=anchor(s);
+        Vec3 anchor=anchor(p,s);
         save(p,absolute.subtract(anchor));
         relocate(p,anchor);
         p.setDeltaMovement(Vec3.ZERO);s.previous=anchor;
@@ -294,7 +304,7 @@ public final class AstroFlight {
             s.speed=s.previous==null?0:p.position().distanceTo(s.previous)*20;s.previous=p.position();
             sync(p,s);return;
         }
-        Vec3 anchor=anchor(s);
+        Vec3 anchor=anchor(p,s);
         if(!s.initialized){
             s.initialized=true;p.getPersistentData().putString("spacesoul_region_address",RegionAddress.sol("free_space").key());
             CompoundTag stored=p.getPersistentData().getCompound(OFFSET);
@@ -354,7 +364,7 @@ public final class AstroFlight {
             }
             long day=p.level().getDayTime();
             Vec3 candidate=next.add(advance);
-            if(valid(candidate)){next=candidate;changed=changed||advance.lengthSqr()>0;travelSpeed=advance.length()*20;}
+            if(valid(candidate)){next=candidate;changed=changed||advance.lengthSqr()>0;travelSpeed=advance.length()*20;s.frameTravel=SpaceFramePolicy.accumulate(s.frameTravel,advance.length());}
             else fraction=0;
             if(fraction<1){
                 boolean manual=!s.automatic&&s.thrust;
@@ -379,8 +389,28 @@ public final class AstroFlight {
             }
         }
         updateOrbit(p,s,local.add(next),p.level().getDayTime());
-        // Local space is currently empty. Rebase coordinates without changing astronomical position.
-        if(Math.max(Math.abs(local.x-anchor.x),Math.max(Math.abs(local.y-anchor.y),Math.abs(local.z-anchor.z)))>8192){
+        // Accepted powered travel is different from being carried in a planet's orbital
+        // frame. Once nearby independent entities have been left behind, change the
+        // private Minecraft sector instead of dragging them along with our offset.
+        if(SpaceFramePolicy.probe(s.frameTravel,travelSpeed,p.tickCount-s.lastFrameProbe)){
+            s.lastFrameProbe=p.tickCount;s.frameTravel=0;
+            if(nearbyContacts(p)){
+                Vec3 fresh=SpaceFrameStore.fresh(p);
+                if(fresh!=null){
+                    Vec3 absolute=local.add(next);
+                    relocate(p,fresh);
+                    next=absolute.subtract(p.position());
+                    s.anchor=fresh;anchor=fresh;local=p.position();s.previous=local;
+                    p.setDeltaMovement(Vec3.ZERO);
+                    changed=true;rebased=true;
+                }else{
+                    s.enabled=false;s.automatic=false;s.thrust=false;s.controls=0;s.velocity=Vec3.ZERO;
+                    p.displayClientMessage(Component.literal("Private space frames exhausted; travel stopped. Return to a planet."),true);
+                }
+            }
+        }
+        // Rebase local motion without changing astronomical position.
+        if(!rebased&&Math.max(Math.abs(local.x-anchor.x),Math.max(Math.abs(local.y-anchor.y),Math.abs(local.z-anchor.z)))>8192){
             Vec3 shifted=next.add(local.subtract(anchor));
             if(valid(shifted)){
                 next=shifted;changed=true;rebased=true;

@@ -18,6 +18,7 @@ public final class TestPilot {
     public static final String NAME="NPC-TestPilot",SHIP_TAG="ss_test_ship",PILOT_TAG="ss_test_pilot";
     private static final UUID CONSOLE=new UUID(0,0);
     private static final Map<UUID,UUID> ships=new HashMap<>();
+    private static final Set<UUID> retired=new HashSet<>();
     static UUID owner(CommandSourceStack s){return s.getEntity() instanceof ServerPlayer p?p.getUUID():CONSOLE;}
     public static KestrelEntity find(MinecraftServer server,UUID owner){
         UUID id=ships.get(owner);
@@ -26,6 +27,7 @@ public final class TestPilot {
         return null;
     }
     static boolean claim(KestrelEntity ship,UUID owner){
+        if(retired.contains(ship.getUUID()))return false;
         UUID id=ships.putIfAbsent(owner,ship.getUUID());
         return id==null||id.equals(ship.getUUID());
     }
@@ -40,7 +42,7 @@ public final class TestPilot {
         if(!KestrelEntity.supported(level)){source.sendFailure(Component.literal("Use a solid planet or space."));return 0;}
         if(ships.containsKey(owner)){
             if(find(server,owner)!=null){source.sendFailure(Component.literal("Test pilot already exists. Use /nomadcomms remove first."));return 0;}
-            source.sendFailure(Component.literal("Test pilot is in an unloaded area. Return to it before replacing it."));return 0;
+            source.sendFailure(Component.literal("Test pilot is in an unloaded area. Use /nomadcomms remove before summoning another."));return 0;
         }
         var ship=SoulEntities.NOMAD.get().create(level);
         Villager pilot=EntityType.VILLAGER.create(level);
@@ -76,10 +78,15 @@ public final class TestPilot {
     }
     public static int remove(CommandSourceStack source){
         UUID owner=owner(source);var ship=find(source.getServer(),owner);
-        if(ship==null){source.sendFailure(Component.literal("No loaded test pilot to remove."));return 0;}
+        if(ship==null){
+            UUID id=ships.remove(owner);
+            if(id==null){source.sendFailure(Component.literal("No test pilot to remove."));return 0;}
+            retired.add(id);
+            source.sendSuccess(()->Component.literal("Test pilot retired; it will be removed if its old area loads during this server session."),false);return 1;
+        }
         ship.removeTestPilot();source.sendSuccess(()->Component.literal("Test pilot removed."),false);return 1;
     }
     public static void logout(ServerPlayer p){var ship=find(p.getServer(),p.getUUID());if(ship!=null)ship.removeTestPilot();ships.remove(p.getUUID());}
-    public static void stop(){ships.clear();}
+    public static void stop(){ships.clear();retired.clear();}
     private TestPilot(){}
 }

@@ -112,6 +112,10 @@ jobs:
         run: |
           javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/ship/NomadPanel.java src/main/java/com/cyberspectraa/spacesoul/ship/NomadHelm.java tools/NomadCockpitTest.java
           java -cp /tmp/spacesoul-math NomadCockpitTest
+      - name: Test private space frame separation
+        run: |
+          javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/flight/SpaceFramePolicy.java tools/SpaceFrameTest.java
+          java -cp /tmp/spacesoul-math SpaceFrameTest
       - name: Build Forge JAR
         run: gradle --no-daemon build
       - name: Verify generated mixin reference map
@@ -140,6 +144,8 @@ jobs:
           grep -Fx 'com/cyberspectraa/spacesoul/space/EarthPlanet.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/flight/SoulCoreFlight.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/flight/AstroFlight.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/flight/SpaceFramePolicy.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/flight/SpaceFrameStore.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/flight/AstroNetwork.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/client/SolarNavigationHud.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/client/AstroControls.class' jar-contents.txt
