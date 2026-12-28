@@ -47,3 +47,6 @@ Owner wants wearable field attached to and overlaying character, visible from re
 
 ## Automatic orbit assist
 Owner requests near-body tracking so moving planets do not drift away during approach. Use existing body-relative offset transform for automatic capture, persist frame/time, hysteresis release and no extra controls. Sun remains free traversal except explicit guided hold. Not a physical orbit solver; shared local frames and full orbital mechanics remain future design work.
+
+## Capital fleet extension (2026-12-28)
+Owner-approved long-term carrier role: massive mobile base for NPCs/players and smaller exploration ships; no planetary landing or normal manual cruising, travel galaxy-to-galaxy. Bridge-led strategic jumps and stationary safe holding regions are recommended; ordinary ships explore and return to hangars. See [fleet/carrier specification](fleet-carriers.md) for group transfer, ownership and progression prerequisites. Carrier intergalactic jumps target 0.9 after stable ship-owned frames, docking and galaxy addresses. No version change.

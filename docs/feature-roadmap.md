@@ -11,6 +11,9 @@ Approved selection: 2026-12-26. This document is the authoritative active scope 
 ## Transport dependency refinement (2026-12-28)
 The owner further requires a cargo-oriented Nomad and walkable in-flight cabins. See [ship interior specification](ship-interiors.md). Transport reliability and stable ship-owned coordinates, inventories and occupant frames now precede moving cabin gameplay and modular expansion; no change to the 43 selected planetary/universe features. New hulls and independent NPC traffic build on that common foundation. This is a planning amendment, not a gameplay release.
 
+## Fleet and capital carrier extension (2026-12-28)
+Owner additionally requests late-game fleets and massive carriers housing NPCs and players, unable to land or manually cruise like small ships, travelling galaxy-to-galaxy and deploying ordinary exploration craft. See [fleet/carrier specification](fleet-carriers.md). This is approved additional transport scope, not a change to the original 43 selected features. Foundation work follows ship interiors and shared coordinates, then docking, crew/fleet identity and galactic navigation; actual intergalactic carrier jumps belong in 0.9. No current gameplay version change.
+
 ## 0.5A — Planetary art and atmosphere (8 selected features)
 
 | Feature | Implementation direction |

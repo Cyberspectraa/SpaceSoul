@@ -37,3 +37,6 @@ Use persistent server-owned inventory associated with ship UUID, not player inve
 - Validate performance with bounded per-ship/crew updates, no full world/chunk copies or permanent tickets, no unrelated entity scanning every tick. Retain dedicated-server and pure math tests plus real two-client game acceptance. Ship data, cabin geometry, collision, rendering and effects must agree.
 
 Documentation only. No gameplay release, new model, implemented cargo or walking claim in this change.
+
+## Long-term fleet dependency
+Owner subsequently requests capital carriers with walkable crew areas and docked smaller ships, galaxy-to-galaxy travel only, no planetary landing. The Nomad moving-cabin framework is the foundation; ship identity, local transforms, cargo and crew transfer must scale to docked child craft without recursive attachment or duplication. See [fleet/carrier specification](fleet-carriers.md). Do not implement carrier-sized models or arbitrary moving blocks in the initial Nomad phase.

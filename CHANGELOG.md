@@ -4,6 +4,8 @@ All meaningful SpaceSoul changes are recorded here. Unreleased changes are not p
 
 ## Unreleased — design specification only
 
+- Record owner-approved long-term fleets and capital carriers: galaxy-to-galaxy strategic transport, player/NPC crew, walkable mobile base and physical docked craft; no planetary landing or manual carrier flight. Define dependencies, transfer safety and performance gates in docs/fleet-carriers.md. No gameplay or version changes.
+
 - Record owner-approved cargo-oriented Nomad role and walkable cabins while travelling; plan ship-owned route, stable crew frame, locker inventory, phased moving collision and modular refit. No gameplay changes or new JAR.
 - Record alpha.26 full CI success and fuller alpha.25 incident evidence: unknown-entity passenger packets at arrival, no fatal stack trace. Real multiplayer validation remains a prerequisite.
 

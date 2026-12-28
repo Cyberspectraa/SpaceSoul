@@ -10,6 +10,8 @@ Current test version: 0.5.0-alpha.26 space departure stability and key mapping c
 
 ## Development roadmap
 
+[Fleets and capital carriers](docs/fleet-carriers.md) — long-term intergalactic mobile bases, NPC/player crews, hangar docking and deployment; no planetary landing or normal manual carrier flight. Planned, not implemented.
+
 [Ship roles and walkable interiors](docs/ship-interiors.md) — owner direction: cargo-focused Nomad, ship-owned flight and persistent cargo, walkable cabin during guided travel, distinct hull roles and modular refit. Planned, not implemented.
 
 [Owner-approved feature roadmap](docs/feature-roadmap.md) — 43 planned features across planetary visuals, geology, science, procedural worlds and extraterrestrial life. See [universe architecture](docs/universe-roadmap.md) for technical background. Planned features are not claims of implemented gameplay.
