@@ -9,7 +9,8 @@
     "ArrowGravity",
     "ThrowableGravity",
     "PotionGravity",
-    "ExperienceBottleGravity"
+    "ExperienceBottleGravity",
+    "NomadCollision"
   ],
   "injectors": {
     "defaultRequire": 1

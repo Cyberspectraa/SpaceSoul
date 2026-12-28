@@ -18,6 +18,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.AABB;
+import java.util.List;
 import net.minecraftforge.network.NetworkHooks;
 import java.util.UUID;
 
@@ -30,6 +32,9 @@ public final class KestrelEntity extends Entity {
     private static final EntityDataAccessor<Float> GEAR=SynchedEntityData.defineId(KestrelEntity.class,EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> EXHAUST=SynchedEntityData.defineId(KestrelEntity.class,EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> RAMP=SynchedEntityData.defineId(KestrelEntity.class,EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Boolean> PARKED=SynchedEntityData.defineId(KestrelEntity.class,EntityDataSerializers.BOOLEAN);
+    private List<AABB> cachedInterior=List.of();
+    private double cachedX=Double.NaN,cachedY,cachedZ;private float cachedYaw;private boolean cachedOpen;
     private float oldRamp,renderRamp;
     private int input,lastInput=-100;
     private UUID owner;
@@ -43,11 +48,21 @@ public final class KestrelEntity extends Entity {
         return com.cyberspectraa.spacesoul.space.SpaceTravel.SPACE.equals(level.dimension())||Level.OVERWORLD.equals(level.dimension())||(s!=null&&!s.atmosphereOnly());
     }
     public void assignOwner(Player p){owner=p.getUUID();}
-    @Override protected void defineSynchedData(){entityData.define(TILT,0f);entityData.define(BANK,0f);entityData.define(SPEED,KestrelPhysics.DEFAULT_SPEED);entityData.define(ACTUAL_SPEED,0f);entityData.define(GEAR,1f);entityData.define(EXHAUST,0f);entityData.define(RAMP,0f);}
+    @Override protected void defineSynchedData(){entityData.define(TILT,0f);entityData.define(BANK,0f);entityData.define(SPEED,KestrelPhysics.DEFAULT_SPEED);entityData.define(ACTUAL_SPEED,0f);entityData.define(GEAR,1f);entityData.define(EXHAUST,0f);entityData.define(RAMP,0f);entityData.define(PARKED,false);}
     public float tilt(float partial){return Mth.lerp(partial,oldTilt,renderTilt);}
     public float bank(float partial){return Mth.lerp(partial,oldBank,renderBank);}
     public boolean wayfarer(){return getType()==com.cyberspectraa.spacesoul.item.SoulEntities.WAYFARER.get();}
     public boolean nomad(){return getType()==com.cyberspectraa.spacesoul.item.SoulEntities.NOMAD.get();}
+    public boolean parked(){return nomad()&&entityData.get(PARKED);}
+    public float rampState(){return entityData.get(RAMP);}
+    @Override protected AABB makeBoundingBox(){return nomad()?NomadInterior.envelope(this):super.makeBoundingBox();}
+    public List<AABB> interiorBoxes(){
+        boolean open=rampState()>=.95;
+        if(cachedX!=getX()||cachedY!=getY()||cachedZ!=getZ()||cachedYaw!=getYRot()||cachedOpen!=open){
+            cachedInterior=List.copyOf(NomadInterior.boxes(this));cachedX=getX();cachedY=getY();cachedZ=getZ();cachedYaw=getYRot();cachedOpen=open;
+        }
+        return cachedInterior;
+    }
     public boolean physicalInstruments(){return wayfarer()||nomad();}
     public String shipName(){return nomad()?"Nomad N-01":wayfarer()?"Wayfarer S2":"Kestrel";}
     public float ramp(float partial){return Mth.lerp(partial,oldRamp,renderRamp);}
@@ -84,7 +99,7 @@ public final class KestrelEntity extends Entity {
                 setYRot(getYRot()+Mth.wrapDegrees((float)tyaw-getYRot())/lerpTicks);
                 lerpTicks--;
             }
-            if(nomad())NomadEffects.tick(this);
+            if(nomad()){setBoundingBox(makeBoundingBox());NomadEffects.tick(this);}
             return;
         }
         oldTilt=entityData.get(TILT);oldBank=entityData.get(BANK);
@@ -97,7 +112,10 @@ public final class KestrelEntity extends Entity {
         int vertical=KestrelPhysics.axis(mask,KestrelPhysics.UP,KestrelPhysics.DOWN);
         double g=gravityFactor();
         if(nomad()){
-            entityData.set(RAMP,(float)KestrelPhysics.approach(entityData.get(RAMP),NomadFit.rampTarget(space(),onGround(),pilot!=null),.065));
+            entityData.set(PARKED,!space()&&onGround());
+            boolean other=parked()&&NomadInterior.occupiedByOther(this,pilot);
+            if(other){vertical=0;forward=0;strafe=0;}
+            entityData.set(RAMP,(float)KestrelPhysics.approach(entityData.get(RAMP),NomadFit.rampTarget(space(),onGround(),pilot!=null&&!other),.065));
             if(!NomadFit.canLift(entityData.get(RAMP))){forward=0;strafe=0;if(vertical>0)vertical=0;}
         }
         if(space()){
@@ -118,7 +136,11 @@ public final class KestrelEntity extends Entity {
         float change=0;
         if(pilot!=null&&launch){
             change=Mth.wrapDegrees(pilot.getYRot()-getYRot());
-            setYRot(getYRot()+Mth.clamp(change,-8,8));
+            float prior=getYRot();setYRot(prior+Mth.clamp(change,-8,8));
+            if(nomad()){
+                setBoundingBox(makeBoundingBox());
+                if(!level().noCollision(this)){setYRot(prior);setBoundingBox(makeBoundingBox());}
+            }
         }
         double ground=level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,blockPosition().getX(),blockPosition().getZ());
         double targetY=pilot==null?-.14:vertical>0?KestrelPhysics.ascent(speedLevel()):vertical<0?(getY()-ground>16?-.65:-.20):0;
@@ -149,6 +171,7 @@ public final class KestrelEntity extends Entity {
         if(!level().hasChunkAt(BlockPos.containing(position().add(velocity))))velocity=new Vec3(0,velocity.y,0);
         setDeltaMovement(velocity);
         move(MoverType.SELF,velocity);
+        if(nomad())entityData.set(PARKED,onGround());
         if(horizontalCollision)setDeltaMovement(0,getDeltaMovement().y,0);
         if(verticalCollision)setDeltaMovement(getDeltaMovement().x,0,getDeltaMovement().z);
         entityData.set(ACTUAL_SPEED,(float)(getDeltaMovement().length()*20));
@@ -174,8 +197,11 @@ public final class KestrelEntity extends Entity {
             if(owner!=null&&!owner.equals(p.getUUID())&&(space()||!p.isCreative())){
                 p.displayClientMessage(Component.literal("This test ship belongs to another player."),true);return InteractionResult.FAIL;
             }
+            if(nomad()&&!p.isShiftKeyDown()&&!NomadInterior.seatHit(this,p)){
+                p.displayClientMessage(Component.literal("Enter using the rear ramp and right-click the pilot seat."),true);return InteractionResult.FAIL;
+            }
             if(p.isShiftKeyDown()){
-                if(!space()&&!isVehicle()&&onGround()){
+                if(!space()&&!isVehicle()&&onGround()&&(!nomad()||!NomadInterior.inside(this,p)&&!NomadInterior.occupiedByOther(this,null))){
                     if(!p.isCreative())spawnAtLocation(nomad()?SoulItems.NOMAD.get():wayfarer()?SoulItems.WAYFARER.get():SoulItems.KESTREL.get());
                     discard();
                 }
@@ -226,6 +252,7 @@ public final class KestrelEntity extends Entity {
     }
     @Override public Vec3 getDismountLocationForPassenger(LivingEntity p){
         if(onGround()){
+            if(nomad())return NomadInterior.world(this,new Vec3(0,19/16.+.02,-22/16.));
             int d=nomad()?9:5;
             for(int[] offset:new int[][]{{d,0},{-d,0},{0,d},{0,-d}}){
                 Vec3 at=position().add(offset[0],.05,offset[1]);
@@ -235,7 +262,7 @@ public final class KestrelEntity extends Entity {
         return super.getDismountLocationForPassenger(p);
     }
     @Override public boolean isPickable(){return !isRemoved();}
-    @Override public boolean canBeCollidedWith(){return !isRemoved();}
+    @Override public boolean canBeCollidedWith(){return !isRemoved()&&!parked();}
     @Override public boolean isPushable(){return false;}
     @Override public boolean hurt(DamageSource source,float amount){return false;}
     @Override protected void readAdditionalSaveData(CompoundTag tag){owner=tag.hasUUID("Owner")?tag.getUUID("Owner"):null;input=0;lastInput=-100;int speed=tag.getInt("SpeedLevel");if(KestrelPhysics.validSpeed(speed))entityData.set(SPEED,speed);}
