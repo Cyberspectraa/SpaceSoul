@@ -5,57 +5,66 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Conservative stationary collision shapes and side entry ray from approved model.
- * Broad movement envelope is separate from these walkable footholds. */
+/** Blockline parked shell, foothold and seat. Model coords in metres, nose -Z. */
 public final class SwiftInterior {
     public static AABB envelope(KestrelEntity s){
         double a=Math.toRadians(s.getYRot()),c=Math.abs(Math.cos(a)),n=Math.abs(Math.sin(a));
-        double halfZ=4.95,minY=0,maxY=3.5;
+        double halfZ=SwiftFit.HALF_LENGTH,minY=0,maxY=SwiftFit.HEIGHT;
         if(s.space()&&Math.abs(s.hullPitch())>.001){
-            for(double y:new double[]{0,3.5})for(double z:new double[]{-4.95,4.95}){
+            for(double y:new double[]{0,SwiftFit.HEIGHT})for(double z:new double[]{-SwiftFit.HALF_LENGTH,SwiftFit.HALF_LENGTH}){
                 minY=Math.min(minY,SwiftFit.pitchY(y,z,s.hullPitch()));maxY=Math.max(maxY,SwiftFit.pitchY(y,z,s.hullPitch()));
                 halfZ=Math.max(halfZ,Math.abs(SwiftFit.pitchZ(y,z,s.hullPitch())));
             }
         }
-        // Open canopy lifts above the normal tail-fin height.
-        if(!s.space()&&s.onGround()&&s.rampState()>.01)maxY=5.9;
-        double x=c*3.12+n*halfZ,z=n*3.12+c*halfZ;
+        if(!s.space()&&s.onGround()&&s.rampState()>.01)maxY=4.95;
+        double x=c*SwiftFit.HALF_WIDTH+n*halfZ,z=n*SwiftFit.HALF_WIDTH+c*halfZ;
         return new AABB(s.getX()-x,s.getY()+minY,s.getZ()-z,s.getX()+x,s.getY()+maxY,s.getZ()+z);
     }
+    // Approximate actual hull surfaces, not a filled cockpit or a huge vehicle cube.
     private static final double[][] FIXED={
-        {-13,7,-77,13,16,-42},{-15,7,-42,15,14,45},{-13,9,-65,13,22,-53},
-        {-13,14,-53,-10.4,22,-8},{10.4,14,-53,13,22,-8},
-        {-15,13,-8,15,29,45},{-13,29,-8,13,46,14},
-        {-6,14,-28,6,19,-17},{-6,19,-18,6,37,-15},{-9,14,-49,9,24,-40.5},
-        {-17,0,-38,-12.8,10,-27},{-17,10,-36,-12.8,17.5,-29},
-        {12.8,0,-38,17,10,-27},{12.8,10,-36,17,17.5,-29},
-        {-49,16,-13,-12,20,17},{12,16,-13,49,20,17},
-        {-46,8,26,-22,33,54},{22,8,26,46,33,54},
-        {-16,0,24,-6,8,36},{6,0,24,16,8,36},{-5,0,-50,5,9,-38}
+        {-.34,.67,-4.25,.34,1,-4.08},{-.65,.46,-4.08,.65,1.41,-2.75},
+        {-.82,.33,-3.8,.82,.895,3.82},
+        {-.95,.79,-2.75,-.51,1.42,.67},{.51,.79,-2.75,.95,1.42,.67},
+        {-1.13,.46,.72,1.13,1.94,3.76},
+        {-.56,.99,-2.23,.56,1.61,-1.91},
+        {-.245,.955,-1.05,.245,1.095,-.53},{-.25,1.02,-.57,.25,1.60,-.23},
+        {-1.15,.53,-1.61,-.89,.67,-1.07},{.89,.53,-1.61,1.15,.67,-1.07},
+        {-2.94,.80,-.05,-.79,1.14,2.47},{.79,.80,-.05,2.94,1.14,2.47},
+        {-2.18,.85,.24,-.78,2.01,3.5},{.78,.85,.24,2.18,2.01,3.5},
+        {-2.256,.644,3.45,-.704,2.196,4.25},{.704,.644,3.45,2.256,2.196,4.25},
+        {-1.545,1.92,1.46,-1.355,2.88,3.19},{1.355,1.92,1.46,1.545,2.88,3.19},
+        {-.19,0,-3.25,.19,.65,-2.87},{-1.04,0,2.44,-.66,.65,2.82},{.66,0,2.44,1.04,.65,2.82}
     };
+    private static void box(KestrelEntity s,List<AABB> out,double... coords){
+        for(int i=0;i<coords.length;i++)coords[i]*=16;NomadInterior.append(s,out,coords);
+    }
     static List<AABB> boxes(KestrelEntity s){
         List<AABB> out=new ArrayList<>();
-        for(var b:FIXED)NomadInterior.append(s,out,b);
+        for(var b:FIXED)box(s,out,b.clone());
+        for(var jet:SwiftFit.LIFT_JETS)box(s,out,jet[0]/16-.268,.115,jet[1]/16-.268,jet[0]/16+.268,.92,jet[1]/16+.268);
+        // Closed/transitioning canopy stays a collision barrier; fully open is boardable.
         if(s.rampState()<.95){
-            NomadInterior.append(s,out,new double[]{-11.9,22,-53,-10.4,46,-8});
-            NomadInterior.append(s,out,new double[]{10.4,22,-53,11.9,46,-8});
-            NomadInterior.append(s,out,new double[]{-12,45,-28,12,47,-8});
-            // Stepped sloping windscreen.
-            for(int y=22;y<46;y+=4){double z=-53+(y-22)*25./24;NomadInterior.append(s,out,new double[]{-11,y,z-1,11,y+4,z+5.2});}
+            box(s,out,-.84,1.42,-1.68,-.55,2.31,.24);
+            box(s,out,.55,1.42,-1.68,.84,2.31,.24);
+            box(s,out,-.55,2.28,-1.68,.55,2.342,.24);
+            for(int i=0;i<5;i++){
+                double z=-2.6+i*.184,y=1.42+i*.178;
+                box(s,out,-.66,y,z,.66,y+.19,z+.19);
+            }
+            box(s,out,-.69,1.42,.24,.69,2.31,.68);
         }
         return out;
     }
     public static boolean seatHit(KestrelEntity s,Player p){
         if(!SwiftFit.canBoard(s.rampState(),s.onGround(),s.space(),s.isVehicle()))return false;
         Vec3 feet=NomadInterior.local(s,p.position()),eye=NomadInterior.local(s,p.getEyePosition());
-        // Side footholds, not remote clicking through the front glass or tail.
-        if(Math.abs(feet.x)<.65||Math.abs(feet.x)>1.85||feet.z<-2.85||feet.z>-.65||feet.y<.5||feet.y>2.2)return false;
+        if(Math.abs(feet.x)<.98||Math.abs(feet.x)>1.60||feet.z<-1.85||feet.z>-.85||feet.y<.58||feet.y>1.65)return false;
         Vec3 end=NomadInterior.local(s,p.getEyePosition().add(p.getLookAngle().scale(2.8)));
-        return new AABB(-6/16.,14/16.,-29/16.,6/16.,37/16.,-15/16.).clip(eye,end).isPresent();
+        return new AABB(-.30,.95,-1.08,.30,1.79,-.18).clip(eye,end).isPresent();
     }
     public static Vec3 exit(KestrelEntity s,net.minecraft.world.entity.LivingEntity p){
         for(int side:new int[]{1,-1}){
-            Vec3 at=NomadInterior.world(s,new Vec3(side*1.38,17.6/16.,-32/16.));
+            Vec3 at=NomadInterior.world(s,new Vec3(side*1.27,.69,-1.34));
             if(s.level().noCollision(p,p.getBoundingBox().move(at.subtract(p.position()))))return at;
         }
         return null;

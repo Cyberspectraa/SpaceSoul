@@ -161,7 +161,7 @@ public final class KestrelEntity extends Entity {
         Vec3 seat=pilot.position();
         setYRot(next);
         setPos(NomadHelm.originX(seat.x,next,riderZ()),seat.y-getPassengersRidingOffset(),NomadHelm.originZ(seat.z,next,riderZ()));
-        if(nomad())setBoundingBox(makeBoundingBox());
+        if(modern())setBoundingBox(makeBoundingBox());
         positionRider(pilot);
     }
     public boolean wantsLaunch(){return tickCount-lastInput<=8&&(input&KestrelPhysics.UP)!=0&&(!modern()||(swift()?SwiftFit.canLift(entityData.get(RAMP)):NomadFit.canLift(entityData.get(RAMP))));}
@@ -186,7 +186,7 @@ public final class KestrelEntity extends Entity {
                 setYRot(getYRot()+Mth.wrapDegrees((float)tyaw-getYRot())/lerpTicks);
                 lerpTicks--;
             }
-            if(nomad())setBoundingBox(makeBoundingBox());
+            if(modern())setBoundingBox(makeBoundingBox());
             return;
         }
         oldTilt=entityData.get(TILT);oldBank=entityData.get(BANK);

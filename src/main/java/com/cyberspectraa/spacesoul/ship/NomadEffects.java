@@ -25,7 +25,7 @@ public final class NomadEffects {
         return new Vec3(v.x*c+v.z*s,v.y,-v.x*s+v.z*c);
     }
     public static Vec3 world(KestrelEntity ship,double x,double y,double z,double px,double pz,float tilt,float bank){
-        double pivot=ship.swift()?22:31;
+        double pivot=ship.swift()?SwiftFit.JET_Y:31;
         Vec3 v=rotateX(new Vec3(x-px,y-pivot,z-pz),-tilt).add(px,pivot,pz);
         v=rotateZ(v.subtract(0,21,0),bank).add(0,21,0);
         v=v.scale(1.0/16);
@@ -36,6 +36,9 @@ public final class NomadEffects {
     public static Vec3 direction(KestrelEntity ship,float tilt,float bank){
         return rotateY(rotateX(rotateZ(rotateX(new Vec3(0,-1,0),-tilt),bank),-ship.hullPitch(1)),180-ship.getYRot());
     }
+    public static Vec3 mainDirection(KestrelEntity ship,float bank){
+        return rotateY(rotateX(rotateZ(new Vec3(0,0,1),bank),-ship.hullPitch(1)),180-ship.getYRot());
+    }
     public static double clearLength(KestrelEntity ship,Vec3 start,Vec3 direction,double metres){
         if(ship.space())return metres;
         var hit=ship.level().clip(new ClipContext(start,start.add(direction.scale(metres)),ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,ship));
@@ -45,10 +48,12 @@ public final class NomadEffects {
         if(!ship.level().isClientSide||ship.exhaust(1)<.09f||ship.tickCount%2!=0||budget<=0)return 0;
         float tilt=ship.tilt(1),bank=ship.bank(1);
         int used=0;
-        int[][] engines=ship.swift()?new int[][]{{-34,40},{34,40}}:ENGINES;
-        for(int i=0;i<engines.length&&used<budget;i++){
-            int x=engines[i][0],z=engines[i][1];
-            Vec3 start=world(ship,x,ship.swift()?7.7:12.5,z,x,z,tilt,bank),dir=direction(ship,tilt,bank);
+        int countEngines=ship.swift()?SwiftFit.LIFT_JETS.length:ENGINES.length;
+        double lift=ship.swift()?SwiftFit.liftPower(ship.exhaust(1),tilt,ship.space()):ship.exhaust(1);
+        if(lift<.09)return 0;
+        for(int i=0;i<countEngines&&used<budget;i++){
+            double x=ship.swift()?SwiftFit.LIFT_JETS[i][0]:ENGINES[i][0],z=ship.swift()?SwiftFit.LIFT_JETS[i][1]:ENGINES[i][1];
+            Vec3 start=world(ship,x,ship.swift()?SwiftFit.NOZZLE_Y:12.5,z,x,z,tilt,bank),dir=direction(ship,tilt,bank);
             double clear=clearLength(ship,start,dir,3.2);
             if(clear>.10&&quality<2&&i%2==ship.tickCount/2%2){
                 Vec3 at=start.add(dir.scale(Math.min(.35,clear*.4))),motion=dir.scale(.12+.16*ship.exhaust(1));
