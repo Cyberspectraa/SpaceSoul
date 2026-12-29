@@ -16,7 +16,7 @@ public final class SwiftInterior {
                 halfZ=Math.max(halfZ,Math.abs(SwiftFit.pitchZ(y,z,s.hullPitch())));
             }
         }
-        if(!s.space()&&s.onGround()&&s.rampState()>.01)maxY=4.95;
+        if(!s.space()&&s.onGround()&&s.rampState()>.01)maxY=4.62;
         double x=c*SwiftFit.HALF_WIDTH+n*halfZ,z=n*SwiftFit.HALF_WIDTH+c*halfZ;
         return new AABB(s.getX()-x,s.getY()+minY,s.getZ()-z,s.getX()+x,s.getY()+maxY,s.getZ()+z);
     }
@@ -54,6 +54,13 @@ public final class SwiftInterior {
             box(s,out,-.69,1.42,.24,.69,2.31,.68);
         }
         return out;
+    }
+    /** Test only the canopy's swept region for ceiling blocks before opening. */
+    static boolean canOpen(KestrelEntity s){
+        List<AABB> sweep=new ArrayList<>();
+        box(s,sweep,-.88,1.36,-2.65,.88,4.62,1.42);
+        for(AABB bounds:sweep)if(s.level().getBlockCollisions(s,bounds).iterator().hasNext())return false;
+        return true;
     }
     public static boolean seatHit(KestrelEntity s,Player p){
         if(!SwiftFit.canBoard(s.rampState(),s.onGround(),s.space(),s.isVehicle()))return false;

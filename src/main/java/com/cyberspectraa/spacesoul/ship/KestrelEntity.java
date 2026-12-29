@@ -208,7 +208,8 @@ public final class KestrelEntity extends Entity {
         }
         if(swift()){
             entityData.set(PARKED,!space()&&onGround());
-            entityData.set(RAMP,(float)SwiftFit.canopy(entityData.get(RAMP),space(),onGround(),pilot!=null));
+            boolean canopyClear=onGround()&&(pilot!=null||entityData.get(RAMP)>=.95||SwiftInterior.canOpen(this));
+            entityData.set(RAMP,(float)SwiftFit.canopy(entityData.get(RAMP),space(),canopyClear,pilot!=null));
             setBoundingBox(makeBoundingBox());
             if(!SwiftFit.canLift(entityData.get(RAMP))){forward=0;strafe=0;if(vertical>0)vertical=0;}
         }

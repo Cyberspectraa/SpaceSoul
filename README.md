@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.5.0-alpha.27 Swift S-2 scout (verification pending). Alpha.26 passed full CI.
+Current test version: 0.5.0-alpha.28 animated Swift Blockline (verification pending). Alpha.27 passed full CI.
 
 ## Development roadmap
 
@@ -23,6 +23,10 @@ Technical inspiration: [Lanterns Space reference review](docs/lanterns-space-ref
 ## Editable model sources
 
 New custom non-cube 3D models are authored in Blockbench or Blender and supplied as editable Blockbench projects under [art/models](art/models/README.md). Blender source is retained when used. Model handoffs include links to the source and required textures.
+
+## Alpha.28 — Swift Blockline test
+
+Same Swift S-2 item/entity and cargo; the approved 8.50 x 5.88 x 2.88m Blockline geometry replaces R2. Back up worlds and use matching client/server protocol v22. Deploy on flat ground with clear space above the canopy. Wait for the 70-degree opening, jump onto the side foothold and click the seat. Verify canopy closes before lift, four lift jets turn without clipping, three legs retract and extend, twin rear drives emit forward-thrust plumes, and the lower cockpit camera and three clickable screens fit. Verify cargo and existing saved ships, manual/HOLD/guide and planet transfers. Nomad unchanged. No new recipe or moving cabin. Source and animation math checked by CI; actual player fit and multiplayer need gameplay tests.
 
 ## Alpha.27 — Swift S-2 scout test
 

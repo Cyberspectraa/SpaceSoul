@@ -2,6 +2,12 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-alpha.28] — 2026-12-29 — Animated Swift Blockline
+
+- Replace Swift R2 visuals with exact approved Blockline geometry, preserve editable source and original palette. Dynamic cockpit text replaces static preview labels.
+- Animate rear canopy, four independent vectoring lift jets, three retracting landing legs and fixed twin main-drive exhausts; update effect origins and physical screen ray, seat and collision coordinates for lower cabin. Keep closed-canopy lift interlock and add overhead clearance check.
+- Maintain Swift identity, cargo, scout tuning and travel system; no Nomad changes. Add source, dimensions and swept animation checks. Alpha.27 full CI passed; alpha.28 pending. Protocol v22, client verification still required.
+
 ## [0.5.0-alpha.27] — 2026-12-29 — Swift S-2 scout
 
 - Add the approved Swift R2 model, separate entity/item, creative deployment, open canopy side boarding and lift interlock.

@@ -18,7 +18,18 @@ public final class SwiftFitTest {
         check(SwiftFit.pitchY(SwiftFit.EYE_Y,SwiftFit.EYE_Z,75)==SwiftFit.EYE_Y,"eye pivot Y");
         check(SwiftFit.pitchZ(SwiftFit.EYE_Y,SwiftFit.EYE_Z,75)==SwiftFit.EYE_Z,"eye pivot Z");
         // A direct ray towards the centre screen, in heading 180 (model=world).
-        check(SwiftPanel.hit(0,SwiftFit.EYE_Y,SwiftFit.EYE_Z,0,-.74,-.67,180,0)==NomadPanel.Panel.NAVIGATION,"navigation panel ray");
-        System.out.println("Swift fit, flight roles and canopy interlocks verified.");
+        check(SwiftPanel.hit(0,SwiftFit.EYE_Y,SwiftFit.EYE_Z,0,-.487,-.873,180,0)==NomadPanel.Panel.NAVIGATION,"navigation panel ray");
+        check(SwiftFit.RIDER_Y+1.8<2.30&&SwiftFit.EYE_Y<2.31,"pilot below canopy");
+        check(SwiftFit.HALF_LENGTH*2==8.5&&SwiftFit.HALF_WIDTH*2==5.88,"real scale");
+        check(SwiftFit.LIFT_JETS.length==4&&SwiftFit.CANOPY_ANGLE==70,"approved pivots");
+        check(Math.abs(SwiftFit.gearScale(0)-.14)<1e-9&&SwiftFit.gearScale(1)==1,"gear compression endpoints");
+        check(SwiftFit.mainPower(1,0)==0&&SwiftFit.mainPower(1,60)==1&&SwiftFit.mainPower(1,-60)==0,"main propulsion only forward");
+        check(SwiftFit.liftPower(1,60,true)==0&&SwiftFit.liftPower(1,60,false)==1,"separate atmospheric lift and space drive effects");
+        for(int i=0;i<3;i++){
+            double x=(i-1)*.34,y=1.43-SwiftFit.EYE_Y,z=-29.32/16-SwiftFit.EYE_Z;
+            double len=Math.sqrt(x*x+y*y+z*z);
+            check(SwiftPanel.hit(0,SwiftFit.EYE_Y,SwiftFit.EYE_Z,x/len,y/len,z/len,180,0)==NomadPanel.Panel.values()[i+1],"real display "+i);
+        }
+        System.out.println("Blockline fit, display rays, flight roles, canopy interlock and animation policy verified.");
     }
 }
