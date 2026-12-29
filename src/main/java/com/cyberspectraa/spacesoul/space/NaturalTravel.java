@@ -40,7 +40,7 @@ public final class NaturalTravel {
         p.displayClientMessage(Component.literal("Preparing space sector..."),true);return true;
     }
     public static boolean requestLanding(ServerPlayer p,String body){
-        if(!SpaceTravel.SPACE.equals(p.level().dimension())||!allowed(p)||!landable(body)||busy(p))return false;
+        if(com.cyberspectraa.spacesoul.ship.CabinTravel.tagged(p)||!SpaceTravel.SPACE.equals(p.level().dimension())||!allowed(p)||!landable(body)||busy(p))return false;
         if(p.getVehicle() instanceof KestrelEntity&&PlanetSurfaces.atmosphereOnly(body))return false;
         if(AstroFlight.surfaceDistance(body,AstroFlight.position(p),p.level().getDayTime(),0)>entryRange(body))return false;
         State s=state(p);if(s.cooldown>0)return false;

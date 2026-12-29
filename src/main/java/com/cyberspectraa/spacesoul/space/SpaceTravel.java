@@ -88,6 +88,7 @@ public final class SpaceTravel {
     }
     private static int enter(CommandSourceStack source,boolean natural,UUID expectedShip) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
+        if(com.cyberspectraa.spacesoul.ship.CabinTravel.tagged(player)){source.sendFailure(Component.literal("Return to the pilot seat before travelling to a surface."));return 0;}
         if(ShipArrival.active(player)){source.sendFailure(Component.literal("Wait for spacecraft arrival synchronization."));return 0;}
         KestrelEntity ship=player.getVehicle() instanceof KestrelEntity k?k:null;
         if(natural&&!ShipTransferPolicy.matches(expectedShip,ship==null?null:ship.getUUID())){
@@ -212,7 +213,7 @@ public final class SpaceTravel {
     }
 
     public static int landSelected(ServerPlayer p,String body){
-        if(ShipArrival.active(p)||!inSpace(p)||!SoulCoreFlight.canEnter(p))return 0;
+        if(com.cyberspectraa.spacesoul.ship.CabinTravel.tagged(p)||ShipArrival.active(p)||!inSpace(p)||!SoulCoreFlight.canEnter(p))return 0;
         PlanetSurfaces surface=PlanetSurfaces.named(body);
         if(!NaturalTravel.landable(body)){p.displayClientMessage(Component.literal("This body has no landing destination. Fly through the Sun directly in space."),true);return 0;}
         if(AstroFlight.surfaceDistance(body,AstroFlight.position(p),p.level().getDayTime(),0)>NaturalTravel.entryRange(body)){
@@ -341,13 +342,14 @@ public final class SpaceTravel {
         if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)) return;
         // Restore pre-alpha.7 managed flight state once when upgrading.
         restoreFlight(player);
+        if(!com.cyberspectraa.spacesoul.ship.CabinTravel.tick(player))return;
         SoulCoreFlight.update(player);
         if(ShipArrival.tick(player))return;
         if(NaturalTravel.tick(player))return;
         AstroFlight.tick(player);
         if (!inSpace(player)) return;
         // Recover a player who loses their core in space when a safe return exists.
-        if(!SoulCoreFlight.canEnter(player)&&player.tickCount%20==0){
+        if(!com.cyberspectraa.spacesoul.ship.CabinTravel.tagged(player)&&!SoulCoreFlight.canEnter(player)&&player.tickCount%20==0){
             if(returnToSurface(player,player.createCommandSourceStack(),false)!=0)return;
         }
         player.fallDistance = 0;

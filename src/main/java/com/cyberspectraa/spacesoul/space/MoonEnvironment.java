@@ -32,7 +32,7 @@ public final class MoonEnvironment {
         if(e.phase!=TickEvent.Phase.END||!(e.player instanceof ServerPlayer p))return;
         var surface=PlanetSurfaces.of(p.level().dimension());
         boolean space=SpaceTravel.SPACE.equals(p.level().dimension());
-        applyGravity(p,space?0:surface==null?1:surface.gravity);
+        applyGravity(p,space?(com.cyberspectraa.spacesoul.ship.CabinTravel.walking(p)?1:0):surface==null?1:surface.gravity);
         if(space&&p.isAlive()&&!p.isCreative()&&!p.isSpectator()){
             var q=AstroFlight.position(p).subtract(SolarSystem.sunCenter(p.level().getDayTime(),0));
             double gap=CloseBodyGeometry.gap(q.x,q.y,q.z,SolarSystem.SUN_HALF_EDGE);

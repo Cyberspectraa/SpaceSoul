@@ -16,6 +16,7 @@ public final class SoulCoreFlight {
     public static boolean canEnter(ServerPlayer p){return hasCore(p)||p.isCreative()||p.isSpectator();}
     public static void update(ServerPlayer p){
         var a=p.getAbilities(); var root=p.getPersistentData();
+        if(com.cyberspectraa.spacesoul.ship.CabinTravel.tagged(p))return;
         String mode=p.gameMode.getGameModeForPlayer().getName();
         if(root.contains("spacesoul_core_flight")){
             var legacy=root.getCompound("spacesoul_core_flight");
@@ -35,7 +36,8 @@ public final class SoulCoreFlight {
         }
     }
     public static void arriveInSpace(ServerPlayer p){
-        update(p);if(p.getVehicle() instanceof com.cyberspectraa.spacesoul.ship.KestrelEntity){p.getAbilities().flying=false;p.onUpdateAbilities();p.setDeltaMovement(Vec3.ZERO);return;}
+        update(p);if(com.cyberspectraa.spacesoul.ship.CabinTravel.tagged(p))return;
+        if(p.getVehicle() instanceof com.cyberspectraa.spacesoul.ship.KestrelEntity){p.getAbilities().flying=false;p.onUpdateAbilities();p.setDeltaMovement(Vec3.ZERO);return;}
         if(!p.isSpectator()&&canEnter(p)){p.getAbilities().mayfly=true;p.getAbilities().flying=true;p.onUpdateAbilities();}
         p.setDeltaMovement(Vec3.ZERO);
     }

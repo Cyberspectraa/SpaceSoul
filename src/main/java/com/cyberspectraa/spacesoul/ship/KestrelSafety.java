@@ -11,8 +11,9 @@ public final class KestrelSafety {
     @SubscribeEvent public static void dismount(EntityMountEvent e){
         if(e.isDismounting()&&e.getEntityMounting() instanceof ServerPlayer p&&p.isAlive()&&p.isShiftKeyDown()
                 &&e.getEntityBeingMounted() instanceof KestrelEntity ship&&(ship.space()||ship.modern()&&!ship.onGround())&&!ship.transferring()){
+            if(ship.nomad()&&ship.space()&&CabinTravel.begin(p,ship))return;
             e.setCanceled(true);
-            if(p.tickCount%20==0)p.displayClientMessage(Component.literal("Land before leaving the ship."),true);
+            if(p.tickCount%20==0)p.displayClientMessage(Component.literal("Use HOLD or autopilot with a level Nomad cabin, or land before leaving."),true);
         }
     }
 }

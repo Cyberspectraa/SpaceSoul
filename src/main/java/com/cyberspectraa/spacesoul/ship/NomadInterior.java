@@ -41,9 +41,25 @@ public final class NomadInterior {
         return Math.abs(v.x)<21.8/16&&v.z>-65/16.&&v.z<85/16.&&v.y>=18/16.&&v.y<54/16.;
     }
     public static boolean seatHit(KestrelEntity ship,Player p){
-        if(!ship.parked()||!inside(ship,p))return false;
+        if(!(ship.parked()||ship.cabinMember(p)&&ship.cabinActive())||!inside(ship,p))return false;
         Vec3 a=local(ship,p.getEyePosition()),b=local(ship,p.getEyePosition().add(p.getLookAngle().scale(2.5)));
         return SEAT.clip(a,b).isPresent()||SEAT.contains(a);
+    }
+    public static boolean nearLocker(KestrelEntity s,Player p,int i){
+        if(!CabinPolicy.locker(i))return false;
+        Vec3 local=local(s,p.getEyePosition());
+        return local.distanceToSqr(new Vec3(-10.4/16,30/16.,(11+i*26)/16.))<9;
+    }
+    public static int lockerHit(KestrelEntity s,Player p){
+        if(!inside(s,p))return -1;
+        Vec3 a=local(s,p.getEyePosition()),b=local(s,p.getEyePosition().add(p.getLookAngle().scale(2.5)));
+        int best=-1;double nearest=Double.MAX_VALUE;
+        for(int i=0;i<CabinPolicy.LOCKERS;i++){
+            int z=3+i*26;
+            var hit=new AABB(-21/16.,19/16.,z/16.,-10/16.,40/16.,(z+16)/16.).clip(a,b);
+            if(hit.isPresent()&&hit.get().distanceToSqr(a)<nearest){best=i;nearest=hit.get().distanceToSqr(a);}
+        }
+        return best;
     }
     public static boolean occupiedByOther(KestrelEntity ship,Entity pilot){
         return ship.level().getEntities(ship,ship.getBoundingBox(),e->e!=pilot&&e instanceof net.minecraft.world.entity.LivingEntity&&!e.isSpectator()&&(inside(ship,e)||onRamp(ship,e))).size()>0;
@@ -116,7 +132,7 @@ public final class NomadInterior {
         // Only widen candidate discovery; never widen the physical collision.
         double reach=Math.hypot(3.15,7.5)+.5;
         var ships=mover.level().getEntitiesOfClass(KestrelEntity.class,stepQuery.inflate(reach,0,reach),
-                s->s!=mover&&s.modern()&&s.parked()&&!s.hasPassenger(mover)&&s.getBoundingBox().intersects(stepQuery));
+                s->s!=mover&&s.modern()&&(s.parked()||s.cabinActive())&&!s.hasPassenger(mover)&&s.getBoundingBox().intersects(stepQuery));
         if(ships.isEmpty())return original;
         List<VoxelShape> result=new ArrayList<>(original);
         for(var ship:ships)for(AABB box:ship.interiorBoxes())if(box.intersects(stepQuery))result.add(Shapes.create(box));

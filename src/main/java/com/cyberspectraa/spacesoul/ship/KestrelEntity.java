@@ -35,6 +35,7 @@ public final class KestrelEntity extends Entity {
     private static final EntityDataAccessor<Float> GEAR=SynchedEntityData.defineId(KestrelEntity.class,EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> EXHAUST=SynchedEntityData.defineId(KestrelEntity.class,EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> RAMP=SynchedEntityData.defineId(KestrelEntity.class,EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<java.util.Optional<UUID>> CABIN_WALKER=SynchedEntityData.defineId(KestrelEntity.class,EntityDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Boolean> PARKED=SynchedEntityData.defineId(KestrelEntity.class,EntityDataSerializers.BOOLEAN);
     private List<AABB> cachedInterior=List.of();
     private double cachedX=Double.NaN,cachedY,cachedZ;private float cachedYaw;private boolean cachedOpen;
@@ -44,6 +45,33 @@ public final class KestrelEntity extends Entity {
     private final SimpleContainer swiftCargo=new SimpleContainer(SwiftFit.CARGO){
         @Override public boolean stillValid(Player player){return cargoAccess(player);}
     };
+    private final SimpleContainer[] lockers=createLockers();
+    private SimpleContainer[] createLockers(){
+        SimpleContainer[] result=new SimpleContainer[CabinPolicy.LOCKERS];
+        for(int i=0;i<result.length;i++){final int index=i;result[i]=new SimpleContainer(CabinPolicy.SLOTS){
+            @Override public boolean stillValid(Player p){return lockerAccess(p,index);}
+        };}
+        return result;
+    }
+    private boolean lockerAccess(Player p,int i){
+        return CabinPolicy.locker(i)&&nomad()&&!testPilot()&&!isRemoved()&&!transferring&&ownedBy(p)&&p.isAlive()&&!p.isPassenger()&&p.level()==level()
+            &&(parked()||cabinMember(p)&&cabinActive())&&NomadInterior.inside(this,p)&&NomadInterior.nearLocker(this,p,i);
+    }
+    private void openLocker(ServerPlayer p,int index){
+        if(!lockerAccess(p,index))return;
+        p.openMenu(new SimpleMenuProvider((id,inventory,player)->new net.minecraft.world.inventory.ChestMenu(net.minecraft.world.inventory.MenuType.GENERIC_9x2,id,inventory,lockers[index],2),Component.literal("Nomad cargo "+(index+1))));
+    }
+    private boolean cargoEmpty(){if(swift())return swiftCargo.isEmpty();for(var c:lockers)if(!c.isEmpty())return false;return true;}
+    private CompoundTag nomadCargoTag(){
+        var items=net.minecraft.core.NonNullList.withSize(CabinPolicy.LOCKERS*CabinPolicy.SLOTS,net.minecraft.world.item.ItemStack.EMPTY);
+        for(int i=0;i<items.size();i++)items.set(i,lockers[i/CabinPolicy.SLOTS].getItem(i%CabinPolicy.SLOTS));
+        return ContainerHelper.saveAllItems(new CompoundTag(),items);
+    }
+    private void loadNomadCargo(CompoundTag tag){
+        var items=net.minecraft.core.NonNullList.withSize(CabinPolicy.LOCKERS*CabinPolicy.SLOTS,net.minecraft.world.item.ItemStack.EMPTY);
+        ContainerHelper.loadAllItems(tag,items);
+        for(int i=0;i<items.size();i++)lockers[i/CabinPolicy.SLOTS].setItem(i%CabinPolicy.SLOTS,items.get(i));
+    }
     public boolean cargoAccess(Player p){return swift()&&!isRemoved()&&!transferring&&p.isAlive()&&p.level()==level()&&getFirstPassenger()==p&&actualSpeed()<.5;}
     public void openCargo(ServerPlayer p){
         if(!cargoAccess(p))return;
@@ -101,7 +129,7 @@ public final class KestrelEntity extends Entity {
         pilot.setYRot(getYRot()+look);pilot.setYHeadRot(getYRot()+look);pilot.setYBodyRot(getYRot());
         pilot.setXRot((float)(Math.sin(t*1.2)*8));pilot.fallDistance=0;fallDistance=0;
     }
-    @Override protected void defineSynchedData(){entityData.define(HULL_PITCH,0f);entityData.define(TILT,0f);entityData.define(BANK,0f);entityData.define(SPEED,KestrelPhysics.DEFAULT_SPEED);entityData.define(ACTUAL_SPEED,0f);entityData.define(GEAR,1f);entityData.define(EXHAUST,0f);entityData.define(RAMP,0f);entityData.define(PARKED,false);}
+    @Override protected void defineSynchedData(){entityData.define(HULL_PITCH,0f);entityData.define(TILT,0f);entityData.define(BANK,0f);entityData.define(SPEED,KestrelPhysics.DEFAULT_SPEED);entityData.define(ACTUAL_SPEED,0f);entityData.define(GEAR,1f);entityData.define(EXHAUST,0f);entityData.define(RAMP,0f);entityData.define(PARKED,false);entityData.define(CABIN_WALKER,java.util.Optional.empty());}
     public boolean mouseSteering(){return modern()&&space()&&mousePreferred&&tickCount-lastInput<=8;}
     public float hullPitch(){return level().isClientSide?renderHullPitch:hullPitch;}
     public float hullPitch(float partial){return level().isClientSide?Mth.lerp(partial,oldHullPitch,renderHullPitch):hullPitch;}
@@ -122,6 +150,12 @@ public final class KestrelEntity extends Entity {
     public boolean nomad(){return getType()==com.cyberspectraa.spacesoul.item.SoulEntities.NOMAD.get();}
     public boolean swift(){return getType()==com.cyberspectraa.spacesoul.item.SoulEntities.SWIFT.get();}
     public boolean modern(){return nomad()||swift();}
+    public boolean ownedBy(Player p){return owner!=null&&owner.equals(p.getUUID());}
+    public boolean cabinMember(Player p){return entityData.get(CABIN_WALKER).filter(p.getUUID()::equals).isPresent();}
+    public boolean cabinActive(){return nomad()&&space()&&entityData.get(CABIN_WALKER).isPresent();}
+    public void setCabinWalker(UUID id){entityData.set(CABIN_WALKER,java.util.Optional.ofNullable(id));}
+    public double cabinBank(){return entityData.get(BANK);}
+    public Vec3 seatPosition(){double yaw=Math.toRadians(getYRot());return new Vec3(getX()-Math.sin(yaw)*riderZ(),getY()+getPassengersRidingOffset(),getZ()+Math.cos(yaw)*riderZ());}
     public boolean parked(){return modern()&&entityData.get(PARKED);}
     public float rampState(){return entityData.get(RAMP);}
     @Override protected AABB makeBoundingBox(){return swift()?SwiftInterior.envelope(this):nomad()?NomadInterior.envelope(this):super.makeBoundingBox();}
@@ -192,6 +226,11 @@ public final class KestrelEntity extends Entity {
         oldTilt=entityData.get(TILT);oldBank=entityData.get(BANK);
         if(!supported(level())){ejectPassengers();setDeltaMovement(Vec3.ZERO);return;}
         if(testPilot()){patrol();return;}
+        if(cabinActive()&&level() instanceof ServerLevel server){
+            UUID id=entityData.get(CABIN_WALKER).orElse(null);
+            ServerPlayer walker=id==null?null:server.getServer().getPlayerList().getPlayer(id);
+            if(walker!=null&&(!walker.isAlive()||walker.level()!=level()||!CabinTravel.tagged(walker)))setCabinWalker(null);
+        }
         Player pilot=getFirstPassenger() instanceof Player p&&p.isAlive()&&!p.isSpectator()?p:null;
         int mask=pilot!=null&&tickCount-lastInput<=8?input:0;
         if(pilot==null){input=0;lastInput=-100;}
@@ -220,11 +259,11 @@ public final class KestrelEntity extends Entity {
             if(manual&&!mouseSteering())turnCosmic(pilot.getYRot(),pilot);
             if(!manual){forward=0;strafe=0;vertical=0;}
             entityData.set(BANK,(float)(nomad()?NomadFit.bank(oldBank,strafe,turn,false):KestrelPhysics.bank(oldBank,strafe,turn,false)));
-            boolean active=pilot!=null&&actualSpeed()>1;
+            boolean active=(pilot!=null||cabinActive())&&actualSpeed()>1;
             if(forward==0&&strafe==0&&vertical==0&&active)forward=1;
             entityData.set(TILT,(float)KestrelPhysics.tilt(oldTilt,active?forward:0,g,vertical!=0||!active));
-            animate(0,WayfarerFit.exhaustTarget(true,false,pilot!=null,active,vertical,g));
-            if(pilot==null){entityData.set(ACTUAL_SPEED,0f);levelHull();}
+            animate(0,WayfarerFit.exhaustTarget(true,false,pilot!=null||cabinActive(),active,vertical,g));
+            if(pilot==null){if(!cabinActive())entityData.set(ACTUAL_SPEED,0f);levelHull();}
             setDeltaMovement(Vec3.ZERO);fallDistance=0;return;
         }
         levelHull();
@@ -304,6 +343,14 @@ public final class KestrelEntity extends Entity {
             if(owner!=null&&!owner.equals(p.getUUID())&&(space()||!p.isCreative())){
                 p.displayClientMessage(Component.literal("This test ship belongs to another player."),true);return InteractionResult.FAIL;
             }
+            if(nomad()&&p instanceof ServerPlayer server&&!p.isPassenger()&&(parked()||cabinMember(p))){
+                int locker=NomadInterior.lockerHit(this,p);
+                if(locker>=0){openLocker(server,locker);return InteractionResult.SUCCESS;}
+                if(cabinMember(p)&&NomadInterior.seatHit(this,p)&&!isVehicle()&&pilotFits(p)){
+                    if(p.startRiding(this,true)){CabinTravel.finish(server,this);positionRider(p);}
+                    return InteractionResult.SUCCESS;
+                }
+            }
             if(swift()&&!p.isShiftKeyDown()&&!SwiftInterior.seatHit(this,p)){
                 p.displayClientMessage(Component.literal("Climb onto a side foothold with the canopy open, then right-click the seat."),true);return InteractionResult.FAIL;
             }
@@ -311,7 +358,7 @@ public final class KestrelEntity extends Entity {
                 p.displayClientMessage(Component.literal("Enter using the rear ramp and right-click the pilot seat."),true);return InteractionResult.FAIL;
             }
             if(p.isShiftKeyDown()){
-                if(swift()&&!swiftCargo.isEmpty()){p.displayClientMessage(Component.literal("Empty the Swift cargo before packing the ship."),true);return InteractionResult.FAIL;}
+                if(modern()&&!cargoEmpty()){p.displayClientMessage(Component.literal("Empty all ship cargo before packing the ship."),true);return InteractionResult.FAIL;}
                 if(!space()&&!isVehicle()&&onGround()&&(!nomad()||!NomadInterior.inside(this,p)&&!NomadInterior.occupiedByOther(this,null))){
                     if(!p.isCreative())spawnAtLocation(swift()?SoulItems.SWIFT.get():nomad()?SoulItems.NOMAD.get():wayfarer()?SoulItems.WAYFARER.get():SoulItems.KESTREL.get());
                     discard();
@@ -331,7 +378,8 @@ public final class KestrelEntity extends Entity {
         if(destination.getEntity(getUUID())!=null)return false;
         if(!(getType().create(destination) instanceof KestrelEntity next))return false;
         next.setUUID(getUUID());next.owner=owner;next.entityData.set(SPEED,speedLevel());next.mousePreferred=mousePreferred;
-        if(swift())next.loadCargo(cargoTag()); // source retained until the existing transaction commits
+        if(swift())next.loadCargo(cargoTag());
+        if(nomad())next.loadNomadCargo(nomadCargoTag()); // source retained until the existing transaction commits
         double heading=Math.toRadians(yaw);
         // x/y/z designate the pilot feet, not the hull centre.
         next.moveTo(x+Math.sin(heading)*riderZ(),y-getPassengersRidingOffset(),z-Math.cos(heading)*riderZ(),yaw,0);
@@ -377,6 +425,7 @@ public final class KestrelEntity extends Entity {
         return success;
     }
     @Override public Vec3 getDismountLocationForPassenger(LivingEntity p){
+        if(p instanceof Player player&&cabinMember(player)&&cabinActive())return CabinTravel.aisle(this);
         if(onGround()){
             if(swift()){Vec3 exit=SwiftInterior.exit(this,p);if(exit!=null)return exit;}
             if(nomad())return NomadInterior.world(this,new Vec3(0,19/16.+.02,-22/16.));
@@ -389,13 +438,15 @@ public final class KestrelEntity extends Entity {
         return super.getDismountLocationForPassenger(p);
     }
     @Override public boolean isPickable(){return !isRemoved();}
-    @Override public boolean canBeCollidedWith(){return !isRemoved()&&!parked();}
+    @Override public boolean canBeCollidedWith(){return !isRemoved()&&!parked()&&!cabinActive();}
     @Override public boolean isPushable(){return false;}
     @Override public boolean hurt(DamageSource source,float amount){return false;}
     @Override protected void readAdditionalSaveData(CompoundTag tag){owner=tag.hasUUID("Owner")?tag.getUUID("Owner"):null;
         if(tag.hasUUID("TestOwner")){testOwner=tag.getUUID("TestOwner");patrolHome=new Vec3(tag.getDouble("PatrolX"),tag.getDouble("PatrolY"),tag.getDouble("PatrolZ"));}
         if(swift()&&tag.contains("SwiftCargo"))loadCargo(tag.getCompound("SwiftCargo"));
+        if(nomad()&&tag.contains("NomadCargo"))loadNomadCargo(tag.getCompound("NomadCargo"));
+        if(nomad()&&tag.hasUUID("CabinWalker"))setCabinWalker(tag.getUUID("CabinWalker"));
         input=0;lastInput=-100;int speed=tag.getInt("SpeedLevel");if(KestrelPhysics.validSpeed(speed))entityData.set(SPEED,speed);}
-    @Override protected void addAdditionalSaveData(CompoundTag tag){if(owner!=null)tag.putUUID("Owner",owner);if(testPilot()){tag.putUUID("TestOwner",testOwner);tag.putDouble("PatrolX",patrolHome.x);tag.putDouble("PatrolY",patrolHome.y);tag.putDouble("PatrolZ",patrolHome.z);}tag.putInt("SpeedLevel",speedLevel());if(swift())tag.put("SwiftCargo",cargoTag());}
+    @Override protected void addAdditionalSaveData(CompoundTag tag){if(owner!=null)tag.putUUID("Owner",owner);if(testPilot()){tag.putUUID("TestOwner",testOwner);tag.putDouble("PatrolX",patrolHome.x);tag.putDouble("PatrolY",patrolHome.y);tag.putDouble("PatrolZ",patrolHome.z);}tag.putInt("SpeedLevel",speedLevel());if(swift())tag.put("SwiftCargo",cargoTag());if(nomad()){tag.put("NomadCargo",nomadCargoTag());entityData.get(CABIN_WALKER).ifPresent(id->tag.putUUID("CabinWalker",id));}}
     @Override public Packet<ClientGamePacketListener> getAddEntityPacket(){return NetworkHooks.getEntitySpawningPacket(this);}
 }
