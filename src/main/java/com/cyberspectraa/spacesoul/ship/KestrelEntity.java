@@ -428,7 +428,7 @@ public final class KestrelEntity extends Entity {
         if(p instanceof Player player&&cabinMember(player)&&cabinActive())return CabinTravel.aisle(this);
         if(onGround()){
             if(swift()){Vec3 exit=SwiftInterior.exit(this,p);if(exit!=null)return exit;}
-            if(nomad())return NomadInterior.world(this,new Vec3(0,19/16.+.02,-22/16.));
+            if(nomad())return NomadInterior.world(this,new Vec3(0,NomadFit.DECK+.02,-1.70));
             int d=nomad()?9:5;
             for(int[] offset:new int[][]{{d,0},{-d,0},{0,d},{0,-d}}){
                 Vec3 at=position().add(offset[0],.05,offset[1]);

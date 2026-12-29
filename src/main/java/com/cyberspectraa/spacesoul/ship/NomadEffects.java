@@ -7,7 +7,7 @@ import net.minecraft.world.level.ClipContext;
 
 /** Sparse client-only exhaust motes. The main plume remains a model-attached effect. */
 public final class NomadEffects {
-    private static final int[][] ENGINES={{-39,2},{39,2},{39,63},{-39,63}};
+    private static final double[][] ENGINES=NomadFit.LIFT_JETS;
     public static Vec3 rotateX(Vec3 v,double degrees){
         double a=Math.toRadians(degrees),c=Math.cos(a),s=Math.sin(a);
         return new Vec3(v.x,v.y*c-v.z*s,v.y*s+v.z*c);
@@ -22,7 +22,7 @@ public final class NomadEffects {
         return new Vec3(v.x*c+v.z*s,v.y,-v.x*s+v.z*c);
     }
     public static Vec3 world(KestrelEntity ship,double x,double y,double z,double px,double pz,float tilt,float bank){
-        double pivot=ship.swift()?SwiftFit.JET_Y:31;
+        double pivot=ship.swift()?SwiftFit.JET_Y:NomadFit.JET_Y;
         Vec3 v=rotateX(new Vec3(x-px,y-pivot,z-pz),-tilt).add(px,pivot,pz);
         v=rotateZ(v.subtract(0,21,0),bank).add(0,21,0);
         v=v.scale(1.0/16);
@@ -46,11 +46,11 @@ public final class NomadEffects {
         float tilt=ship.tilt(1),bank=ship.bank(1);
         int used=0;
         int countEngines=ship.swift()?SwiftFit.LIFT_JETS.length:ENGINES.length;
-        double lift=ship.swift()?SwiftFit.liftPower(ship.exhaust(1),tilt,ship.space()):ship.exhaust(1);
+        double lift=SwiftFit.liftPower(ship.exhaust(1),tilt,ship.space());
         if(lift<.09)return 0;
         for(int i=0;i<countEngines&&used<budget;i++){
             double x=ship.swift()?SwiftFit.LIFT_JETS[i][0]:ENGINES[i][0],z=ship.swift()?SwiftFit.LIFT_JETS[i][1]:ENGINES[i][1];
-            Vec3 start=world(ship,x,ship.swift()?SwiftFit.NOZZLE_Y:12.5,z,x,z,tilt,bank),dir=direction(ship,tilt,bank);
+            Vec3 start=world(ship,x,ship.swift()?SwiftFit.NOZZLE_Y:NomadFit.NOZZLE_Y,z,x,z,tilt,bank),dir=direction(ship,tilt,bank);
             double clear=clearLength(ship,start,dir,3.2);
             if(clear>.10&&quality<2&&i%2==ship.tickCount/2%2){
                 Vec3 at=start.add(dir.scale(Math.min(.35,clear*.4))),motion=dir.scale(.12+.16*ship.exhaust(1));

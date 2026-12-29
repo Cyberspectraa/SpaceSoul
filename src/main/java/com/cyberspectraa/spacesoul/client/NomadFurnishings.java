@@ -11,21 +11,19 @@ final class NomadFurnishings {
     static void render(PoseStack p,MultiBufferSource b,int light){
         var v=b.getBuffer(RenderType.entityCutoutNoCull(CHEST));
         for(int i=0;i<3;i++){
-            float z=3+26*i;
-            side(p,v,-10.46f,19.1f,z+.08f,32.7f,z+15.92f,14/64f,43/64f,28/64f,33/64f,light);
-            side(p,v,-10.46f,32.7f,z+.08f,39.9f,z+15.92f,14/64f,19/64f,28/64f,14/64f,light);
+            float z=-8.8f+25.44f*i;
+            side(p,v,-12.30f,15.72f,z+.08f,28.72f,z+18.48f,14/64f,43/64f,28/64f,33/64f,light);
+            side(p,v,-11.98f,28.52f,z+.08f,31.32f,z+18.48f,14/64f,19/64f,28/64f,14/64f,light);
         }
         var atlas=Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS);
         var block=b.getBuffer(RenderType.entityCutoutNoCull(TextureAtlas.LOCATION_BLOCKS));
         var red=atlas.apply(new ResourceLocation("minecraft","block/red_wool"));
         var white=atlas.apply(new ResourceLocation("minecraft","block/white_wool"));
         var wood=atlas.apply(new ResourceLocation("minecraft","block/oak_planks"));
-        // Existing bench footprint becomes a recognizable narrow bunk.
-        top(p,block,11.01f,29.02f,8.01f,20.99f,15,white,light);
-        top(p,block,11.01f,29.02f,15,20.99f,38.99f,red,light);
-        side(p,block,10.98f,27.01f,8.01f,28.99f,15,white.getU0(),white.getV1(),white.getU1(),white.getV0(),light);
-        side(p,block,10.98f,27.01f,15,28.99f,38.99f,red.getU0(),red.getV1(),red.getU1(),red.getV0(),light);
-        side(p,block,10.98f,19.01f,6.01f,26.99f,40.99f,wood.getU0(),wood.getV1(),wood.getU1(),wood.getV0(),light);
+        // Texture the actual R2 pillow, blanket and bunk frame; retain model trim.
+        top(p,block,12.17f,26.42f,4.65f,22.71f,11.83f,white,light);
+        top(p,block,10.89f,25.62f,12.66f,23.99f,35.99f,red,light);
+        side(p,block,10.39f,15.37f,2.57f,21.75f,36.79f,wood.getU0(),wood.getV1(),wood.getU1(),wood.getV0(),light);
     }
     private static void side(PoseStack p,VertexConsumer v,float x,float y,float z,float Y,float Z,float u,float t,float U,float T,int light){
         quad(p,v,new float[][]{{x,y,Z},{x,y,z},{x,Y,z},{x,Y,Z}},u,t,U,T,x<0?1:-1,0,0,light);

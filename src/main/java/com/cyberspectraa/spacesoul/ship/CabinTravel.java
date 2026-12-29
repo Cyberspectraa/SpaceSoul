@@ -31,7 +31,7 @@ public final class CabinTravel {
         p.displayClientMessage(Component.literal("Cabin mode. Right-click the pilot seat to resume controls."),true);
         return true;
     }
-    public static Vec3 aisle(KestrelEntity ship){return NomadInterior.world(ship,new Vec3(0,19/16.+.02,-22/16.));}
+    public static Vec3 aisle(KestrelEntity ship){return NomadInterior.world(ship,new Vec3(0,NomadFit.DECK+.02,-1.70));}
     public static void finish(ServerPlayer p,KestrelEntity s){
         if(s!=null&&s.cabinMember(p))s.setCabinWalker(null);
         p.getPersistentData().remove(KEY);p.getPersistentData().remove(WAIT);

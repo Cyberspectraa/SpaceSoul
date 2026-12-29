@@ -1,14 +1,13 @@
 package com.cyberspectraa.spacesoul.ship;
-/** Collision treads derived from the deployed revision-3 inner ramp plane.
- * Model units (16 per metre), pivot (0,19,87), deployed rotation 122 degrees. */
+/** Model-unit treads matching the Blockline R2 ramp, pivot (0,14.72,76.48). */
 public final class NomadRamp {
-    public static final double OPEN=.95,WIDTH=30,START=86,END=119,DECK=19;
-    public static final int STEPS=6;
+    public static final double OPEN=.95,WIDTH=23.36,START=73.8,END=108.6,DECK=15.36,ANGLE=114;
+    public static final int STEPS=8;
     public static double surface(double z){
-        double a=Math.toRadians(122);
-        return 19+Math.cos(a)/Math.sin(a)*(z-87)+3.2/Math.sin(a);
+        double a=Math.toRadians(ANGLE);
+        return 14.72+Math.cos(a)/Math.sin(a)*(z-76.48)+1.52/Math.sin(a);
     }
     public static double start(int i){return START+(END-START)*i/STEPS;}
-    public static double top(int i){return Math.max(.7,surface(start(i)+(END-START)/STEPS*.5));}
+    public static double top(int i){return Math.max(.7,Math.min(DECK,surface(start(i)+(END-START)/STEPS*.5)));}
     private NomadRamp(){}
 }

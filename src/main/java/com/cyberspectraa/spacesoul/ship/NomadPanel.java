@@ -4,9 +4,9 @@ package com.cyberspectraa.spacesoul.ship;
  * the actual tilted screen face rather than the broad vehicle hitbox. */
 public final class NomadPanel {
     public enum Panel {NONE,COMMS,NAVIGATION,FLIGHT}
-    public static final double PIVOT_Y=27,PIVOT_Z=-58,ANGLE=-12;
-    public static final double FACE_Z=-55.48,BOTTOM=27.82,TOP=35.08;
-    public static final double[][] X={{-18.4,-8.6},{-6.4,6.4},{8.6,18.4}};
+    public static final double PIVOT_Y=0,PIVOT_Z=0,ANGLE=0;
+    public static final double FACE_Z=-63.55,BOTTOM=28.08,TOP=33.84;
+    public static final double[][] X={{-18.928,-7.952},{-5.488,5.488},{7.952,18.928}};
     public static Panel hit(double ox,double oy,double oz,double dx,double dy,double dz,double shipYaw){
         return hit(ox,oy,oz,dx,dy,dz,shipYaw,0);
     }

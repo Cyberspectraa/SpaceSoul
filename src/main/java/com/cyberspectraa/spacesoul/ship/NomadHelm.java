@@ -6,7 +6,7 @@ public final class NomadHelm {
     }
     // Ship input's high bit is a preference, not a movement command.
     public static final int MOUSE=64;
-    public static final double EYE_Y=2.62,EYE_Z=-36.5/16;
+    public static final double EYE_Y=2.32,EYE_Z=-47.04/16;
     public static boolean validInput(int mask){return mask>=0&&mask<=127;}
     public static int movement(int mask){return mask&63;}
     public static boolean mouse(int mask){return (mask&MOUSE)!=0;}

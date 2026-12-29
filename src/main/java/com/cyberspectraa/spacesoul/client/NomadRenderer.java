@@ -5,6 +5,13 @@ import com.cyberspectraa.spacesoul.flight.AstroFlight;
 import com.cyberspectraa.spacesoul.flight.AstroNetwork;
 import com.cyberspectraa.spacesoul.ship.KestrelEntity;
 import com.cyberspectraa.spacesoul.ship.ShipStyle;
+import com.cyberspectraa.spacesoul.ship.NomadFit;
+import com.cyberspectraa.spacesoul.ship.NomadRamp;
+import com.cyberspectraa.spacesoul.ship.NomadPanel;
+import com.cyberspectraa.spacesoul.ship.SwiftFit;
+import com.google.gson.*;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
 import com.cyberspectraa.spacesoul.ship.NomadEffects;
 import com.cyberspectraa.spacesoul.space.NaturalTravel;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -27,14 +34,28 @@ import java.util.Locale;
 public final class NomadRenderer extends EntityRenderer<KestrelEntity> {
     private static final ResourceLocation WHITE=new ResourceLocation(SpaceSoul.MOD_ID,"textures/entity/kestrel_white.png");
     private static final int FULL=LightTexture.FULL_BRIGHT;
+    private record Group(float x,float y,float z,int kind,List<NomadMesh.Face> faces){}
     private static final class Mesh {
-        static final List<List<NomadMesh.Face>> GROUPS=build();
-        static final List<NomadMesh.Face> GLASS=GROUPS.stream().flatMap(List::stream).filter(NomadMesh.Face::glass).toList();
-        static List<List<NomadMesh.Face>> build(){
-            List<List<NomadMesh.Face>> result=new ArrayList<>();
-            for(var ignored:NomadGeometry.GROUPS)result.add(new ArrayList<>());
-            for(var face:NomadMesh.bake(NomadGeometry.GROUPS))result.get(face.group()).add(face);
-            return result;
+        static final List<Group> GROUPS=load();
+        static final List<NomadMesh.Face> GLASS=GROUPS.stream().flatMap(g->g.faces().stream()).filter(NomadMesh.Face::glass).toList();
+        static NomadMesh.V vec(JsonArray a){return new NomadMesh.V(a.get(0).getAsDouble(),a.get(1).getAsDouble(),a.get(2).getAsDouble());}
+        static List<Group> load(){
+            try(var in=NomadRenderer.class.getResourceAsStream("/assets/spacesoul/ships/nomad_blockline.json")){
+                if(in==null)throw new IllegalStateException("Nomad Blockline resource missing");
+                var arr=JsonParser.parseReader(new InputStreamReader(in,StandardCharsets.UTF_8)).getAsJsonArray();
+                List<Group> result=new ArrayList<>();
+                for(var entry:arr){
+                    var g=entry.getAsJsonObject();var p=vec(g.getAsJsonArray("pivot"));
+                    List<NomadMesh.Face> faces=new ArrayList<>();
+                    for(var element:g.getAsJsonArray("faces")){
+                        var a=element.getAsJsonArray();List<NomadMesh.V> points=new ArrayList<>();
+                        for(var q:a.get(4).getAsJsonArray())points.add(vec(q.getAsJsonArray()));
+                        faces.add(new NomadMesh.Face(result.size(),a.get(0).getAsInt(),a.get(1).getAsBoolean(),a.get(2).getAsBoolean(),vec(a.get(3).getAsJsonArray()),List.copyOf(points)));
+                    }
+                    result.add(new Group((float)p.x(),(float)p.y(),(float)p.z(),g.get("kind").getAsInt(),List.copyOf(faces)));
+                }
+                return List.copyOf(result);
+            }catch(IOException e){throw new IllegalStateException("Nomad Blockline mesh load",e);}
         }
     }
     public NomadRenderer(EntityRendererProvider.Context context){super(context);shadowRadius=2f;}
@@ -52,16 +73,14 @@ public final class NomadRenderer extends EntityRenderer<KestrelEntity> {
             pose.translate(0,py,pz);pose.mulPose(Axis.XP.rotationDegrees(-pitch));pose.translate(0,-py,-pz);
         }
         pose.translate(0,21,0);pose.mulPose(Axis.ZP.rotationDegrees(bank));pose.translate(0,-21,0);
-        float[] lengths=new float[NomadGeometry.GROUPS.length];
-        for(int i=0;i<NomadGeometry.GROUPS.length;i++){
-            var group=NomadGeometry.GROUPS[i];
+        for(var group:Mesh.GROUPS){
             pose.pushPose();animate(pose,group,ship,partial);
             VertexConsumer opaque=buffers.getBuffer(RenderType.entityCutoutNoCull(WHITE));
-            for(var face:Mesh.GROUPS.get(i))if(!face.glass())draw(pose,opaque,face,face.emissive()?FULL:light,1);
+            for(var face:group.faces())if(!face.glass())draw(pose,opaque,face,face.emissive()?FULL:light,1);
             if(group.kind()==1){
-                lengths[i]=length(ship,group,partial,bank);
-                ShipVisuals.fire(pose,buffers,group.x(),12.55f,group.z(),4.6f,lengths[i],false);
+                ShipVisuals.fire(pose,buffers,group.x(),(float)NomadFit.NOZZLE_Y,group.z(),4.16f,length(ship,group,partial,bank),false);
             }
+            if(group.kind()==4)mainPlumes(ship,pose,buffers,partial,bank);
             pose.popPose();
         }
         NomadFurnishings.render(pose,buffers,light);
@@ -77,16 +96,12 @@ public final class NomadRenderer extends EntityRenderer<KestrelEntity> {
         super.render(ship,yaw,partial,pose,buffers,light);
     }
     static List<NomadMesh.Face> glazing(){return Mesh.GLASS;}
-    private static void animate(PoseStack p,NomadGeometry.Group g,KestrelEntity ship,float partial){
-        float angle=switch(g.kind()){
-            case 1->-ship.tilt(partial);
-            case 2->-88*(1-ship.gear(partial));
-            case 3->88*(1-ship.gear(partial));
-            case 5->122*ship.ramp(partial);
-            default->0;
-        };
-        if(angle==0)return;
-        p.translate(g.x(),g.y(),g.z());p.mulPose(Axis.XP.rotationDegrees(angle));p.translate(-g.x(),-g.y(),-g.z());
+    private static void animate(PoseStack p,Group g,KestrelEntity ship,float partial){
+        p.translate(g.x(),g.y(),g.z());
+        if(g.kind()==1)p.mulPose(Axis.XP.rotationDegrees(-ship.tilt(partial)));
+        else if(g.kind()==2)p.scale(1,(float)SwiftFit.gearScale(ship.gear(partial)),1);
+        else if(g.kind()==3)p.mulPose(Axis.XP.rotationDegrees((float)NomadRamp.ANGLE*ship.ramp(partial)));
+        p.translate(-g.x(),-g.y(),-g.z());
     }
     static void draw(PoseStack p,VertexConsumer v,NomadMesh.Face face,int light,float alpha){
         var vertices=face.vertices();var n=face.normal();int c=face.color();
@@ -104,12 +119,22 @@ public final class NomadRenderer extends EntityRenderer<KestrelEntity> {
         v.vertex(p.last().pose(),(float)q.x(),(float)q.y(),(float)q.z()).color(r,g,b,a).uv(.5f,.5f)
          .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(p.last().normal(),(float)n.x(),(float)n.y(),(float)n.z()).endVertex();
     }
-    private static float length(KestrelEntity ship,NomadGeometry.Group g,float partial,float bank){
-        float power=ship.exhaust(partial);if(power<.03f)return 0;
+    private static float length(KestrelEntity ship,Group g,float partial,float bank){
+        float power=(float)SwiftFit.liftPower(ship.exhaust(partial),ship.tilt(partial),ship.space());if(power<.03f)return 0;
         double desired=(ship.space()?32:23)*power*(.94+.06*Math.sin((ship.tickCount+partial)*.83+g.z()));
-        var at=NomadEffects.world(ship,g.x(),12.5,g.z(),g.x(),g.z(),ship.tilt(partial),bank);
+        var at=NomadEffects.world(ship,g.x(),NomadFit.NOZZLE_Y,g.z(),g.x(),g.z(),ship.tilt(partial),bank);
         var direction=NomadEffects.direction(ship,ship.tilt(partial),bank);
         return (float)(16*NomadEffects.clearLength(ship,at,direction,desired/16));
+    }
+    private static void mainPlumes(KestrelEntity ship,PoseStack p,MultiBufferSource b,float partial,float bank){
+        double power=SwiftFit.mainPower(ship.exhaust(partial),ship.tilt(partial));
+        if(power<.03)return;
+        for(int side:new int[]{-1,1}){
+            float x=(float)(side*NomadFit.MAIN_X),y=(float)NomadFit.MAIN_Y,z=(float)NomadFit.MAIN_Z;
+            var at=NomadEffects.world(ship,x,y,z,x,z,0,bank);
+            float length=(float)(16*NomadEffects.clearLength(ship,at,NomadEffects.mainDirection(ship,bank),(ship.space()?3.2:1.7)*power));
+            ShipVisuals.fire(p,b,x,y,z,6.5f,length,true);
+        }
     }
     private static void dashboard(PoseStack p,MultiBufferSource buffers,KestrelEntity ship,float partial){
         var mc=Minecraft.getInstance();var state=AstroNetwork.client();String mode;
@@ -128,14 +153,21 @@ public final class NomadRenderer extends EntityRenderer<KestrelEntity> {
         String speed=SolarNavigationHud.speed(ship.space()?state.speed():ship.actualSpeed());
         String gear=ship.gear(1)>.9?"GEAR DOWN":ship.gear(1)<.1?"GEAR UP":"GEAR MOV";
         String ramp=ship.ramp(1)>.9?"RAMP OPEN":ship.ramp(1)>.04?"RAMP MOV":"RAMP SHUT";
-        p.pushPose();p.translate(0,27,-58);p.mulPose(Axis.XP.rotationDegrees(-12));p.translate(0,-27,58);
-        var hot=NomadCockpit.holding(ship)?NomadCockpit.target(ship,partial):com.cyberspectraa.spacesoul.ship.NomadPanel.Panel.NONE;
-        var ranges=com.cyberspectraa.spacesoul.ship.NomadPanel.X;
-        for(int i=0;i<ranges.length;i++)screen(p,buffers,(float)ranges[i][0],(float)ranges[i][1],hot.ordinal()==i+1);
-        commsPanel(p,buffers);
-        panel(p,buffers,-6.2f,12.4f,"NAV / "+mode,nav,dist,ship.space()?"RMB ATLAS":"LAUNCH FIRST");
-        panel(p,buffers,8.8f,9.4f,speed,"LEVEL "+ship.speedLevel()+"/5",gear,ramp);
-        p.popPose();
+        var hot=NomadCockpit.holding(ship)?NomadCockpit.target(ship,partial):NomadPanel.Panel.NONE;
+        for(int i=0;i<NomadPanel.X.length;i++){
+            float x=(float)NomadPanel.X[i][0],X=(float)NomadPanel.X[i][1];
+            ShipVisuals.screen(p,buffers,x,X,(float)NomadPanel.BOTTOM,(float)NomadPanel.TOP,(float)NomadPanel.FACE_Z,hot.ordinal()==i+1);
+            // The original portrait and readout helpers are also used by Swift.
+            // Map their canonical screen coordinates to this model's recessed display.
+            float[] oldLeft={-18.4f,-6.4f,8.6f},oldWidth={9.8f,12.8f,9.8f};
+            p.pushPose();p.translate(x,NomadPanel.BOTTOM,NomadPanel.FACE_Z+.03);
+            p.scale((X-x)/oldWidth[i],(float)((NomadPanel.TOP-NomadPanel.BOTTOM)/7.26),1);
+            p.translate(-oldLeft[i],-27.82,55.48);
+            if(i==0)commsPanel(p,buffers);
+            else if(i==1)panel(p,buffers,-6.2f,12.4f,"NAV / "+mode,nav,dist,ship.space()?"RMB ATLAS":"LAUNCH FIRST");
+            else panel(p,buffers,8.8f,9.4f,speed,"LEVEL "+ship.speedLevel()+"/5",gear,ramp);
+            p.popPose();
+        }
     }
     private static void flat(PoseStack p,VertexConsumer v,float x,float y,float X,float Y,float z,int color,float alpha,float u,float t,float U,float T){
         float r=((color>>16)&255)/255f,g=((color>>8)&255)/255f,b=(color&255)/255f;

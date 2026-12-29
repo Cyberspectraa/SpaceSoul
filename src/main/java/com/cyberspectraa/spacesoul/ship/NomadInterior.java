@@ -15,21 +15,28 @@ import java.util.List;
 public final class NomadInterior {
     // Model-unit local bounds (16 per block, nose is negative Z).
     private static final double[][] FIXED={
-        {-27,12,-70,27,19,87}, {-22,8,-91,22,29,-70},
-        {-29,12,-51,-22,54,84},{22,12,-51,29,54,84},
-        {-26,18,-70,-22,34,-51},{22,18,-70,26,34,-51},
-        {-26,54,-44,26,60,84}, {-27,19,83,-15,55,89},{15,19,83,27,55,89},
-        {-15,53.5,83,15,59,88},
-        {-7,19,-45,7,25,-27},{-7,25,-30,7,46,-27},
-        {-12,19,-46,-8,29,-30},{8,19,-46,12,29,-30},
-        {-20,19,-64,20,33,-55},
-        {-21,19,3,-11,40,19},{-21,19,29,-11,40,45},{-21,19,55,-11,40,71},
-        {11,19,6,21,29,41},{11,19,51,21,45,76},
-        {-49,13,-10,-26,46,14},{26,13,-10,49,46,14},
-        {-49,13,51,-26,46,75},{26,13,51,49,46,75},
-        {-6,0,-67,6,12,-55},{-24,0,59,-12,12,71},{12,0,59,24,12,71}
+        {-24.48,14.4,-72.32,24.48,15.36,76.48},
+        {-23,8,-93.6,23,30,-72.32},
+        {-28.16,13.28,-71.2,-24.32,32.96,74.4},{24.32,13.28,-71.2,28.16,32.96,74.4},
+        {-28.16,32.96,-39.2,-24.32,53.44,74.4},{24.32,32.96,-39.2,28.16,53.44,74.4},
+        {-21.76,53.44,-53.92,21.76,56.96,74.4},
+        {-28.16,15.04,72.8,-13.44,53.28,77.28},{13.44,15.04,72.8,28.16,53.28,77.28},
+        {-13.44,49.6,73.44,13.44,54.4,77.28},
+        {-6.88,15.36,-49.92,6.88,22.88,-38.24},
+        {-6.08,20.8,-40,6.08,41.76,-35.2},
+        {-8.48,21.76,-49.6,-5.28,30.4,-38.72},{5.28,21.76,-49.6,8.48,30.4,-38.72},
+        {-22.08,15.36,-68.64,22.08,28.32,-59.84},
+        {-24.32,15.36,-9.36,-11.04,31.36,10.4},
+        {-24.32,15.36,16.08,-11.04,31.36,35.84},
+        {-24.32,15.36,41.52,-11.04,31.36,61.28},
+        {-24.32,42.72,-8.8,-14.56,49.92,60.64},
+        {10.4,15.36,2.56,24.16,26.4,36.8},{12,15.36,41.76,24.16,38.08,63.04},
+        {-46.56,18,4,-28,46,78},{28,18,4,46.56,46,78},
+        {-46.56,13,56,-28,45,94.4},{28,13,56,46.56,45,94.4},
+        {-22.88,0,-60.64,-16.32,11.52,-52.96},{16.32,0,-60.64,22.88,11.52,-52.96},
+        {-22.88,0,55.68,-16.32,11.52,63.36},{16.32,0,55.68,22.88,11.52,63.36}
     };
-    private static final AABB SEAT=new AABB(-7.5/16,19/16.,-45/16.,7.5/16,46/16.,-26/16.);
+    private static final AABB SEAT=new AABB(-.53,.96,-3.16,.53,2.61,-2.20);
     public static Vec3 local(KestrelEntity ship,Vec3 world){
         return NomadEffects.rotateY(world.subtract(ship.position()),ship.getYRot()-180);
     }
@@ -38,7 +45,7 @@ public final class NomadInterior {
     }
     public static boolean inside(KestrelEntity ship,Entity e){
         Vec3 v=local(ship,e.position());
-        return Math.abs(v.x)<21.8/16&&v.z>-65/16.&&v.z<85/16.&&v.y>=18/16.&&v.y<54/16.;
+        return Math.abs(v.x)<1.52&&v.z>-4.5&&v.z<4.78&&v.y>=.88&&v.y<3.34;
     }
     public static boolean seatHit(KestrelEntity ship,Player p){
         if(!(ship.parked()||ship.cabinMember(p)&&ship.cabinActive())||!inside(ship,p))return false;
@@ -48,15 +55,15 @@ public final class NomadInterior {
     public static boolean nearLocker(KestrelEntity s,Player p,int i){
         if(!CabinPolicy.locker(i))return false;
         Vec3 local=local(s,p.getEyePosition());
-        return local.distanceToSqr(new Vec3(-10.4/16,30/16.,(11+i*26)/16.))<9;
+        return local.distanceToSqr(new Vec3(-.75,1.55,.03+i*1.59))<9;
     }
     public static int lockerHit(KestrelEntity s,Player p){
         if(!inside(s,p))return -1;
         Vec3 a=local(s,p.getEyePosition()),b=local(s,p.getEyePosition().add(p.getLookAngle().scale(2.5)));
         int best=-1;double nearest=Double.MAX_VALUE;
         for(int i=0;i<CabinPolicy.LOCKERS;i++){
-            int z=3+i*26;
-            var hit=new AABB(-21/16.,19/16.,z/16.,-10/16.,40/16.,(z+16)/16.).clip(a,b);
+            double z=-.585+i*1.59;
+            var hit=new AABB(-1.52,.96,z,-.69,1.96,z+1.235).clip(a,b);
             if(hit.isPresent()&&hit.get().distanceToSqr(a)<nearest){best=i;nearest=hit.get().distanceToSqr(a);}
         }
         return best;
@@ -66,34 +73,34 @@ public final class NomadInterior {
     }
     private static boolean onRamp(KestrelEntity ship,Entity e){
         Vec3 v=local(ship,e.position());
-        return Math.abs(v.x)<1.12&&v.z>=84/16.&&v.z<119/16.&&v.y>=-.1&&v.y<1.6;
+        return Math.abs(v.x)<.91&&v.z>=NomadRamp.START/16&&v.z<NomadRamp.END/16+.20&&v.y>=-.1&&v.y<1.3;
     }
     public static AABB envelope(KestrelEntity ship){
         double a=Math.toRadians(ship.getYRot()),c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a));
-        double length=7.5,minY=0,maxY=4.2;
+        double length=ship.space()?NomadFit.HALF_LENGTH:Math.max(NomadFit.HALF_LENGTH,NomadRamp.END/16),minY=0,maxY=NomadFit.HEIGHT;
         float pitch=ship.hullPitch();
         if(ship.space()&&Math.abs(pitch)>.001){
-            for(double y:new double[]{0,4.2})for(double z:new double[]{-7.5,7.5}){
+            for(double y:new double[]{0,NomadFit.HEIGHT})for(double z:new double[]{-NomadFit.HALF_LENGTH,NomadFit.HALF_LENGTH}){
                 double py=NomadHelm.pitchY(y,z,pitch),pz=NomadHelm.pitchZ(y,z,pitch);
                 minY=Math.min(minY,py);maxY=Math.max(maxY,py);length=Math.max(length,Math.abs(pz));
             }
         }
-        double x=c*3.15+s*length,z=s*3.15+c*length;
+        double x=c*NomadFit.HALF_WIDTH+s*length,z=s*NomadFit.HALF_WIDTH+c*length;
         return new AABB(ship.getX()-x,ship.getY()+minY,ship.getZ()-z,ship.getX()+x,ship.getY()+maxY,ship.getZ()+z);
     }
     public static List<AABB> boxes(KestrelEntity ship){
         List<AABB> result=new ArrayList<>();
         for(double[] box:FIXED)append(ship,result,box);
-        // Stepped windshield, matching sloping canopy; solid glazing.
-        for(int y=32;y<54;y+=3){
-            double z=-69+(y-32)*24.0/22;
-            append(ship,result,new double[]{-22,y,z-1,22,Math.min(54,y+3),z+3.7});
+        for(var jet:NomadFit.LIFT_JETS)append(ship,result,new double[]{jet[0]-5.76,4.56,jet[1]-5.76,jet[0]+5.76,20,jet[1]+5.76});
+        // Stepped windscreen and cockpit sides follow the approved faceted shell.
+        for(int y=30;y<56;y+=3){
+            double z=-71.68+(y-30)*18.32/26;
+            append(ship,result,new double[]{-25,y,z-1,25,Math.min(56,y+3),z+3.3});
         }
-        // Missing forward side window segment, separate from the solid nose.
-        for(int z=-70;z<-51;z+=4){
-            double top=Math.min(54,34+(z+70)*20.0/26);
-            append(ship,result,new double[]{-26,34,z,-22,top+1,Math.min(-51,z+4)});
-            append(ship,result,new double[]{22,34,z,26,top+1,Math.min(-51,z+4)});
+        for(int z=-71;z<-39;z+=4){
+            double top=Math.min(56,32+(z+71)*24.0/32);
+            append(ship,result,new double[]{-28,32,z,-24,top+1,Math.min(-39,z+4)});
+            append(ship,result,new double[]{24,32,z,28,top+1,Math.min(-39,z+4)});
         }
         // Ramp stair collision matches the deployed slope. During transition keep rear door blocked
         // until it is nearly open; only open/close while parked.
@@ -102,7 +109,7 @@ public final class NomadInterior {
             for(int i=0;i<NomadRamp.STEPS;i++){
                 append(ship,result,new double[]{-NomadRamp.WIDTH/2,0,NomadRamp.start(i),NomadRamp.WIDTH/2,NomadRamp.top(i),NomadRamp.start(i+1)+.02});
             }
-        }else append(ship,result,new double[]{-15,19,84,15,54,88});
+        }else append(ship,result,new double[]{-13.12,14.72,75.52,13.12,49.6,78.4});
         return result;
     }
     // Slice thin/long rotated features before enclosing them, rather than filling the aisle
