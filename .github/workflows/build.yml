@@ -129,6 +129,10 @@ jobs:
           python3 tools/validate_swift.py
           javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/ship/KestrelPhysics.java src/main/java/com/cyberspectraa/spacesoul/ship/NomadHelm.java src/main/java/com/cyberspectraa/spacesoul/ship/NomadPanel.java src/main/java/com/cyberspectraa/spacesoul/ship/SwiftFit.java src/main/java/com/cyberspectraa/spacesoul/ship/SwiftPanel.java tools/SwiftFitTest.java
           java -cp /tmp/spacesoul-math SwiftFitTest
+      - name: Test cabin and shared ship presentation policy
+        run: |
+          javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/ship/CabinPolicy.java src/main/java/com/cyberspectraa/spacesoul/ship/ShipStyle.java tools/CabinPolicyTest.java
+          java -cp /tmp/spacesoul-math CabinPolicyTest
       - name: Build Forge JAR
         run: gradle --no-daemon build
       - name: Verify generated mixin reference map
@@ -188,6 +192,11 @@ jobs:
           grep -Fx 'com/cyberspectraa/spacesoul/ship/NomadFit.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/ship/NomadEffects.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/ship/NomadInterior.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/ship/CabinTravel.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/ship/CabinPolicy.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/client/ShipVisuals.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/client/NomadFurnishings.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/client/ShipPilotPose.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/ship/NomadRamp.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/ship/TestPilot.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/mixin/NomadCollision.class' jar-contents.txt

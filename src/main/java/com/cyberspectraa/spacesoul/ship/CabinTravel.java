@@ -16,7 +16,7 @@ public final class CabinTravel {
     public static KestrelEntity ship(ServerPlayer p){
         if(!tagged(p)||!p.level().dimension().equals(SpaceTravel.SPACE))return null;
         var e=p.serverLevel().getEntity(p.getPersistentData().getUUID(KEY));
-        return e instanceof KestrelEntity s&&s.nomad()&&!s.isRemoved()&&s.cabinMember(p)&&!s.testPilot()?s:null;
+        return e instanceof KestrelEntity s&&s.nomad()&&!s.isRemoved()&&s.cabinMember(p)&&s.ownedBy(p)&&!s.testPilot()&&(!s.isVehicle()||s.getFirstPassenger()==p)?s:null;
     }
     public static boolean walking(Player p){
         if(p instanceof ServerPlayer sp)return ship(sp)!=null;
@@ -27,6 +27,7 @@ public final class CabinTravel {
         if(!s.nomad()||s.testPilot()||!s.space()||s.getFirstPassenger()!=p||!s.ownedBy(p)||!AstroFlight.canWalk(p,s))return false;
         p.getPersistentData().putUUID(KEY,s.getUUID());p.getPersistentData().remove(WAIT);
         s.setCabinWalker(p.getUUID());
+        p.getAbilities().flying=false;p.getAbilities().mayfly=false;p.onUpdateAbilities();
         p.displayClientMessage(Component.literal("Cabin mode. Right-click the pilot seat to resume controls."),true);
         return true;
     }
@@ -34,7 +35,7 @@ public final class CabinTravel {
     public static void finish(ServerPlayer p,KestrelEntity s){
         if(s!=null&&s.cabinMember(p))s.setCabinWalker(null);
         p.getPersistentData().remove(KEY);p.getPersistentData().remove(WAIT);
-        if(p.isCreative()){p.getAbilities().mayfly=true;p.onUpdateAbilities();}
+        if(p.isCreative()){p.getAbilities().mayfly=true;p.getAbilities().flying=false;p.onUpdateAbilities();}
         SoulCoreFlight.update(p);
     }
     /** Run before personal flight and landing. Return false while recovering a missing vessel. */

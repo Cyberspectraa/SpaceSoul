@@ -96,7 +96,7 @@ public final class AstroFlight {
     private static Session session(ServerPlayer p){
         Session current=SESSIONS.computeIfAbsent(p.getUUID(),id->new Session());
         KestrelEntity ship=navigationShip(p);
-        if(ship==null)return current;
+        if(ship==null||!ship.nomad())return current;
         Session route=SHIP_SESSIONS.computeIfAbsent(ship.getUUID(),id->current);
         SESSIONS.put(p.getUUID(),route);return route;
     }
@@ -279,6 +279,7 @@ public final class AstroFlight {
         Session s=session(p);var kind=intent.kind();
         if(CabinTravel.tagged(p)){
             if(CabinPolicy.allowControl(s.enabled,s.automatic,kind==TravelIntent.Kind.TOGGLE)){stopCabinRoute(p);sync(p,s,true);p.displayClientMessage(Component.literal("Guide cancelled. Cabin remains in HOLD."),true);}
+            else if(kind!=TravelIntent.Kind.MOVE)p.displayClientMessage(Component.literal("Return to the pilot seat to change the route or land."),true);
             return;
         }
         if(kind==TravelIntent.Kind.MOVE){

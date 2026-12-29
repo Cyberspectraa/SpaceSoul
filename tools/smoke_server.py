@@ -75,7 +75,7 @@ try:
     # entity deck, not the stone pad a block below it.
     send("execute in spacesoul:moon run forceload add -8 -8 8 8")
     send("execute in spacesoul:moon run fill -8 224 -8 8 224 8 minecraft:stone")
-    send('execute in spacesoul:moon run summon spacesoul:nomad 0.5 225.01 0.5 {Tags:["ssdeck"]}')
+    send('execute in spacesoul:moon run summon spacesoul:nomad 0.5 225.01 0.5 {Tags:["ssdeck"],NomadCargo:{Items:[{Slot:0b,id:"minecraft:iron_ingot",Count:7b},{Slot:18b,id:"minecraft:gold_ingot",Count:4b},{Slot:53b,id:"minecraft:diamond",Count:2b}]}}')
     time.sleep(3)
     send('execute in spacesoul:moon run summon minecraft:armor_stand 0.5 226.35 0.5 {Tags:["ssdeckstand"]}')
     time.sleep(3)
@@ -96,6 +96,9 @@ try:
         send(f"execute if score {tag} ssdeck matches {range_} run say {marker}")
         wait_for(lambda line: marker in line and "[Server]" in line,20)
         send(f"execute in spacesoul:moon run kill @e[tag={tag}]")
+    # All three distinct lockers must survive the normal entity NBT path.
+    send('execute in spacesoul:moon if entity @e[type=spacesoul:nomad,tag=ssdeck,nbt={NomadCargo:{Items:[{Slot:0b,id:"minecraft:iron_ingot",Count:7b},{Slot:18b,id:"minecraft:gold_ingot",Count:4b},{Slot:53b,id:"minecraft:diamond",Count:2b}]}}] run say SPACESOUL_NOMAD_CARGO')
+    wait_for(lambda line: "SPACESOUL_NOMAD_CARGO" in line and "[Server]" in line,20)
     send("execute in spacesoul:moon run kill @e[tag=ssdeck]")
     # The new scout must instantiate, descend and preserve its server-side cargo NBT.
     send('execute in spacesoul:moon run summon spacesoul:swift 0.5 230 0.5 {Tags:["ssswift"],SwiftCargo:{Items:[{Slot:0b,id:"minecraft:iron_ingot",Count:7b}]}}')

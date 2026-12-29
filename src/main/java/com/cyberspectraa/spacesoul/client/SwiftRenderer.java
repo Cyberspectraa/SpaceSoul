@@ -91,7 +91,7 @@ public final class SwiftRenderer extends EntityRenderer<KestrelEntity>{
             ShipVisuals.screen(p,b,left,left+4.672f,20.992f,24.768f,-29.25f,hot);
             if(i==0){p.pushPose();p.translate(left,20.992f,-29.22f);p.scale(4.672f/9.8f,3.776f/7.26f,1);p.translate(18.4f,-27.82f,55.48f);NomadRenderer.commsPanel(p,b);p.popPose();continue;}
             p.pushPose();p.translate(-7.65+i*5.44,24.59,-29.12);p.scale(.115f,-.115f,.115f);
-            for(int row=0;row<3;row++)mc.font.drawInBatch(mc.font.plainSubstrByWidth(data[i][row],39),0,row*9,row==0?(hot?0xffeaffff:0xffe9bd77):0xffa9f1fa,false,p.last().pose(),b,Font.DisplayMode.NORMAL,0,LightTexture.FULL_BRIGHT);
+            for(int row=0;row<3;row++)mc.font.drawInBatch(mc.font.plainSubstrByWidth(data[i][row],39),0,row*9,row==0?(hot?0xffeaffff:(0xff000000|ShipStyle.ACCENT)):(0xff000000|ShipStyle.TEXT),false,p.last().pose(),b,Font.DisplayMode.NORMAL,0,LightTexture.FULL_BRIGHT);
             p.popPose();
         }
     }

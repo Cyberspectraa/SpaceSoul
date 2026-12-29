@@ -28,7 +28,7 @@ final class NomadFurnishings {
         side(p,block,10.98f,19.01f,6.01f,26.99f,40.99f,wood.getU0(),wood.getV1(),wood.getU1(),wood.getV0(),light);
     }
     private static void side(PoseStack p,VertexConsumer v,float x,float y,float z,float Y,float Z,float u,float t,float U,float T,int light){
-        quad(p,v,new float[][]{{x,y,Z},{x,y,z},{x,Y,z},{x,Y,Z}},u,t,U,T,1,0,0,light);
+        quad(p,v,new float[][]{{x,y,Z},{x,y,z},{x,Y,z},{x,Y,Z}},u,t,U,T,x<0?1:-1,0,0,light);
     }
     private static void top(PoseStack p,VertexConsumer v,float x,float y,float z,float X,float Z,TextureAtlasSprite s,int light){
         quad(p,v,new float[][]{{x,y,z},{X,y,z},{X,y,Z},{x,y,Z}},s.getU0(),s.getV1(),s.getU1(),s.getV0(),0,1,0,light);

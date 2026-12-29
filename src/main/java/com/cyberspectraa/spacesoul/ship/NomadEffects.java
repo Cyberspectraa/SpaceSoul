@@ -1,15 +1,12 @@
 package com.cyberspectraa.spacesoul.ship;
 
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.level.ClipContext;
-import org.joml.Vector3f;
 
 /** Sparse client-only exhaust motes. The main plume remains a model-attached effect. */
 public final class NomadEffects {
-    private static final DustParticleOptions ION=new DustParticleOptions(new Vector3f(.25f,.76f,1f),.65f);
     private static final int[][] ENGINES={{-39,2},{39,2},{39,63},{-39,63}};
     public static Vec3 rotateX(Vec3 v,double degrees){
         double a=Math.toRadians(degrees),c=Math.cos(a),s=Math.sin(a);
@@ -57,7 +54,7 @@ public final class NomadEffects {
             double clear=clearLength(ship,start,dir,3.2);
             if(clear>.10&&quality<2&&i%2==ship.tickCount/2%2){
                 Vec3 at=start.add(dir.scale(Math.min(.35,clear*.4))),motion=dir.scale(.12+.16*ship.exhaust(1));
-                ship.level().addParticle(ION,at.x,at.y,at.z,motion.x,motion.y,motion.z);used++;
+                ship.level().addParticle(ParticleTypes.FLAME,at.x,at.y,at.z,motion.x,motion.y,motion.z);used++;
             }
             if(!ship.space()&&dir.y<-.3&&clear<3.15){
                 Vec3 dust=start.add(dir.scale(Math.max(.02,clear-.03)));

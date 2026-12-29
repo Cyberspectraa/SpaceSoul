@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.5.0-alpha.28 animated Swift Blockline (verification pending). Alpha.27 passed full CI.
+Current test version: 0.5.0-alpha.29 shared ship effects and experimental Nomad cabin (verification pending). Alpha.28 passed full CI.
 
 ## Development roadmap
 
@@ -23,6 +23,12 @@ Technical inspiration: [Lanterns Space reference review](docs/lanterns-space-ref
 ## Editable model sources
 
 New custom non-cube 3D models are authored in Blockbench or Blender and supplied as editable Blockbench projects under [art/models](art/models/README.md). Blender source is retained when used. Model handoffs include links to the source and required textures.
+
+## Alpha.29 — shared effects and Nomad cabin test
+
+Back up the world and use matching client/server JARs (protocol v23). On both ships test ignition, fire exhaust, speed streak fade, dashboard scanlines/COMMS and F5 forward seated body while looking freely. Speed streaks begin above 24m/s on surfaces or 1Mm/s in space; particle settings limit density.
+
+On the Nomad, enter via rear ramp and right-click each of three port lockers (18 slots each, owner only). Store different items, verify separate inventory, save/rejoin and land with cargo. In space wait for arrival sync, engage HOLD or start a guide, then sneak once with the hull level. Walk in the actual cabin, open lockers and return to the pilot seat (right-click). Guide continues using the ship's seat reference, not walking movement; V cancels guide, arrival remains HOLD when unseated. Do not expect full pitch/roll or passengers walking during manual flight, automatic landing unseated, or offline guide progression; rejoin returns to HOLD. Bunk visual only, atmosphere disc still required. Test with another nearby ship and frame handoff, monitor for rubber-banding and report full host/client logs. This is an experimental single-owner slice, not completed multiplayer moving-frame navigation.
 
 ## Alpha.28 — Swift Blockline test
 

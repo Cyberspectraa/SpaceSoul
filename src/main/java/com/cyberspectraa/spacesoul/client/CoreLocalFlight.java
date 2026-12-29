@@ -17,7 +17,7 @@ public final class CoreLocalFlight {
     @SubscribeEvent public static void movement(MovementInputUpdateEvent e){
         Minecraft mc=Minecraft.getInstance();
         if(!(e.getEntity() instanceof LocalPlayer p)||p!=mc.player)return;
-        if(!SpaceTravel.SPACE.equals(p.level().dimension())||!p.getAbilities().flying||p.isSpectator()||(!SoulCoreFlight.hasCore(p)&&!p.isCreative())){owner=null;velocity=Vec3.ZERO;previous=null;return;}
+        if(!SpaceTravel.SPACE.equals(p.level().dimension())||!p.getAbilities().flying||com.cyberspectraa.spacesoul.ship.CabinTravel.walking(p)||p.isSpectator()||(!SoulCoreFlight.hasCore(p)&&!p.isCreative())){owner=null;velocity=Vec3.ZERO;previous=null;return;}
         if(owner!=p||previous==null||p.position().distanceToSqr(previous)>36)velocity=Vec3.ZERO;
         owner=p;previous=p.position();var in=e.getInput();
         double f=(in.up?1:0)-(in.down?1:0),s=(in.left?1:0)-(in.right?1:0),v=(in.jumping?1:0)-(in.shiftKeyDown?1:0);

@@ -4,6 +4,7 @@ import com.cyberspectraa.spacesoul.SpaceSoul;
 import com.cyberspectraa.spacesoul.flight.AstroFlight;
 import com.cyberspectraa.spacesoul.flight.AstroNetwork;
 import com.cyberspectraa.spacesoul.ship.KestrelEntity;
+import com.cyberspectraa.spacesoul.ship.ShipStyle;
 import com.cyberspectraa.spacesoul.ship.NomadEffects;
 import com.cyberspectraa.spacesoul.space.NaturalTravel;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -181,7 +182,7 @@ public final class NomadRenderer extends EntityRenderer<KestrelEntity> {
         int limit=(int)(width/.172)-1;
         for(int i=0;i<lines.length;i++){
             String line=font.plainSubstrByWidth(lines[i],limit);
-            font.drawInBatch(line,0,i*9,i==0?0xffe9bd77:0xffa9f1fa,false,p.last().pose(),buffers,Font.DisplayMode.NORMAL,0,FULL);
+            font.drawInBatch(line,0,i*9,i==0?(0xff000000|ShipStyle.ACCENT):(0xff000000|ShipStyle.TEXT),false,p.last().pose(),buffers,Font.DisplayMode.NORMAL,0,FULL);
         }
         p.popPose();
     }

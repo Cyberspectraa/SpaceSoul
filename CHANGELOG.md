@@ -2,11 +2,18 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-alpha.29] — 2026-12-29 — Shared spacecraft presentation and experimental Nomad cabin
+
+- Shared vanilla animated fire exhaust, speed-dependent bounded streaks, rocket-like vanilla ignition and rushing engine audio, matched scanline screens and COMMS portrait. Forward seated torso/head render limits preserve camera free-look.
+- Three physical Nomad cargo lockers (54 total slots), vanilla chest texture and Minecraft-style bunk finish. Persistent inventory and transfer copy; reject packing with cargo. Bunk sleep/respawn and science rack functionality deferred.
+- Experimental single-owner walkable Nomad in space HOLD/guided flight. Explicit cabin membership, gravity and stationary deck collision, route keyed to ship and fixed seat reference, preserve local cabin position through queued frame move. Re-seat before route changes/landing; arrival HOLD. No offline flight or general moving-frame passenger support.
+- Add cabin policy, shared effect bounds and three-bank cargo NBT checks, retain prior gates. Alpha.28 CI passed; alpha.29 pending. Protocol v23, real client and multiplayer acceptance required.
+
 ## [0.5.0-alpha.28] — 2026-12-29 — Animated Swift Blockline
 
 - Replace Swift R2 visuals with exact approved Blockline geometry, preserve editable source and original palette. Dynamic cockpit text replaces static preview labels.
 - Animate rear canopy, four independent vectoring lift jets, three retracting landing legs and fixed twin main-drive exhausts; update effect origins and physical screen ray, seat and collision coordinates for lower cabin. Keep closed-canopy lift interlock and add overhead clearance check.
-- Maintain Swift identity, cargo, scout tuning and travel system; no Nomad changes. Add source, dimensions and swept animation checks. Alpha.27 full CI passed; alpha.28 pending. Protocol v22, client verification still required.
+- Maintain Swift identity, cargo, scout tuning and travel system; no Nomad changes. Add source, dimensions and swept animation checks. Alpha.27 full CI passed; alpha.28 passed (52427236119). Protocol v22, client verification still required.
 
 ## [0.5.0-alpha.27] — 2026-12-29 — Swift S-2 scout
 
