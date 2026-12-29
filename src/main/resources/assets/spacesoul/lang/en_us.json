@@ -96,5 +96,7 @@
   "item.spacesoul.nomad": "Nomad N-01 (Test Vehicle)",
   "entity.spacesoul.nomad": "Nomad N-01",
   "key.spacesoul.comms": "Ship communications",
-  "key.spacesoul.mouse_helm": "Toggle Nomad mouse steering"
+  "key.spacesoul.mouse_helm": "Toggle Nomad mouse steering",
+  "item.spacesoul.swift": "Swift S-2",
+  "entity.spacesoul.swift": "Swift S-2"
 }

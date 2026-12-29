@@ -82,3 +82,6 @@ Nomad is the cargo-focused utility van: slower than most smaller craft, useful s
 
 ## Owner refinement — capital fleets (2026-12-28)
 Long-term fleet carriers serve as mobile bases with real crew, hangars, docked small spacecraft and strategic intergalactic jumps, never planetary landing or ordinary manual cruising. See [fleet/carrier specification](fleet-carriers.md). Keep Nomad useful and reuse existing ship ownership, interior, cargo, COMMS and route infrastructure. No new carrier model or gameplay yet.
+
+## Alpha.27 Swift S-2 R2 (owner approved)
+Second active hull; exact approved editable art/models/ships/Swift_S2_R2.bbmodel exported to runtime polygon mesh. No Pathfinder/Courier implementation. Single pilot, rear hinged canopy and side footholds, faster local and manual cosmic flight, faster helm, nine-slot stationary cargo through right console, persisted and copied on existing transfer. Nomad unchanged. Creative deployment only for this first test. No full Swift portrait, moving cabin, survival recipe or ship-owned route yet. Numeric balance and actual cockpit fit are experimental. CI and real client/multiplayer validation pending.

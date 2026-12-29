@@ -124,6 +124,11 @@ jobs:
         run: |
           javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/flight/LaunchQueuePolicy.java tools/LaunchQueueTest.java
           java -cp /tmp/spacesoul-math LaunchQueueTest
+      - name: Test approved Swift geometry and scout policy
+        run: |
+          python3 tools/validate_swift.py
+          javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/ship/KestrelPhysics.java src/main/java/com/cyberspectraa/spacesoul/ship/NomadHelm.java src/main/java/com/cyberspectraa/spacesoul/ship/NomadPanel.java src/main/java/com/cyberspectraa/spacesoul/ship/SwiftFit.java src/main/java/com/cyberspectraa/spacesoul/ship/SwiftPanel.java tools/SwiftFitTest.java
+          java -cp /tmp/spacesoul-math SwiftFitTest
       - name: Build Forge JAR
         run: gradle --no-daemon build
       - name: Verify generated mixin reference map
@@ -192,6 +197,11 @@ jobs:
           grep -Fx 'com/cyberspectraa/spacesoul/client/NomadAudio.class' jar-contents.txt
           if grep -q '^de/maxhenkel/voicechat/' jar-contents.txt; then exit 1; fi
           grep -Fx 'assets/spacesoul/models/item/nomad.json' jar-contents.txt
+          grep -Fx 'assets/spacesoul/models/item/swift.json' jar-contents.txt
+          grep -Fx 'assets/spacesoul/ships/swift_r2.json' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/client/SwiftRenderer.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/ship/SwiftInterior.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/ship/SwiftFit.class' jar-contents.txt
           grep -Fx 'assets/spacesoul/models/item/kestrel.json' jar-contents.txt
           grep -Fx 'assets/spacesoul/textures/entity/kestrel_white.png' jar-contents.txt
           if grep -F '.bbmodel' jar-contents.txt; then exit 1; fi

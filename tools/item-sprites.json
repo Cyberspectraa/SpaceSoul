@@ -169,5 +169,34 @@
         255
       ]
     }
+  },
+  {
+    "id": "swift",
+    "pal": {
+      "c": "#333d49",
+      "w": "#c6c7c4",
+      "g": "#407d99",
+      "o": "#d87f32",
+      "h": "#65717a",
+      "t": "#69d6df"
+    },
+    "rows": [
+      "................",
+      ".......cc.......",
+      "......cwwc......",
+      "......cwwc......",
+      ".....cwgwwc.....",
+      ".....cgggwc.....",
+      "....ccgggwcc....",
+      "...cwcccccwwc...",
+      "..cwwwwwwwwwwc..",
+      ".coowwwwwwwwooc.",
+      "cccoowwwwwooccc.",
+      "..ccchhhhhhccc..",
+      "...hcchhhcch....",
+      "...htchhhcth....",
+      "...ccchhhccc....",
+      "................"
+    ]
   }
 ]

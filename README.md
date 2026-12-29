@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.5.0-alpha.26 space departure stability and key mapping correction. Full CI passed (52331343332); real multiplayer verification pending.
+Current test version: 0.5.0-alpha.27 Swift S-2 scout (verification pending). Alpha.26 passed full CI.
 
 ## Development roadmap
 
@@ -23,6 +23,10 @@ Technical inspiration: [Lanterns Space reference review](docs/lanterns-space-ref
 ## Editable model sources
 
 New custom non-cube 3D models are authored in Blockbench or Blender and supplied as editable Blockbench projects under [art/models](art/models/README.md). Blender source is retained when used. Model handoffs include links to the source and required textures.
+
+## Alpha.27 — Swift S-2 scout test
+
+Creative equipment tab: place Swift S-2 on a clear flat area (7 x 10 blocks plus clearance). Wait for its rear-hinged canopy to open, climb/jump onto a side foothold, look at the pilot seat and right-click. The canopy closes before lift. Use the same Space lift, sprint descend, scroll speed, B atlas, V cruise, R optional mouse helm, C communications. Right-click the small cockpit panels while stationary; right screen opens flight control and 9-slot cargo menu. Empty cargo before packing the ship. Swift is single-seat, faster manual flight than Nomad; guide durations still shared. Test cargo save/reload and planetary transfer, actual boarding clearance and thruster animation. Both clients/server need protocol v21. No new Nomad interior or survival recipe yet.
 
 ## Alpha.26 — multiplayer stability test
 

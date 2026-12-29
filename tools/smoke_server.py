@@ -97,6 +97,14 @@ try:
         wait_for(lambda line: marker in line and "[Server]" in line,20)
         send(f"execute in spacesoul:moon run kill @e[tag={tag}]")
     send("execute in spacesoul:moon run kill @e[tag=ssdeck]")
+    # The new scout must instantiate, descend and preserve its server-side cargo NBT.
+    send('execute in spacesoul:moon run summon spacesoul:swift 0.5 230 0.5 {Tags:["ssswift"],SwiftCargo:{Items:[{Slot:0b,id:"minecraft:iron_ingot",Count:7b}]}}')
+    time.sleep(3)
+    send('execute in spacesoul:moon if entity @e[type=spacesoul:swift,tag=ssswift,nbt={SwiftCargo:{Items:[{Slot:0b,id:"minecraft:iron_ingot",Count:7b}]}}] run say SPACESOUL_SWIFT_CARGO')
+    wait_for(lambda line: "SPACESOUL_SWIFT_CARGO" in line and "[Server]" in line,20)
+    send('execute in spacesoul:moon if entity @e[type=spacesoul:swift,tag=ssswift,x=0,y=224,z=0,dx=1,dy=5,dz=1] run say SPACESOUL_SWIFT_DESCENT')
+    wait_for(lambda line: "SPACESOUL_SWIFT_DESCENT" in line and "[Server]" in line,20)
+    send("execute in spacesoul:moon run kill @e[type=spacesoul:swift,tag=ssswift]")
     # Use the actual summon command from a positioned server source, no fake player.
     send("execute in spacesoul:moon run forceload add -32 -32 32 32")
     end=time.monotonic()+90

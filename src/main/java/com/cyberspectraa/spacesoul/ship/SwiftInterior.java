@@ -18,7 +18,7 @@ public final class SwiftInterior {
             }
         }
         // Open canopy lifts above the normal tail-fin height.
-        if(!s.space()&&s.rampState()>.01)maxY=5.9;
+        if(!s.space()&&s.onGround()&&s.rampState()>.01)maxY=5.9;
         double x=c*3.12+n*halfZ,z=n*3.12+c*halfZ;
         return new AABB(s.getX()-x,s.getY()+minY,s.getZ()-z,s.getX()+x,s.getY()+maxY,s.getZ()+z);
     }

@@ -175,6 +175,9 @@ assert len(mixins["mixins"])==len(expected_mixins) and set(mixins["mixins"])==ex
 for name in expected_mixins:
     assert (ROOT/"src/main/java/com/cyberspectraa/spacesoul/mixin"/(name+".java")).is_file(), name
 assert "output.accept(SoulItems.NOMAD.get())" in tabs
+assert "output.accept(SoulItems.SWIFT.get())" in tabs
+assert "item.spacesoul.swift" in lang
+read(ASSETS/"models/item/swift.json")
 assert "output.accept(SoulItems.KESTREL.get())" not in tabs and "output.accept(SoulItems.WAYFARER.get())" not in tabs, "Retired ship prototypes must stay hidden"
 assert "item.spacesoul.oxygen_canister" in lang
 # Retired destinations must stay absent from both atlas and server catalogue.

@@ -322,14 +322,14 @@ public final class KestrelEntity extends Entity {
         }
         return InteractionResult.sidedSuccess(level().isClientSide);
     }
-    /** Preflight and transfer the only pilot with the same ship UUID. No cargo/passengers yet.
+    /** Preflight and transfer the only pilot with the same ship UUID and Swift cargo. Single pilot only.
      * Leave the original untouched until the destination copy is spawned and boarded. */
     public boolean transferPilot(ServerPlayer p,ServerLevel destination,double x,double y,double z,float yaw,float pitch){
         if(transferring||ShipArrival.active(p)||p.getVehicle()!=this||getFirstPassenger()!=p||!(level() instanceof ServerLevel source)||source==destination||!supported(destination)||!pilotFits(p))return false;
         if(destination.getEntity(getUUID())!=null)return false;
         if(!(getType().create(destination) instanceof KestrelEntity next))return false;
         next.setUUID(getUUID());next.owner=owner;next.entityData.set(SPEED,speedLevel());next.mousePreferred=mousePreferred;
-        if(swift())next.loadCargo(cargoTag());
+        if(swift())next.loadCargo(cargoTag()); // source retained until the existing transaction commits
         double heading=Math.toRadians(yaw);
         // x/y/z designate the pilot feet, not the hull centre.
         next.moveTo(x+Math.sin(heading)*riderZ(),y-getPassengersRidingOffset(),z-Math.cos(heading)*riderZ(),yaw,0);

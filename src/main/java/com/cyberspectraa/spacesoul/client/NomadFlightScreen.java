@@ -40,7 +40,7 @@ final class NomadFlightScreen extends Screen {
     @Override public void tick(){var k=ship();if(k==null||!NomadCockpit.holding(k))onClose();}
     @Override public boolean isPauseScreen(){return false;}
     @Override public void render(GuiGraphics g,int mx,int my,float partial){
-        renderBackground(g);int y=Math.max(12,(height-180)/2);var k=ship();
+        renderBackground(g);var k=ship();int y=Math.max(12,(height-(k!=null&&k.swift()?205:180))/2);
         g.drawCenteredString(font,(k==null?"SHIP":k.shipName().toUpperCase(java.util.Locale.ROOT))+" / FLIGHT CONTROL",width/2,y,0x9ce7ec);
         if(k!=null){
             g.drawCenteredString(font,"Speed level "+selected+"/5",width/2,y+15,0xd3e7ea);

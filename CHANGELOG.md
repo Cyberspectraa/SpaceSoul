@@ -2,7 +2,14 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
-## Unreleased — design specification only
+## [0.5.0-alpha.27] — 2026-12-29 — Swift S-2 scout
+
+- Add the approved Swift R2 model, separate entity/item, creative deployment, open canopy side boarding and lift interlock.
+- Animate original canopy, VTOL pods and gear; reuse non-depth-writing glass pass, capped effects and ship audio.
+- Faster manual cruise/local response and steer rates than Nomad, compact physical panels and shared atlas/COMMS. Nine-slot stationary pilot cargo menu, saved NBT and transfer copy; block packing loaded ship.
+- Keep Nomad geometry and prior safeguards, shelve Pathfinder/Courier. Protocol v21, new source/fit/cargo smoke checks, verification pending.
+
+## Unreleased — design specification only (historical)
 
 - Record owner-approved long-term fleets and capital carriers: galaxy-to-galaxy strategic transport, player/NPC crew, walkable mobile base and physical docked craft; no planetary landing or manual carrier flight. Define dependencies, transfer safety and performance gates in docs/fleet-carriers.md. No gameplay or version changes.
 
