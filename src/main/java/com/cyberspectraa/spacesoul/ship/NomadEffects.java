@@ -25,11 +25,12 @@ public final class NomadEffects {
         return new Vec3(v.x*c+v.z*s,v.y,-v.x*s+v.z*c);
     }
     public static Vec3 world(KestrelEntity ship,double x,double y,double z,double px,double pz,float tilt,float bank){
-        Vec3 v=rotateX(new Vec3(x-px,y-31,z-pz),-tilt).add(px,31,pz);
+        double pivot=ship.swift()?22:31;
+        Vec3 v=rotateX(new Vec3(x-px,y-pivot,z-pz),-tilt).add(px,pivot,pz);
         v=rotateZ(v.subtract(0,21,0),bank).add(0,21,0);
         v=v.scale(1.0/16);
         float pitch=ship.hullPitch(1);
-        v=new Vec3(v.x,NomadHelm.pitchY(v.y,v.z,pitch),NomadHelm.pitchZ(v.y,v.z,pitch));
+        v=new Vec3(v.x,ship.swift()?SwiftFit.pitchY(v.y,v.z,pitch):NomadHelm.pitchY(v.y,v.z,pitch),ship.swift()?SwiftFit.pitchZ(v.y,v.z,pitch):NomadHelm.pitchZ(v.y,v.z,pitch));
         return ship.position().add(rotateY(v,180-ship.getYRot()));
     }
     public static Vec3 direction(KestrelEntity ship,float tilt,float bank){
@@ -44,9 +45,10 @@ public final class NomadEffects {
         if(!ship.level().isClientSide||ship.exhaust(1)<.09f||ship.tickCount%2!=0||budget<=0)return 0;
         float tilt=ship.tilt(1),bank=ship.bank(1);
         int used=0;
-        for(int i=0;i<4&&used<budget;i++){
-            int x=ENGINES[i][0],z=ENGINES[i][1];
-            Vec3 start=world(ship,x,12.5,z,x,z,tilt,bank),dir=direction(ship,tilt,bank);
+        int[][] engines=ship.swift()?new int[][]{{-34,40},{34,40}}:ENGINES;
+        for(int i=0;i<engines.length&&used<budget;i++){
+            int x=engines[i][0],z=engines[i][1];
+            Vec3 start=world(ship,x,ship.swift()?7.7:12.5,z,x,z,tilt,bank),dir=direction(ship,tilt,bank);
             double clear=clearLength(ship,start,dir,3.2);
             if(clear>.10&&quality<2&&i%2==ship.tickCount/2%2){
                 Vec3 at=start.add(dir.scale(Math.min(.35,clear*.4))),motion=dir.scale(.12+.16*ship.exhaust(1));

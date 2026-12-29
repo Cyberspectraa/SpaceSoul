@@ -22,7 +22,7 @@ public final class NomadCommsScreen extends Screen {
     @SubscribeEvent public static void tickClient(TickEvent.ClientTickEvent e){
         if(e.phase!=TickEvent.Phase.END)return;
         var mc=Minecraft.getInstance();
-        while(OPEN.consumeClick())if(mc.player!=null&&mc.player.getVehicle() instanceof KestrelEntity ship&&ship.nomad()&&mc.screen==null)mc.setScreen(new NomadCommsScreen());
+        while(OPEN.consumeClick())if(mc.player!=null&&mc.player.getVehicle() instanceof KestrelEntity ship&&ship.modern()&&mc.screen==null)mc.setScreen(new NomadCommsScreen());
     }
     private int page,ticks,lastMode=-1;private boolean lastVisible;private List<String> lastNames=List.of();
     NomadCommsScreen(){super(Component.literal("Nomad communications"));}
@@ -51,7 +51,7 @@ public final class NomadCommsScreen extends Screen {
         button("Return to cockpit",x,height-26,w,this::onClose);
     }
     @Override public void tick(){
-        if(minecraft==null||minecraft.player==null||!(minecraft.player.getVehicle() instanceof KestrelEntity k)||!k.nomad()){onClose();return;}
+        if(minecraft==null||minecraft.player==null||!(minecraft.player.getVehicle() instanceof KestrelEntity k)||!k.modern()){onClose();return;}
         if(++ticks%40==0)send("list");
         var state=AstroNetwork.comms();
         if(lastMode!=state.mode()||lastVisible!=state.discoverable()||!lastNames.equals(AstroNetwork.directory().pilots()))build();

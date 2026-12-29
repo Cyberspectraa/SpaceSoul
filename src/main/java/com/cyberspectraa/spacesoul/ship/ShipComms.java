@@ -31,7 +31,7 @@ public final class ShipComms {
     private static final Map<UUID,Integer> cooldown=new HashMap<>();
     private static volatile ShipRadio radio=ShipRadio.NONE;
     public static void install(ShipRadio bridge){radio=bridge;}
-    private static boolean piloting(ServerPlayer p){return p!=null&&p.isAlive()&&!p.isSpectator()&&p.getVehicle() instanceof KestrelEntity k&&k.nomad()&&k.getFirstPassenger()==p;}
+    private static boolean piloting(ServerPlayer p){return p!=null&&p.isAlive()&&!p.isSpectator()&&p.getVehicle() instanceof KestrelEntity k&&k.modern()&&k.getFirstPassenger()==p;}
     private static ServerPlayer find(MinecraftServer s,UUID id){return s.getPlayerList().getPlayer(id);}
     private static void say(ServerPlayer p,String text){if(p!=null)p.sendSystemMessage(Component.literal("[COMMS] "+text));}
     private static UUID peer(Call c,UUID id){return c.caller().equals(id)?c.callee():c.caller();}
@@ -108,6 +108,7 @@ public final class ShipComms {
         e.getDispatcher().register(Commands.literal("nomadcomms")
             .then(Commands.literal("summon").requires(s->s.hasPermission(2)).executes(c->TestPilot.summon(c.getSource())))
             .then(Commands.literal("remove").requires(s->s.hasPermission(2)).executes(c->{int result=TestPilot.remove(c.getSource());if(c.getSource().getEntity() instanceof ServerPlayer p&&tests.containsKey(p.getUUID()))end(p.getServer(),p.getUUID(),"Test pilot removed.");return result;}))
+            .then(Commands.literal("cargo").executes(c->{var p=c.getSource().getPlayerOrException();if(p.getVehicle() instanceof KestrelEntity k&&k.cargoAccess(p)){k.openCargo(p);return 1;}return 0;}))
             .then(Commands.literal("list").executes(c->directory(c.getSource().getPlayerOrException())))
             .then(Commands.literal("toggle").executes(c->toggle(c.getSource().getPlayerOrException())))
             .then(Commands.literal("call").then(Commands.argument("pilot",StringArgumentType.word()).executes(c->dial(c.getSource().getPlayerOrException(),StringArgumentType.getString(c,"pilot")))))

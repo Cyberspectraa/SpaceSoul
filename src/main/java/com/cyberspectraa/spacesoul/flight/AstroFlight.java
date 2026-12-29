@@ -370,7 +370,7 @@ public final class AstroFlight {
             else setOrbit(p,s,null,orbitDay);
         }
         updateOrbit(p,s,local.add(next),orbitDay);
-        if(p.getVehicle() instanceof com.cyberspectraa.spacesoul.ship.KestrelEntity ship&&ship.nomad()){
+        if(p.getVehicle() instanceof com.cyberspectraa.spacesoul.ship.KestrelEntity ship&&ship.modern()){
             if(com.cyberspectraa.spacesoul.ship.NomadHelm.mouseActive(s.enabled,s.automatic,ship.mouseSteering(),p.tickCount-s.lastInput<=8))ship.steerMouse(p);
             else ship.levelHull();
         }
@@ -461,7 +461,7 @@ public final class AstroFlight {
             .add(new Vec3(Math.cos(yaw),0,Math.sin(yaw)).scale(AdaptiveCruise.axis(mask,AdaptiveCruise.LEFT,AdaptiveCruise.RIGHT)))
             .add(0,AdaptiveCruise.axis(mask,AdaptiveCruise.UP,AdaptiveCruise.DOWN),0).normalize();
         if(direction.lengthSqr()<1e-10){s.velocity=Vec3.ZERO;return Vec3.ZERO;}
-        double maximum=shipPilot(p)?com.cyberspectraa.spacesoul.ship.KestrelPhysics.cruiseLimit(((com.cyberspectraa.spacesoul.ship.KestrelEntity)p.getVehicle()).speedLevel()):AdaptiveCruise.maximum(mask);
+        double maximum=shipPilot(p)?vessel.cruiseLimit(vessel.speedLevel()):AdaptiveCruise.maximum(mask);
         if(!mouse&&(mask&AdaptiveCruise.ASSIST)!=0&&AdaptiveCruise.forwardOnly(mask)){
             String target=BODIES.get(s.target);
             Vec3 toward=SolarSystem.bodyCenter(target,day,0).subtract(start);
@@ -485,7 +485,9 @@ public final class AstroFlight {
             else heading=s.velocity.normalize().lerp(direction,.60).normalize();
         }
         cap=Math.min(cap,approachSpeed(start,heading,day,maximum));
-        s.velocity=heading.scale(AdaptiveCruise.accelerate(previous,cap)/20);
+        double speed=AdaptiveCruise.accelerate(previous,cap);
+        if(vessel!=null&&vessel.swift())speed=Math.min(cap,previous+(speed-previous)*1.4);
+        s.velocity=heading.scale(speed/20);
         return s.velocity;
     }
     private static double approachSpeed(Vec3 position,Vec3 direction,long day,double requested){

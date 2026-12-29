@@ -28,6 +28,7 @@ public final class SoulTabs {
         .icon(()->new ItemStack(SoulItems.SOUL_CORE.get()))
         .displayItems((parameters,output)->{
             output.accept(SoulItems.NOMAD.get());
+            output.accept(SoulItems.SWIFT.get());
 
             output.accept(SoulItems.SOUL_CORE.get());
             output.accept(SoulItems.ATMOSPHERE_DISC.get());

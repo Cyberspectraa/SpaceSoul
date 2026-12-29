@@ -23,7 +23,7 @@ public final class NomadAudio {
         var mc=Minecraft.getInstance();
         if(mc.level==null||mc.player==null){loops.values().forEach(l->l.fading=true);loops.clear();previous.clear();return;}
         if(mc.isPaused())return;
-        var ships=mc.level.getEntitiesOfClass(KestrelEntity.class,mc.player.getBoundingBox().inflate(48),s->s.nomad()&&(!s.space()||mc.player.getVehicle()==s));
+        var ships=mc.level.getEntitiesOfClass(KestrelEntity.class,mc.player.getBoundingBox().inflate(48),s->s.modern()&&(!s.space()||mc.player.getVehicle()==s));
         ships.sort(Comparator.comparingDouble(s->s.distanceToSqr(mc.player)));
         if(ships.size()>6)ships=ships.subList(0,6);
         Set<KestrelEntity> keep=new HashSet<>(ships);int budget=24;
@@ -57,7 +57,7 @@ public final class NomadAudio {
         @Override public void tick(){
             if(ship.isRemoved()||Minecraft.getInstance().level!=ship.level())fading=true;
             float power=ship.exhaust(1),target=fading?0:.15f+.58f*power;
-            volume+=(target-volume)*.15f;pitch+=(.68f+.66f*power-pitch)*.14f;
+            volume+=(target-volume)*.15f;pitch+=((ship.swift()?.88f:.68f)+.66f*power-pitch)*.14f;
             x=ship.getX();y=ship.getY()+1;z=ship.getZ();
             if(fading&&volume<.012f)stop();
         }

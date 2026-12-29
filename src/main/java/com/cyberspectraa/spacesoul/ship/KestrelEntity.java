@@ -41,6 +41,24 @@ public final class KestrelEntity extends Entity {
     private float oldRamp,renderRamp;
     private int input,lastInput=-100;
     private UUID owner;
+    private final SimpleContainer swiftCargo=new SimpleContainer(SwiftFit.CARGO){
+        @Override public boolean stillValid(Player player){return cargoAccess(player);}
+    };
+    public boolean cargoAccess(Player p){return swift()&&!isRemoved()&&!transferring&&p.isAlive()&&p.level()==level()&&getFirstPassenger()==p&&actualSpeed()<.5;}
+    public void openCargo(ServerPlayer p){
+        if(!cargoAccess(p))return;
+        p.openMenu(new SimpleMenuProvider((id,inventory,player)->new net.minecraft.world.inventory.ChestMenu(net.minecraft.world.inventory.MenuType.GENERIC_9x1,id,inventory,swiftCargo,1),Component.literal("Swift S-2 cargo")));
+    }
+    private CompoundTag cargoTag(){
+        var items=net.minecraft.core.NonNullList.withSize(SwiftFit.CARGO,net.minecraft.world.item.ItemStack.EMPTY);
+        for(int i=0;i<items.size();i++)items.set(i,swiftCargo.getItem(i));
+        return ContainerHelper.saveAllItems(new CompoundTag(),items);
+    }
+    private void loadCargo(CompoundTag tag){
+        var items=net.minecraft.core.NonNullList.withSize(SwiftFit.CARGO,net.minecraft.world.item.ItemStack.EMPTY);
+        ContainerHelper.loadAllItems(tag,items);
+        for(int i=0;i<items.size();i++)swiftCargo.setItem(i,items.get(i));
+    }
     private boolean transferring;
     private UUID testOwner;
     private Vec3 patrolHome;
@@ -84,36 +102,38 @@ public final class KestrelEntity extends Entity {
         pilot.setXRot((float)(Math.sin(t*1.2)*8));pilot.fallDistance=0;fallDistance=0;
     }
     @Override protected void defineSynchedData(){entityData.define(HULL_PITCH,0f);entityData.define(TILT,0f);entityData.define(BANK,0f);entityData.define(SPEED,KestrelPhysics.DEFAULT_SPEED);entityData.define(ACTUAL_SPEED,0f);entityData.define(GEAR,1f);entityData.define(EXHAUST,0f);entityData.define(RAMP,0f);entityData.define(PARKED,false);}
-    public boolean mouseSteering(){return nomad()&&space()&&mousePreferred&&tickCount-lastInput<=8;}
+    public boolean mouseSteering(){return modern()&&space()&&mousePreferred&&tickCount-lastInput<=8;}
     public float hullPitch(){return level().isClientSide?renderHullPitch:hullPitch;}
     public float hullPitch(float partial){return level().isClientSide?Mth.lerp(partial,oldHullPitch,renderHullPitch):hullPitch;}
     public void steerMouse(ServerPlayer p){
         if(!mouseSteering()||getFirstPassenger()!=p)return;
         turnCosmic(p.getYRot(),p);
-        setHullPitch(NomadHelm.pitchStep(hullPitch,p.getXRot()));
+        setHullPitch(swift()?SwiftFit.pitchStep(hullPitch,p.getXRot()):NomadHelm.pitchStep(hullPitch,p.getXRot()));
     }
     public void levelHull(){setHullPitch(NomadHelm.pitchStep(hullPitch,0));}
     private void setHullPitch(float next){
         if(hullPitch==next)return;
         hullPitch=next;entityData.set(HULL_PITCH,next);
-        if(nomad())setBoundingBox(makeBoundingBox());
+        if(modern())setBoundingBox(makeBoundingBox());
     }
     public float tilt(float partial){return Mth.lerp(partial,oldTilt,renderTilt);}
     public float bank(float partial){return Mth.lerp(partial,oldBank,renderBank);}
     public boolean wayfarer(){return getType()==com.cyberspectraa.spacesoul.item.SoulEntities.WAYFARER.get();}
     public boolean nomad(){return getType()==com.cyberspectraa.spacesoul.item.SoulEntities.NOMAD.get();}
-    public boolean parked(){return nomad()&&entityData.get(PARKED);}
+    public boolean swift(){return getType()==com.cyberspectraa.spacesoul.item.SoulEntities.SWIFT.get();}
+    public boolean modern(){return nomad()||swift();}
+    public boolean parked(){return modern()&&entityData.get(PARKED);}
     public float rampState(){return entityData.get(RAMP);}
-    @Override protected AABB makeBoundingBox(){return nomad()?NomadInterior.envelope(this):super.makeBoundingBox();}
+    @Override protected AABB makeBoundingBox(){return swift()?SwiftInterior.envelope(this):nomad()?NomadInterior.envelope(this):super.makeBoundingBox();}
     public List<AABB> interiorBoxes(){
         boolean open=rampState()>=NomadRamp.OPEN;
         if(cachedX!=getX()||cachedY!=getY()||cachedZ!=getZ()||cachedYaw!=getYRot()||cachedOpen!=open){
-            cachedInterior=List.copyOf(NomadInterior.boxes(this));cachedX=getX();cachedY=getY();cachedZ=getZ();cachedYaw=getYRot();cachedOpen=open;
+            cachedInterior=List.copyOf(swift()?SwiftInterior.boxes(this):NomadInterior.boxes(this));cachedX=getX();cachedY=getY();cachedZ=getZ();cachedYaw=getYRot();cachedOpen=open;
         }
         return cachedInterior;
     }
-    public boolean physicalInstruments(){return wayfarer()||nomad();}
-    public String shipName(){return nomad()?"Nomad N-01":wayfarer()?"Wayfarer S2":"Kestrel";}
+    public boolean physicalInstruments(){return wayfarer()||modern();}
+    public String shipName(){return swift()?"Swift S-2":nomad()?"Nomad N-01":wayfarer()?"Wayfarer S2":"Kestrel";}
     public float ramp(float partial){return Mth.lerp(partial,oldRamp,renderRamp);}
     public float gear(float partial){return Mth.lerp(partial,oldGear,renderGear);}
     public float exhaust(float partial){return Mth.lerp(partial,oldExhaust,renderExhaust);}
@@ -122,7 +142,9 @@ public final class KestrelEntity extends Entity {
         entityData.set(GEAR,(float)KestrelPhysics.approach(entityData.get(GEAR),gear,.09));
         entityData.set(EXHAUST,(float)KestrelPhysics.approach(entityData.get(EXHAUST),exhaust,.13));
     }
-    private double riderZ(){return nomad()?NomadFit.RIDER_Z:wayfarer()?WayfarerFit.RIDER_Z:KestrelFit.RIDER_Z;}
+    private double riderZ(){return swift()?SwiftFit.RIDER_Z:nomad()?NomadFit.RIDER_Z:wayfarer()?WayfarerFit.RIDER_Z:KestrelFit.RIDER_Z;}
+    public double localLimit(int level){return swift()?SwiftFit.localLimit(level):KestrelPhysics.localLimit(level);}
+    public double cruiseLimit(int level){return swift()?SwiftFit.cruiseLimit(level):KestrelPhysics.cruiseLimit(level);}
     public int speedLevel(){return entityData.get(SPEED);}
     public float actualSpeed(){return entityData.get(ACTUAL_SPEED);}
     public boolean space(){return com.cyberspectraa.spacesoul.space.SpaceTravel.SPACE.equals(level().dimension());}
@@ -134,7 +156,7 @@ public final class KestrelEntity extends Entity {
         turnCosmic((float)Math.toDegrees(Math.atan2(-direction.x,direction.z)),p);
     }
     private void turnCosmic(float heading,Player pilot){
-        float next=NomadHelm.yawStep(getYRot(),heading);
+        float next=swift()?SwiftFit.yawStep(getYRot(),heading):NomadHelm.yawStep(getYRot(),heading);
         if(Math.abs(next-getYRot())<.001)return;
         Vec3 seat=pilot.position();
         setYRot(next);
@@ -142,14 +164,14 @@ public final class KestrelEntity extends Entity {
         if(nomad())setBoundingBox(makeBoundingBox());
         positionRider(pilot);
     }
-    public boolean wantsLaunch(){return tickCount-lastInput<=8&&(input&KestrelPhysics.UP)!=0&&(!nomad()||NomadFit.canLift(entityData.get(RAMP)));}
-    public boolean pilotFits(Player p){double w=Math.max(.6,p.getBbWidth()),h=Math.max(1.8,p.getBbHeight());return nomad()?NomadFit.fits(w,h):wayfarer()?WayfarerFit.fits(w,h):KestrelFit.fits(w,h);}
+    public boolean wantsLaunch(){return tickCount-lastInput<=8&&(input&KestrelPhysics.UP)!=0&&(!modern()||NomadFit.canLift(entityData.get(RAMP)));}
+    public boolean pilotFits(Player p){double w=Math.max(.6,p.getBbWidth()),h=Math.max(1.8,p.getBbHeight());return swift()?SwiftFit.fits(w,h):nomad()?NomadFit.fits(w,h):wayfarer()?WayfarerFit.fits(w,h):KestrelFit.fits(w,h);}
     public double gravityFactor(){return EntityGravity.factor(level());}
     public boolean ready(){return supported(level())&&KestrelPhysics.ready(gravityFactor());}
     public void controls(ServerPlayer p,int mask,int speed){
-        if(p==getFirstPassenger()&&p.isAlive()&&!p.isSpectator()&&(nomad()?NomadHelm.validInput(mask):KestrelPhysics.valid(mask))&&KestrelPhysics.validSpeed(speed)){
+        if(p==getFirstPassenger()&&p.isAlive()&&!p.isSpectator()&&(modern()?NomadHelm.validInput(mask):KestrelPhysics.valid(mask))&&KestrelPhysics.validSpeed(speed)){
             entityData.set(SPEED,speed);
-            input=NomadHelm.movement(mask);mousePreferred=nomad()&&NomadHelm.mouse(mask);lastInput=tickCount;
+            input=NomadHelm.movement(mask);mousePreferred=modern()&&NomadHelm.mouse(mask);lastInput=tickCount;
         }
     }
     @Override public void tick(){
@@ -184,6 +206,12 @@ public final class KestrelEntity extends Entity {
             entityData.set(RAMP,(float)KestrelPhysics.approach(entityData.get(RAMP),NomadFit.rampTarget(space(),onGround(),pilot!=null&&!other),.065));
             if(!NomadFit.canLift(entityData.get(RAMP))){forward=0;strafe=0;if(vertical>0)vertical=0;}
         }
+        if(swift()){
+            entityData.set(PARKED,!space()&&onGround());
+            entityData.set(RAMP,(float)SwiftFit.canopy(entityData.get(RAMP),space(),onGround(),pilot!=null));
+            setBoundingBox(makeBoundingBox());
+            if(!SwiftFit.canLift(entityData.get(RAMP))){forward=0;strafe=0;if(vertical>0)vertical=0;}
+        }
         if(space()){
             // Astronomical displacement is owned by AstroFlight, not by vanilla entity motion.
             boolean manual=pilot instanceof ServerPlayer serverPilot&&com.cyberspectraa.spacesoul.flight.AstroFlight.manualShipSteering(serverPilot);
@@ -205,8 +233,8 @@ public final class KestrelEntity extends Entity {
         float change=0;
         if(pilot!=null&&launch&&(forward!=0||strafe!=0||vertical!=0)){
             change=Mth.wrapDegrees(pilot.getYRot()-getYRot());
-            float prior=getYRot();setYRot(prior+Mth.clamp(change,-8,8));
-            if(nomad()){
+            float prior=getYRot();setYRot(prior+Mth.clamp(change,swift()?-12:-8,swift()?12:8));
+            if(modern()){
                 setBoundingBox(makeBoundingBox());
                 if(!level().noCollision(this)){setYRot(prior);setBoundingBox(makeBoundingBox());}
             }
@@ -227,12 +255,12 @@ public final class KestrelEntity extends Entity {
         Vec3 dir=new Vec3(-Math.sin(yaw),0,Math.cos(yaw));
         Vec3 side=new Vec3(-Math.cos(yaw),0,-Math.sin(yaw));
         double thrustFraction=Math.abs(Math.sin(Math.toRadians(angle)))/Math.sin(Math.toRadians(60));
-        double limit=KestrelPhysics.localLimit(speedLevel());
+        double limit=localLimit(speedLevel());
         Vec3 desired=dir.scale(forward*limit*Math.min(1,thrustFraction)).add(side.scale(strafe*limit*.65));
         if(desired.length()>limit)desired=desired.normalize().scale(limit);
         Vec3 h=new Vec3(old.x,0,old.z);
         Vec3 diff=desired.subtract(h);
-        double maxStep=KestrelPhysics.horizontalStep(angle);
+        double maxStep=KestrelPhysics.horizontalStep(angle)*(swift()?1.4:1);
         if(diff.length()>maxStep)diff=diff.normalize().scale(maxStep);
         Vec3 velocity=h.add(diff).add(0,KestrelPhysics.vertical(old.y,targetY,angle,g),0);
         // Keep an unoccupied or unqualified ship near the surface launch boundary.
@@ -240,7 +268,7 @@ public final class KestrelEntity extends Entity {
         if(!level().hasChunkAt(BlockPos.containing(position().add(velocity))))velocity=new Vec3(0,velocity.y,0);
         setDeltaMovement(velocity);
         move(MoverType.SELF,velocity);
-        if(nomad())entityData.set(PARKED,onGround());
+        if(modern())entityData.set(PARKED,onGround());
         if(horizontalCollision)setDeltaMovement(0,getDeltaMovement().y,0);
         if(verticalCollision)setDeltaMovement(getDeltaMovement().x,0,getDeltaMovement().z);
         entityData.set(ACTUAL_SPEED,(float)(getDeltaMovement().length()*20));
@@ -260,7 +288,7 @@ public final class KestrelEntity extends Entity {
         tx=x;ty=y;tz=z;tyaw=yaw;lerpTicks=Math.max(1,steps);
     }
     @Override protected boolean canAddPassenger(Entity p){return getPassengers().isEmpty()&&(testPilot()?p instanceof net.minecraft.world.entity.npc.Villager&&p.getTags().contains(TestPilot.PILOT_TAG):p instanceof Player player&&pilotFits(player));}
-    @Override public double getPassengersRidingOffset(){return nomad()?NomadFit.RIDER_Y:wayfarer()?WayfarerFit.RIDER_Y:KestrelFit.RIDER_Y;}
+    @Override public double getPassengersRidingOffset(){return swift()?SwiftFit.RIDER_Y:nomad()?NomadFit.RIDER_Y:wayfarer()?WayfarerFit.RIDER_Y:KestrelFit.RIDER_Y;}
     @Override protected void positionRider(Entity p,MoveFunction move){
         if(!hasPassenger(p))return;
         double yaw=Math.toRadians(getYRot());
@@ -274,15 +302,19 @@ public final class KestrelEntity extends Entity {
             if(owner!=null&&!owner.equals(p.getUUID())&&(space()||!p.isCreative())){
                 p.displayClientMessage(Component.literal("This test ship belongs to another player."),true);return InteractionResult.FAIL;
             }
+            if(swift()&&!p.isShiftKeyDown()&&!SwiftInterior.seatHit(this,p)){
+                p.displayClientMessage(Component.literal("Climb onto a side foothold with the canopy open, then right-click the seat."),true);return InteractionResult.FAIL;
+            }
             if(nomad()&&!p.isShiftKeyDown()&&!NomadInterior.seatHit(this,p)){
                 p.displayClientMessage(Component.literal("Enter using the rear ramp and right-click the pilot seat."),true);return InteractionResult.FAIL;
             }
             if(p.isShiftKeyDown()){
+                if(swift()&&!swiftCargo.isEmpty()){p.displayClientMessage(Component.literal("Empty the Swift cargo before packing the ship."),true);return InteractionResult.FAIL;}
                 if(!space()&&!isVehicle()&&onGround()&&(!nomad()||!NomadInterior.inside(this,p)&&!NomadInterior.occupiedByOther(this,null))){
-                    if(!p.isCreative())spawnAtLocation(nomad()?SoulItems.NOMAD.get():wayfarer()?SoulItems.WAYFARER.get():SoulItems.KESTREL.get());
+                    if(!p.isCreative())spawnAtLocation(swift()?SoulItems.SWIFT.get():nomad()?SoulItems.NOMAD.get():wayfarer()?SoulItems.WAYFARER.get():SoulItems.KESTREL.get());
                     discard();
                 }
-            }else if(!isVehicle()&&ready()&&pilotFits(p)&&!space()&&(!nomad()||onGround())){
+            }else if(!isVehicle()&&ready()&&pilotFits(p)&&!space()&&(!modern()||onGround())){
                 if(owner==null)assignOwner(p);
                 p.startRiding(this);
                 p.displayClientMessage(Component.literal("Space: lift | WASD: fly | Sprint: descend | Wheel: speed | Sneak: exit"),true);
@@ -297,6 +329,7 @@ public final class KestrelEntity extends Entity {
         if(destination.getEntity(getUUID())!=null)return false;
         if(!(getType().create(destination) instanceof KestrelEntity next))return false;
         next.setUUID(getUUID());next.owner=owner;next.entityData.set(SPEED,speedLevel());next.mousePreferred=mousePreferred;
+        if(swift())next.loadCargo(cargoTag());
         double heading=Math.toRadians(yaw);
         // x/y/z designate the pilot feet, not the hull centre.
         next.moveTo(x+Math.sin(heading)*riderZ(),y-getPassengersRidingOffset(),z-Math.cos(heading)*riderZ(),yaw,0);
@@ -343,6 +376,7 @@ public final class KestrelEntity extends Entity {
     }
     @Override public Vec3 getDismountLocationForPassenger(LivingEntity p){
         if(onGround()){
+            if(swift()){Vec3 exit=SwiftInterior.exit(this,p);if(exit!=null)return exit;}
             if(nomad())return NomadInterior.world(this,new Vec3(0,19/16.+.02,-22/16.));
             int d=nomad()?9:5;
             for(int[] offset:new int[][]{{d,0},{-d,0},{0,d},{0,-d}}){
@@ -358,7 +392,8 @@ public final class KestrelEntity extends Entity {
     @Override public boolean hurt(DamageSource source,float amount){return false;}
     @Override protected void readAdditionalSaveData(CompoundTag tag){owner=tag.hasUUID("Owner")?tag.getUUID("Owner"):null;
         if(tag.hasUUID("TestOwner")){testOwner=tag.getUUID("TestOwner");patrolHome=new Vec3(tag.getDouble("PatrolX"),tag.getDouble("PatrolY"),tag.getDouble("PatrolZ"));}
+        if(swift()&&tag.contains("SwiftCargo"))loadCargo(tag.getCompound("SwiftCargo"));
         input=0;lastInput=-100;int speed=tag.getInt("SpeedLevel");if(KestrelPhysics.validSpeed(speed))entityData.set(SPEED,speed);}
-    @Override protected void addAdditionalSaveData(CompoundTag tag){if(owner!=null)tag.putUUID("Owner",owner);if(testPilot()){tag.putUUID("TestOwner",testOwner);tag.putDouble("PatrolX",patrolHome.x);tag.putDouble("PatrolY",patrolHome.y);tag.putDouble("PatrolZ",patrolHome.z);}tag.putInt("SpeedLevel",speedLevel());}
+    @Override protected void addAdditionalSaveData(CompoundTag tag){if(owner!=null)tag.putUUID("Owner",owner);if(testPilot()){tag.putUUID("TestOwner",testOwner);tag.putDouble("PatrolX",patrolHome.x);tag.putDouble("PatrolY",patrolHome.y);tag.putDouble("PatrolZ",patrolHome.z);}tag.putInt("SpeedLevel",speedLevel());if(swift())tag.put("SwiftCargo",cargoTag());}
     @Override public Packet<ClientGamePacketListener> getAddEntityPacket(){return NetworkHooks.getEntitySpawningPacket(this);}
 }

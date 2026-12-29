@@ -32,7 +32,7 @@ public final class AstroControls {
         Minecraft mc=Minecraft.getInstance();
         if(mc.player==null||mc.level==null||!SpaceTravel.SPACE.equals(mc.level.dimension())){
             AstroNetwork.resetFlightClient();sent=-1;
-            if(mc.player==null||!(mc.player.getVehicle() instanceof com.cyberspectraa.spacesoul.ship.KestrelEntity ship)||!ship.nomad())AstroNetwork.resetCommsClient();
+            if(mc.player==null||!(mc.player.getVehicle() instanceof com.cyberspectraa.spacesoul.ship.KestrelEntity ship)||!ship.modern())AstroNetwork.resetCommsClient();
             while(TOGGLE.consumeClick()){}while(ATLAS.consumeClick()){}
             return;
         }

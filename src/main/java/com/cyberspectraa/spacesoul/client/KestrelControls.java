@@ -18,7 +18,7 @@ public final class KestrelControls {
     static String mouseKey(){return MOUSE.getTranslatedKeyMessage().getString();}
     static String helmLabel(){return mouseSteering?"Mouse steering: ON":"Mouse steering: OFF";}
     static void toggleMouse(KestrelEntity ship){
-        if(!ship.nomad()||!ship.space())return;
+        if(!ship.modern()||!ship.space())return;
         mouseSteering=!mouseSteering;
         selectedSpeed(ship);AstroNetwork.shipInput(mouseSteering?NomadHelm.MOUSE:0,speed);last=-1;
         var player=Minecraft.getInstance().player;
@@ -32,7 +32,7 @@ public final class KestrelControls {
     static void selectSpeed(KestrelEntity ship,int level){
         if(!KestrelPhysics.validSpeed(level))return;
         selectedSpeed(ship);speed=level;
-        int mode=ship.nomad()&&ship.space()&&mouseSteering?NomadHelm.MOUSE:0;
+        int mode=ship.modern()&&ship.space()&&mouseSteering?NomadHelm.MOUSE:0;
         AstroNetwork.shipInput(mode,speed);last=mode;lastSpeed=speed;
     }
     @SubscribeEvent public static void scroll(net.minecraftforge.client.event.InputEvent.MouseScrollingEvent e){
@@ -47,8 +47,8 @@ public final class KestrelControls {
         var mc=Minecraft.getInstance();
         if(mc.player==null||!(mc.player.getVehicle() instanceof KestrelEntity ship)){last=-1;shipId=-1;while(MOUSE.consumeClick()){}return;}
         if(shipId!=ship.getId()){last=-1;shipId=ship.getId();speed=ship.speedLevel();}
-        while(MOUSE.consumeClick())if(mc.screen==null&&ship.nomad()&&ship.space())toggleMouse(ship);
-        int mask=ship.nomad()&&ship.space()&&mouseSteering?NomadHelm.MOUSE:0;
+        while(MOUSE.consumeClick())if(mc.screen==null&&ship.modern()&&ship.space())toggleMouse(ship);
+        int mask=ship.modern()&&ship.space()&&mouseSteering?NomadHelm.MOUSE:0;
         if(mc.screen==null){
             if(mc.options.keyUp.isDown())mask|=KestrelPhysics.FORWARD;
             if(mc.options.keyDown.isDown())mask|=KestrelPhysics.BACK;

@@ -4,6 +4,7 @@ import com.cyberspectraa.spacesoul.SpaceSoul;
 import com.cyberspectraa.spacesoul.flight.AstroNetwork;
 import com.cyberspectraa.spacesoul.ship.KestrelEntity;
 import com.cyberspectraa.spacesoul.ship.NomadPanel;
+import com.cyberspectraa.spacesoul.ship.SwiftPanel;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -26,7 +27,7 @@ public final class NomadCockpit {
         var eye=mc.player.getEyePosition(partial).subtract(ship.getPosition(partial));
         var look=mc.player.getViewVector(partial);
         float yaw=Mth.rotLerp(partial,ship.yRotO,ship.getYRot());
-        return NomadPanel.hit(eye.x,eye.y,eye.z,look.x,look.y,look.z,yaw,ship.hullPitch(partial));
+        return ship.swift()?SwiftPanel.hit(eye.x,eye.y,eye.z,look.x,look.y,look.z,yaw,ship.hullPitch(partial)):NomadPanel.hit(eye.x,eye.y,eye.z,look.x,look.y,look.z,yaw,ship.hullPitch(partial));
     }
     private static boolean suppressOffhand;
     @SubscribeEvent public static void use(InputEvent.InteractionKeyMappingTriggered e){
@@ -37,7 +38,7 @@ public final class NomadCockpit {
         }
         suppressOffhand=false;
         var mc=Minecraft.getInstance();
-        if(mc.player==null||!(mc.player.getVehicle() instanceof KestrelEntity ship)||!ship.nomad())return;
+        if(mc.player==null||!(mc.player.getVehicle() instanceof KestrelEntity ship)||!ship.modern())return;
         var panel=target(ship,mc.getFrameTime());if(panel==NomadPanel.Panel.NONE)return;
         suppressOffhand=true;e.setCanceled(true);e.setSwingHand(false);
         if(!holding(ship)){

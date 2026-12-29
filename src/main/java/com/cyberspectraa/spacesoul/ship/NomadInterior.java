@@ -91,7 +91,7 @@ public final class NomadInterior {
     }
     // Slice thin/long rotated features before enclosing them, rather than filling the aisle
     // with the AABB of an entire diagonal wall. Cardinal placements need no segmentation.
-    private static void append(KestrelEntity ship,List<AABB> out,double[] b){
+    static void append(KestrelEntity ship,List<AABB> out,double[] b){
         double angle=Math.toRadians(ship.getYRot());
         boolean cardinal=Math.abs(Math.sin(angle)*Math.cos(angle))<.00001;
         int nx=cardinal?1:Math.max(1,(int)Math.ceil((b[3]-b[0])/6));
@@ -116,7 +116,7 @@ public final class NomadInterior {
         // Only widen candidate discovery; never widen the physical collision.
         double reach=Math.hypot(3.15,7.5)+.5;
         var ships=mover.level().getEntitiesOfClass(KestrelEntity.class,stepQuery.inflate(reach,0,reach),
-                s->s!=mover&&s.nomad()&&s.parked()&&!s.hasPassenger(mover)&&s.getBoundingBox().intersects(stepQuery));
+                s->s!=mover&&s.modern()&&s.parked()&&!s.hasPassenger(mover)&&s.getBoundingBox().intersects(stepQuery));
         if(ships.isEmpty())return original;
         List<VoxelShape> result=new ArrayList<>(original);
         for(var ship:ships)for(AABB box:ship.interiorBoxes())if(box.intersects(stepQuery))result.add(Shapes.create(box));
