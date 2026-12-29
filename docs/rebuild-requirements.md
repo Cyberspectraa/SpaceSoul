@@ -14,6 +14,7 @@
 | NET-01 | Multiplayer reliability and persistence | Approved | independent ships; simultaneous transitions; no duplication |
 | ART-01 | Native font, consistent pixel art, real source models, restrained retro terminals | Approved direction | in-game samples and owner review; no generated final art |
 | ART-02 | Fix clipping/z-fighting, simplify hull colours using actual game references | Approved direction, palette open | model inspection and in-game acceptance |
+| ART-03 | Physical CRT-inspired ship displays with a shared restrained retro-terminal style | Approved direction; exact palette and samples pending review | readable native text, recessed screen and bezel, subtle scanlines, no distracting flicker or glow, actual live readouts on both hulls and service terminals |
 | SCOPE-01 | Existing exploration roadmap, NPCs, communications, fleets | Approved long-term | retain scope; stage after first playable slice |
  
 ## Implementation sequence and first pass

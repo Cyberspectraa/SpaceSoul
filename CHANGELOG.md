@@ -2,6 +2,10 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## Unreleased — CRT display direction (documentation only)
+
+- Owner approved CRT-style spacecraft screens. Record ART-03 and shared physical retro display requirements, restrained monochrome treatment, readability and performance rules. Exact palette and model samples remain open for review; no renderer, model or runtime changes.
+
 ## [0.5.0-rebuild.1] — 2026-12-29 — First foundation pass (rebuild branch)
  
 - Owner authorized practical revamp; preserve main and previous releases. Consolidate requirements and explicitly mark open decisions. No wholesale deletion.
