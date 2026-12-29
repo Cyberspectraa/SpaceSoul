@@ -77,7 +77,7 @@ public final class NomadInterior {
     }
     public static AABB envelope(KestrelEntity ship){
         double a=Math.toRadians(ship.getYRot()),c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a));
-        double length=ship.space()?NomadFit.HALF_LENGTH:Math.max(NomadFit.HALF_LENGTH,NomadRamp.END/16),minY=0,maxY=NomadFit.HEIGHT;
+        double length=ship.space()?NomadFit.HALF_LENGTH:Math.max(NomadFit.HALF_LENGTH,NomadRamp.SWEEP_END/16),minY=0,maxY=NomadFit.HEIGHT;
         float pitch=ship.hullPitch();
         if(ship.space()&&Math.abs(pitch)>.001){
             for(double y:new double[]{0,NomadFit.HEIGHT})for(double z:new double[]{-NomadFit.HALF_LENGTH,NomadFit.HALF_LENGTH}){

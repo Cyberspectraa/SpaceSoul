@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.5.0-alpha.30 Nomad Blockline R2 (verification pending). Alpha.29 passed full CI and ten owner checklist items.
+Current test version: 0.5.0-alpha.31 Nomad Blockline R2 ramp sweep hotfix (verification pending). Alpha.30 failed its geometry gate before compilation. Alpha.29 passed full CI and ten owner checklist items.
 
 ## Development roadmap
 

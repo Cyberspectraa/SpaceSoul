@@ -1,5 +1,5 @@
 """Check approved preview geometry vs editable export and active cached runtime mesh."""
-import json, pathlib, math
+import json, pathlib, math, re
 root=pathlib.Path(__file__).resolve().parents[1]
 src=json.loads((root/"art/models/ships/Nomad_Blockline_R2_geometry.json").read_text())
 bb=json.loads((root/"art/models/ships/Nomad_Blockline_R2.bbmodel").read_text())
@@ -7,6 +7,12 @@ runtime=json.loads((root/"src/main/resources/assets/spacesoul/ships/nomad_blockl
 assert src["id"]=="Nomad_Blockline_R2" and len(src["parts"])==len(bb["elements"])==309
 assert len(runtime)==len(src["groups"])==len(bb["outliner"])==18
 parts=src["parts"]
+ramp_source=(root/"src/main/java/com/cyberspectraa/spacesoul/ship/NomadRamp.java").read_text()
+def ramp_constant(name):
+    return float(re.search(r"\b"+name+r"\s*=\s*([0-9.]+)",ramp_source).group(1))
+ramp_angle=ramp_constant("ANGLE")
+ramp_end=ramp_constant("END")
+ramp_sweep_end=ramp_constant("SWEEP_END")
 assert sum("windscreen shoulder closure" in p["name"] for p in parts)==2
 def sub(a,b):return [x-y for x,y in zip(a,b)]
 def cross(a,b):return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]
@@ -43,9 +49,14 @@ for g,r,editable in zip(src["groups"],runtime,bb["outliner"]):
         assert abs(min(v[1] for v in points))<1e-6
         assert max(pivot[1]+(v[1]-pivot[1])*.14 for v in points)<=.72*16+1e-6
     if g["kind"]=="ramp":
-        sweep=[rot(v,pivot,a) for v in points for a in [*range(112),111.5]]
+        sweep=[rot(v,pivot,a) for v in points for a in [*(i/4 for i in range(int(ramp_angle*4)+1)),ramp_angle]]
         assert min(v[1] for v in sweep)>=0,"ramp penetrates floor"
-        assert max(v[2] for v in sweep)<=110
+        # Check the continuous arc, not just the fully open endpoint.
+        radial_bound=max(pivot[2]+math.hypot(v[1]-pivot[1],v[2]-pivot[2]) for v in points)
+        assert radial_bound<=ramp_sweep_end,"ramp exceeds continuous motion envelope"
+        assert max(v[2] for v in sweep)<=ramp_sweep_end
+        assert abs(max(rot(v,pivot,ramp_angle)[2] for v in points)-ramp_end)<.02,"deployed tread end differs from visible tip"
+        assert 0<=ramp_sweep_end-radial_bound<.05,"sweep bound unnecessarily large"
 assert sum(len(r["faces"]) for r in runtime)==9384
 assert [g["kind"] for g in runtime].count(1)==4 and [g["kind"] for g in runtime].count(2)==4
 assert [g["kind"] for g in runtime].count(3)==1 and [g["kind"] for g in runtime].count(4)==1

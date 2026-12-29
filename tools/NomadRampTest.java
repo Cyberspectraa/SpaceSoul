@@ -4,6 +4,7 @@ public final class NomadRampTest {
     public static void main(String[] args){
         check(NomadRamp.WIDTH/16>1.4,"wide boarding lane");
         check(NomadRamp.start(0)<=76.48&&NomadRamp.start(NomadRamp.STEPS)>=109,"continuous deck to ramp tip");
+        check(NomadRamp.SWEEP_END>NomadRamp.END&&NomadRamp.SWEEP_END/16<7,"sweep envelope includes mid-animation tip");
         double previous=NomadRamp.DECK;
         for(int i=0;i<NomadRamp.STEPS;i++){
             double top=NomadRamp.top(i);

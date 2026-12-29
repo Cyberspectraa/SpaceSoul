@@ -2,11 +2,17 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-alpha.31] — 2026-12-29 — Nomad ramp sweep hotfix
+
+- Alpha.30 failed its new geometry gate before Forge compilation: ramp tip reaches 111.383714 model units during motion, versus 109.078477 fully deployed.
+- Separate the deployed collision-tread endpoint from the continuous animation clearance bound (111.40 model units), and use the latter in the vehicle envelope. Validate the analytic continuous bound, sampled floor clearance and deployed endpoint against the Java constants. No approved model geometry, inventory, controls, ramp angle or protocol changes. All earlier gates retained.
+- Build and server smoke tests pending.
+
 ## [0.5.0-alpha.30] — 2026-12-29 — Nomad Blockline R2
 
 - Replace active Nomad with owner-approved 309-part redesign including sealed upper windscreen shoulders, integrated cockpit controls, substantial seat, cargo and bunk fittings. Preserve exact preview geometry and equivalent editable source.
 - Match physical ramp, landing legs, four lift jets, fixed twin main-drive exhausts, deck, seat, cabin bounds, storage and screen rays to new geometry. Ramp deploys 111.5 degrees rather than preview 114 to avoid ground penetration.
-- Retain original ship registry/UUIDs, 54-slot cargo, HOLD/guided walking and shared presentation; no Swift model or flight balance change. Update geometry and real server collision probes, retain all earlier checks. Protocol v24. Alpha.30 verification pending.
+- Retain original ship registry/UUIDs, 54-slot cargo, HOLD/guided walking and shared presentation; no Swift model or flight balance change. Update geometry and real server collision probes, retain all earlier checks. Protocol v24. Alpha.30 failed the ramp sweep geometry gate (52514556043); corrected in alpha.31.
 - Alpha.29 CI passed; owner passed ten of twelve gameplay checklist items. Cross-ship screens and nearby multiplayer still pending.
 
 ## [0.5.0-alpha.29] — 2026-12-29 — Shared spacecraft presentation and experimental Nomad cabin
