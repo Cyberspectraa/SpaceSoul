@@ -294,6 +294,7 @@ public final class KestrelEntity extends Entity {
         if(!hasPassenger(p))return;
         double yaw=Math.toRadians(getYRot());
         move.accept(p,getX()-Math.sin(yaw)*riderZ(),getY()+getPassengersRidingOffset(),getZ()+Math.cos(yaw)*riderZ());
+        if(p instanceof LivingEntity rider){rider.setYBodyRot(getYRot());}
     }
     @Override public InteractionResult interact(Player p,InteractionHand hand){
         if(hand!=InteractionHand.MAIN_HAND)return InteractionResult.PASS;

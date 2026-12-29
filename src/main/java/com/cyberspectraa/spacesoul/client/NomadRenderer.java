@@ -52,26 +52,21 @@ public final class NomadRenderer extends EntityRenderer<KestrelEntity> {
         }
         pose.translate(0,21,0);pose.mulPose(Axis.ZP.rotationDegrees(bank));pose.translate(0,-21,0);
         float[] lengths=new float[NomadGeometry.GROUPS.length];
-        VertexConsumer opaque=buffers.getBuffer(RenderType.entityCutoutNoCull(WHITE));
         for(int i=0;i<NomadGeometry.GROUPS.length;i++){
             var group=NomadGeometry.GROUPS[i];
             pose.pushPose();animate(pose,group,ship,partial);
+            VertexConsumer opaque=buffers.getBuffer(RenderType.entityCutoutNoCull(WHITE));
             for(var face:Mesh.GROUPS.get(i))if(!face.glass())draw(pose,opaque,face,face.emissive()?FULL:light,1);
             if(group.kind()==1){
                 lengths[i]=length(ship,group,partial,bank);
-                plume(pose,opaque,group.x(),group.z(),lengths[i],false);
+                ShipVisuals.fire(pose,buffers,group.x(),12.55f,group.z(),4.6f,lengths[i],false);
             }
             pose.popPose();
         }
         if(pilot&&!mc.options.hideGui)dashboard(pose,buffers,ship,partial);
         // Glass is queued for a late colour-only pass after all opaque entities, including passengers.
         NomadGlazing.queue(ship,pose.last().pose(),inside?.10f:.35f);
-        VertexConsumer transparent=buffers.getBuffer(RenderType.entityTranslucent(WHITE));
-        for(int i=0;i<NomadGeometry.GROUPS.length;i++){
-            var group=NomadGeometry.GROUPS[i];pose.pushPose();animate(pose,group,ship,partial);
-            if(group.kind()==1)plume(pose,transparent,group.x(),group.z(),lengths[i],true);
-            pose.popPose();
-        }
+        ShipVisuals.speed(pose,buffers,ship,partial);
         pose.popPose();
         if(ship.parked()&&mc.getEntityRenderDispatcher().shouldRenderHitBoxes()&&mc.player!=null&&mc.player.distanceToSqr(ship)<24*24){
             var lines=buffers.getBuffer(RenderType.lines());int n=0;
@@ -114,15 +109,6 @@ public final class NomadRenderer extends EntityRenderer<KestrelEntity> {
         var direction=NomadEffects.direction(ship,ship.tilt(partial),bank);
         return (float)(16*NomadEffects.clearLength(ship,at,direction,desired/16));
     }
-    private static void plume(PoseStack p,VertexConsumer v,float x,float z,float length,boolean aura){
-        if(length<.25f)return;
-        int[] colors={0xe4ffff,0x9ceeff,0x5cccf5,0x318ddd,0x2264b7};
-        for(int i=0;i<5;i++){
-            float f=1-i*.16f,w=(aura?5.8f:4.2f)*f,d=(aura?8.1f:6f)*f,y=12.55f-i*length/5;
-            var cube=new KestrelGeometry.Cube(x-w,y-length/5,z-d,x+w,y,z+d,x,y,z,0,0,0,aura?0x34b8fc:colors[i]);
-            KestrelRenderer.box(p,v,cube,FULL,aura?.13f*(1-i*.16f):1);
-        }
-    }
     private static void dashboard(PoseStack p,MultiBufferSource buffers,KestrelEntity ship,float partial){
         var mc=Minecraft.getInstance();var state=AstroNetwork.client();String mode;
         String nav,dist;
@@ -155,15 +141,9 @@ public final class NomadRenderer extends EntityRenderer<KestrelEntity> {
         for(float[] a:q)v.vertex(p.last().pose(),a[0],a[1],z).color(r,g,b,alpha).uv(a[2],a[3]).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(FULL).normal(p.last().normal(),0,0,1).endVertex();
     }
     private static void screen(PoseStack p,MultiBufferSource buffers,float x,float X,boolean hot){
-        var v=buffers.getBuffer(RenderType.entityCutoutNoCull(WHITE));
-        flat(p,v,x,27.82f,X,35.08f,-55.48f,0x102d35,1,0,0,1,1);
-        for(int i=0;i<18;i++){
-            float y=27.9f+i*.39f;
-            flat(p,v,x+.08f,y,X-.08f,y+.075f,-55.46f,0x0b222a,1,0,0,1,1);
-        }
-        flat(p,v,x+.12f,34.88f,X-.12f,35.02f,-55.45f,hot?0x9cf2df:0x3a6570,1,0,0,1,1);
+        ShipVisuals.screen(p,buffers,x,X,27.82f,35.08f,-55.48f,hot);
     }
-    private static void commsPanel(PoseStack p,MultiBufferSource buffers){
+    static void commsPanel(PoseStack p,MultiBufferSource buffers){
         var state=AstroNetwork.comms();
         if(state.mode()!=3){
             panel(p,buffers,-18.2f,9.4f,"COMMS",state.mode()==1?"CALLING":state.mode()==2?"INCOMING":state.discoverable()?"AVAILABLE":"OFFLINE",state.mode()!=0?state.name():state.audio()?"RADIO READY":"VOICE OFF","RMB COMMS");

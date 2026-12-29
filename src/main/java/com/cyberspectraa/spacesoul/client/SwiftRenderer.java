@@ -48,32 +48,30 @@ public final class SwiftRenderer extends EntityRenderer<KestrelEntity>{
         p.translate(0,SwiftFit.EYE_Y*16,SwiftFit.EYE_Z*16);p.mulPose(Axis.XP.rotationDegrees(-ship.hullPitch(partial)));p.translate(0,-SwiftFit.EYE_Y*16,-SwiftFit.EYE_Z*16);
         float bank=inside?0:ship.bank(partial);
         p.translate(0,21,0);p.mulPose(Axis.ZP.rotationDegrees(bank));p.translate(0,-21,0);
-        var opaque=buffers.getBuffer(RenderType.entityCutoutNoCull(WHITE));
         for(var g:Model.GROUPS){
             p.pushPose();float angle=switch(g.kind()){case 1->-ship.tilt(partial);case 3->(float)SwiftFit.CANOPY_ANGLE*ship.ramp(partial);default->0;};
             p.translate(g.x(),g.y(),g.z());p.mulPose(Axis.XP.rotationDegrees(angle));
             if(g.kind()==2)p.scale(1,(float)SwiftFit.gearScale(ship.gear(partial)),1);
             p.translate(-g.x(),-g.y(),-g.z());
+            var opaque=buffers.getBuffer(RenderType.entityCutoutNoCull(WHITE));
             for(var face:g.solid())NomadRenderer.draw(p,opaque,face,face.emissive()?LightTexture.FULL_BRIGHT:light,1);
             if(!g.glass().isEmpty())NomadGlazing.queue(ship,p.last().pose(),inside?.10f:.40f,g.glass());
-            if(g.kind()==1)plume(ship,p,opaque,g,partial,bank);
-            if(g.kind()==4)mainPlumes(ship,p,opaque,partial,bank);
+            if(g.kind()==1)plume(ship,p,buffers,g,partial,bank);
+            if(g.kind()==4)mainPlumes(ship,p,buffers,partial,bank);
             p.popPose();
         }
         if(pilot&&!mc.options.hideGui)dashboard(ship,p,buffers);
+        ShipVisuals.speed(p,buffers,ship,partial);
         p.popPose();super.render(ship,yaw,partial,p,buffers,light);
     }
-    private static void plume(KestrelEntity ship,PoseStack p,VertexConsumer v,Group g,float partial,float bank){
+    private static void plume(KestrelEntity ship,PoseStack p,MultiBufferSource v,Group g,float partial,float bank){
         double wanted=(ship.space()?20:18)*SwiftFit.liftPower(ship.exhaust(partial),ship.tilt(partial),ship.space())/16;
         if(wanted<.03)return;
         var at=NomadEffects.world(ship,g.x(),SwiftFit.NOZZLE_Y,g.z(),g.x(),g.z(),ship.tilt(partial),bank);
         float length=(float)(16*NomadEffects.clearLength(ship,at,NomadEffects.direction(ship,ship.tilt(partial),bank),wanted));
-        for(int i=0;i<5;i++){
-            float w=2.45f-i*.37f,z=w,y=(float)SwiftFit.NOZZLE_Y-i*length/5;
-            KestrelRenderer.box(p,v,new KestrelGeometry.Cube(g.x()-w,y-length/5,g.z()-z,g.x()+w,y,g.z()+z,g.x(),y,g.z(),0,0,0,new int[]{0xe4ffff,0x9ceeff,0x5cccf5,0x318ddd,0x2264b7}[i]),LightTexture.FULL_BRIGHT,1);
-        }
+        ShipVisuals.fire(p,v,g.x(),(float)SwiftFit.NOZZLE_Y,g.z(),2.45f,length,false);
     }
-    private static void mainPlumes(KestrelEntity ship,PoseStack p,VertexConsumer v,float partial,float bank){
+    private static void mainPlumes(KestrelEntity ship,PoseStack p,MultiBufferSource v,float partial,float bank){
         double power=SwiftFit.mainPower(ship.exhaust(partial),ship.tilt(partial));
         if(power<.03)return;
         for(int side:new int[]{-1,1}){
@@ -81,20 +79,19 @@ public final class SwiftRenderer extends EntityRenderer<KestrelEntity>{
             var at=NomadEffects.world(ship,x,y,z,x,z,0,bank);
             float length=(float)(16*NomadEffects.clearLength(ship,at,NomadEffects.mainDirection(ship,bank),(ship.space()?3.2:1.7)*power));
             if(length<.2f)continue;
-            int[] colors={0xfff1c2,0xffcf75,0xff9d38,0xe67426,0xb74921};
-            for(int i=0;i<5;i++){
-                float w=4.9f-i*.78f,a=z+i*length/5;
-                KestrelRenderer.box(p,v,new KestrelGeometry.Cube(x-w,y-w,a,x+w,y+w,a+length/5,x,y,a,0,0,0,colors[i]),LightTexture.FULL_BRIGHT,1);
-            }
+            ShipVisuals.fire(p,v,x,y,z,4.9f,length,true);
         }
     }
     private static void dashboard(KestrelEntity ship,PoseStack p,MultiBufferSource b){
         var mc=Minecraft.getInstance();var state=AstroNetwork.client();var call=AstroNetwork.comms();
         String[][] data={{"COMMS",call.mode()==3?"LINKED":call.mode()==2?"INCOMING":call.mode()==1?"CALLING":"READY","C / RMB"},{"NAV",ship.space()?state.automatic()?"GUIDE":"HOLD":"LOCAL","B / RMB"},{"FLIGHT",SolarNavigationHud.speed(ship.space()?state.speed():ship.actualSpeed()),"L"+ship.speedLevel()+" / RMB"}};
         for(int i=0;i<3;i++){
-            p.pushPose();p.translate(-7.65+i*5.44,24.59,-29.18);p.scale(.115f,-.115f,.115f);
             boolean hot=NomadCockpit.holding(ship)&&NomadCockpit.target(ship,mc.getFrameTime()).ordinal()==i+1;
-            for(int row=0;row<3;row++)mc.font.drawInBatch(mc.font.plainSubstrByWidth(data[i][row],39),0,row*9,row==0?(hot?0xffeaffff:0xffffcf75):0xff9ddbeb,false,p.last().pose(),b,Font.DisplayMode.NORMAL,0,LightTexture.FULL_BRIGHT);
+            float left=-7.776f+i*5.44f;
+            ShipVisuals.screen(p,b,left,left+4.672f,20.992f,24.768f,-29.25f,hot);
+            if(i==0){p.pushPose();p.translate(left,20.992f,-29.22f);p.scale(4.672f/9.8f,3.776f/7.26f,1);p.translate(18.4f,-27.82f,55.48f);NomadRenderer.commsPanel(p,b);p.popPose();continue;}
+            p.pushPose();p.translate(-7.65+i*5.44,24.59,-29.12);p.scale(.115f,-.115f,.115f);
+            for(int row=0;row<3;row++)mc.font.drawInBatch(mc.font.plainSubstrByWidth(data[i][row],39),0,row*9,row==0?(hot?0xffeaffff:0xffe9bd77):0xffa9f1fa,false,p.last().pose(),b,Font.DisplayMode.NORMAL,0,LightTexture.FULL_BRIGHT);
             p.popPose();
         }
     }

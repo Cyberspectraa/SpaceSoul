@@ -32,8 +32,8 @@ public final class NomadAudio {
             float power=ship.exhaust(1),gear=ship.gear(1),ramp=ship.ramp(1);
             Sample prior=previous.put(ship,new Sample(power,gear,ramp,ship.parked()));
             if(prior!=null){
-                if(prior.exhaust()<.07f&&power>=.07f)one(ship,SoundEvents.BEACON_ACTIVATE,.42f,.65f);
-                if(prior.exhaust()>.07f&&power<=.07f)one(ship,SoundEvents.BEACON_DEACTIVATE,.30f,.8f);
+                if(prior.exhaust()<.07f&&power>=.07f)one(ship,SoundEvents.FIRECHARGE_USE,.65f,.57f);
+                if(prior.exhaust()>.07f&&power<=.07f)one(ship,SoundEvents.FIRE_EXTINGUISH,.30f,.65f);
                 if(prior.ramp()<.06f&&ramp>=.06f||prior.ramp()>.94f&&ramp<=.94f)one(ship,SoundEvents.PISTON_EXTEND,.45f,.65f);
                 if(prior.ramp()>.06f&&ramp<=.06f||prior.gear()<.94f&&gear>=.94f)one(ship,SoundEvents.IRON_DOOR_CLOSE,.45f,.65f);
                 if(!prior.parked()&&ship.parked())one(ship,SoundEvents.ANVIL_LAND,.23f,.8f);
@@ -50,14 +50,14 @@ public final class NomadAudio {
     private static final class Loop extends AbstractTickableSoundInstance {
         private final KestrelEntity ship;boolean fading;
         Loop(KestrelEntity ship){
-            super(SoundEvents.BEACON_AMBIENT,SoundSource.NEUTRAL,RandomSource.create());this.ship=ship;
+            super(SoundEvents.FIRE_AMBIENT,SoundSource.NEUTRAL,RandomSource.create());this.ship=ship;
             looping=true;delay=0;relative=false;attenuation=Attenuation.LINEAR;volume=.02f;pitch=.7f;
             x=ship.getX();y=ship.getY()+1;z=ship.getZ();
         }
         @Override public void tick(){
             if(ship.isRemoved()||Minecraft.getInstance().level!=ship.level())fading=true;
-            float power=ship.exhaust(1),target=fading?0:.15f+.58f*power;
-            volume+=(target-volume)*.15f;pitch+=((ship.swift()?.88f:.68f)+.66f*power-pitch)*.14f;
+            float power=ship.exhaust(1),target=fading?0:.10f+.60f*power;
+            volume+=(target-volume)*.15f;pitch+=((ship.swift()?.72f:.50f)+.50f*power-pitch)*.14f;
             x=ship.getX();y=ship.getY()+1;z=ship.getZ();
             if(fading&&volume<.012f)stop();
         }
