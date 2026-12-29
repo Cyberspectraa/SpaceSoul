@@ -91,7 +91,7 @@ public final class NomadRenderer extends EntityRenderer<KestrelEntity> {
         if(angle==0)return;
         p.translate(g.x(),g.y(),g.z());p.mulPose(Axis.XP.rotationDegrees(angle));p.translate(-g.x(),-g.y(),-g.z());
     }
-    private static void draw(PoseStack p,VertexConsumer v,NomadMesh.Face face,int light,float alpha){
+    static void draw(PoseStack p,VertexConsumer v,NomadMesh.Face face,int light,float alpha){
         var vertices=face.vertices();var n=face.normal();int c=face.color();
         float r=((c>>16)&255)/255f,g=((c>>8)&255)/255f,b=(c&255)/255f;
         // The vanilla entity render layer consumes quads. Triangulate convex clipped

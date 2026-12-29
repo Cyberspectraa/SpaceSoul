@@ -18,14 +18,17 @@ import java.util.*;
  * exact same model transform as the opaque hull. No second entity render. */
 @Mod.EventBusSubscriber(modid=SpaceSoul.MOD_ID,value=Dist.CLIENT)
 public final class NomadGlazing {
-    private record Glass(Matrix4f pose,float alpha,double distance){}
+    private record Glass(Matrix4f pose,float alpha,double distance,List<NomadMesh.Face> faces){}
     private static final List<Glass> pending=new ArrayList<>();
     private static boolean collecting;
     static void queue(KestrelEntity ship,Matrix4f pose,float alpha){
-        if(!collecting||pending.size()>=128)return;
+        queue(ship,pose,alpha,NomadRenderer.glazing());
+    }
+    static void queue(KestrelEntity ship,Matrix4f pose,float alpha,List<NomadMesh.Face> faces){
+        if(!collecting||pending.size()>=128||faces.isEmpty())return;
         var mc=Minecraft.getInstance();
         if(mc.level!=ship.level())return;
-        pending.add(new Glass(new Matrix4f(pose),alpha,ship.position().distanceToSqr(mc.gameRenderer.getMainCamera().getPosition())));
+        pending.add(new Glass(new Matrix4f(pose),alpha,ship.position().distanceToSqr(mc.gameRenderer.getMainCamera().getPosition()),faces));
     }
     @SubscribeEvent public static void render(RenderLevelStageEvent event){
         if(event.getStage()==RenderLevelStageEvent.Stage.AFTER_SKY){
@@ -42,7 +45,7 @@ public final class NomadGlazing {
         try{
             BufferBuilder buffer=Tesselator.getInstance().getBuilder();
             buffer.begin(VertexFormat.Mode.TRIANGLES,DefaultVertexFormat.POSITION_COLOR);
-            for(Glass glass:pending)for(var face:NomadRenderer.glazing()){
+            for(Glass glass:pending)for(var face:glass.faces()){
                 int c=face.color();
                 float r=((c>>16)&255)/255f,g=((c>>8)&255)/255f,b=(c&255)/255f;
                 var v=face.vertices();

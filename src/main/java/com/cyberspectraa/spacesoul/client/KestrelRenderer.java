@@ -21,7 +21,7 @@ import net.minecraftforge.fml.common.Mod;
 public final class KestrelRenderer extends EntityRenderer<KestrelEntity>{
     private static final ResourceLocation WHITE=new ResourceLocation(SpaceSoul.MOD_ID,"textures/entity/kestrel_white.png");
     public KestrelRenderer(EntityRendererProvider.Context context){super(context);shadowRadius=1.5f;}
-    @SubscribeEvent public static void register(EntityRenderersEvent.RegisterRenderers e){e.registerEntityRenderer(SoulEntities.KESTREL.get(),KestrelRenderer::new);e.registerEntityRenderer(SoulEntities.WAYFARER.get(),WayfarerRenderer::new);e.registerEntityRenderer(SoulEntities.NOMAD.get(),NomadRenderer::new);}
+    @SubscribeEvent public static void register(EntityRenderersEvent.RegisterRenderers e){e.registerEntityRenderer(SoulEntities.KESTREL.get(),KestrelRenderer::new);e.registerEntityRenderer(SoulEntities.WAYFARER.get(),WayfarerRenderer::new);e.registerEntityRenderer(SoulEntities.NOMAD.get(),NomadRenderer::new);e.registerEntityRenderer(SoulEntities.SWIFT.get(),SwiftRenderer::new);}
     @Override public ResourceLocation getTextureLocation(KestrelEntity entity){return WHITE;}
     @Override public void render(KestrelEntity ship,float yaw,float partial,PoseStack pose,MultiBufferSource buffers,int light){
         var mc=net.minecraft.client.Minecraft.getInstance();
