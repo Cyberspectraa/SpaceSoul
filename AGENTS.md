@@ -8,6 +8,9 @@ Owner has authorized starting a practical specification-first revamp. Main and a
 ## CRT display direction (owner approved)
 All new/revised spacecraft and service displays follow ART-03 in docs/rebuild-requirements.md and the CRT section in docs/design-system.md. Shared physical retro terminals, restrained monochrome phosphor, native readable text, real data and subtle static scanlines. No flashing/flicker, neon dashboards or unnecessary global CRT filters. Exact palette and model samples remain subject to review; do not silently replace existing hulls or displays.
 
+## Cockpit visibility planning
+Owner requests practical first-person visibility with CRT instruments. Read [cockpit layout proposal](docs/cockpit-layout.md), ART-04. Design from actual seated eye and physical player fit outward, low console and broad windscreen, check landing and all three display sightlines. Proposed dimensions and FLIGHT/NAV relocation require review; no model changes authorized by the draft alone.
+
 ## Confirmed project direction
 - Project owner: Cyberspectraa. Repository: https://github.com/Cyberspectraa/SpaceSoul
 - Minecraft Java Edition 1.20.1, Forge 47.x, Java 17. Use ForgeGradle; do not change Minecraft version or loader without owner approval.

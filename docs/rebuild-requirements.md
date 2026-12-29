@@ -15,6 +15,7 @@
 | ART-01 | Native font, consistent pixel art, real source models, restrained retro terminals | Approved direction | in-game samples and owner review; no generated final art |
 | ART-02 | Fix clipping/z-fighting, simplify hull colours using actual game references | Approved direction, palette open | model inspection and in-game acceptance |
 | ART-03 | Physical CRT-inspired ship displays with a shared restrained retro-terminal style | Approved direction; exact palette and samples pending review | readable native text, recessed screen and bezel, subtle scanlines, no distracting flicker or glow, actual live readouts on both hulls and service terminals |
+| ART-04 | Cockpit must balance forward/outside visibility and readable physical screens | Owner-requested goal; [layout proposal](cockpit-layout.md) pending approval | actual seated eye view, clear central sightline and landing tests, all three displays visible/readable at normal FOV or small glance, no forced FOV or clipping |
 | SCOPE-01 | Existing exploration roadmap, NPCs, communications, fleets | Approved long-term | retain scope; stage after first playable slice |
  
 ## Implementation sequence and first pass

@@ -2,6 +2,10 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## Unreleased — cockpit sightline proposal (documentation only)
+
+- Record ART-04 and a cockpit plan prioritizing actual seated eye, outside visibility, low physical CRT console, proposed screen order, model fit and measurable FOV/landing acceptance. Dimensions and new arrangement are proposed, not implemented. No runtime changes.
+
 ## Unreleased — CRT display direction (documentation only)
 
 - Owner approved CRT-style spacecraft screens. Record ART-03 and shared physical retro display requirements, restrained monochrome treatment, readability and performance rules. Exact palette and model samples remain open for review; no renderer, model or runtime changes.
