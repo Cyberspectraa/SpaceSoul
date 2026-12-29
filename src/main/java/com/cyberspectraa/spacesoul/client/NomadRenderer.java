@@ -30,7 +30,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** Approved N-01 exterior and interior, baked occlusion, animated group pivots and three real screens. */
+/** Approved Blockline R2 mesh, cached faces, animated group pivots and three real screens. */
 public final class NomadRenderer extends EntityRenderer<KestrelEntity> {
     private static final ResourceLocation WHITE=new ResourceLocation(SpaceSoul.MOD_ID,"textures/entity/kestrel_white.png");
     private static final int FULL=LightTexture.FULL_BRIGHT;

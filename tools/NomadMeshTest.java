@@ -24,11 +24,11 @@ public final class NomadMeshTest {
             for(var v:face.vertices())check(Double.isFinite(v.x())&&Double.isFinite(v.y())&&Double.isFinite(v.z()),"finite vertex");
         }
         check(NomadFit.fits(.6,1.8)&&!NomadFit.fits(1.4,1.8)&&!NomadFit.fits(.6,2.5),"pilot fit");
-        check(NomadFit.RIDER_Y*16+12-NomadFit.SEAT_TOP==3,"seat clearance");
+        check(NomadFit.RIDER_Y*16+12-NomadFit.SEAT_TOP>=0&&NomadFit.RIDER_Y*16+12-NomadFit.SEAT_TOP<3,"seat clearance");
         check(NomadFit.rampTarget(false,true,false)==1&&NomadFit.rampTarget(true,true,false)==0,"ramp operating environment");
         check(NomadFit.rampTarget(false,true,true)==0&&!NomadFit.canLift(.2),"occupied ramp interlock");
         double ramp=1;for(int i=0;i<20;i++)ramp=KestrelPhysics.approach(ramp,0,.065);
         check(NomadFit.canLift(ramp),"ramp closes before lift");
-        System.out.println("Nomad mesh union, "+mesh.size()+" bounded polygons, seat and ramp policy passed.");
+        System.out.println("Nomad mesh union, "+mesh.size()+" historical mesh polygons, active seat and ramp policy passed.");
     }
 }

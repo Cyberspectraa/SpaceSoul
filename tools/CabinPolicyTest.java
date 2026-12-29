@@ -11,9 +11,9 @@ public final class CabinPolicyTest {
         check(!CabinPolicy.canWalk(false,true,true,true,10,0)&&!CabinPolicy.canWalk(false,true,true,true,0,4),"level deck only");
         check(!CabinPolicy.canWalk(false,true,true,true,Double.NaN,0),"invalid attitude");
         check(CabinPolicy.allowControl(true,true,true)&&!CabinPolicy.allowControl(false,false,true)&&!CabinPolicy.allowControl(true,true,false),"only cancel guide while walking");
-        check(CabinPolicy.within(0,19/16.+.02,-22/16.),"safe aisle exit");
-        check(CabinPolicy.within(0,19/16.,4.2)&&!CabinPolicy.within(0,19/16.,6),"rear cabin sealed");
-        check(!CabinPolicy.within(2,19/16.,0)&&!CabinPolicy.within(0,0,0),"outside deck recovery");
+        check(CabinPolicy.within(0,.98,-1.70),"safe aisle exit");
+        check(CabinPolicy.within(0, .96,4.2)&&!CabinPolicy.within(0, .96,6),"rear cabin sealed");
+        check(!CabinPolicy.within(2, .96,0)&&!CabinPolicy.within(0,0,0),"outside deck recovery");
         check(CabinPolicy.LOCKERS*CabinPolicy.SLOTS==54&&CabinPolicy.locker(2)&&!CabinPolicy.locker(3),"distinct inventory banks");
         check(ShipStyle.streaks(0,true)==0&&ShipStyle.streaks(1e6,true)==0&&ShipStyle.streaks(30e6,true)==1,"space threshold");
         check(ShipStyle.streaks(24,false)==0&&ShipStyle.streaks(60,false)==1,"surface threshold");

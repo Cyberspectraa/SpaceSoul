@@ -11,7 +11,7 @@ import java.util.List;
 
 /** Simplified physical shell, measured from the editable model. Not a solid cabin box.
  * Segmented surfaces keep arbitrary heading AABB approximations narrow.
- * The parked interior is stationary; moving-frame walking is intentionally unsupported. */
+ * Parked and level private-frame cabin collision; general moving-frame walking is unsupported. */
 public final class NomadInterior {
     // Model-unit local bounds (16 per block, nose is negative Z).
     private static final double[][] FIXED={
@@ -104,7 +104,7 @@ public final class NomadInterior {
         }
         // Ramp stair collision matches the deployed slope. During transition keep rear door blocked
         // until it is nearly open; only open/close while parked.
-        if(ship.rampState()>=NomadRamp.OPEN){
+        if(!ship.space()&&ship.rampState()>=NomadRamp.OPEN){
             // Full-height, adjoining low risers: walking up cannot catch beneath a thin tread.
             for(int i=0;i<NomadRamp.STEPS;i++){
                 append(ship,result,new double[]{-NomadRamp.WIDTH/2,0,NomadRamp.start(i),NomadRamp.WIDTH/2,NomadRamp.top(i),NomadRamp.start(i+1)+.02});

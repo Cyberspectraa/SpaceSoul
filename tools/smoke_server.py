@@ -81,16 +81,16 @@ try:
     time.sleep(3)
     send("scoreboard objectives add ssdeck dummy")
     send("execute in spacesoul:moon store result score ssdeckheight ssdeck run data get entity @e[tag=ssdeckstand,limit=1] Pos[1] 1000")
-    send("execute if score ssdeckheight ssdeck matches 226180..226200 run say SPACESOUL_NOMAD_DECK_COLLISION")
+    send("execute if score ssdeckheight ssdeck matches 225950..225980 run say SPACESOUL_NOMAD_DECK_COLLISION")
     wait_for(lambda line: "SPACESOUL_NOMAD_DECK_COLLISION" in line and "[Server]" in line,20)
     send("execute in spacesoul:moon run kill @e[tag=ssdeckstand]")
     # Both treads are across a chunk-section boundary from the ship origin.
     # Do not move these probes nearer to the origin: this catches missed long-ship candidates.
     # Check both ends of the real deployed ramp (yaw zero, rear is negative world Z).
-    send('execute in spacesoul:moon run summon minecraft:armor_stand 0.5 226.8 -6.76 {Tags:["ssramp_low"]}')
-    send('execute in spacesoul:moon run summon minecraft:armor_stand 0.5 227 -5.39 {Tags:["ssramp_high"]}')
+    send('execute in spacesoul:moon run summon minecraft:armor_stand 0.5 226.8 -5.9 {Tags:["ssramp_low"]}')
+    send('execute in spacesoul:moon run summon minecraft:armor_stand 0.5 227 -4.7 {Tags:["ssramp_high"]}')
     time.sleep(3)
-    for tag,range_ in (("ssramp_low","225200..225650"),("ssramp_high","226000..226500")):
+    for tag,range_ in (("ssramp_low","225280..225650"),("ssramp_high","225680..225990")):
         send(f"execute in spacesoul:moon store result score {tag} ssdeck run data get entity @e[tag={tag},limit=1] Pos[1] 1000")
         marker="SPACESOUL_RAMP_"+tag.upper()
         send(f"execute if score {tag} ssdeck matches {range_} run say {marker}")

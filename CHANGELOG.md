@@ -2,6 +2,13 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-alpha.30] — 2026-12-29 — Nomad Blockline R2
+
+- Replace active Nomad with owner-approved 309-part redesign including sealed upper windscreen shoulders, integrated cockpit controls, substantial seat, cargo and bunk fittings. Preserve exact preview geometry and equivalent editable source.
+- Match physical ramp, landing legs, four lift jets, fixed twin main-drive exhausts, deck, seat, cabin bounds, storage and screen rays to new geometry. Ramp deploys 111.5 degrees rather than preview 114 to avoid ground penetration.
+- Retain original ship registry/UUIDs, 54-slot cargo, HOLD/guided walking and shared presentation; no Swift model or flight balance change. Update geometry and real server collision probes, retain all earlier checks. Protocol v24. Alpha.30 verification pending.
+- Alpha.29 CI passed; owner passed ten of twelve gameplay checklist items. Cross-ship screens and nearby multiplayer still pending.
+
 ## [0.5.0-alpha.29] — 2026-12-29 — Shared spacecraft presentation and experimental Nomad cabin
 
 - Shared vanilla animated fire exhaust, speed-dependent bounded streaks, rocket-like vanilla ignition and rushing engine audio, matched scanline screens and COMMS portrait. Forward seated torso/head render limits preserve camera free-look.

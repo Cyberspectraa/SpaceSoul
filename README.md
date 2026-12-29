@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.5.0-alpha.29 shared ship effects and experimental Nomad cabin (verification pending). Alpha.28 passed full CI.
+Current test version: 0.5.0-alpha.30 Nomad Blockline R2 (verification pending). Alpha.29 passed full CI and ten owner checklist items.
 
 ## Development roadmap
 
@@ -23,6 +23,10 @@ Technical inspiration: [Lanterns Space reference review](docs/lanterns-space-ref
 ## Editable model sources
 
 New custom non-cube 3D models are authored in Blockbench or Blender and supplied as editable Blockbench projects under [art/models](art/models/README.md). Blender source is retained when used. Model handoffs include links to the source and required textures.
+
+## Alpha.30 — Nomad Blockline R2 test
+
+Back up the world and use matching client/server JARs (protocol v24). Park old Nomads in a clear area before updating; the same entity and inventory now use the 11.75 x 5.82 x 4.13m approved model. Check roof shoulders, mounted controls, seat and all three live cockpit screens. Check the 111.5-degree rear ramp and four gear/lift animations, fixed rear exhaust, first/third-person fit. Walk the new deck in HOLD and guided flight, open all three 18-slot lockers, re-seat, save/rejoin, land and confirm cargo. Repeat on a saved Nomad and with another player nearby. No new ship or sleep/equipment behaviour. Alpha.29's cross-ship screen and nearby multiplayer checks remain outstanding.
 
 ## Alpha.29 — shared effects and Nomad cabin test
 

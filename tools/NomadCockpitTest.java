@@ -15,7 +15,7 @@ public final class NomadCockpitTest {
         return ray(x,y,yaw,front,0);
     }
     static NomadPanel.Panel ray(double x,double y,float yaw,boolean front,float pitch){
-        double[] from=point(0,41,-55.48+(front?20:-20),yaw,pitch),to=point(x,y,NomadPanel.FACE_Z,yaw,pitch);
+        double[] from=point(0,41,NomadPanel.FACE_Z+(front?20:-20),yaw,pitch),to=point(x,y,NomadPanel.FACE_Z,yaw,pitch);
         double dx=to[0]-from[0],dy=to[1]-from[1],dz=to[2]-from[2],d=Math.sqrt(dx*dx+dy*dy+dz*dz);
         return NomadPanel.hit(from[0],from[1],from[2],dx/d,dy/d,dz/d,yaw,pitch);
     }
@@ -24,10 +24,10 @@ public final class NomadCockpitTest {
             check(ray(-13,31,yaw,true)==NomadPanel.Panel.COMMS,"left screen");
             check(ray(0,31,yaw,true)==NomadPanel.Panel.NAVIGATION,"middle screen");
             check(ray(13,31,yaw,true)==NomadPanel.Panel.FLIGHT,"right screen");
-            check(ray(7.5,31,yaw,true)==NomadPanel.Panel.NONE,"physical gap");
+            check(ray(6.5,31,yaw,true)==NomadPanel.Panel.NONE,"physical gap");
             check(ray(0,36,yaw,true)==NomadPanel.Panel.NONE,"outside bezel");
             check(ray(0,31,yaw,false)==NomadPanel.Panel.NONE,"backface rejected");
-            double sx=3.25,sz=-8.125,d=36.5/16;
+            double sx=3.25,sz=-8.125,d=47.04/16;
             double x=NomadHelm.originX(sx,yaw,d),z=NomadHelm.originZ(sz,yaw,d);
             check(Math.abs(x-Math.sin(Math.toRadians(yaw))*d-sx)<1e-9,"seat X preserved");
             check(Math.abs(z+Math.cos(Math.toRadians(yaw))*d-sz)<1e-9,"seat Z preserved");

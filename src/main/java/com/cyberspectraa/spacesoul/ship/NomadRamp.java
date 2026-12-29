@@ -1,7 +1,7 @@
 package com.cyberspectraa.spacesoul.ship;
 /** Model-unit treads matching the Blockline R2 ramp, pivot (0,14.72,76.48). */
 public final class NomadRamp {
-    public static final double OPEN=.95,WIDTH=23.36,START=73.8,END=108.6,DECK=15.36,ANGLE=114;
+    public static final double OPEN=.95,WIDTH=23.36,START=73.8,END=109.08,DECK=15.36,ANGLE=111.5;
     public static final int STEPS=8;
     public static double surface(double z){
         double a=Math.toRadians(ANGLE);
