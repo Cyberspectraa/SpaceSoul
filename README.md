@@ -6,7 +6,9 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.5.0-alpha.32 textured ships and cabin fittings (verification pending). Alpha.31 passed full CI.
+Current test version: 0.5.0-alpha.32 textured ships and cabin fittings (full CI passed, gameplay verification pending).
+
+[Unified SpaceSoul design standard](docs/design-system.md) — mandatory shared visual language, palette, native Minecraft typography, spacing, pixel textures, physical models, animation, audio and review checklist for future work.
 
 ## Development roadmap
 

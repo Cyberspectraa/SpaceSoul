@@ -2,12 +2,17 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## Unreleased — unified design standard (documentation only)
+
+- Owner requires a deliberate, consistent Minecraft-native visual identity without generic AI-looking output. Add mandatory design-system.md with shared palette, typography, spacing, UI, UV textures, physical fit, effects/audio and handoff checklist; link from AGENTS.md, README and art direction. Numeric defaults are initial contributor-selected standards, based on existing approved ships/atlas, not a retrofit.
+- Alpha.32 full CI passed (52522999956); actual gameplay still needs verification. No runtime changes or version bump for this rules-only change.
+
 ## [0.5.0-alpha.32] — 2026-12-29 — Textured ships and functional cabin fittings
 
 - Import exact approved UV-mapped Nomad and Swift geometry, original pixel atlases, equivalent editable Blockbench sources; retain exterior proportions, flight and animation pivots.
 - Replace chest/bed surface decals with real reinforced hollow lockers, integrated bunk and service cabinet. Independent menu-driven lids and chest sounds; retain all 54 cargo slots. Match collision, display and interaction bounds.
 - Sealed Nomad space cabin supports associated owner; cabinet displays actual field status, no solar or EVA protection. Limited bunk rest interaction in HOLD/parked, clears insomnia and heals one heart at hunger cost and 30-second cooldown, no night skip/respawn/lying animation.
-- New atlas/UV/dimension/lid geometry checks; existing tests retained. Protocol v25. Alpha.31 full CI passed; alpha.32 verification pending.
+- New atlas/UV/dimension/lid geometry checks; existing tests retained. Protocol v25. Alpha.31 and alpha.32 full CI passed; alpha.32 gameplay verification pending.
 
 ## [0.5.0-alpha.31] — 2026-12-29 — Nomad ramp sweep hotfix
 

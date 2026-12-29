@@ -1,5 +1,7 @@
 # SpaceSoul art direction
 
+**Normative shared design reference:** [SpaceSoul design standard v1](design-system.md). Follow its palette, typography, spacing, texture/model workflow and review requirements for all new or revised work. The historical notes below preserve prior decisions; where a historical presentation detail differs, the new standard governs future changes unless the owner approves an exception.
+
 Owner request: items must look like vanilla Minecraft and not like AI-generated illustrations.
 
 - Item sprites are explicit 16x16 pixel art with transparent backgrounds, readable silhouettes, small deliberately chosen palettes, restrained highlights and dark coloured outlines. Texture files use nearest-neighbor pixels, not antialiasing, gradients or photographic noise.
