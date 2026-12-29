@@ -2,6 +2,10 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## Unreleased — specification-first rebuild proposal (documentation only)
+
+- Owner proposed a remake with agreed ideas and rules. Add draft rebuild blueprint consolidating current approved direction, recent feedback, proposed change-control gates, shared architecture and dependency order, and explicit open decisions. No runtime changes, branch migration, save conversion or new release; proposal requires owner review before implementation.
+
 ## Unreleased — unified design standard (documentation only)
 
 - Owner requires a deliberate, consistent Minecraft-native visual identity without generic AI-looking output. Add mandatory design-system.md with shared palette, typography, spacing, UI, UV textures, physical fit, effects/audio and handoff checklist; link from AGENTS.md, README and art direction. Numeric defaults are initial contributor-selected standards, based on existing approved ships/atlas, not a retrofit.
