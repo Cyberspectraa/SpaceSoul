@@ -1,0 +1,22 @@
+# Rebuild requirements register — first foundation pass
+2026-12-29. Owner authorized beginning a practical revamp. Existing explicit owner decisions are requirements; proposed technical defaults are not irrevocable. Main/alpha.32 is preserved. Rebuild branch only. Use fresh test worlds, not live saves, until migration is tested.
+ 
+| ID | Requirement | Status | Acceptance |
+|---|---|---|---|
+| CORE-01 | Minecraft 1.20.1 Forge/Java 17, cubic planets and metre blocks | Approved, carried forward | build on existing loader; scale consistent |
+| CORE-02 | Physically approachable explorable worlds, Solar System first | Approved | Earth–Moon approach/departure; no automatic encounter teleport |
+| CORE-03 | Shared systems, logical functionality, no unapproved scope or aesthetic changes | Approved direction | explicit requirements, tests and owner review |
+| SHIP-01 | Nomad utility/cargo, Swift scout, modular practical ships | Approved | both use shared flight and interaction; distinct roles |
+| SHIP-02 | Storage accessible on land and in flight | Approved | all three lockers accessible landed and guided, save/transfer items |
+| SHIP-03 | Correct actual seating, physical boarding, walking cabin | Approved | camera and body fit; no teleport through hull |
+| SHIP-04 | Ship bed binds respawn to current ship | Approved, not implemented | death/rejoin/restart/current position/safe fallback |
+| SHIP-05 | Life support and personal Atmosphere Disc, no consumable oxygen refill | Approved | sealed protection vs EVA/heat; no hidden bypass |
+| NET-01 | Multiplayer reliability and persistence | Approved | independent ships; simultaneous transitions; no duplication |
+| ART-01 | Native font, consistent pixel art, real source models, restrained retro terminals | Approved direction | in-game samples and owner review; no generated final art |
+| ART-02 | Fix clipping/z-fighting, simplify hull colours using actual game references | Approved direction, palette open | model inspection and in-game acceptance |
+| SCOPE-01 | Existing exploration roadmap, NPCs, communications, fleets | Approved long-term | retain scope; stage after first playable slice |
+ 
+## Implementation sequence and first pass
+Rebuild.1 uses alpha.32 as a reference implementation, not a ground-up deletion. First replace separate seat/locker/bunk/service ray checks with one nearest-hit policy, common owner/world/landed-or-cabin access, bounds from actual approved geometry. Fix strict private-frame anchor identification, reject rounded arbitrary local positions. Tests exercise each fixture, access restrictions and every reserved frame slot. Existing features remain present until a replacement is implemented and verified; no claim of completed architecture rewrite. This pass does not fix actual seated pose, ship bed respawn, model overlap or client picking through terrain. Landed access is improved at the server policy level but must be tested in the real game. All older tests retained.
+ 
+Next: vessel identity and durable ship-owned coordinate/route/crew state, transactional transfers, stable ship bed binding and safe spawn resolution; correct seat using model/vanilla pose tests; texture overlap and retro terminal samples using real game references. Keep cargo 54/9 slots for compatibility, not permanently fixed balance. No new recipes, fuel, mechanics or palette decisions in this pass. Exact simulation distances, flight progression, spawn fallback specifics, offline behavior, visual palette and save migration remain owner-review items. Do not revive retired asteroid/comet destinations. No new model assets authored.

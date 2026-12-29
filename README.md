@@ -4,6 +4,9 @@ A Minecraft Java Edition 1.20.1 Forge mod focused on immersive space exploration
 
 The long-term vision includes procedurally generated, physically approachable cube-shaped planets with individual explorable surfaces and believable planetary sizing. Exact scale and technical implementation are still being designed.
 
+## Rebuild branch — experimental
+This branch starts the specification-first revamp. Read [requirements](docs/rebuild-requirements.md) and [blueprint](docs/rebuild-blueprint.md). First pass (0.5.0-rebuild.1) retains the reference mod and refactors cabin interactions/landed access and strict frame identity. Use fresh test worlds, matching client/server JARs. Existing alpha.32 remains on main; no save migration or release acceptance yet. Rebuild branch CI uploads a test artifact only.
+ 
 ## Current status
 
 Current test version: 0.5.0-alpha.32 textured ships and cabin fittings (full CI passed, gameplay verification pending).

@@ -2,6 +2,13 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-rebuild.1] — 2026-12-29 — First foundation pass (rebuild branch)
+ 
+- Owner authorized practical revamp; preserve main and previous releases. Consolidate requirements and explicitly mark open decisions. No wholesale deletion.
+- Replace separate Nomad fixture click tests with one model-derived closest-target ray and common access policy; landed owner access no longer depends on cabin membership, menu range follows actual fixture bounds. Preserve inventory/flight behavior.
+- Require exact private-frame anchor identity instead of rounding arbitrary coordinates. Test all 65,536 slots and invalid inputs.
+- Add shared interaction and frame tests to CI; keep all existing gates; rebuild artifact only, no main release. Protocol v26. Seat pose, actual mobile bed respawn, art corrections and ship-owned persistent navigation remain pending. Real client landed access and multiplayer still unverified.
+ 
 ## Unreleased — specification-first rebuild proposal (documentation only)
 
 - Owner proposed a remake with agreed ideas and rules. Add draft rebuild blueprint consolidating current approved direction, recent feedback, proposed change-control gates, shared architecture and dependency order, and explicit open decisions. No runtime changes, branch migration, save conversion or new release; proposal requires owner review before implementation.

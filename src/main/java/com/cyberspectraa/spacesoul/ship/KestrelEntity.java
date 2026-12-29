@@ -58,8 +58,7 @@ public final class KestrelEntity extends Entity {
         return result;
     }
     private boolean lockerAccess(Player p,int i){
-        return CabinPolicy.locker(i)&&nomad()&&!testPilot()&&!isRemoved()&&!transferring&&ownedBy(p)&&p.isAlive()&&!p.isPassenger()&&p.level()==level()
-            &&(parked()||cabinMember(p)&&cabinActive())&&NomadInterior.inside(this,p)&&NomadInterior.nearLocker(this,p,i);
+        return CabinPolicy.locker(i)&&furnitureAccess(p)&&NomadInterior.nearLocker(this,p,i);
     }
     private void openLocker(ServerPlayer p,int index){
         if(!lockerAccess(p,index))return;
@@ -79,7 +78,9 @@ public final class KestrelEntity extends Entity {
     public float lockerOpen(int i,float partial){return i>=0&&i<3?Mth.lerp(partial,oldLocker[i],renderLocker[i]):0;}
     public boolean cabinField(){return nomad()&&space()&&!testPilot()&&!isRemoved()&&!transferring&&rampState()<=.01f&&(isVehicle()||cabinActive());}
     public boolean cabinProtects(Player p){return cabinField()&&ownedBy(p)&&p.isAlive()&&(getFirstPassenger()==p||cabinMember(p)&&NomadInterior.inside(this,p));}
-    private boolean furnitureAccess(Player p){return nomad()&&!testPilot()&&!isRemoved()&&!transferring&&ownedBy(p)&&p.isAlive()&&!p.isPassenger()&&(parked()||cabinMember(p)&&cabinActive())&&NomadInterior.inside(this,p);}
+    private boolean furnitureAccess(Player p){
+        return CabinInteraction.accessible(nomad()&&!testPilot()&&!isRemoved()&&!transferring,ownedBy(p),p.isAlive()&&!p.isSpectator(),p.level()==level(),!p.isPassenger(),NomadInterior.inside(this,p),space(),parked()||onGround(),cabinMember(p),cabinActive());
+    }
     private void restAtBunk(ServerPlayer p){
         if(!furnitureAccess(p))return;
         if(actualSpeed()>.5){p.displayClientMessage(Component.literal("Rest in HOLD or when parked."),true);return;}
@@ -370,13 +371,14 @@ public final class KestrelEntity extends Entity {
             if(owner!=null&&!owner.equals(p.getUUID())&&(space()||!p.isCreative())){
                 p.displayClientMessage(Component.literal("This test ship belongs to another player."),true);return InteractionResult.FAIL;
             }
-            if(nomad()&&p instanceof ServerPlayer server&&!p.isPassenger()&&(parked()||cabinMember(p))){
-                if(furnitureAccess(p)&&NomadInterior.bunkHit(this,p)){restAtBunk(server);return InteractionResult.SUCCESS;}
-                if(furnitureAccess(p)&&NomadInterior.serviceHit(this,p)){
+            if(nomad()&&p instanceof ServerPlayer server&&furnitureAccess(p)){
+                var target=NomadInterior.target(this,p);
+                if(target==CabinInteraction.Target.BUNK){restAtBunk(server);return InteractionResult.SUCCESS;}
+                if(target==CabinInteraction.Target.LIFE_SUPPORT){
                     p.displayClientMessage(Component.literal(cabinField()?"Life support active: sealed space cabin. Solar heat still dangerous.":"Life support standby: field activates in sealed space cabin. Keep your Atmosphere Disc equipped outside."),false);return InteractionResult.SUCCESS;}
-                int locker=NomadInterior.lockerHit(this,p);
+                int locker=target.locker();
                 if(locker>=0){openLocker(server,locker);return InteractionResult.SUCCESS;}
-                if(cabinMember(p)&&NomadInterior.seatHit(this,p)&&!isVehicle()&&pilotFits(p)){
+                if(space()&&cabinMember(p)&&target==CabinInteraction.Target.SEAT&&!isVehicle()&&pilotFits(p)){
                     if(p.startRiding(this,true)){CabinTravel.finish(server,this);positionRider(p);}
                     return InteractionResult.SUCCESS;
                 }

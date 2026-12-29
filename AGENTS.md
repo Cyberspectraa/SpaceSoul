@@ -2,6 +2,9 @@
 
 This file is the persistent project brief for contributors and AI development sessions. Read it, CHANGELOG.md, README.md and relevant source files before changing the project. GitHub is the source of truth; do not rely on chat memory alone.
 
+## Active rebuild branch — 2026-12-29
+Owner has authorized starting a practical specification-first revamp. Main and alpha.32 remain intact; all rebuild work happens on branch rebuild until reviewed. Read docs/rebuild-requirements.md and docs/rebuild-blueprint.md first. Existing explicit owner decisions carry forward; unresolved balance, simulation, palette, progression and migration choices remain open. Rebuild.1 is an incremental foundation slice, not a completed remake: unify Nomad fixture interaction and landed access policy, strict private-frame anchors and regression tests. No new models, no bed respawn or pose correction yet. Use fresh test worlds, matching rebuild client/server protocol v26. Existing test gates remain mandatory. Rebuild artifact is experimental; CI/gameplay pending. No automatic merge to main.
+ 
 ## Confirmed project direction
 - Project owner: Cyberspectraa. Repository: https://github.com/Cyberspectraa/SpaceSoul
 - Minecraft Java Edition 1.20.1, Forge 47.x, Java 17. Use ForgeGradle; do not change Minecraft version or loader without owner approval.

@@ -36,7 +36,6 @@ public final class NomadInterior {
         {-22.88,0,-60.64,-16.32,11.52,-52.96},{16.32,0,-60.64,22.88,11.52,-52.96},
         {-22.88,0,55.68,-16.32,11.52,63.36},{16.32,0,55.68,22.88,11.52,63.36}
     };
-    private static final AABB SEAT=new AABB(-.53,.96,-3.16,.53,2.61,-2.20);
     public static Vec3 local(KestrelEntity ship,Vec3 world){
         return NomadEffects.rotateY(world.subtract(ship.position()),ship.getYRot()-180);
     }
@@ -47,33 +46,19 @@ public final class NomadInterior {
         Vec3 v=local(ship,e.position());
         return Math.abs(v.x)<1.52&&v.z>-4.5&&v.z<4.78&&v.y>=.88&&v.y<3.34;
     }
+    private static CabinInteraction.Point point(Vec3 v){return new CabinInteraction.Point(v.x,v.y,v.z);}
+    public static CabinInteraction.Target target(KestrelEntity ship,Player p){
+        if(p.level()!=ship.level()||!inside(ship,p))return CabinInteraction.Target.NONE;
+        Vec3 eye=local(ship,p.getEyePosition());
+        Vec3 direction=NomadEffects.rotateY(p.getLookAngle(),ship.getYRot()-180);
+        return CabinInteraction.select(point(eye),point(direction));
+    }
     public static boolean seatHit(KestrelEntity ship,Player p){
-        if(!(ship.parked()||ship.cabinMember(p)&&ship.cabinActive())||!inside(ship,p))return false;
-        Vec3 a=local(ship,p.getEyePosition()),b=local(ship,p.getEyePosition().add(p.getLookAngle().scale(2.5)));
-        return SEAT.clip(a,b).isPresent()||SEAT.contains(a);
+        return (ship.space()?ship.cabinMember(p)&&ship.cabinActive():ship.parked()||ship.onGround())
+            &&target(ship,p)==CabinInteraction.Target.SEAT;
     }
-    private static boolean fixtureHit(KestrelEntity s,Player p,AABB bounds){
-        if(!inside(s,p))return false;
-        Vec3 a=local(s,p.getEyePosition()),b=local(s,p.getEyePosition().add(p.getLookAngle().scale(2.5)));
-        return bounds.clip(a,b).isPresent();
-    }
-    public static boolean bunkHit(KestrelEntity s,Player p){return fixtureHit(s,p,new AABB(10.4/16,.96,2.56/16,24.16/16,28.1/16,36.8/16));}
-    public static boolean serviceHit(KestrelEntity s,Player p){return fixtureHit(s,p,new AABB(10.86/16,.96,41.76/16,24.16/16,38.08/16,63.04/16));}
     public static boolean nearLocker(KestrelEntity s,Player p,int i){
-        if(!CabinPolicy.locker(i))return false;
-        Vec3 local=local(s,p.getEyePosition());
-        return local.distanceToSqr(new Vec3(-.75,1.55,.03+i*1.59))<9;
-    }
-    public static int lockerHit(KestrelEntity s,Player p){
-        if(!inside(s,p))return -1;
-        Vec3 a=local(s,p.getEyePosition()),b=local(s,p.getEyePosition().add(p.getLookAngle().scale(2.5)));
-        int best=-1;double nearest=Double.MAX_VALUE;
-        for(int i=0;i<CabinPolicy.LOCKERS;i++){
-            double z=-.585+i*1.59;
-            var hit=new AABB(-1.52,.96,z,-.69,1.96,z+1.235).clip(a,b);
-            if(hit.isPresent()&&hit.get().distanceToSqr(a)<nearest){best=i;nearest=hit.get().distanceToSqr(a);}
-        }
-        return best;
+        return CabinInteraction.nearLocker(i,point(local(s,p.getEyePosition())));
     }
     public static boolean occupiedByOther(KestrelEntity ship,Entity pilot){
         return ship.level().getEntities(ship,ship.getBoundingBox(),e->e!=pilot&&e instanceof net.minecraft.world.entity.LivingEntity&&!e.isSpectator()&&(inside(ship,e)||onRamp(ship,e))).size()>0;

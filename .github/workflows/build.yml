@@ -2,7 +2,7 @@ name: Build and publish SpaceSoul
 
 on:
   push:
-    branches: [main]
+    branches: [main, rebuild]
   pull_request:
   workflow_dispatch:
 
@@ -135,6 +135,11 @@ jobs:
         run: |
           javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/ship/CabinPolicy.java src/main/java/com/cyberspectraa/spacesoul/ship/ShipStyle.java tools/CabinPolicyTest.java
           java -cp /tmp/spacesoul-math CabinPolicyTest
+      - name: Test rebuild cabin interaction and frame identity
+        run: |
+          javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/ship/CabinInteraction.java src/main/java/com/cyberspectraa/spacesoul/flight/SpaceFramePolicy.java tools/CabinInteractionTest.java tools/RebuildFrameTest.java
+          java -cp /tmp/spacesoul-math CabinInteractionTest
+          java -cp /tmp/spacesoul-math RebuildFrameTest
       - name: Build Forge JAR
         run: gradle --no-daemon build
       - name: Verify generated mixin reference map

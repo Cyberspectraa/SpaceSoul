@@ -43,10 +43,8 @@ final class SpaceFrameStore extends SavedData {
         int slot=store.next++;store.setDirty();return at(slot);
     }
     static void adopt(ServerPlayer p,Vec3 at){
-        int x=(int)Math.round((at.x-.5)/SpaceFramePolicy.SPACING)-1;
-        int z=(int)Math.round((.5-at.z)/SpaceFramePolicy.SPACING)-1;
-        int slot=z*SpaceFramePolicy.SIDE+x;
-        if(x<0||x>=SpaceFramePolicy.SIDE||z<0||z>=SpaceFramePolicy.SIDE||!SpaceFramePolicy.validSlot(slot)||slot>=of(p).next)throw new IllegalArgumentException("Invalid reserved space frame");
+        int slot=SpaceFramePolicy.slotAt(at.x,at.z);
+        if(at.y!=128||!SpaceFramePolicy.validSlot(slot)||slot>=of(p).next)throw new IllegalArgumentException("Invalid reserved space frame");
         p.getPersistentData().putInt(SLOT,slot);
     }
     static void clear(ServerPlayer p){p.getPersistentData().remove(SLOT);}
