@@ -17,7 +17,9 @@ final class NomadMesh {
         V cross(V b){return new V(y*b.z-z*b.y,z*b.x-x*b.z,x*b.y-y*b.x);}
     }
     record Plane(V n,double d){double side(V v){return n.dot(v)-d;}}
-    record Face(int group,int color,boolean glass,boolean emissive,V normal,List<V> vertices){}
+    record Face(int group,int color,boolean glass,boolean emissive,V normal,List<V> vertices,List<V> uv){
+        Face(int group,int color,boolean glass,boolean emissive,V normal,List<V> vertices){this(group,color,glass,emissive,normal,vertices,List.of());}
+    }
     record Solid(int group,int domain,int index,NomadGeometry.Part part,Plane[] planes,V[][] faces,V min,V max){}
     private static final V[] NORMALS={new V(0,0,-1),new V(0,0,1),new V(-1,0,0),new V(1,0,0),new V(0,1,0),new V(0,-1,0)};
     private static V rotate(V v,KestrelGeometry.Cube c){

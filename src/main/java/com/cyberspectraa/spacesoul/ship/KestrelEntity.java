@@ -36,6 +36,8 @@ public final class KestrelEntity extends Entity {
     private static final EntityDataAccessor<Float> EXHAUST=SynchedEntityData.defineId(KestrelEntity.class,EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> RAMP=SynchedEntityData.defineId(KestrelEntity.class,EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<java.util.Optional<UUID>> CABIN_WALKER=SynchedEntityData.defineId(KestrelEntity.class,EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<Integer> OPEN_LOCKERS=SynchedEntityData.defineId(KestrelEntity.class,EntityDataSerializers.INT);
+    private final float[] oldLocker=new float[3],renderLocker=new float[3];
     private static final EntityDataAccessor<Boolean> PARKED=SynchedEntityData.defineId(KestrelEntity.class,EntityDataSerializers.BOOLEAN);
     private List<AABB> cachedInterior=List.of();
     private double cachedX=Double.NaN,cachedY,cachedZ;private float cachedYaw;private boolean cachedOpen;
@@ -50,6 +52,8 @@ public final class KestrelEntity extends Entity {
         SimpleContainer[] result=new SimpleContainer[CabinPolicy.LOCKERS];
         for(int i=0;i<result.length;i++){final int index=i;result[i]=new SimpleContainer(CabinPolicy.SLOTS){
             @Override public boolean stillValid(Player p){return lockerAccess(p,index);}
+            @Override public void startOpen(Player p){if(!level().isClientSide&&lockerAccess(p,index))entityData.set(OPEN_LOCKERS,entityData.get(OPEN_LOCKERS)|(1<<index));}
+            @Override public void stopOpen(Player p){if(!level().isClientSide)entityData.set(OPEN_LOCKERS,entityData.get(OPEN_LOCKERS)&~(1<<index));}
         };}
         return result;
     }
@@ -71,6 +75,22 @@ public final class KestrelEntity extends Entity {
         var items=net.minecraft.core.NonNullList.withSize(CabinPolicy.LOCKERS*CabinPolicy.SLOTS,net.minecraft.world.item.ItemStack.EMPTY);
         ContainerHelper.loadAllItems(tag,items);
         for(int i=0;i<items.size();i++)lockers[i/CabinPolicy.SLOTS].setItem(i%CabinPolicy.SLOTS,items.get(i));
+    }
+    public float lockerOpen(int i,float partial){return i>=0&&i<3?Mth.lerp(partial,oldLocker[i],renderLocker[i]):0;}
+    public boolean cabinField(){return nomad()&&space()&&!testPilot()&&!isRemoved()&&rampState()<=.01f&&(isVehicle()||cabinActive());}
+    public boolean cabinProtects(Player p){return cabinField()&&ownedBy(p)&&p.isAlive()&&(getFirstPassenger()==p||cabinMember(p)&&NomadInterior.inside(this,p));}
+    private boolean furnitureAccess(Player p){return nomad()&&!testPilot()&&!isRemoved()&&!transferring&&ownedBy(p)&&p.isAlive()&&!p.isPassenger()&&(parked()||cabinMember(p)&&cabinActive())&&NomadInterior.inside(this,p);}
+    private void restAtBunk(ServerPlayer p){
+        if(!furnitureAccess(p))return;
+        if(actualSpeed()>.5){p.displayClientMessage(Component.literal("Rest in HOLD or when parked."),true);return;}
+        boolean protectedRest=cabinProtects(p)||com.cyberspectraa.spacesoul.item.AtmosphereDisc.equipped(p)||!space()&&PlanetSurfaces.of(level().dimension())==null||p.isCreative();
+        if(!protectedRest){p.displayClientMessage(Component.literal("Environmental protection required to rest."),true);return;}
+        long now=level().getGameTime(),last=p.getPersistentData().getLong("spacesoul_bunk_rest");
+        if(last>0&&now>=last&&now-last<600){p.displayClientMessage(Component.literal("You've rested recently."),true);return;}
+        if(!p.isCreative()&&p.getFoodData().getFoodLevel()<6){p.displayClientMessage(Component.literal("Eat before resting."),true);return;}
+        p.getPersistentData().putLong("spacesoul_bunk_rest",Math.max(1,now));p.resetStat(net.minecraft.stats.Stats.CUSTOM.get(net.minecraft.stats.Stats.TIME_SINCE_REST));
+        if(!p.isCreative())p.causeFoodExhaustion(4);p.heal(2);
+        p.displayClientMessage(Component.literal("Rested. Bunk does not set respawn or skip time."),true);
     }
     public boolean cargoAccess(Player p){return swift()&&!isRemoved()&&!transferring&&p.isAlive()&&p.level()==level()&&getFirstPassenger()==p&&actualSpeed()<.5;}
     public void openCargo(ServerPlayer p){
@@ -129,7 +149,7 @@ public final class KestrelEntity extends Entity {
         pilot.setYRot(getYRot()+look);pilot.setYHeadRot(getYRot()+look);pilot.setYBodyRot(getYRot());
         pilot.setXRot((float)(Math.sin(t*1.2)*8));pilot.fallDistance=0;fallDistance=0;
     }
-    @Override protected void defineSynchedData(){entityData.define(HULL_PITCH,0f);entityData.define(TILT,0f);entityData.define(BANK,0f);entityData.define(SPEED,KestrelPhysics.DEFAULT_SPEED);entityData.define(ACTUAL_SPEED,0f);entityData.define(GEAR,1f);entityData.define(EXHAUST,0f);entityData.define(RAMP,0f);entityData.define(PARKED,false);entityData.define(CABIN_WALKER,java.util.Optional.empty());}
+    @Override protected void defineSynchedData(){entityData.define(HULL_PITCH,0f);entityData.define(TILT,0f);entityData.define(BANK,0f);entityData.define(SPEED,KestrelPhysics.DEFAULT_SPEED);entityData.define(ACTUAL_SPEED,0f);entityData.define(GEAR,1f);entityData.define(EXHAUST,0f);entityData.define(RAMP,0f);entityData.define(PARKED,false);entityData.define(OPEN_LOCKERS,0);entityData.define(CABIN_WALKER,java.util.Optional.empty());}
     public boolean mouseSteering(){return modern()&&space()&&mousePreferred&&tickCount-lastInput<=8;}
     public float hullPitch(){return level().isClientSide?renderHullPitch:hullPitch;}
     public float hullPitch(float partial){return level().isClientSide?Mth.lerp(partial,oldHullPitch,renderHullPitch):hullPitch;}
@@ -212,6 +232,7 @@ public final class KestrelEntity extends Entity {
         super.tick();
         if(level().isClientSide){
             oldHullPitch=renderHullPitch;renderHullPitch=Mth.lerp(.65f,renderHullPitch,entityData.get(HULL_PITCH));
+            for(int i=0;i<3;i++){oldLocker[i]=renderLocker[i];renderLocker[i]=Mth.lerp(.32f,renderLocker[i],(entityData.get(OPEN_LOCKERS)&(1<<i))!=0?1f:0f);}
             oldTilt=renderTilt;oldBank=renderBank;oldGear=renderGear;oldExhaust=renderExhaust;oldRamp=renderRamp;
             renderTilt=Mth.lerp(.50f,renderTilt,entityData.get(TILT));renderBank=Mth.lerp(.50f,renderBank,entityData.get(BANK));
             renderGear=Mth.lerp(.50f,renderGear,entityData.get(GEAR));renderExhaust=Mth.lerp(.50f,renderExhaust,entityData.get(EXHAUST));renderRamp=Mth.lerp(.50f,renderRamp,entityData.get(RAMP));
@@ -344,6 +365,9 @@ public final class KestrelEntity extends Entity {
                 p.displayClientMessage(Component.literal("This test ship belongs to another player."),true);return InteractionResult.FAIL;
             }
             if(nomad()&&p instanceof ServerPlayer server&&!p.isPassenger()&&(parked()||cabinMember(p))){
+                if(furnitureAccess(p)&&NomadInterior.bunkHit(this,p)){restAtBunk(server);return InteractionResult.SUCCESS;}
+                if(furnitureAccess(p)&&NomadInterior.serviceHit(this,p)){
+                    p.displayClientMessage(Component.literal(cabinField()?"Life support active: sealed space cabin. Solar heat still dangerous.":"Life support standby: field activates in sealed space cabin. Keep your Atmosphere Disc equipped outside."),false);return InteractionResult.SUCCESS;}
                 int locker=NomadInterior.lockerHit(this,p);
                 if(locker>=0){openLocker(server,locker);return InteractionResult.SUCCESS;}
                 if(cabinMember(p)&&NomadInterior.seatHit(this,p)&&!isVehicle()&&pilotFits(p)){

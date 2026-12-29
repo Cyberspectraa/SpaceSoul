@@ -32,15 +32,16 @@ import java.util.Locale;
 
 /** Approved Blockline R2 mesh, cached faces, animated group pivots and three real screens. */
 public final class NomadRenderer extends EntityRenderer<KestrelEntity> {
+    private static final ResourceLocation ATLAS=new ResourceLocation(SpaceSoul.MOD_ID,"textures/entity/nomad_textured.png");
     private static final ResourceLocation WHITE=new ResourceLocation(SpaceSoul.MOD_ID,"textures/entity/kestrel_white.png");
     private static final int FULL=LightTexture.FULL_BRIGHT;
-    private record Group(float x,float y,float z,int kind,List<NomadMesh.Face> faces){}
+    private record Group(float x,float y,float z,int kind,int index,List<NomadMesh.Face> faces){}
     private static final class Mesh {
         static final List<Group> GROUPS=load();
         static final List<NomadMesh.Face> GLASS=GROUPS.stream().flatMap(g->g.faces().stream()).filter(NomadMesh.Face::glass).toList();
         static NomadMesh.V vec(JsonArray a){return new NomadMesh.V(a.get(0).getAsDouble(),a.get(1).getAsDouble(),a.get(2).getAsDouble());}
         static List<Group> load(){
-            try(var in=NomadRenderer.class.getResourceAsStream("/assets/spacesoul/ships/nomad_blockline.json")){
+            try(var in=NomadRenderer.class.getResourceAsStream("/assets/spacesoul/ships/nomad_textured.json")){
                 if(in==null)throw new IllegalStateException("Nomad Blockline resource missing");
                 var arr=JsonParser.parseReader(new InputStreamReader(in,StandardCharsets.UTF_8)).getAsJsonArray();
                 List<Group> result=new ArrayList<>();
@@ -50,16 +51,17 @@ public final class NomadRenderer extends EntityRenderer<KestrelEntity> {
                     for(var element:g.getAsJsonArray("faces")){
                         var a=element.getAsJsonArray();List<NomadMesh.V> points=new ArrayList<>();
                         for(var q:a.get(4).getAsJsonArray())points.add(vec(q.getAsJsonArray()));
-                        faces.add(new NomadMesh.Face(result.size(),a.get(0).getAsInt(),a.get(1).getAsBoolean(),a.get(2).getAsBoolean(),vec(a.get(3).getAsJsonArray()),List.copyOf(points)));
+                        List<NomadMesh.V> uv=new ArrayList<>();for(var q:a.get(5).getAsJsonArray()){var t=q.getAsJsonArray();uv.add(new NomadMesh.V(t.get(0).getAsDouble(),t.get(1).getAsDouble(),0));}
+                        faces.add(new NomadMesh.Face(result.size(),a.get(0).getAsInt(),a.get(1).getAsBoolean(),a.get(2).getAsBoolean(),vec(a.get(3).getAsJsonArray()),List.copyOf(points),List.copyOf(uv)));
                     }
-                    result.add(new Group((float)p.x(),(float)p.y(),(float)p.z(),g.get("kind").getAsInt(),List.copyOf(faces)));
+                    result.add(new Group((float)p.x(),(float)p.y(),(float)p.z(),g.get("kind").getAsInt(),g.get("index").getAsInt(),List.copyOf(faces)));
                 }
                 return List.copyOf(result);
             }catch(IOException e){throw new IllegalStateException("Nomad Blockline mesh load",e);}
         }
     }
     public NomadRenderer(EntityRendererProvider.Context context){super(context);shadowRadius=2f;}
-    @Override public ResourceLocation getTextureLocation(KestrelEntity ship){return WHITE;}
+    @Override public ResourceLocation getTextureLocation(KestrelEntity ship){return ATLAS;}
     @Override public void render(KestrelEntity ship,float yaw,float partial,PoseStack pose,MultiBufferSource buffers,int light){
         var mc=Minecraft.getInstance();
         boolean pilot=mc.player!=null&&(mc.player.getVehicle()==ship||ship.cabinMember(mc.player));
@@ -75,7 +77,7 @@ public final class NomadRenderer extends EntityRenderer<KestrelEntity> {
         pose.translate(0,21,0);pose.mulPose(Axis.ZP.rotationDegrees(bank));pose.translate(0,-21,0);
         for(var group:Mesh.GROUPS){
             pose.pushPose();animate(pose,group,ship,partial);
-            VertexConsumer opaque=buffers.getBuffer(RenderType.entityCutoutNoCull(WHITE));
+            VertexConsumer opaque=buffers.getBuffer(RenderType.entityCutoutNoCull(ATLAS));
             for(var face:group.faces())if(!face.glass())draw(pose,opaque,face,face.emissive()?FULL:light,1);
             if(group.kind()==1){
                 ShipVisuals.fire(pose,buffers,group.x(),(float)NomadFit.NOZZLE_Y,group.z(),4.16f,length(ship,group,partial,bank),false);
@@ -83,7 +85,7 @@ public final class NomadRenderer extends EntityRenderer<KestrelEntity> {
             if(group.kind()==4)mainPlumes(ship,pose,buffers,partial,bank);
             pose.popPose();
         }
-        NomadFurnishings.render(pose,buffers,light);
+        servicePanel(pose,buffers,ship);
         if(pilot&&!mc.options.hideGui)dashboard(pose,buffers,ship,partial);
         // Glass is queued for a late colour-only pass after all opaque entities, including passengers.
         NomadGlazing.queue(ship,pose.last().pose(),inside?.10f:.35f);
@@ -100,23 +102,25 @@ public final class NomadRenderer extends EntityRenderer<KestrelEntity> {
         p.translate(g.x(),g.y(),g.z());
         if(g.kind()==1)p.mulPose(Axis.XP.rotationDegrees(-ship.tilt(partial)));
         else if(g.kind()==2)p.scale(1,(float)SwiftFit.gearScale(ship.gear(partial)),1);
+        else if(g.kind()==5)p.mulPose(Axis.ZP.rotationDegrees(65*ship.lockerOpen(g.index(),partial)));
         else if(g.kind()==3)p.mulPose(Axis.XP.rotationDegrees((float)NomadRamp.ANGLE*ship.ramp(partial)));
         p.translate(-g.x(),-g.y(),-g.z());
     }
     static void draw(PoseStack p,VertexConsumer v,NomadMesh.Face face,int light,float alpha){
         var vertices=face.vertices();var n=face.normal();int c=face.color();
-        float r=((c>>16)&255)/255f,g=((c>>8)&255)/255f,b=(c&255)/255f;
+        boolean textured=face.uv().size()==vertices.size();
+        float r=textured?1:((c>>16)&255)/255f,g=textured?1:((c>>8)&255)/255f,b=textured?1:(c&255)/255f;
         // The vanilla entity render layer consumes quads. Triangulate convex clipped
         // polygons as degenerate quads (last two corners identical).
         for(int i=1;i+1<vertices.size();i++){
-            vertex(p,v,vertices.get(0),n,r,g,b,alpha,light);
-            vertex(p,v,vertices.get(i),n,r,g,b,alpha,light);
-            vertex(p,v,vertices.get(i+1),n,r,g,b,alpha,light);
-            vertex(p,v,vertices.get(i+1),n,r,g,b,alpha,light);
+            vertex(p,v,vertices.get(0),n,r,g,b,alpha,light,textured?face.uv().get(0):new NomadMesh.V(.5,.5,0));
+            vertex(p,v,vertices.get(i),n,r,g,b,alpha,light,textured?face.uv().get(i):new NomadMesh.V(.5,.5,0));
+            vertex(p,v,vertices.get(i+1),n,r,g,b,alpha,light,textured?face.uv().get(i+1):new NomadMesh.V(.5,.5,0));
+            vertex(p,v,vertices.get(i+1),n,r,g,b,alpha,light,textured?face.uv().get(i+1):new NomadMesh.V(.5,.5,0));
         }
     }
-    private static void vertex(PoseStack p,VertexConsumer v,NomadMesh.V q,NomadMesh.V n,float r,float g,float b,float a,int light){
-        v.vertex(p.last().pose(),(float)q.x(),(float)q.y(),(float)q.z()).color(r,g,b,a).uv(.5f,.5f)
+    private static void vertex(PoseStack p,VertexConsumer v,NomadMesh.V q,NomadMesh.V n,float r,float g,float b,float a,int light,NomadMesh.V uv){
+        v.vertex(p.last().pose(),(float)q.x(),(float)q.y(),(float)q.z()).color(r,g,b,a).uv((float)uv.x(),(float)uv.y())
          .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(p.last().normal(),(float)n.x(),(float)n.y(),(float)n.z()).endVertex();
     }
     private static float length(KestrelEntity ship,Group g,float partial,float bank){
@@ -135,6 +139,15 @@ public final class NomadRenderer extends EntityRenderer<KestrelEntity> {
             float length=(float)(16*NomadEffects.clearLength(ship,at,NomadEffects.mainDirection(ship,bank),(ship.space()?3.2:1.7)*power));
             ShipVisuals.fire(p,b,x,y,z,6.5f,length,true);
         }
+    }
+    private static void servicePanel(PoseStack p,MultiBufferSource buffers,KestrelEntity ship){
+        p.pushPose();
+        // Aisle-facing screen, X=-normal; text runs from aft toward forward.
+        p.translate(10.80,34.55,56.05);p.mulPose(Axis.YP.rotationDegrees(90));p.scale(.135f,-.135f,.135f);
+        Font font=Minecraft.getInstance().font;
+        String[] lines={"LIFE SUPPORT",ship.cabinField()?"FIELD ACTIVE":"FIELD STANDBY",ship.rampState()>.01?"RAMP OPEN":"RAMP SEALED","RMB STATUS"};
+        for(int i=0;i<lines.length;i++)font.drawInBatch(font.plainSubstrByWidth(lines[i],82),0,i*12,i==0?0xffe9bd77:0xffa9f1fa,false,p.last().pose(),buffers,Font.DisplayMode.NORMAL,0,FULL);
+        p.popPose();
     }
     private static void dashboard(PoseStack p,MultiBufferSource buffers,KestrelEntity ship,float partial){
         var mc=Minecraft.getInstance();var state=AstroNetwork.client();String mode;

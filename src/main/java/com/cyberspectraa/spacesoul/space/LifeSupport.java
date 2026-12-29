@@ -12,7 +12,9 @@ public final class LifeSupport {
         var data=p.getPersistentData();data.remove("spacesoul_oxygen");
         boolean hostile=surface!=null||space;
         boolean exempt=p.isCreative()||p.isSpectator();
-        boolean shield=AtmosphereDisc.equipped(p);
+        boolean cabin=p.getVehicle() instanceof com.cyberspectraa.spacesoul.ship.KestrelEntity ship&&ship.cabinProtects(p);
+        if(!cabin){var walking=com.cyberspectraa.spacesoul.ship.CabinTravel.ship(p);cabin=walking!=null&&walking.cabinProtects(p);}
+        boolean shield=AtmosphereDisc.equipped(p)||cabin;
         String id=space?"space":surface==null?"earth":surface.id;
         PlanetIdentity profile=PlanetIdentity.of(id);
         double sunlight=.5;

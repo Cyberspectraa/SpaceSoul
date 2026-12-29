@@ -30,7 +30,7 @@ public final class NomadInterior {
         {-24.32,15.36,16.08,-11.04,31.36,35.84},
         {-24.32,15.36,41.52,-11.04,31.36,61.28},
         {-24.32,42.72,-8.8,-14.56,49.92,60.64},
-        {10.4,15.36,2.56,24.16,26.4,36.8},{12,15.36,41.76,24.16,38.08,63.04},
+        {10.4,15.36,2.56,24.16,28.1,36.8},{15.1,44,2.56,24.16,46.6,36.8},{10.86,15.36,41.76,24.16,38.08,63.04},
         {-46.56,18,4,-28,46,78},{28,18,4,46.56,46,78},
         {-46.56,13,56,-28,45,94.4},{28,13,56,46.56,45,94.4},
         {-22.88,0,-60.64,-16.32,11.52,-52.96},{16.32,0,-60.64,22.88,11.52,-52.96},
@@ -52,6 +52,13 @@ public final class NomadInterior {
         Vec3 a=local(ship,p.getEyePosition()),b=local(ship,p.getEyePosition().add(p.getLookAngle().scale(2.5)));
         return SEAT.clip(a,b).isPresent()||SEAT.contains(a);
     }
+    private static boolean fixtureHit(KestrelEntity s,Player p,AABB bounds){
+        if(!inside(s,p))return false;
+        Vec3 a=local(s,p.getEyePosition()),b=local(s,p.getEyePosition().add(p.getLookAngle().scale(2.5)));
+        return bounds.clip(a,b).isPresent();
+    }
+    public static boolean bunkHit(KestrelEntity s,Player p){return fixtureHit(s,p,new AABB(10.4/16,.96,2.56/16,24.16/16,28.1/16,36.8/16));}
+    public static boolean serviceHit(KestrelEntity s,Player p){return fixtureHit(s,p,new AABB(10.86/16,.96,41.76/16,24.16/16,38.08/16,63.04/16));}
     public static boolean nearLocker(KestrelEntity s,Player p,int i){
         if(!CabinPolicy.locker(i))return false;
         Vec3 local=local(s,p.getEyePosition());

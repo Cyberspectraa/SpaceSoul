@@ -17,12 +17,13 @@ import java.util.*;
 
 /** Exact approved Blockline triangle geometry; no independent redrawing of the hull. */
 public final class SwiftRenderer extends EntityRenderer<KestrelEntity>{
+    private static final ResourceLocation ATLAS=new ResourceLocation(SpaceSoul.MOD_ID,"textures/entity/swift_textured.png");
     private static final ResourceLocation WHITE=new ResourceLocation(SpaceSoul.MOD_ID,"textures/entity/kestrel_white.png");
     private record Group(float x,float y,float z,int kind,List<NomadMesh.Face> solid,List<NomadMesh.Face> glass){}
     private static final class Model{static final List<Group> GROUPS=load();}
     private static NomadMesh.V vec(JsonArray a){return new NomadMesh.V(a.get(0).getAsDouble(),a.get(1).getAsDouble(),a.get(2).getAsDouble());}
     private static List<Group> load(){
-        try(var in=SwiftRenderer.class.getResourceAsStream("/assets/spacesoul/ships/swift_blockline.json")){
+        try(var in=SwiftRenderer.class.getResourceAsStream("/assets/spacesoul/ships/swift_textured.json")){
             if(in==null)throw new IllegalStateException("Swift Blockline resource missing");
             var arr=JsonParser.parseReader(new InputStreamReader(in,StandardCharsets.UTF_8)).getAsJsonArray();
             List<Group> groups=new ArrayList<>();
@@ -32,7 +33,8 @@ public final class SwiftRenderer extends EntityRenderer<KestrelEntity>{
                 for(var element:g.getAsJsonArray("faces")){
                     var a=element.getAsJsonArray();List<NomadMesh.V> points=new ArrayList<>();
                     for(var q:a.get(4).getAsJsonArray())points.add(vec(q.getAsJsonArray()));
-                    var face=new NomadMesh.Face(groups.size(),a.get(0).getAsInt(),a.get(1).getAsBoolean(),a.get(2).getAsBoolean(),vec(a.get(3).getAsJsonArray()),List.copyOf(points));
+                        List<NomadMesh.V> uv=new ArrayList<>();for(var q:a.get(5).getAsJsonArray()){var t=q.getAsJsonArray();uv.add(new NomadMesh.V(t.get(0).getAsDouble(),t.get(1).getAsDouble(),0));}
+                    var face=new NomadMesh.Face(groups.size(),a.get(0).getAsInt(),a.get(1).getAsBoolean(),a.get(2).getAsBoolean(),vec(a.get(3).getAsJsonArray()),List.copyOf(points),List.copyOf(uv));
                     (face.glass()?glass:solid).add(face);
                 }
                 groups.add(new Group((float)p.x(),(float)p.y(),(float)p.z(),g.get("kind").getAsInt(),List.copyOf(solid),List.copyOf(glass)));
@@ -41,7 +43,7 @@ public final class SwiftRenderer extends EntityRenderer<KestrelEntity>{
         }catch(IOException e){throw new IllegalStateException("Swift mesh load",e);}
     }
     public SwiftRenderer(EntityRendererProvider.Context c){super(c);shadowRadius=1.2f;}
-    @Override public ResourceLocation getTextureLocation(KestrelEntity ship){return WHITE;}
+    @Override public ResourceLocation getTextureLocation(KestrelEntity ship){return ATLAS;}
     @Override public void render(KestrelEntity ship,float yaw,float partial,PoseStack p,MultiBufferSource buffers,int light){
         var mc=Minecraft.getInstance();boolean pilot=mc.player!=null&&mc.player.getVehicle()==ship,inside=pilot&&mc.options.getCameraType().isFirstPerson();
         p.pushPose();p.mulPose(Axis.YP.rotationDegrees(180-yaw));p.scale(1/16f,1/16f,1/16f);
@@ -53,7 +55,7 @@ public final class SwiftRenderer extends EntityRenderer<KestrelEntity>{
             p.translate(g.x(),g.y(),g.z());p.mulPose(Axis.XP.rotationDegrees(angle));
             if(g.kind()==2)p.scale(1,(float)SwiftFit.gearScale(ship.gear(partial)),1);
             p.translate(-g.x(),-g.y(),-g.z());
-            var opaque=buffers.getBuffer(RenderType.entityCutoutNoCull(WHITE));
+            var opaque=buffers.getBuffer(RenderType.entityCutoutNoCull(ATLAS));
             for(var face:g.solid())NomadRenderer.draw(p,opaque,face,face.emissive()?LightTexture.FULL_BRIGHT:light,1);
             if(!g.glass().isEmpty())NomadGlazing.queue(ship,p.last().pose(),inside?.10f:.40f,g.glass());
             if(g.kind()==1)plume(ship,p,buffers,g,partial,bank);
