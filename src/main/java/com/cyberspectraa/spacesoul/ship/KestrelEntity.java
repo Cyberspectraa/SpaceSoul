@@ -52,8 +52,8 @@ public final class KestrelEntity extends Entity {
         SimpleContainer[] result=new SimpleContainer[CabinPolicy.LOCKERS];
         for(int i=0;i<result.length;i++){final int index=i;result[i]=new SimpleContainer(CabinPolicy.SLOTS){
             @Override public boolean stillValid(Player p){return lockerAccess(p,index);}
-            @Override public void startOpen(Player p){if(!level().isClientSide&&lockerAccess(p,index))entityData.set(OPEN_LOCKERS,entityData.get(OPEN_LOCKERS)|(1<<index));}
-            @Override public void stopOpen(Player p){if(!level().isClientSide)entityData.set(OPEN_LOCKERS,entityData.get(OPEN_LOCKERS)&~(1<<index));}
+            @Override public void startOpen(Player p){if(!level().isClientSide&&lockerAccess(p,index)){entityData.set(OPEN_LOCKERS,entityData.get(OPEN_LOCKERS)|(1<<index));level().playSound(null,getX(),getY(),getZ(),net.minecraft.sounds.SoundEvents.CHEST_OPEN,net.minecraft.sounds.SoundSource.BLOCKS,.45f,1f);}}
+            @Override public void stopOpen(Player p){if(!level().isClientSide){entityData.set(OPEN_LOCKERS,entityData.get(OPEN_LOCKERS)&~(1<<index));level().playSound(null,getX(),getY(),getZ(),net.minecraft.sounds.SoundEvents.CHEST_CLOSE,net.minecraft.sounds.SoundSource.BLOCKS,.45f,1f);}}
         };}
         return result;
     }
@@ -77,7 +77,7 @@ public final class KestrelEntity extends Entity {
         for(int i=0;i<items.size();i++)lockers[i/CabinPolicy.SLOTS].setItem(i%CabinPolicy.SLOTS,items.get(i));
     }
     public float lockerOpen(int i,float partial){return i>=0&&i<3?Mth.lerp(partial,oldLocker[i],renderLocker[i]):0;}
-    public boolean cabinField(){return nomad()&&space()&&!testPilot()&&!isRemoved()&&rampState()<=.01f&&(isVehicle()||cabinActive());}
+    public boolean cabinField(){return nomad()&&space()&&!testPilot()&&!isRemoved()&&!transferring&&rampState()<=.01f&&(isVehicle()||cabinActive());}
     public boolean cabinProtects(Player p){return cabinField()&&ownedBy(p)&&p.isAlive()&&(getFirstPassenger()==p||cabinMember(p)&&NomadInterior.inside(this,p));}
     private boolean furnitureAccess(Player p){return nomad()&&!testPilot()&&!isRemoved()&&!transferring&&ownedBy(p)&&p.isAlive()&&!p.isPassenger()&&(parked()||cabinMember(p)&&cabinActive())&&NomadInterior.inside(this,p);}
     private void restAtBunk(ServerPlayer p){
@@ -243,6 +243,12 @@ public final class KestrelEntity extends Entity {
             }
             if(modern())setBoundingBox(makeBoundingBox());
             return;
+        }
+        if(nomad()&&entityData.get(OPEN_LOCKERS)!=0&&level() instanceof ServerLevel server){
+            var user=owner==null?null:server.getServer().getPlayerList().getPlayer(owner);
+            int open=entityData.get(OPEN_LOCKERS);
+            for(int i=0;i<3;i++)if((open&(1<<i))!=0&&(user==null||!lockerAccess(user,i)||!(user.containerMenu instanceof net.minecraft.world.inventory.ChestMenu menu)||menu.getContainer()!=lockers[i]))open&=~(1<<i);
+            entityData.set(OPEN_LOCKERS,open);
         }
         oldTilt=entityData.get(TILT);oldBank=entityData.get(BANK);
         if(!supported(level())){ejectPassengers();setDeltaMovement(Vec3.ZERO);return;}

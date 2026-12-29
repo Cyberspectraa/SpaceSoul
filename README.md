@@ -6,7 +6,7 @@ The long-term vision includes procedurally generated, physically approachable cu
 
 ## Current status
 
-Current test version: 0.5.0-alpha.31 Nomad Blockline R2 ramp sweep hotfix (verification pending). Alpha.30 failed its geometry gate before compilation. Alpha.29 passed full CI and ten owner checklist items.
+Current test version: 0.5.0-alpha.32 textured ships and cabin fittings (verification pending). Alpha.31 passed full CI.
 
 ## Development roadmap
 
@@ -23,6 +23,10 @@ Technical inspiration: [Lanterns Space reference review](docs/lanterns-space-ref
 ## Editable model sources
 
 New custom non-cube 3D models are authored in Blockbench or Blender and supplied as editable Blockbench projects under [art/models](art/models/README.md). Blender source is retained when used. Model handoffs include links to the source and required textures.
+
+## Alpha.32 — textured workshop test
+
+Use matching client/server protocol v25. Both hulls now use the exact approved pixel UV atlases, original dimensions and flight behaviour. Inspect panels and screens from inside and outside, all three Nomad 18-slot lockers and independent opening lids, and test cargo across travel. Right-click the bunk in parked/HOLD to rest (clears insomnia, heals one heart, hunger cost, 30s cooldown; no actual sleep or spawn setting yet). Right-click life-support cabinet for status; only the owner seated or explicitly associated and inside sealed space cabin is protected, still carry an Atmosphere Disc outside and avoid solar heat. No oxygen consumable added. Check animations and collision, relog, nearby multiplayer, client FPS. Alpha.31 passed all automated tests; alpha.32 pending.
 
 ## Alpha.30 — Nomad Blockline R2 test
 

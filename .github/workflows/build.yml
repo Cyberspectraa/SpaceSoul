@@ -101,6 +101,7 @@ jobs:
           java -cp /tmp/spacesoul-math com.cyberspectraa.spacesoul.client.NomadMeshTest
           python3 tools/validate_nomad.py
           python3 tools/validate_nomad_blockline.py
+          python3 tools/validate_textured_ships.py
       - name: Test radio filter response
         run: |
           javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/ship/RadioFilter.java tools/RadioFilterTest.java
@@ -184,6 +185,10 @@ jobs:
           grep -Fx 'com/cyberspectraa/spacesoul/client/NomadMesh.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/client/NomadRenderer.class' jar-contents.txt
           grep -Fx 'assets/spacesoul/ships/nomad_blockline.json' jar-contents.txt
+          grep -Fx 'assets/spacesoul/ships/nomad_textured.json' jar-contents.txt
+          grep -Fx 'assets/spacesoul/ships/swift_textured.json' jar-contents.txt
+          grep -Fx 'assets/spacesoul/textures/entity/nomad_textured.png' jar-contents.txt
+          grep -Fx 'assets/spacesoul/textures/entity/swift_textured.png' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/client/NomadGlazing.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/client/NomadCockpit.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/client/NomadFlightScreen.class' jar-contents.txt

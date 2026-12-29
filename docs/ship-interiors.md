@@ -46,3 +46,6 @@ Owner requests walking during travel now. Use the existing stationary private sp
 
 ## Alpha.30 geometry migration
 Approved Nomad Blockline R2 replaces old visuals and collision coordinates. Retain cabin member UUID, 54-slot inventory, guide and HOLD restrictions. New deck .96m, updated aisle/seat and three locker positions, ramp treads and actual screen rays. Saved ships retain data but collision footprint changes; backup and park with clearance before update. Owner confirmed alpha.29 walking, cargo, re-seat and cabin relog; alpha.30 must repeat these. No bunk sleep/respawn yet. Nearby multiplayer and screen parity still unverified.
+
+## Alpha.32 furnishings
+Approved textured workshop replaces old decals with full UV geometry; three separate 18-slot inventories and menu-driven lids. Life support is an automatic limited field for the associated owner seated or within sealed space cabin only, not outside or on surfaces; solar heating unaffected. Bunk offers limited rest in HOLD/parked, not moving respawn or night skip. No additional storage drawers or general life-support simulation yet. Preserve single-owner cabin navigation and multiplayer gates. Alpha.32 CI and real gameplay validation pending.

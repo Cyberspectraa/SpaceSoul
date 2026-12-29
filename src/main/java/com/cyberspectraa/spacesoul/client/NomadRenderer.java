@@ -142,8 +142,10 @@ public final class NomadRenderer extends EntityRenderer<KestrelEntity> {
     }
     private static void servicePanel(PoseStack p,MultiBufferSource buffers,KestrelEntity ship){
         p.pushPose();
-        // Aisle-facing screen, X=-normal; text runs from aft toward forward.
-        p.translate(10.80,34.55,56.05);p.mulPose(Axis.YP.rotationDegrees(90));p.scale(.135f,-.135f,.135f);
+        // Aisle-facing screen, normal toward negative X; text runs toward aft.
+        p.translate(10.80,34.55,44.95);p.mulPose(Axis.YP.rotationDegrees(-90));
+        ShipVisuals.screen(p,buffers,0,11.3f,-7f,.30f,0,false);
+        p.translate(.15,0,.07);p.scale(.135f,-.135f,.135f);
         Font font=Minecraft.getInstance().font;
         String[] lines={"LIFE SUPPORT",ship.cabinField()?"FIELD ACTIVE":"FIELD STANDBY",ship.rampState()>.01?"RAMP OPEN":"RAMP SEALED","RMB STATUS"};
         for(int i=0;i<lines.length;i++)font.drawInBatch(font.plainSubstrByWidth(lines[i],82),0,i*12,i==0?0xffe9bd77:0xffa9f1fa,false,p.last().pose(),buffers,Font.DisplayMode.NORMAL,0,FULL);
