@@ -25,7 +25,7 @@ public final class NomadCommsScreen extends Screen {
         while(OPEN.consumeClick())if(mc.player!=null&&mc.player.getVehicle() instanceof KestrelEntity ship&&ship.modern()&&mc.screen==null)mc.setScreen(new NomadCommsScreen());
     }
     private int page,ticks,lastMode=-1;private boolean lastVisible;private List<String> lastNames=List.of();
-    NomadCommsScreen(){super(Component.literal("Nomad communications"));}
+    NomadCommsScreen(){super(Component.literal("Ship communications"));}
     private void send(String command){if(minecraft!=null&&minecraft.player!=null)minecraft.player.connection.sendCommand("nomadcomms "+command);}
     @Override protected void init(){send("list");build();}
     private void button(String label,int x,int y,int w,Runnable action){

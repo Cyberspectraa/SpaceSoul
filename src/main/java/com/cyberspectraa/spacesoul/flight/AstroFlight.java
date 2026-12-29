@@ -486,7 +486,7 @@ public final class AstroFlight {
         }
         cap=Math.min(cap,approachSpeed(start,heading,day,maximum));
         double speed=AdaptiveCruise.accelerate(previous,cap);
-        if(vessel!=null&&vessel.swift())speed=Math.min(cap,previous+(speed-previous)*1.4);
+        if(vessel!=null&&vessel.swift()&&speed>previous)speed=Math.min(cap,previous+(speed-previous)*1.4);
         s.velocity=heading.scale(speed/20);
         return s.velocity;
     }

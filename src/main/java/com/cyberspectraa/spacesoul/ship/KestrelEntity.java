@@ -164,7 +164,7 @@ public final class KestrelEntity extends Entity {
         if(nomad())setBoundingBox(makeBoundingBox());
         positionRider(pilot);
     }
-    public boolean wantsLaunch(){return tickCount-lastInput<=8&&(input&KestrelPhysics.UP)!=0&&(!modern()||NomadFit.canLift(entityData.get(RAMP)));}
+    public boolean wantsLaunch(){return tickCount-lastInput<=8&&(input&KestrelPhysics.UP)!=0&&(!modern()||(swift()?SwiftFit.canLift(entityData.get(RAMP)):NomadFit.canLift(entityData.get(RAMP))));}
     public boolean pilotFits(Player p){double w=Math.max(.6,p.getBbWidth()),h=Math.max(1.8,p.getBbHeight());return swift()?SwiftFit.fits(w,h):nomad()?NomadFit.fits(w,h):wayfarer()?WayfarerFit.fits(w,h):KestrelFit.fits(w,h);}
     public double gravityFactor(){return EntityGravity.factor(level());}
     public boolean ready(){return supported(level())&&KestrelPhysics.ready(gravityFactor());}
