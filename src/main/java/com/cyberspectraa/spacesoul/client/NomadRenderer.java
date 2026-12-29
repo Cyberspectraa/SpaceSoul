@@ -40,7 +40,7 @@ public final class NomadRenderer extends EntityRenderer<KestrelEntity> {
     @Override public ResourceLocation getTextureLocation(KestrelEntity ship){return WHITE;}
     @Override public void render(KestrelEntity ship,float yaw,float partial,PoseStack pose,MultiBufferSource buffers,int light){
         var mc=Minecraft.getInstance();
-        boolean pilot=mc.player!=null&&mc.player.getVehicle()==ship;
+        boolean pilot=mc.player!=null&&(mc.player.getVehicle()==ship||ship.cabinMember(mc.player));
         boolean inside=pilot&&mc.options.getCameraType().isFirstPerson();
         float bank=inside?0:ship.bank(partial);
         pose.pushPose();pose.mulPose(Axis.YP.rotationDegrees(180-yaw));
@@ -63,6 +63,7 @@ public final class NomadRenderer extends EntityRenderer<KestrelEntity> {
             }
             pose.popPose();
         }
+        NomadFurnishings.render(pose,buffers,light);
         if(pilot&&!mc.options.hideGui)dashboard(pose,buffers,ship,partial);
         // Glass is queued for a late colour-only pass after all opaque entities, including passengers.
         NomadGlazing.queue(ship,pose.last().pose(),inside?.10f:.35f);

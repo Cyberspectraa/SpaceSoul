@@ -41,7 +41,8 @@ public final class AstroControls {
             else if(TOGGLE.consumeClick())AstroNetwork.send(TravelIntent.control(TravelIntent.Kind.TOGGLE));
         }
         var snapshot=AstroNetwork.client();
-        boolean ship=mc.player.getVehicle() instanceof com.cyberspectraa.spacesoul.ship.KestrelEntity;
+        boolean cabin=com.cyberspectraa.spacesoul.ship.CabinTravel.walking(mc.player);
+        boolean ship=mc.player.getVehicle() instanceof com.cyberspectraa.spacesoul.ship.KestrelEntity||cabin;
         if(snapshot.automatic()&&!ship&&mc.screen==null){
             String body=AstroFlight.BODIES.get(Math.max(0,Math.min(AstroFlight.BODIES.size()-1,snapshot.target())));
             var sample=AstroNetwork.sample(mc.level.getDayTime(),0);
@@ -52,7 +53,7 @@ public final class AstroControls {
             mc.player.setXRot(mc.player.getXRot()+(pitch-mc.player.getXRot())*.2f);
         }
         int mask=0;
-        if(snapshot.enabled()&&!snapshot.automatic()&&snapshot.eligible()&&mc.screen==null){
+        if(!cabin&&snapshot.enabled()&&!snapshot.automatic()&&snapshot.eligible()&&mc.screen==null){
             if(mc.options.keyUp.isDown())mask|=AdaptiveCruise.FORWARD;
             if(mc.options.keyDown.isDown())mask|=AdaptiveCruise.BACK;
             if(mc.options.keyLeft.isDown())mask|=AdaptiveCruise.LEFT;
@@ -74,7 +75,7 @@ public final class AstroControls {
                 mc.player.setXRot(mc.player.getXRot()+(pitch-mc.player.getXRot())*(float)(weight*.22));
             }
         }
-        if(snapshot.enabled()&&!snapshot.automatic()&&snapshot.eligible()){
+        if(!cabin&&snapshot.enabled()&&!snapshot.automatic()&&snapshot.eligible()){
             if(mask!=sent||mc.player.tickCount%3==0)AstroNetwork.send(TravelIntent.move(mask));
             sent=mask;
         }else sent=-1;

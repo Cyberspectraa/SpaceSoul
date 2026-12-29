@@ -40,7 +40,7 @@ final class ShipVisuals {
     }
     static void speed(PoseStack p,MultiBufferSource b,KestrelEntity ship,float partial){
         var mc=Minecraft.getInstance();
-        if(mc.player==null||mc.player.getVehicle()!=ship||mc.options.hideGui)return;
+        if(mc.player==null||(mc.player.getVehicle()!=ship&&!ship.cabinMember(mc.player))||mc.options.hideGui)return;
         double strength=ShipStyle.streaks(ship.actualSpeed(),ship.space());
         if(strength<.01)return;
         int count=switch(mc.options.particles().get()){case ALL->32;case DECREASED->16;default->8;};
