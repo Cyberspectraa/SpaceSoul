@@ -29,47 +29,83 @@ def digest(path):
     return h.hexdigest()
 
 def check_java():
-    home = os.environ.get("JAVA_HOME")
-    java = Path(home) / "bin/java.exe" if home else shutil.which("java")
-    javac = Path(home) / "bin/javac.exe" if home else shutil.which("javac")
-    if not java or not javac:
+    home = os.environ.get("JAVA_HOME", "").strip().strip('"')
+    candidate = Path(home) / "bin/java.exe" if home else shutil.which("java")
+    if not candidate:
         raise RuntimeError("Install a Java 17 JDK and set JAVA_HOME to its folder.")
-    for executable in (java, javac):
-        result = run([executable, "-version"], capture_output=True, text=True)
-        output = result.stdout + result.stderr
-        if not re.search(r'\b(?:version\s+"|javac\s+)17(?:[.\s"+-]|$)', output):
-            raise RuntimeError("SpaceSoul requires Java 17 for this build. Set JAVA_HOME and PATH to a Java 17 JDK.\n" + output)
+    result = run([candidate, "-XshowSettings:properties", "-version"], capture_output=True, text=True)
+    output = result.stdout + result.stderr
+    match = re.search(r"(?m)^\s*java\.home\s*=\s*(.+)$", output)
+    if not match or not re.search(r'\bversion\s+"17(?:[."+-]|$)', output):
+        raise RuntimeError("SpaceSoul requires a Java 17 JDK. Set JAVA_HOME to it.\n" + output)
+    home = Path(match.group(1).strip())
+    java, javac = home / "bin/java.exe", home / "bin/javac.exe"
+    if not java.is_file() or not javac.is_file():
+        raise RuntimeError("Java is installed but the full JDK is required: " + str(home))
+    result = run([javac, "-version"], capture_output=True, text=True)
+    if not re.search(r'\bjavac\s+17(?:[.\s+-]|$)', result.stdout + result.stderr):
+        raise RuntimeError("Expected Java 17 javac.")
+    os.environ["JAVA_HOME"] = str(home)
+    os.environ["PATH"] = str(home / "bin") + os.pathsep + os.environ.get("PATH", "")
+    print("Java 17 JDK: " + str(home), flush=True)
+    return java
 
-def gradle_command():
-    installed = shutil.which("gradle.bat") or shutil.which("gradle")
+def direct_launcher(java, home):
+    """Invoke the distribution's Java entrypoint, not cmd.exe/gradle.bat.
+    This avoids cmd AutoRun and batch path/quoting problems on Windows."""
+    lib = home / "lib"
+    agent = lib / "agents" / ("gradle-instrumentation-agent-" + GRADLE + ".jar")
+    base = [java, "-Xmx64m", "-Xms64m", "-Dorg.gradle.appname=gradle"]
+    if agent.is_file():
+        base.append("-javaagent:" + str(agent))
+    for name in ("gradle-gradle-cli-main-", "gradle-launcher-"):
+        launcher = lib / (name + GRADLE + ".jar")
+        if not launcher.is_file():
+            continue
+        with zipfile.ZipFile(launcher) as z:
+            names = z.namelist()
+            if "org/gradle/launcher/GradleMain.class" in names:
+                return base + ["-classpath", launcher, "org.gradle.launcher.GradleMain"]
+            if "META-INF/MANIFEST.MF" in names:
+                manifest = z.read("META-INF/MANIFEST.MF").decode("utf-8", "replace")
+                if re.search(r"(?m)^Main-Class:\s*\S+", manifest):
+                    return base + ["-jar", launcher]
+    raise RuntimeError("Gradle 8.10 Java launcher missing in " + str(home))
+
+def probe_gradle(java, home):
+    command = direct_launcher(java, home)
+    result = run(command + ["--version"], capture_output=True, text=True)
+    if not re.search(r"(?m)^Gradle 8\.10\s*$", result.stdout):
+        raise RuntimeError("Unexpected Gradle version:\n" + result.stdout + result.stderr)
+    print("Gradle 8.10 ready: " + str(home), flush=True)
+    return command
+
+def gradle_command(java):
+    installed = shutil.which("gradle.bat")
     if installed:
         try:
-            result = run([installed, "--version"], capture_output=True, text=True)
-            if re.search(r"(?m)^Gradle 8\.10\s*$", result.stdout):
-                print("Using installed Gradle 8.10.", flush=True)
-                return Path(installed)
-        except subprocess.CalledProcessError:
+            return probe_gradle(java, Path(installed).resolve().parent.parent)
+        except (OSError, RuntimeError, zipfile.BadZipFile, subprocess.CalledProcessError):
             pass
     cache = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "SpaceSoul" / "build-tools"
-    exe = cache / ("gradle-" + GRADLE) / "bin/gradle.bat"
-    if exe.is_file():
-        return exe
-    cache.mkdir(parents=True, exist_ok=True)
-    print("Downloading official Gradle 8.10 (first build only)...", flush=True)
-    with tempfile.TemporaryDirectory(dir=cache) as tmp:
-        archive = Path(tmp) / "gradle.zip"
-        url = "https://services.gradle.org/distributions/gradle-8.10-bin.zip"
-        with urllib.request.urlopen(url, timeout=120) as source, archive.open("wb") as target:
-            shutil.copyfileobj(source, target, 1024 * 1024)
-        if digest(archive) != GRADLE_SHA256:
-            raise RuntimeError("Gradle distribution SHA-256 mismatch. Refusing to execute it.")
-        with zipfile.ZipFile(archive) as z:
-            z.extractall(Path(tmp) / "unpacked")
-        destination = exe.parent.parent
-        if destination.exists():
-            raise RuntimeError("Incomplete Gradle cache at " + str(destination) + ". Remove that folder and retry.")
-        shutil.move(str(Path(tmp) / "unpacked" / ("gradle-" + GRADLE)), str(destination))
-    return exe
+    destination = cache / ("gradle-" + GRADLE)
+    if not destination.exists():
+        cache.mkdir(parents=True, exist_ok=True)
+        print("Downloading official Gradle 8.10 (first build only)...", flush=True)
+        with tempfile.TemporaryDirectory(dir=cache) as tmp:
+            archive = Path(tmp) / "gradle.zip"
+            url = "https://services.gradle.org/distributions/gradle-8.10-bin.zip"
+            with urllib.request.urlopen(url, timeout=120) as source, archive.open("wb") as target:
+                shutil.copyfileobj(source, target, 1024 * 1024)
+            if digest(archive) != GRADLE_SHA256:
+                raise RuntimeError("Gradle distribution SHA-256 mismatch. Refusing to execute it.")
+            with zipfile.ZipFile(archive) as z:
+                z.extractall(Path(tmp) / "unpacked")
+            shutil.move(str(Path(tmp) / "unpacked" / ("gradle-" + GRADLE)), str(destination))
+    try:
+        return probe_gradle(java, destination)
+    except subprocess.CalledProcessError as exc:
+        raise RuntimeError("Gradle Java launcher could not start:\n" + (exc.stdout or "") + (exc.stderr or "")) from exc
 
 @contextmanager
 def temporary_audio():
@@ -118,8 +154,8 @@ def main():
         raise RuntimeError("This local helper targets Windows.")
     if sys.version_info < (3, 9):
         raise RuntimeError("Python 3.9 or newer is required.")
-    check_java()
-    gradle = gradle_command()
+    java = check_java()
+    gradle = gradle_command(java)
     props = dict(line.split("=", 1) for line in (ROOT / "gradle.properties").read_text().splitlines() if "=" in line and not line.startswith("#"))
     version, mc = props["mod_version"], props["minecraft_version"]
     if not re.fullmatch(r"[\w.-]+", version) or not re.fullmatch(r"[\w.-]+", mc):
@@ -130,9 +166,9 @@ def main():
         run([sys.executable, "tools/validate_resources.py"])
         run([sys.executable, "tools/validate_rebuild_ships.py"])
         if args.clean:
-            run([gradle, "clean"])
+            run(gradle + ["clean", "--console=plain"])
         print("Building Forge JAR locally...", flush=True)
-        run([gradle, "build", "--console=plain"])
+        run(gradle + ["build", "--console=plain"])
         verify_jar(raw)
     out = ROOT / "dist-local"
     out.mkdir(exist_ok=True)

@@ -4,6 +4,8 @@ All meaningful SpaceSoul changes are recorded here. Unreleased changes are not p
 
 ## Unreleased — local build helper (tooling only)
 
+- Owner reported Windows `gradle.bat` exits with path-not-found after successful resource/model checks. Resolve the actual Java 17 JDK location, bypass Gradle's batch launcher using the installed distribution Java entrypoint, verify Gradle startup before audio downloads and show startup diagnostics on failure. Windows retest pending; no game code change.
+
 - Use a stable local output filename `dist-local/spacesoul.jar`, overwritten only after a successful verified build. No local checksum sidecar. Official release filenames and internal mod versions remain unchanged.
 
 - Add Windows build-local.bat and Python helper for Git checkout-based builds, pinned Gradle 8.10, Java 17 checks, recorded audio preparation/restoration, resource/ship export validation, reobfuscated JAR and checksum in dist-local. Local build is not full server CI; no runtime or version change. Windows execution not yet verified.
