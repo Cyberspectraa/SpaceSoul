@@ -35,6 +35,9 @@ The finished local JAR is always `dist-local\spacesoul.jar`. Each successful bui
 ## Rebuild.2.2 — visual corrections
 Owner confirmed the Windows local build works. This version targets overlapping hull faces, banked pilot pose, vanilla animated fire exhaust and real vanilla chest/bed rendering. Use the usual local build and fresh test world; new code needs gameplay verification. No new engine recordings or bed respawn yet. Install optional FFmpeg with `winget install --id Gyan.FFmpeg -e` and reopen PowerShell to enable conversion of existing scientific recordings.
 
+## Rebuild.2.3 — propulsion and surface handling
+Cold-start Swift 1.5s / Nomad 3s after boarding seals, hold Space; release to abort, warm relift, distinct handling and CRT feedback. Matching protocol 28. Local build runs the new launch policy test before compilation. Actual flight and multiplayer verification pending. No new engine recording or full 3D orientation yet.
+
 ## Current status
 
 Current test version: 0.5.0-alpha.32 textured ships and cabin fittings (full CI passed, gameplay verification pending).

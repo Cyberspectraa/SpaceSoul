@@ -2,6 +2,10 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-rebuild.2.3] — 2026-12-30 — First propulsion and handling slice
+
+- Server-owned cold/warm spool and interlocks, gradual exhaust feedback, differentiated Swift/Nomad horizontal/vertical acceleration, braking and yaw/tilt rates, near-ground climb/descent caps. CRT propulsion status; no cosmic navigation or hull changes. Removed fireworks/extinguish startup/shutdown sounds and softened existing placeholder Elytra loop; recorded engines still pending. Protocol 28. Launch lifecycle test added to local/CI. Actual Forge/gameplay verification pending.
+
 ## Unreleased — flight feel review (design only)
 
 - Owner requests engine buildup before lift-off and natural flight at any angle. Record FLIGHT-01/02, proposed cold/warm launch lifecycle, gravity-aware VTOL, full space attitude, smooth momentum and synchronized real recorded audio. Preserve safety and control/camera separation; stage local launch handling before full attitude integration. No runtime change.

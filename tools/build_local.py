@@ -7,6 +7,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import zipfile
 from contextlib import contextmanager
 
@@ -71,6 +72,7 @@ def verify_jar(path):
         "META-INF/mods.toml", "spacesoul.mixins.json", "spacesoul.refmap.json",
         "data/spacesoul/dimension/space.json",
         "com/cyberspectraa/spacesoul/client/RebuildShipRenderer.class",
+        "com/cyberspectraa/spacesoul/ship/LaunchDynamics.class",
         "com/cyberspectraa/spacesoul/client/VanillaCabinFurniture.class",
         "com/cyberspectraa/spacesoul/client/ShipRenderTransform.class",
         "assets/spacesoul/ships/swift_surface_repairs.json",
@@ -99,6 +101,11 @@ def main():
         raise RuntimeError("Python 3.9 or newer is required.")
     check_java()
     gradle = gradle_command()
+    # Quick standalone flight checks, also required in full CI.
+    with tempfile.TemporaryDirectory() as tmp:
+        source = ROOT / "src/main/java/com/cyberspectraa/spacesoul/ship"
+        run(["javac", "-d", tmp, source / "KestrelPhysics.java", source / "LaunchDynamics.java", ROOT / "tools/LaunchDynamicsTest.java"])
+        run(["java", "-cp", tmp, "LaunchDynamicsTest"])
     props = dict(line.split("=", 1) for line in (ROOT / "gradle.properties").read_text().splitlines() if "=" in line and not line.startswith("#"))
     version, mc = props["mod_version"], props["minecraft_version"]
     if not re.fullmatch(r"[\w.-]+", version) or not re.fullmatch(r"[\w.-]+", mc):

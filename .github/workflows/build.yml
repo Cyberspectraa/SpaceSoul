@@ -89,6 +89,8 @@ jobs:
         run: |
           javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/ship/KestrelPhysics.java src/main/java/com/cyberspectraa/spacesoul/ship/KestrelFit.java tools/KestrelPhysicsTest.java
           java -cp /tmp/spacesoul-math KestrelPhysicsTest
+          javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/ship/KestrelPhysics.java src/main/java/com/cyberspectraa/spacesoul/ship/LaunchDynamics.java tools/LaunchDynamicsTest.java
+          java -cp /tmp/spacesoul-math LaunchDynamicsTest
           python3 tools/validate_kestrel.py
       - name: Test Wayfarer variant geometry and animation policy
         run: |
