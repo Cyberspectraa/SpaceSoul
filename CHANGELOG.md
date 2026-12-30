@@ -2,6 +2,12 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-rebuild.2.7] — 2026-12-30 — Louder engines and simple red flares
+
+- Owner confirms all ten .2.6 checks, requests substantially louder ship audio and short red stick flare artwork. Use one original four-shade red silhouette in both existing texture paths, retaining item names and throwable behavior.
+- Increase exterior engine target gain from .65 to 2.20 times power, cabin .25 to 1.05 and startup .55 to 1.35. Minecraft caps actual playback gain, so these are requested multipliers, not measured loudness. Imported engine attenuation 64m, startup 48m; scan radius 144m, six-ship cap and 48m dust range unchanged. Increase imported source gains, all three owner files converted and decoded without clipping. No new recordings or public redistribution. Gameplay mix and Forge build pending; protocol unchanged.
+- No deployment, handling, cargo or model changes. Existing safety tests retained, flare art structure check added.
+
 ## [0.5.0-rebuild.2.6] — 2026-12-30 — Flare fly-in arrival
 
 - Owner confirms all six .2.5 deployment checks. Replace legacy inventory and thrown flare art with two original 16x16 pixel sprites.

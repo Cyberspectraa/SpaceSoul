@@ -48,6 +48,9 @@ Use Swift S-2 Landing Flare or Nomad N-01 Landing Flare in Creative, right-click
 ## Rebuild.2.6 — fly-in dispatch
 New Swift/Nomad flare icons, visible horizontal approach from a safe loaded corridor, hover alignment, gear extension and controlled landing. Vertical fallback if no horizontal approach is safe. Use usual build-local.bat and dist-local/spacesoul.jar, matching protocol 30; new gameplay retest pending. [Deployment notes](docs/ship-deployment.md).
 
+## Rebuild.2.7 — louder engines and red flares
+Short red stick-style flare icons for both ships and substantially louder engine/spool mix with extended imported sound range. Owner confirmed previous fly-in tests; arrival logic unchanged. Usual local build imports original audio files automatically, output dist-local/spacesoul.jar. Protocol 30 unchanged, volume and sprite retest pending.
+
 ## Current status
 
 Current test version: 0.5.0-alpha.32 textured ships and cabin fittings (full CI passed, gameplay verification pending).

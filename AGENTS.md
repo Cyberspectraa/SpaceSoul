@@ -62,6 +62,9 @@ Owner requests ship arriving from sky at thrown flare. Existing creative Swift/N
 ## Rebuild.2.6 fly-in dispatch
 Owner confirms all six .2.5 flare/landing checks and requests actual flare icons and horizontal arrival. Original 16x16 role-coded pixel sprites for inventory/projectile; retain item IDs. Three-stage guarded inbound/align/land with Swift/Nomad timing differences, marker fixed to flare, loaded cardinal corridor search and vertical fallback. No forced chunk loading, preserve pad/occupant/abort rules, new empty creative hulls only, no existing-ship recall. Protocol 30. Numerical inbound policy checks passed; full Forge/client retest pending. See docs/ship-deployment.md. Keep approved models/manual handling/audio unchanged.
 
+## Rebuild.2.7 — arrival approval and audio/art polish
+Owner checked all ten .2.6 arrival/flare tests, wants much louder ship sounds and a simple shortened red stick flare rather than decorated class-specific artwork. Same original four-shade red 16x16 sprite for both existing items/projectiles; names still distinguish hulls. Increase engine cabin/exterior gain and startup, extend imported loop attenuation distance to 64m and startup to 48m, scan up to 144m while keeping six-ship audio cap and original 48m dust radius. Slightly increase source gains (especially Swift); actual three uploaded MP3 conversions checked, no clipped decoded samples. Preserve approved arrival/flight logic and local-only audio licensing workflow. Protocol 30 unchanged; gameplay volume and art retest pending.
+
 ## Confirmed project direction
 - Project owner: Cyberspectraa. Repository: https://github.com/Cyberspectraa/SpaceSoul
 - Minecraft Java Edition 1.20.1, Forge 47.x, Java 17. Use ForgeGradle; do not change Minecraft version or loader without owner approval.

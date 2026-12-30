@@ -100,3 +100,6 @@ Record changes and exceptions in the changelog/asset notes. Automated geometry, 
 
 ## Native Minecraft furniture and fire — owner clarification
 For familiar vanilla furniture (including Nomad chests and beds) prefer the actual Minecraft model layers and resource identifiers instead of imitated pixel textures or redistributing extracted art. Preserve native footprints and function. Main and vectoring ship thruster visuals use the animated vanilla fire sprite with custom clearance/thrust response, retaining separate custom ground/weather/speed effects. Avoid coincident opposite-facing duplicate surfaces under no-cull rendering; audit coplanar exterior overlaps, repair deliberate joins without silently redesigning hulls. Seated avatar shares hull bank/pitch render transform, not just yaw. Actual camera free-look remains independent. Reference-only vanilla asset browser: https://github.com/InventivetalentDev/minecraft-assets (choose version 1.20.1).
+
+## Landing flare art clarification
+Owner prefers a shortened vanilla-stick-like red silhouette over separate decorative Swift/Nomad designs. Keep simple, original four-shade 16x16 red art with transparent padding; names convey which hull is summoned. Do not add colored bands, metal caps or painted flames unless requested. Projectile particles already communicate ignition.
