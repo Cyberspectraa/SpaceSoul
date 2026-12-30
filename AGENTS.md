@@ -41,6 +41,9 @@ Owner uses Git and build-local.bat for other mods and wants a SpaceSoul equivale
 ## Rebuild.2.2 in-game visual fixes (owner feedback)
 Owner confirmed local build works. Both R2 hulls remain approved. Remove Swift double-faced roof/skin z-fighting, targeted coplanar relief maps both ships (validate exact source triangle IDs), restore vanilla animated fire for nozzles, use actual native Minecraft chest/bed model layers and textures, shared hull tilt transform for seated avatar without changing camera. No copied vanilla art. Read docs/rebuild-integration.md and docs/design-system.md. Fresh local test build version .2.2, protocol v27; in-game tests still needed. No full hand IK or ship-bed respawn yet. Existing recorded scientific ambience needs FFmpeg for conversion; owner can install with winget, new engine recordings not acquired. Local PowerShell Gradle workflow confirmed working by owner; no need to alter build launcher.
 
+## Next priority: flight feel and sound (2026-12-30)
+Owner confirmed all six rebuild.2.2 visual retest items checked; dissatisfied with flight and sound. Read docs/flight-feel-review.md. Prioritize per-hull handling response, controlled braking/hover, logical feedback and real-recorded engine/mechanical audio; keep approved models and vanilla fire, mouse steering toggle, autopilot free-look and safety interlocks. Proposed design only, numerical tuning and audio acquisition pending. Do not claim broad gameplay or multiplayer validation. No runtime change in review.
+
 ## Confirmed project direction
 - Project owner: Cyberspectraa. Repository: https://github.com/Cyberspectraa/SpaceSoul
 - Minecraft Java Edition 1.20.1, Forge 47.x, Java 17. Use ForgeGradle; do not change Minecraft version or loader without owner approval.

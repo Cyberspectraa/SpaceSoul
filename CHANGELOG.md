@@ -2,6 +2,10 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## Unreleased — flight feel review (design only)
+
+- Owner checked all six visual fixes in .2.2 and reports flight and audio still unsatisfactory. Audit current velocity controller, abrupt cosmic braking/heading and Elytra/firework placeholders; document proposed shared handling profiles, safe assisted flight and recorded audio sourcing. No runtime change.
+
 ## [0.5.0-rebuild.2.2] — 2026-12-30 — Native ship furniture, exhaust and pilot bank
 - Owner reports successful local build and visual defects. Target duplicate roof faces and coplanar overlapping panels without redesign: 12 duplicate Swift triangles removed, 9/74 Swift/Nomad same-facing pairs separated by small render relief. Preserve base mesh and validate repair map against source.
 - Apply shared hull pitch/roll to seated player render pose and position; camera remains independent. Restore animated vanilla fire on both ships.
