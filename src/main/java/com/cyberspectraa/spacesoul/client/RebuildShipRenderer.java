@@ -94,7 +94,7 @@ final class RebuildShipRenderer {
     }
     private static void dashboard(KestrelEntity ship,PoseStack p,MultiBufferSource b,boolean pilot,float partial){
         var mc=Minecraft.getInstance();var state=AstroNetwork.client();
-        String mode=ship.space()?(pilot?state.automatic()?"GUIDED":state.enabled()?"CRUISE":"HOLD":"FLIGHT"):ship.onGround()?"PARKED":"VTOL";
+        String mode=ship.space()?(pilot?state.automatic()?"GUIDED":state.enabled()?"CRUISE":"HOLD":"FLIGHT"):switch(ship.propulsionPhase()){case ARMING->"INTERLOCK";case SPOOL->"SPOOL "+Math.round(ship.exhaust(partial)*100)+"%";case WARM->"IDLE";case FLIGHT->"VTOL";default->"PARKED";};
         String target=pilot&&ship.space()?SolarNavigationHud.title(com.cyberspectraa.spacesoul.flight.AstroFlight.BODIES.get(Math.max(0,Math.min(com.cyberspectraa.spacesoul.flight.AstroFlight.BODIES.size()-1,state.target())))):"LOCAL";
         String[][] lines={{"COMMS",pilot?"RMB CALL":"STANDBY",""},{"FLIGHT",SolarNavigationHud.speed(ship.actualSpeed()),mode},{"NAV",target,ship.space()?"RMB ATLAS":"ALT "+Math.round(ship.getY())+" m"}};
         var hot=pilot&&NomadCockpit.holding(ship)?NomadCockpit.target(ship,partial):NomadPanel.Panel.NONE;

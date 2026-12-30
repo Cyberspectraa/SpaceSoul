@@ -32,16 +32,14 @@ public final class NomadAudio {
             float power=ship.exhaust(1),gear=ship.gear(1),ramp=ship.ramp(1);
             Sample prior=previous.put(ship,new Sample(power,gear,ramp,ship.parked()));
             if(prior!=null){
-                if(prior.exhaust()<.07f&&power>=.07f)one(ship,SoundEvents.FIREWORK_ROCKET_LAUNCH,.60f,.55f);
-                if(prior.exhaust()>.07f&&power<=.07f)one(ship,SoundEvents.FIRE_EXTINGUISH,.30f,.65f);
                 if(prior.ramp()<.06f&&ramp>=.06f||prior.ramp()>.94f&&ramp<=.94f)one(ship,SoundEvents.PISTON_EXTEND,.45f,.65f);
                 if(prior.ramp()>.06f&&ramp<=.06f||prior.gear()<.94f&&gear>=.94f)one(ship,SoundEvents.IRON_DOOR_CLOSE,.45f,.65f);
                 if(!prior.parked()&&ship.parked())one(ship,SoundEvents.ANVIL_LAND,.23f,.8f);
             }
-            if(power>.035f&&!loops.containsKey(ship)){Loop loop=new Loop(ship);loops.put(ship,loop);mc.getSoundManager().play(loop);}
+            if(power>.035f){Loop loop=loops.get(ship);if(loop==null||loop.isStopped()){loop=new Loop(ship);loops.put(ship,loop);mc.getSoundManager().play(loop);}else loop.fading=false;}
             if(budget>0)budget-=NomadEffects.tick(ship,quality,budget);
         }
-        for(var it=loops.entrySet().iterator();it.hasNext();){var entry=it.next();if(!keep.contains(entry.getKey())||entry.getKey().exhaust(1)<.02f){entry.getValue().fading=true;it.remove();}}
+        for(var it=loops.entrySet().iterator();it.hasNext();){var entry=it.next();if(entry.getValue().isStopped()){it.remove();continue;}if(!keep.contains(entry.getKey())||entry.getKey().exhaust(1)<.02f)entry.getValue().fading=true;}
         previous.keySet().retainAll(keep);
     }
     private static void one(KestrelEntity ship,net.minecraft.sounds.SoundEvent sound,float volume,float pitch){
@@ -56,8 +54,8 @@ public final class NomadAudio {
         }
         @Override public void tick(){
             if(ship.isRemoved()||Minecraft.getInstance().level!=ship.level())fading=true;
-            float power=ship.exhaust(1),target=fading?0:.08f+.50f*power;
-            volume+=(target-volume)*.15f;pitch+=((ship.swift()?.72f:.50f)+.50f*power-pitch)*.14f;
+            float power=ship.exhaust(1),target=fading?0:.36f*power;
+            volume+=(target-volume)*.12f;pitch+=((ship.swift()?.68f:.48f)+.40f*power-pitch)*.10f;
             x=ship.getX();y=ship.getY()+1;z=ship.getZ();
             if(fading&&volume<.012f)stop();
         }
