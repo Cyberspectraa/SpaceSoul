@@ -16,3 +16,6 @@ Alpha.1 CI downloaded the recordings but did not have FFmpeg, so no external rec
 
 ## Nomad alpha.16
 Reuses Minecraft's existing sound events (beacon ambient/activate/deactivate, piston extend, iron door close, anvil land), not redistributed audio or synthesized files. Voice call PCM processing is live band-limiting/compression of consenting players' own speech, not asset generation or recording.
+
+## Rebuild recorded audio direction (2026-12-30)
+Owner reiterated immersive real sound effects. See [animation, effects and sound](animation-effects-audio.md) for source licensing, documented edits, state-driven loops, vacuum/cabin distinctions and test requirements. Candidate sources include real propulsion, motors, servos, latches, machinery and environmental recordings. No specific new recordings have been acquired, licensed or packaged in this documentation update. Never rip game/film audio, assume all online/NASA media is redistribution-safe, or use generated recordings. Existing audio manifest and vanilla fallback policy remain.

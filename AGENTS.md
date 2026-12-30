@@ -17,6 +17,9 @@ Owner requests researching existing ship plans to guide future hulls. Read [spac
 ## Approved rebuild ship classes — 2026-12-30
 Read [ship classes](docs/ship-classes.md). Swift small fast scout, Nomad medium slow utility. Owner approved Swift Hull Revision 2 / Volume Study (9.49 x 5.90 x 3.28m), replacing rejected 8.07m concept as design baseline. Preserve shape and CRT R3, Nomad CRT R2, exact proportions subject only to explicit review for functional issues. Archive approved viewer under art/rebuild/Swift_Volume_Study; do not treat its scripted geometry as final authored runtime model. Exact balance and final texture treatment remain open. No runtime changes or new build for this approval.
 
+## Animation, custom effects and recorded audio (owner approved, 2026-12-30)
+Read [animation, effects and sound standard](docs/animation-effects-audio.md) and ART-06–08. Seated pilot hands must follow actual animated throttle and flight-stick grip anchors; body/seat/feet fit, head/camera free-look, real command-driven controls and clean pose reset. Use shared state-driven animations for most meaningful interactive systems, not pointless decoration. Original custom particles with atmosphere/vacuum behavior, emission anchors, finite lifetimes, global/per-emitter caps and particle settings. Custom immersive sound uses real recorded sources with verified redistribution rights and documented editing/provenance, no AI/generated audio; vanilla cues/fallback remain allowed. Model authorship, native font, retro identity and performance rules still apply. First ship slice prioritizes these systems; no new assets or implementation yet. Do not claim real spacecraft engineering or literal vacuum sound.
+
 ## Confirmed project direction
 - Project owner: Cyberspectraa. Repository: https://github.com/Cyberspectraa/SpaceSoul
 - Minecraft Java Edition 1.20.1, Forge 47.x, Java 17. Use ForgeGradle; do not change Minecraft version or loader without owner approval.

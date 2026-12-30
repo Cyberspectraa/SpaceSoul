@@ -71,7 +71,12 @@ The owner explicitly prefers CRT-style screens. This supersedes the former brigh
 - Animated assemblies use meaningful pivots and interpolation driven by actual state. Check the entire sweep, not just endpoints. No clipping, gaps, z-fighting, disconnected panels or collision shapes that block visible open space. All visible interactive furniture should do something or be clearly labeled nonfunctional prototype.
 - Retain separate editable sources, generated runtime data and validation scripts; verify actual export against approved geometry. No misleading claims of authoring application use or in-game validation.
 
+### State-driven motion and pilot grips
+Follow [animation, effects and sound](animation-effects-audio.md), ART-06. Pilot hands visibly grip and follow physical animated controls, using model-relative seat/grip anchors and actual flight commands. Preserve camera free-look, player proportions, vanilla interaction and render state isolation. Meaningful animations for doors, machines, equipment, creatures and events are part of feature completion; no arbitrary decoration.
+
 ## 7. Effects and sound
+
+The owner has approved ART-07 and ART-08. Follow [animation, effects and sound](animation-effects-audio.md) for original custom particles, performance and immersive real-recording sourcing rules. Atmosphere, vacuum and internal cabin feedback must be distinguishable. Use licensed recordings, not generated audio; existing vanilla cues remain appropriate as fallback and native interactions.
 - Use shared restrained effect language, vanilla animated fire where approved, original pixel/mesh effects as needed, smooth fades. Effects correspond to motion, weather or real subsystem state; no permanent meaningless glow, excessive sparks or screen clutter.
 - Respect particle settings, distance, visibility and per-frame budgets. Reuse textures, cached geometry and renderer helpers; avoid per-tick allocation or scanning every ship/planet.
 - Audio: existing vanilla sounds or recorded/licensed audio with provenance in docs/audio-credits.md, never generated audio. Consistent engine start/stop, power-based volume/pitch, positional audio and sensible loop caps. Different craft may have different weight/tone but same feedback language.
