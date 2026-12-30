@@ -10,11 +10,11 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "src/main/resources/assets/spacesoul"
 SOURCES = {
     "swift_engine": ("audley_fergine-airplane-turbine-engine-loop-326808.mp3",
-        "b0c618aacfe35b2b118a3c22351a7f590248b1b8e246996374b455396e52bcb6", 0.0, 2.8, .16, .80),
+        "b0c618aacfe35b2b118a3c22351a7f590248b1b8e246996374b455396e52bcb6", 0.0, 2.8, .16, 1.35),
     "nomad_engine": ("freesound_community-large-rocket-engine-86240.mp3",
-        "5b4529f42329da43770dcae3603e6d4a73ded1e78fdbe625130e27d96180c3fd", 1.0, 5.5, .35, .48),
+        "5b4529f42329da43770dcae3603e6d4a73ded1e78fdbe625130e27d96180c3fd", 1.0, 5.5, .35, .52),
     "engine_startup": ("freesound_community-jet-engine-startup-14537.mp3",
-        "cbaeb81e3a09230596f59569c900fda11f8f20091647b11b9947cb4bda856667", 16.4, 3.0, 0, .48),
+        "cbaeb81e3a09230596f59569c900fda11f8f20091647b11b9947cb4bda856667", 16.4, 3.0, 0, .52),
 }
 def convert(src, dest, start, duration, fade, gain):
     common = f"atrim=duration={duration},asetpts=PTS-STARTPTS,aformat=sample_rates=44100:channel_layouts=mono,highpass=f=35,lowpass=f=8000,volume={gain}"
@@ -51,7 +51,7 @@ def prepare(assets, folders):
             if not shutil.which("ffmpeg"):
                 raise RuntimeError("FFmpeg missing")
             convert(src, dest, start, duration, fade, gain)
-            sounds[event] = {"sounds": [{"name": "spacesoul:" + event}]}
+            sounds[event] = {"sounds": [{"name": "spacesoul:" + event, "attenuation_distance": 48 if event == "engine_startup" else 64}]}
             report[event] = {"included": True, "source_sha256": digest, "output_sha256": hashlib.sha256(dest.read_bytes()).hexdigest()}
             print("Local ship audio packaged:", event, flush=True)
         except Exception as exc:

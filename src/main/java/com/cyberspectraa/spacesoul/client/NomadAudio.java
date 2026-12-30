@@ -14,7 +14,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import java.util.*;
 
-/** Reuse vanilla recorded samples, no external/generated assets. Bounded audio and dust work. */
+/** Local imported engine recordings with vanilla fallbacks. Bounded positional audio and dust work. */
 @Mod.EventBusSubscriber(modid=SpaceSoul.MOD_ID,value=Dist.CLIENT)
 public final class NomadAudio {
     private static final Map<KestrelEntity,Loop> loops=new HashMap<>();
@@ -26,7 +26,7 @@ public final class NomadAudio {
         var mc=Minecraft.getInstance();
         if(mc.level==null||mc.player==null){loops.values().forEach(l->l.fading=true);loops.clear();startups.values().forEach(a->a.fading=true);startups.clear();previous.clear();return;}
         if(mc.isPaused())return;
-        var ships=mc.level.getEntitiesOfClass(KestrelEntity.class,mc.player.getBoundingBox().inflate(48),s->s.modern()&&(!s.space()||mc.player.getVehicle()==s||s.cabinMember(mc.player)));
+        var ships=mc.level.getEntitiesOfClass(KestrelEntity.class,mc.player.getBoundingBox().inflate(144),s->s.modern()&&(!s.space()||mc.player.getVehicle()==s||s.cabinMember(mc.player)));
         ships.sort(Comparator.comparingDouble(s->s.distanceToSqr(mc.player)));
         if(ships.size()>6)ships=ships.subList(0,6);
         Set<KestrelEntity> keep=new HashSet<>(ships);int budget=24;
@@ -46,7 +46,7 @@ public final class NomadAudio {
                 if(!prior.parked()&&ship.parked())one(ship,SoundEvents.ANVIL_LAND,.23f,.8f);
             }
             if(power>.035f){Loop loop=loops.get(ship);if(loop==null||loop.isStopped()){loop=new Loop(ship);loops.put(ship,loop);mc.getSoundManager().play(loop);}else loop.fading=false;}
-            if(budget>0)budget-=NomadEffects.tick(ship,quality,budget);
+            if(budget>0&&ship.distanceToSqr(mc.player)<=48*48)budget-=NomadEffects.tick(ship,quality,budget);
         }
         for(var it=loops.entrySet().iterator();it.hasNext();){var entry=it.next();if(entry.getValue().isStopped()){it.remove();continue;}if(!keep.contains(entry.getKey())||entry.getKey().exhaust(1)<.02f)entry.getValue().fading=true;}
         startups.entrySet().removeIf(entry->{var sound=entry.getValue();if(!keep.contains(entry.getKey())||entry.getKey().propulsionPhase()!=LaunchDynamics.Phase.SPOOL)sound.fading=true;return sound.isStopped();});
@@ -64,7 +64,7 @@ public final class NomadAudio {
         }
         @Override public void tick(){
             if(ship.isRemoved()||Minecraft.getInstance().level!=ship.level()||ship.propulsionPhase()!=LaunchDynamics.Phase.SPOOL)fading=true;
-            volume+=((fading?0:.55f)-volume)*.22f;
+            volume+=((fading?0:1.35f)-volume)*.22f;
             x=ship.getX();y=ship.getY()+1;z=ship.getZ();
             if(fading&&volume<.012f)stop();
         }
@@ -80,7 +80,7 @@ public final class NomadAudio {
             if(ship.isRemoved()||Minecraft.getInstance().level!=ship.level())fading=true;
             boolean cabin=Minecraft.getInstance().player!=null&&(Minecraft.getInstance().player.getVehicle()==ship||ship.cabinMember(Minecraft.getInstance().player));
             if(ship.space()&&!cabin)fading=true;
-            float power=ship.exhaust(1),target=fading?0:(cabin?.25f:.65f)*power*(ship.propulsionPhase()==LaunchDynamics.Phase.SPOOL?.45f:1f);
+            float power=ship.exhaust(1),target=fading?0:(cabin?1.05f:2.20f)*power*(ship.propulsionPhase()==LaunchDynamics.Phase.SPOOL?.45f:1f);
             volume+=(target-volume)*.12f;pitch+=((ship.swift()?.83f:.70f)+.30f*power-pitch)*.10f;
             x=ship.getX();y=ship.getY()+1;z=ship.getZ();
             if(fading&&volume<.012f)stop();

@@ -212,3 +212,13 @@ for hull in ("swift","nomad"):
     model=read(ASSETS/"models/item"/(hull+".json"))
     assert model["textures"]["layer0"]=="spacesoul:item/"+hull+"_landing_flare"
     png(ASSETS/"textures/item"/(hull+"_landing_flare.png"))
+
+# Owner-approved flare art direction: short red stick, same silhouette for both roles.
+flare_specs=[s for s in sprites if s["id"] in ("swift_landing_flare","nomad_landing_flare")]
+assert len(flare_specs)==2 and flare_specs[0]["rows"]==flare_specs[1]["rows"]
+for sprite in flare_specs:
+    pixels=[(x,y) for y,row in enumerate(sprite["rows"]) for x,c in enumerate(row) if c!="."]
+    assert pixels and max(x for x,y in pixels)-min(x for x,y in pixels)<=10
+    assert max(y for x,y in pixels)-min(y for x,y in pixels)<=10
+    assert all(r>g and r>b and alpha==255 for r,g,b,alpha in sprite["pal"].values())
+assert (ASSETS/"textures/item/swift_landing_flare.png").read_bytes()==(ASSETS/"textures/item/nomad_landing_flare.png").read_bytes()
