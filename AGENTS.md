@@ -11,6 +11,9 @@ All new/revised spacecraft and service displays follow ART-03 in docs/rebuild-re
 ## Cockpit visibility planning
 Owner requests practical first-person visibility with CRT instruments. Read [cockpit layout proposal](docs/cockpit-layout.md), ART-04. Design from actual seated eye and physical player fit outward, low console and broad windscreen, check landing and all three display sightlines. Proposed dimensions and FLIGHT/NAV relocation require review; no model changes authorized by the draft alone.
 
+## Spacecraft reference planning
+Owner requests researching existing ship plans to guide future hulls. Read [spacecraft design references](docs/spacecraft-design-references.md); use game orthographic drawings and real engineering cutaways for functional principles, not copied assets. Plan pilot/cargo/propulsion volumes and continuous hull cross-sections, review orthographic blockout and animation clearance before detailed model. Nomad CRT R2 and Swift CRT R3 visually approved as prototypes; full 8.07m Swift rejected for gaps, awkward nose, exposed mounts and cramped proportions. Next hull must fit approved cockpit without shrinking it. Final dimensions and exact design remain open. No model integration yet.
+
 ## Confirmed project direction
 - Project owner: Cyberspectraa. Repository: https://github.com/Cyberspectraa/SpaceSoul
 - Minecraft Java Edition 1.20.1, Forge 47.x, Java 17. Use ForgeGradle; do not change Minecraft version or loader without owner approval.

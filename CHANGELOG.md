@@ -2,6 +2,10 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## Unreleased — spacecraft reference library (documentation only)
+
+- Research game ship plans, developer concept models and NASA cutaways; document reference links and proposed orthographic/volume-first workflow. Record owner-approved CRT cockpit prototypes and outstanding Swift hull feedback. No model or runtime changes.
+
 ## Unreleased — cockpit sightline proposal (documentation only)
 
 - Record ART-04 and a cockpit plan prioritizing actual seated eye, outside visibility, low physical CRT console, proposed screen order, model fit and measurable FOV/landing acceptance. Dimensions and new arrangement are proposed, not implemented. No runtime changes.
