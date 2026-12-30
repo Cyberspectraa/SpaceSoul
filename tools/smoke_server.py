@@ -72,32 +72,35 @@ try:
     wait_for(lambda line: "SPACESOUL_NOMAD_DESCENT" in line and "[Server]" in line,20)
     send("execute in spacesoul:moon run kill @e[type=spacesoul:nomad,tag=ssnomad]")
     # Real stationary compound collision: a freely falling stand must stop on the
-    # entity deck, not the stone pad a block below it.
+    # R2 entity deck at local Y=.90, not the stone pad at local Y=0.
     send("execute in spacesoul:moon run forceload add -8 -8 8 8")
     send("execute in spacesoul:moon run fill -8 224 -8 8 224 8 minecraft:stone")
-    send('execute in spacesoul:moon run summon spacesoul:nomad 0.5 225.01 0.5 {Tags:["ssdeck"],NomadCargo:{Items:[{Slot:0b,id:"minecraft:iron_ingot",Count:7b},{Slot:18b,id:"minecraft:gold_ingot",Count:4b},{Slot:53b,id:"minecraft:diamond",Count:2b}]}}')
+    send('execute in spacesoul:moon run summon spacesoul:nomad 0.5 225.01 0.5 {Tags:["ssdeck"],NomadCargo:{Items:[{Slot:0b,id:"minecraft:iron_ingot",Count:7b},{Slot:18b,id:"minecraft:gold_ingot",Count:4b},{Slot:26b,id:"minecraft:coal",Count:3b},{Slot:27b,id:"minecraft:lapis_lazuli",Count:5b},{Slot:53b,id:"minecraft:diamond",Count:2b}]}}')
     time.sleep(3)
     send('execute in spacesoul:moon run summon minecraft:armor_stand 0.5 226.35 0.5 {Tags:["ssdeckstand"]}')
     time.sleep(3)
     send("scoreboard objectives add ssdeck dummy")
     send("execute in spacesoul:moon store result score ssdeckheight ssdeck run data get entity @e[tag=ssdeckstand,limit=1] Pos[1] 1000")
-    send("execute if score ssdeckheight ssdeck matches 225950..225980 run say SPACESOUL_NOMAD_DECK_COLLISION")
+    send("execute if score ssdeckheight ssdeck matches 225890..225920 run say SPACESOUL_NOMAD_DECK_COLLISION")
     wait_for(lambda line: "SPACESOUL_NOMAD_DECK_COLLISION" in line and "[Server]" in line,20)
     send("execute in spacesoul:moon run kill @e[tag=ssdeckstand]")
     # Both treads are across a chunk-section boundary from the ship origin.
     # Do not move these probes nearer to the origin: this catches missed long-ship candidates.
-    # Check both ends of the real deployed ramp (yaw zero, rear is negative world Z).
-    send('execute in spacesoul:moon run summon minecraft:armor_stand 0.5 226.8 -5.9 {Tags:["ssramp_low"]}')
-    send('execute in spacesoul:moon run summon minecraft:armor_stand 0.5 227 -4.7 {Tags:["ssramp_high"]}')
+    # R2 ramp extends from local Z=5.62 to 7.925. At yaw zero and origin Z=.5,
+    # probe tread centres 7 and 2 across the chunk boundary. A 0.5m-wide stand
+    # can overlap the previous (higher) tread; allow that extra 0.096m of height.
+    # Expected Y=225.286..225.382 and 225.765..225.860, respectively.
+    send('execute in spacesoul:moon run summon minecraft:armor_stand 0.5 226.8 -7.040833 {Tags:["ssramp_low"]}')
+    send('execute in spacesoul:moon run summon minecraft:armor_stand 0.5 227 -5.760278 {Tags:["ssramp_high"]}')
     time.sleep(3)
-    for tag,range_ in (("ssramp_low","225280..225650"),("ssramp_high","225680..225990")):
+    for tag,range_ in (("ssramp_low","225275..225400"),("ssramp_high","225750..225880")):
         send(f"execute in spacesoul:moon store result score {tag} ssdeck run data get entity @e[tag={tag},limit=1] Pos[1] 1000")
         marker="SPACESOUL_RAMP_"+tag.upper()
         send(f"execute if score {tag} ssdeck matches {range_} run say {marker}")
         wait_for(lambda line: marker in line and "[Server]" in line,20)
         send(f"execute in spacesoul:moon run kill @e[tag={tag}]")
-    # All three distinct lockers must survive the normal entity NBT path.
-    send('execute in spacesoul:moon if entity @e[type=spacesoul:nomad,tag=ssdeck,nbt={NomadCargo:{Items:[{Slot:0b,id:"minecraft:iron_ingot",Count:7b},{Slot:18b,id:"minecraft:gold_ingot",Count:4b},{Slot:53b,id:"minecraft:diamond",Count:2b}]}}] run say SPACESOUL_NOMAD_CARGO')
+    # Old flat inventory slots and the new two-chest boundary must survive NBT.
+    send('execute in spacesoul:moon if entity @e[type=spacesoul:nomad,tag=ssdeck,nbt={NomadCargo:{Items:[{Slot:0b,id:"minecraft:iron_ingot",Count:7b},{Slot:18b,id:"minecraft:gold_ingot",Count:4b},{Slot:26b,id:"minecraft:coal",Count:3b},{Slot:27b,id:"minecraft:lapis_lazuli",Count:5b},{Slot:53b,id:"minecraft:diamond",Count:2b}]}}] run say SPACESOUL_NOMAD_CARGO')
     wait_for(lambda line: "SPACESOUL_NOMAD_CARGO" in line and "[Server]" in line,20)
     send("execute in spacesoul:moon run kill @e[tag=ssdeck]")
     # The new scout must instantiate, descend and preserve its server-side cargo NBT.

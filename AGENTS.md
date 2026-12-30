@@ -32,6 +32,9 @@ Never present AI-generated photographs, renders, concept boards or mock screensh
 ## Rebuild.2 first Minecraft integration (2026-12-30)
 Owner approved effects prototype and requested Minecraft testing. See docs/rebuild-integration.md. Exact approved R2 assets staged into shared active runtime renderer, corrected collision/seat/pivots/CRT ray geometry, two native-size 27-slot chests preserving 54 slots, preliminary control motion, bounded propulsion/dust and Swift cargo hatch. Existing tests retained/updated to real active geometry, legacy asset validation retained. Protocol v27; versioned rebuild.2 experimental prerelease after CI; fresh worlds only. Main unchanged. Full hand IK, true ship bed respawn, native model authoring/import, recorded engine sound acquisition and gameplay/multiplayer validation outstanding. CI pending. Do not claim complete revamp.
 
+## Rebuild.2.1 regression checkpoint fix
+Run 52784796423 compiled and passed active asset/ray/fit tests and all ten representative dimensions, then failed stale .96m deck-height checkpoint (actual Y=225.900 on new .90m deck). Rebuild.2.1 updates deck and both cross-section-boundary ramp probes to R2 dimensions, tests cargo slots 26/27, retains full dedicated-server gate. No runtime/protocol change, no published rebuild.2. CI pending; client and later smoke stages still unverified. See docs/rebuild-integration.md.
+
 ## Confirmed project direction
 - Project owner: Cyberspectraa. Repository: https://github.com/Cyberspectraa/SpaceSoul
 - Minecraft Java Edition 1.20.1, Forge 47.x, Java 17. Use ForgeGradle; do not change Minecraft version or loader without owner approval.

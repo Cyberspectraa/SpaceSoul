@@ -5,10 +5,10 @@ A Minecraft Java Edition 1.20.1 Forge mod focused on immersive space exploration
 The long-term vision includes procedurally generated, physically approachable cube-shaped planets with individual explorable surfaces and believable planetary sizing. Exact scale and technical implementation are still being designed.
 
 ## Rebuild branch — experimental
-This branch starts the specification-first revamp. Read [requirements](docs/rebuild-requirements.md) and [blueprint](docs/rebuild-blueprint.md). First pass (0.5.0-rebuild.1) retains the reference mod and refactors cabin interactions/landed access and strict frame identity. Use fresh test worlds, matching client/server JARs. Existing alpha.32 remains on main; no save migration or release acceptance yet. Rebuild branch CI uploads a test artifact only.
+This branch starts the specification-first revamp. Read [requirements](docs/rebuild-requirements.md) and [blueprint](docs/rebuild-blueprint.md). First pass (0.5.0-rebuild.1) retains the reference mod and refactors cabin interactions/landed access and strict frame identity. Use fresh test worlds, matching client/server JARs. Existing alpha.32 remains on main; no save migration or release acceptance yet. Rebuild.1 CI uploads a test artifact only; rebuild.2-series publishes experimental prereleases after all checks.
  
 ## Rebuild.2 — first ship integration
-Experimental [test plan](docs/rebuild-integration.md): approved Swift/Nomad R2 geometry, CRTs, refit cabin and boarding, two 27-slot Nomad chests, custom propulsion feedback. Use fresh worlds, matching protocol v27. Actual hand IK, ship bed respawn and new recorded sounds pending. CI pending. Versioned experimental prerelease after passing build/server gates, main unaffected.
+Experimental [test plan](docs/rebuild-integration.md): approved Swift/Nomad R2 geometry, CRTs, refit cabin and boarding, two 27-slot Nomad chests, custom propulsion feedback. Use fresh worlds, matching protocol v27. Actual hand IK, ship bed respawn and new recorded sounds pending. Rebuild.2 compiled and passed dimension checks but failed an obsolete deck-height checkpoint; rebuild.2.1 corrects the server test coordinates. Full CI pending. Versioned experimental prerelease after passing build/server gates, main unaffected.
 
 ## Current status
 

@@ -2,6 +2,10 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-rebuild.2.1] — 2026-12-30 — Server regression checkpoint correction
+
+- Rebuild.2 compilation, asset tests and ten dimension smoke checks passed. Cabin deck checkpoint retained obsolete .96m expected height; real stand landed at .90m as designed. Update narrow expected height and both long-ship ramp probes to R2 geometry. Preserve all server gates and check cargo slots across both new chest banks. No runtime changes; CI pending.
+
 ## [0.5.0-rebuild.2] — 2026-12-30 — First R2 spacecraft integration (experimental)
  
 - Import exact owner-approved R2 meshes and pixel atlases, shared renderer, editable reconstructed sources and active source/export tests. Swift raised 1.11m to align deployed gear with entity origin; Nomad original local metres. Exclude preview avatars.
