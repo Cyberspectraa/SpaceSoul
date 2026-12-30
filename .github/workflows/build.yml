@@ -93,6 +93,8 @@ jobs:
           java -cp /tmp/spacesoul-math LaunchDynamicsTest
           javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/ship/KestrelPhysics.java src/main/java/com/cyberspectraa/spacesoul/ship/DirectionalFlight.java tools/DirectionalFlightTest.java
           java -cp /tmp/spacesoul-math DirectionalFlightTest
+          javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/ship/DeploymentPolicy.java tools/DeploymentPolicyTest.java
+          java -cp /tmp/spacesoul-math DeploymentPolicyTest
           python3 tools/validate_kestrel.py
       - name: Test Wayfarer variant geometry and animation policy
         run: |
@@ -201,6 +203,8 @@ jobs:
           grep -Fx 'assets/spacesoul/textures/entity/nomad_rebuild.png' jar-contents.txt
           grep -Fx 'assets/spacesoul/textures/entity/swift_rebuild.png' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/client/RebuildShipRenderer.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/item/LandingFlare.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/ship/FlareDeployment.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/client/VanillaCabinFurniture.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/client/ShipRenderTransform.class' jar-contents.txt
           grep -Fx 'assets/spacesoul/ships/swift_surface_repairs.json' jar-contents.txt

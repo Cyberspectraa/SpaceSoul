@@ -56,6 +56,9 @@ Owner liked .2.3 startup/handling, preserve. Next assisted surface pitch (W + lo
 ## Rebuild.2.4 owner test report
 Six of ten owner checks confirmed: both ships' climb/dive, terrain levelling, startup/continuous engine sounds and cancel/shutdown. Banking, combined forward/vertical, hover/landing and cabin sound reduction unchecked (not yet established whether failed or untested). Resolve these before expanding to unrestricted space attitude. See docs/flight-feel-review.md. No runtime change.
 
+## Rebuild.2.5 landing flare deployment
+Owner requests ship arriving from sky at thrown flare. Existing creative Swift/Nomad items become throwables, new empty owned hull only, guarded 18–48m vertical approach with solid gear support and clear loaded path, abort blocked empty arrival, no new survival/recall/duplicate existing cargo. No flight handling change. Protocol 29, new entity, see docs/ship-deployment.md. Owner says remaining four .2.4 checks probably work but not confirmed. Preserve verified six, do not mark all passed. Local/CI descent policy test; Forge and client acceptance pending.
+
 ## Confirmed project direction
 - Project owner: Cyberspectraa. Repository: https://github.com/Cyberspectraa/SpaceSoul
 - Minecraft Java Edition 1.20.1, Forge 47.x, Java 17. Use ForgeGradle; do not change Minecraft version or loader without owner approval.

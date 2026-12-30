@@ -75,6 +75,8 @@ def verify_jar(path):
         "com/cyberspectraa/spacesoul/client/RebuildShipRenderer.class",
         "com/cyberspectraa/spacesoul/ship/LaunchDynamics.class",
         "com/cyberspectraa/spacesoul/ship/DirectionalFlight.class",
+        "com/cyberspectraa/spacesoul/item/LandingFlare.class",
+        "com/cyberspectraa/spacesoul/ship/FlareDeployment.class",
         "com/cyberspectraa/spacesoul/client/VanillaCabinFurniture.class",
         "com/cyberspectraa/spacesoul/client/ShipRenderTransform.class",
         "assets/spacesoul/ships/swift_surface_repairs.json",
@@ -115,6 +117,8 @@ def main():
         run(["javac", "-d", tmp, source / "KestrelPhysics.java", source / "LaunchDynamics.java", source / "DirectionalFlight.java", ROOT / "tools/LaunchDynamicsTest.java", ROOT / "tools/DirectionalFlightTest.java"])
         run(["java", "-cp", tmp, "LaunchDynamicsTest"])
         run(["java", "-cp", tmp, "DirectionalFlightTest"])
+        run(["javac", "-d", tmp, source / "DeploymentPolicy.java", ROOT / "tools/DeploymentPolicyTest.java"])
+        run(["java", "-cp", tmp, "DeploymentPolicyTest"])
     props = dict(line.split("=", 1) for line in (ROOT / "gradle.properties").read_text().splitlines() if "=" in line and not line.startswith("#"))
     version, mc = props["mod_version"], props["minecraft_version"]
     if not re.fullmatch(r"[\w.-]+", version) or not re.fullmatch(r"[\w.-]+", mc):

@@ -139,9 +139,11 @@ public final class KestrelEntity extends Entity {
         if(tickCount%10==0)server.sendParticles(net.minecraft.core.particles.ParticleTypes.CAMPFIRE_COSY_SMOKE,getX(),deploymentY+.18,getZ(),2,.08,.02,.08,.012);
         double step=DeploymentPolicy.descent(swift(),remaining);
         AABB pad=FlareDeployment.pad(this,deploymentY);
-        AABB corridor=pad.expandTowards(0,remaining,0);
-        // Check entire remaining corridor before moving; no blind descent on a changed pad.
-        if(!FlareDeployment.loaded(server,corridor)||!FlareDeployment.supports(this,server,deploymentY)||!FlareDeployment.clear(this,server,corridor)){
+        // Initial request checks the entire approach. During descent check the
+        // swept next step (plus a metre of braking room) and the pad, not 48m
+        // of blocks every tick. No world generation or unchecked movement.
+        AABB sweep=getBoundingBox().inflate(.25,0,.25).expandTowards(0,-Math.min(remaining,step+1),0);
+        if(!FlareDeployment.loaded(server,pad)||!FlareDeployment.supports(this,server,deploymentY)||!FlareDeployment.clear(this,server,pad)||!FlareDeployment.clear(this,server,sweep)){
             setDeltaMovement(Vec3.ZERO);entityData.set(ACTUAL_SPEED,0f);
             if(++deploymentBlocked>=DeploymentPolicy.BLOCKED_LIMIT){FlareDeployment.message(requester,"Landing aborted: zone blocked. Throw a new flare.");discard();}
             return;

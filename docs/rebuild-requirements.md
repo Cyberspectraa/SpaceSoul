@@ -10,6 +10,7 @@
 | SHIP-02 | Storage accessible on land and in flight | Approved | all three lockers accessible landed and guided, save/transfer items |
 | SHIP-03 | Correct actual seating, physical boarding, walking cabin | Approved | camera and body fit; no teleport through hull |
 | SHIP-04 | Ship bed binds respawn to current ship | Approved, not implemented | death/rejoin/restart/current position/safe fallback |
+| SHIP-06 | Flare-guided physical ship arrival rather than direct placement | Owner-approved direction; creative first slice | throw, validate actual landing site, safe descent, blocked-path abort, no existing ship duplication; later survival dispatch/recall |
 | SHIP-05 | Life support and personal Atmosphere Disc, no consumable oxygen refill | Approved | sealed protection vs EVA/heat; no hidden bypass |
 | NET-01 | Multiplayer reliability and persistence | Approved | independent ships; simultaneous transitions; no duplication |
 | ART-01 | Native font, consistent pixel art, real source models, restrained retro terminals | Approved direction | in-game samples and owner review; no generated final art |

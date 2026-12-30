@@ -2,6 +2,11 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-rebuild.2.5] — 2026-12-30 — Flare-guided creative ship deployment
+
+- Replace direct creative ship placement with throwable non-damaging flares. Validate solid gear support, sky clearance, loaded chunks, world border and occupants. New empty owned hull descends under VTOL with visible signal, slowed touchdown, blocked-path hold/abort, saved pending target and no boarding until landed. No existing-ship recall or survival access. Keep existing ship item icons, vanilla firework projectile, normal exhaust/audio.
+- Add descent-policy tests to local and CI gates. Protocol 29. Forge build/gameplay pending. Previous four unchecked tests remain unconfirmed, no handling changes.
+
 ## Unreleased — directional flight gameplay feedback (documentation only)
 
 - Owner confirms six of ten rebuild.2.4 checks. Four unchecked items remain unresolved; no assumption of failure or acceptance. Preserve confirmed flight and audio behavior.
