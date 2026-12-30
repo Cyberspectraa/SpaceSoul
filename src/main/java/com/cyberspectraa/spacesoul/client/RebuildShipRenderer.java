@@ -21,13 +21,24 @@ final class RebuildShipRenderer {
     private static final class Models{static final Model SWIFT=load("swift"),NOMAD=load("nomad");}
     static ResourceLocation atlas(boolean swift){return new ResourceLocation(SpaceSoul.MOD_ID,"textures/entity/"+(swift?"swift":"nomad")+"_rebuild.png");}
     private static NomadMesh.V vec(JsonArray a){return new NomadMesh.V(a.get(0).getAsDouble(),a.get(1).getAsDouble(),a.get(2).getAsDouble());}
+    private static JsonObject surfaceRepairs(String name) throws IOException {
+        try(var in=RebuildShipRenderer.class.getResourceAsStream("/assets/spacesoul/ships/"+name+"_surface_repairs.json")){
+            if(in==null)throw new IllegalStateException("Missing surface repair map "+name);
+            return JsonParser.parseReader(new InputStreamReader(in,StandardCharsets.UTF_8)).getAsJsonObject();
+        }
+    }
     private static Model load(String name){
         try(var in=RebuildShipRenderer.class.getResourceAsStream("/assets/spacesoul/ships/"+name+"_rebuild.json")){
             if(in==null)throw new IllegalStateException("Missing rebuild hull "+name);
-            var arr=JsonParser.parseReader(new InputStreamReader(in,StandardCharsets.UTF_8)).getAsJsonArray();var groups=new ArrayList<Group>();
+            var arr=JsonParser.parseReader(new InputStreamReader(in,StandardCharsets.UTF_8)).getAsJsonArray();var groups=new ArrayList<Group>();var repairs=surfaceRepairs(name);var patches=repairs.getAsJsonObject("patches");
             for(var e:arr){var g=e.getAsJsonObject();var pivot=vec(g.getAsJsonArray("pivot"));var solid=new ArrayList<NomadMesh.Face>();var glass=new ArrayList<NomadMesh.Face>();
-                for(var element:g.getAsJsonArray("faces")){var a=element.getAsJsonArray();var points=new ArrayList<NomadMesh.V>();var uv=new ArrayList<NomadMesh.V>();
-                    for(var q:a.get(4).getAsJsonArray())points.add(vec(q.getAsJsonArray()));
+                String group=g.get("name").getAsString();var sourceFaces=g.getAsJsonArray("faces");
+                if(repairs.getAsJsonObject("groups").get(group).getAsInt()!=sourceFaces.size())throw new IllegalStateException("Stale repair map: "+name+"/"+group);
+                var fixes=new HashMap<Integer,Double>();if(patches.has(group))for(var item:patches.getAsJsonArray(group)){var pair=item.getAsJsonArray();fixes.put(pair.get(0).getAsInt(),pair.get(1).getAsDouble());}
+                int faceIndex=0;
+                for(var element:sourceFaces){Double offset=fixes.get(faceIndex++);if(offset!=null&&offset==0)continue;var a=element.getAsJsonArray();var points=new ArrayList<NomadMesh.V>();var uv=new ArrayList<NomadMesh.V>();
+                    var normal=vec(a.get(3).getAsJsonArray());
+                    for(var q:a.get(4).getAsJsonArray()){var v=vec(q.getAsJsonArray());double d=offset==null?0:offset;points.add(new NomadMesh.V(v.x()+d*normal.x(),v.y()+d*normal.y(),v.z()+d*normal.z()));}
                     for(var q:a.get(5).getAsJsonArray()){var t=q.getAsJsonArray();uv.add(new NomadMesh.V(t.get(0).getAsDouble(),t.get(1).getAsDouble(),0));}
                     var face=new NomadMesh.Face(groups.size(),a.get(0).getAsInt(),a.get(1).getAsBoolean(),a.get(2).getAsBoolean(),vec(a.get(3).getAsJsonArray()),List.copyOf(points),List.copyOf(uv));(face.glass()?glass:solid).add(face);
                 }
@@ -42,9 +53,7 @@ final class RebuildShipRenderer {
         boolean inside=mc.player!=null&&(pilot||ship.cabinMember(mc.player))&&mc.options.getCameraType().isFirstPerson();
         float bank=inside?0:ship.bank(partial);
         p.pushPose();p.mulPose(Axis.YP.rotationDegrees(180-yaw));p.scale(1/16f,1/16f,1/16f);
-        double ey=(swift?SwiftFit.EYE_Y:NomadHelm.EYE_Y)*16,ez=(swift?SwiftFit.EYE_Z:NomadHelm.EYE_Z)*16;
-        p.translate(0,ey,ez);p.mulPose(Axis.XP.rotationDegrees(-ship.hullPitch(partial)));p.translate(0,-ey,-ez);
-        p.translate(0,21,0);p.mulPose(Axis.ZP.rotationDegrees(bank));p.translate(0,-21,0);
+        ShipRenderTransform.tilt(p,ship,partial,bank,16);
         for(Group g:model.groups()){
             p.pushPose();p.translate(g.x(),g.y(),g.z());
             switch(g.kind()){
@@ -64,7 +73,7 @@ final class RebuildShipRenderer {
                 double power=SwiftFit.liftPower(ship.exhaust(partial),ship.tilt(partial),ship.space());
                 var at=NomadEffects.world(ship,g.x(),y,g.z(),g.x(),g.z(),ship.tilt(partial),bank);
                 float length=(float)(16*NomadEffects.clearLength(ship,at,NomadEffects.direction(ship,ship.tilt(partial),bank),power*(swift?1.35:1.9)));
-                ShipVisuals.exhaust(p,buffers,g.x(),y,g.z(),swift?3.2f:4.2f,length,false,ship.space());
+                ShipVisuals.fire(p,buffers,g.x(),y,g.z(),swift?3.2f:4.2f,length,false);
             }
             p.popPose();
         }
@@ -72,10 +81,10 @@ final class RebuildShipRenderer {
         if(power>.03)for(int side:new int[]{-1,1}){
             float x=(float)(side*(swift?SwiftFit.MAIN_X:NomadFit.MAIN_X)),y=(float)(swift?SwiftFit.MAIN_Y:NomadFit.MAIN_Y),z=(float)(swift?SwiftFit.MAIN_Z:NomadFit.MAIN_Z);
             var at=NomadEffects.world(ship,x,y,z,x,z,0,bank);float length=(float)(16*NomadEffects.clearLength(ship,at,NomadEffects.mainDirection(ship,bank),power*(swift?2.5:3.2)));
-            ShipVisuals.exhaust(p,buffers,x,y,z,swift?4.6f:5.6f,length,true,ship.space());
+            ShipVisuals.fire(p,buffers,x,y,z,swift?4.6f:5.6f,length,true);
         }
         dashboard(ship,p,buffers,pilot,partial);
-        if(!swift)service(ship,p,buffers);
+        if(!swift){VanillaCabinFurniture.render(ship,partial,p,buffers,light);service(ship,p,buffers);}
         ShipVisuals.speed(p,buffers,ship,partial);p.popPose();
     }
     private static void plane(PoseStack p,double[][] q){
