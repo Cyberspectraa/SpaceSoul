@@ -26,6 +26,9 @@ ART-09: beds, chests and comparable cabin furnishings must retain native Minecra
 ## Approved hulls and material study — 2026-12-30
 Both Swift and Nomad R2 volume-study hulls visually approved. Preserve geometry except justified functional repair. Shared material study 01 delivered as HTML and editable UV model pack; muted alloy, charcoal, role markings, green CRT sample art, full-size wood/cloth furniture. Palette proposal still awaiting owner review. All original preview geometry and pivots preserved; Chromium preview controls tested. Native Blockbench/Blender validation, animations/hand poses, collision, functional furniture, recorded sounds and actual mod integration remain outstanding. See docs/ship-classes.md. No JAR change.
 
+## HTML-only model review (owner requirement, 2026-12-30)
+Never present AI-generated photographs, renders, concept boards or mock screenshots as SpaceSoul model previews. Owner wants actual interactive 3D HTML viewers only. Render the actual editable geometry with working orbit/zoom and relevant animation controls, and test the viewer before handoff. Do not use image generation for model designs or previews. External reference research may inform designs without substituting images for the model. Swift blue/ochre decorative stripes rejected; use stripe-free neutral off-white/grey finish with restrained material detail. Keep approved geometry, UVs and cockpit; Nomad unchanged by this correction. See docs/ship-classes.md. No runtime change yet.
+
 ## Confirmed project direction
 - Project owner: Cyberspectraa. Repository: https://github.com/Cyberspectraa/SpaceSoul
 - Minecraft Java Edition 1.20.1, Forge 47.x, Java 17. Use ForgeGradle; do not change Minecraft version or loader without owner approval.
