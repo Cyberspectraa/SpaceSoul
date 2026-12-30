@@ -109,7 +109,12 @@ public final class NomadInterior {
                 minY=Math.min(minY,py);maxY=Math.max(maxY,py);length=Math.max(length,Math.abs(pz));
             }
         }
-        double x=c*NomadFit.HALF_WIDTH+s*length,z=s*NomadFit.HALF_WIDTH+c*length;
+        double width=NomadFit.HALF_WIDTH;
+        if(!ship.space()&&!ship.onGround()){
+            var bounds=DirectionalFlight.bounds(width,length,maxY,NomadHelm.EYE_Y,NomadHelm.EYE_Z,pitch,ship.cabinBank());
+            width=bounds[0];length=bounds[1];minY=bounds[2];maxY=bounds[3];
+        }
+        double x=c*width+s*length,z=s*width+c*length;
         return new AABB(ship.getX()-x,ship.getY()+minY,ship.getZ()-z,ship.getX()+x,ship.getY()+maxY,ship.getZ()+z);
     }
     public static List<AABB> boxes(KestrelEntity ship){

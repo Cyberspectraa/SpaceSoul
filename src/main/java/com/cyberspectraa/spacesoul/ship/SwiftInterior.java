@@ -17,7 +17,12 @@ public final class SwiftInterior {
             }
         }
         if(!s.space()&&s.onGround()&&s.rampState()>.01)maxY=6.3;
-        double x=c*SwiftFit.HALF_WIDTH+n*halfZ,z=n*SwiftFit.HALF_WIDTH+c*halfZ;
+        double width=SwiftFit.HALF_WIDTH;
+        if(!s.space()&&!s.onGround()){
+            var bounds=DirectionalFlight.bounds(width,halfZ,maxY,SwiftFit.EYE_Y,SwiftFit.EYE_Z,s.hullPitch(),s.cabinBank());
+            width=bounds[0];halfZ=bounds[1];minY=bounds[2];maxY=bounds[3];
+        }
+        double x=c*width+n*halfZ,z=n*width+c*halfZ;
         return new AABB(s.getX()-x,s.getY()+minY,s.getZ()-z,s.getX()+x,s.getY()+maxY,s.getZ()+z);
     }
     // Approximate actual hull surfaces, not a filled cockpit or a huge vehicle cube.

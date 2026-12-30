@@ -304,7 +304,7 @@ public final class KestrelEntity extends Entity {
             if(pilot==null){if(!cabinActive())entityData.set(ACTUAL_SPEED,0f);levelHull();}
             setDeltaMovement(Vec3.ZERO);fallDistance=0;return;
         }
-        levelHull();
+        if(!modern())levelHull();
         LaunchDynamics.Profile handling=LaunchDynamics.profile(swift());
         boolean groundContact=onGround();
         boolean launch=ready()&&(!groundContact||vertical>0);
@@ -330,7 +330,17 @@ public final class KestrelEntity extends Entity {
         double targetY=pilot==null?-.14:vertical>0?KestrelPhysics.ascent(speedLevel())*(modern()?handling.ascentScale():1):vertical<0?(clearance>16?-.65:modern()?-handling.descent():-.20):0;
         if(modern()&&vertical>0&&clearance<3)targetY=Math.min(targetY,swift()?.30:.21);
         if(modern()&&groundContact){forward=0;strafe=0;}
-        entityData.set(BANK,(float)(nomad()?NomadFit.bank(oldBank,strafe,change,onGround()):KestrelPhysics.bank(oldBank,strafe,change,onGround())));
+        if(modern()){
+            float prior=hullPitch,priorBank=entityData.get(BANK);
+            float pitch=(float)DirectionalFlight.pitch(swift(),prior,pilot==null?0:pilot.getXRot(),clearance,forward,vertical,pilot!=null&&!groundContact&&launch);
+            double desiredBank=nomad()?Mth.clamp(-strafe*7-change*.35,-9,9):Mth.clamp(-strafe*13-change*.65,-18,18);
+            entityData.set(BANK,(float)(groundContact?0:DirectionalFlight.bank(oldBank,desiredBank,clearance,swift())));
+            setHullPitch(groundContact?0:pitch);
+            setBoundingBox(makeBoundingBox());
+            if(!groundContact&&!level().noCollision(this,getBoundingBox())){
+                entityData.set(BANK,priorBank);setHullPitch(prior);setBoundingBox(makeBoundingBox());
+            }
+        }else entityData.set(BANK,(float)KestrelPhysics.bank(oldBank,strafe,change,onGround()));
         double power=modern()&&groundContact?propulsion.groundPower(handling):WayfarerFit.exhaustTarget(false,onGround(),pilot!=null,forward!=0||strafe!=0,vertical,g);
         animate(WayfarerFit.gearTarget(false,onGround(),getY()-ground,vertical),power);
         if(onGround()&&targetY<=0){
@@ -339,26 +349,35 @@ public final class KestrelEntity extends Entity {
             return;
         }
         double angle=modern()?LaunchDynamics.tilt(handling,oldTilt,forward,g,vertical!=0||pilot==null):KestrelPhysics.tilt(oldTilt,forward,g,vertical!=0||pilot==null);
+        if(modern()){
+            double worldTarget=vertical!=0||pilot==null?0:forward*60.0;
+            angle=DirectionalFlight.podAngle(oldTilt,worldTarget,hullPitch,entityData.get(BANK),g,handling.tiltRate());
+        }
         entityData.set(TILT,(float)angle);
         Vec3 old=getDeltaMovement();
         double yaw=Math.toRadians(getYRot());
         Vec3 dir=new Vec3(-Math.sin(yaw),0,Math.cos(yaw));
         Vec3 side=new Vec3(-Math.cos(yaw),0,-Math.sin(yaw));
-        double thrustFraction=Math.abs(Math.sin(Math.toRadians(angle)))/Math.sin(Math.toRadians(60));
+        double thrustFraction=Math.max(0,forward*Math.sin(Math.toRadians(angle+(modern()?hullPitch:0))))/Math.sin(Math.toRadians(60));
         double limit=localLimit(speedLevel());
         Vec3 desired=dir.scale(forward*limit*Math.min(1,thrustFraction)).add(side.scale(strafe*limit*.65));
+        if(modern()&&vertical==0&&forward>0&&pilot!=null&&!groundContact)targetY=DirectionalFlight.climb(hullPitch,Math.min(limit,Math.hypot(old.x,old.z)),KestrelPhysics.ascent(speedLevel())*handling.ascentScale());
         if(desired.length()>limit)desired=desired.normalize().scale(limit);
         Vec3 h=new Vec3(old.x,0,old.z);
         Vec3 diff=desired.subtract(h);
         boolean braking=desired.lengthSqr()<h.lengthSqr()||desired.dot(h)<0;
         double maxStep=modern()?LaunchDynamics.horizontalStep(handling,angle,braking):KestrelPhysics.horizontalStep(angle);
         if(diff.length()>maxStep)diff=diff.normalize().scale(maxStep);
-        Vec3 velocity=h.add(diff).add(0,modern()?LaunchDynamics.vertical(handling,old.y,targetY,angle,g):KestrelPhysics.vertical(old.y,targetY,angle,g),0);
+        Vec3 velocity=h.add(diff).add(0,modern()?LaunchDynamics.vertical(handling,old.y,targetY,DirectionalFlight.effectiveAngle(angle,hullPitch,entityData.get(BANK)),g):KestrelPhysics.vertical(old.y,targetY,angle,g),0);
         // Keep an unoccupied or unqualified ship near the surface launch boundary.
         if(getY()>=level().getMaxBuildHeight()+32)velocity=new Vec3(velocity.x,Math.min(0,velocity.y),velocity.z);
         if(!level().hasChunkAt(BlockPos.containing(position().add(velocity))))velocity=new Vec3(0,velocity.y,0);
+        // Vanilla move derives Y from the AABB bottom. Restore the hull origin
+        // after moving the pitched/rolled envelope to avoid accumulating drift.
+        double originOffset=modern()?getY()-getBoundingBox().minY:0;
         setDeltaMovement(velocity);
         move(MoverType.SELF,velocity);
+        if(Math.abs(originOffset)>1e-7)setPos(getX(),getY()+originOffset,getZ());
         if(modern())entityData.set(PARKED,onGround());
         if(horizontalCollision)setDeltaMovement(0,getDeltaMovement().y,0);
         if(verticalCollision)setDeltaMovement(getDeltaMovement().x,0,getDeltaMovement().z);
