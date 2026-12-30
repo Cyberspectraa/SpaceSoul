@@ -136,11 +136,11 @@ def main():
         verify_jar(raw)
     out = ROOT / "dist-local"
     out.mkdir(exist_ok=True)
-    jar = out / ("SpaceSoul-" + version + "-forge-" + mc + ".jar")
+    jar = out / "spacesoul.jar"
     tmp = jar.with_suffix(".jar.tmp")
     shutil.copyfile(raw, tmp)
     tmp.replace(jar)
-    jar.with_suffix(".jar.sha256").write_text(digest(jar) + "  " + jar.name + "\n", encoding="ascii")
+    # Only the stable local JAR is produced; official releases retain their checksums.
     print("\nLOCAL BUILD SUCCESSFUL\n" + str(jar), flush=True)
     print("Local gameplay test only: full dedicated-server CI has not been run by this script.")
 

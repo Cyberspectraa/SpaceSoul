@@ -4,6 +4,8 @@ All meaningful SpaceSoul changes are recorded here. Unreleased changes are not p
 
 ## Unreleased — local build helper (tooling only)
 
+- Use a stable local output filename `dist-local/spacesoul.jar`, overwritten only after a successful verified build. No local checksum sidecar. Official release filenames and internal mod versions remain unchanged.
+
 - Add Windows build-local.bat and Python helper for Git checkout-based builds, pinned Gradle 8.10, Java 17 checks, recorded audio preparation/restoration, resource/ship export validation, reobfuscated JAR and checksum in dist-local. Local build is not full server CI; no runtime or version change. Windows execution not yet verified.
 
 ## [0.5.0-rebuild.2.1] — 2026-12-30 — Server regression checkpoint correction

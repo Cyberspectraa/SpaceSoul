@@ -30,7 +30,7 @@ git pull --ff-only origin rebuild
 .\build-local.bat
 ```
 
-Finished versioned JAR and SHA-256 are in `dist-local\`. Add `--clean` if a full clean Gradle rebuild is needed. The helper restores the original audio source files after the build, does resource and active ship mesh checks, compiles/reobfuscates and verifies the packaged mixin map and assets. Do not run multiple local builds in the same checkout. It does not start a dedicated server or run every CI math gate; use fresh worlds, matching builds, and treat it as a local test only. Official release remains gated by full CI. Never copy multiple SpaceSoul JARs into a mods folder.
+The finished local JAR is always `dist-local\spacesoul.jar`. Each successful build replaces this file; official releases remain versioned. Add `--clean` if a full clean Gradle rebuild is needed. The helper restores the original audio source files after the build, does resource and active ship mesh checks, compiles/reobfuscates and verifies the packaged mixin map and assets. Do not run multiple local builds in the same checkout. It does not start a dedicated server or run every CI math gate; use fresh worlds, matching builds, and treat it as a local test only. Official release remains gated by full CI. Never copy multiple SpaceSoul JARs into a mods folder. Remove older version-named local JARs from your mods folder before using spacesoul.jar.
 
 ## Current status
 
