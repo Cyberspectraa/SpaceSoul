@@ -46,6 +46,8 @@ public final class KestrelEntity extends Entity {
     private UUID owner;
     private final SimpleContainer swiftCargo=new SimpleContainer(SwiftFit.CARGO){
         @Override public boolean stillValid(Player player){return cargoAccess(player);}
+        @Override public void startOpen(Player player){if(!level().isClientSide&&swift()&&!space()&&getFirstPassenger()!=player&&cargoAccess(player))entityData.set(OPEN_LOCKERS,1);}
+        @Override public void stopOpen(Player player){if(!level().isClientSide&&swift())entityData.set(OPEN_LOCKERS,0);}
     };
     private final SimpleContainer[] lockers=createLockers();
     private SimpleContainer[] createLockers(){
@@ -93,7 +95,7 @@ public final class KestrelEntity extends Entity {
         if(!p.isCreative())p.causeFoodExhaustion(4);p.heal(2);
         p.displayClientMessage(Component.literal("Rested. Bunk does not set respawn or skip time."),true);
     }
-    public boolean cargoAccess(Player p){return swift()&&!isRemoved()&&!transferring&&p.isAlive()&&p.level()==level()&&getFirstPassenger()==p&&actualSpeed()<.5;}
+    public boolean cargoAccess(Player p){return swift()&&!isRemoved()&&!transferring&&p.isAlive()&&p.level()==level()&&ownedBy(p)&&actualSpeed()<.5&&(getFirstPassenger()==p||!space()&&parked()&&!isVehicle()&&SwiftInterior.nearCargo(this,p));}
     public void openCargo(ServerPlayer p){
         if(!cargoAccess(p))return;
         p.openMenu(new SimpleMenuProvider((id,inventory,player)->new net.minecraft.world.inventory.ChestMenu(net.minecraft.world.inventory.MenuType.GENERIC_9x1,id,inventory,swiftCargo,1),Component.literal("Swift S-2 cargo")));
@@ -245,6 +247,7 @@ public final class KestrelEntity extends Entity {
             if(modern())setBoundingBox(makeBoundingBox());
             return;
         }
+        if(swift()&&entityData.get(OPEN_LOCKERS)!=0&&level() instanceof ServerLevel server){var user=owner==null?null:server.getServer().getPlayerList().getPlayer(owner);if(user==null||!cargoAccess(user)||!(user.containerMenu instanceof net.minecraft.world.inventory.ChestMenu menu)||menu.getContainer()!=swiftCargo)entityData.set(OPEN_LOCKERS,0);}
         if(nomad()&&entityData.get(OPEN_LOCKERS)!=0&&level() instanceof ServerLevel server){
             var user=owner==null?null:server.getServer().getPlayerList().getPlayer(owner);
             int open=entityData.get(OPEN_LOCKERS);
@@ -287,7 +290,8 @@ public final class KestrelEntity extends Entity {
             if(manual&&!mouseSteering())turnCosmic(pilot.getYRot(),pilot);
             if(!manual){forward=0;strafe=0;vertical=0;}
             entityData.set(BANK,(float)(nomad()?NomadFit.bank(oldBank,strafe,turn,false):KestrelPhysics.bank(oldBank,strafe,turn,false)));
-            boolean active=(pilot!=null||cabinActive())&&actualSpeed()>1;
+            ServerPlayer operator=pilot instanceof ServerPlayer sp?sp:owner!=null&&cabinActive()&&level() instanceof ServerLevel sl?sl.getServer().getPlayerList().getPlayer(owner):null;
+            boolean active=operator!=null&&com.cyberspectraa.spacesoul.flight.AstroFlight.shipPowered(operator);
             if(forward==0&&strafe==0&&vertical==0&&active)forward=1;
             entityData.set(TILT,(float)KestrelPhysics.tilt(oldTilt,active?forward:0,g,vertical!=0||!active));
             animate(0,WayfarerFit.exhaustTarget(true,false,pilot!=null||cabinActive(),active,vertical,g));
@@ -383,6 +387,7 @@ public final class KestrelEntity extends Entity {
                     return InteractionResult.SUCCESS;
                 }
             }
+            if(swift()&&p instanceof ServerPlayer server&&!p.isShiftKeyDown()&&cargoAccess(p)&&SwiftInterior.cargoHit(this,p)){openCargo(server);return InteractionResult.SUCCESS;}
             if(swift()&&!p.isShiftKeyDown()&&!SwiftInterior.seatHit(this,p)){
                 p.displayClientMessage(Component.literal("Climb onto a side foothold with the canopy open, then right-click the seat."),true);return InteractionResult.FAIL;
             }

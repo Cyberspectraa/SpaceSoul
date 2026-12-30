@@ -175,21 +175,21 @@ public final class NomadRenderer extends EntityRenderer<KestrelEntity> {
         float top=33.4f-state.pitch()/40f*.35f;
         if(state.npc()){
             // Vanilla villager texture, same world-space portrait and 5Hz head pose as player calls.
-            flat(p,v,center-2.05f,29.35f,center+2.05f,top-2.7f,-55.43f,0xb0e3df,1,22/64f,26/64f,30/64f,38/64f);
-            flat(p,v,center-half,top-3.4f,center+half,top,-55.42f,0xbce9e0,1,8/64f,8/64f,16/64f,18/64f);
+            flat(p,v,center-2.05f,29.35f,center+2.05f,top-2.7f,-55.43f,0x9eb987,1,22/64f,26/64f,30/64f,38/64f);
+            flat(p,v,center-half,top-3.4f,center+half,top,-55.42f,0xadc98d,1,8/64f,8/64f,16/64f,18/64f);
             var nose=buffers.getBuffer(RenderType.entityCutoutNoCull(WHITE));
             flat(p,nose,center-.31f,top-3.18f,center+.31f,top-2.05f,-55.40f,0x8f7561,1,0,0,1,1);
         }else{
-            flat(p,v,center-2.05f,29.5f,center+2.05f,top-2.2f,-55.43f,0xb0e3df,1,20/64f,20/64f,28/64f,32/64f);
-            flat(p,v,center-half,top-3,center+half,top,-55.42f,0xbce9e0,1,8/64f,8/64f,16/64f,16/64f);
+            flat(p,v,center-2.05f,29.5f,center+2.05f,top-2.2f,-55.43f,0x9eb987,1,20/64f,20/64f,28/64f,32/64f);
+            flat(p,v,center-half,top-3,center+half,top,-55.42f,0xadc98d,1,8/64f,8/64f,16/64f,16/64f);
             var overlay=buffers.getBuffer(RenderType.entityTranslucent(skin));
-            flat(p,overlay,center-half,top-3,center+half,top,-55.40f,0xbce9e0,1,40/64f,8/64f,48/64f,16/64f);
+            flat(p,overlay,center-half,top-3,center+half,top,-55.40f,0xadc98d,1,40/64f,8/64f,48/64f,16/64f);
         }
         var meter=buffers.getBuffer(RenderType.entityCutoutNoCull(WHITE));
-        for(int i=0;i<10;i++)flat(p,meter,-18.1f+i*.9f,28.05f,-17.4f+i*.9f,28.28f,-55.39f,i<state.activity()/10?0x78e7bf:0x214a51,1,0,0,1,1);
+        for(int i=0;i<10;i++)flat(p,meter,-18.1f+i*.9f,28.05f,-17.4f+i*.9f,28.28f,-55.39f,i<state.activity()/10?0x91b87a:0x253825,1,0,0,1,1);
         Font font=mc.font;p.pushPose();p.translate(-18.1f,34.85f,-55.38f);p.scale(.15f,-.15f,.15f);
-        font.drawInBatch(font.plainSubstrByWidth(state.name(),60),0,0,0xffc1f4ed,false,p.last().pose(),buffers,Font.DisplayMode.NORMAL,0,FULL);
-        font.drawInBatch(state.npc()?"TEST / 5 FPS":state.audio()?"LIVE / 5 FPS":"VOICE OFF",0,35,0xffa0d8d4,false,p.last().pose(),buffers,Font.DisplayMode.NORMAL,0,FULL);p.popPose();
+        font.drawInBatch(font.plainSubstrByWidth(state.name(),60),0,0,0xffadc98d,false,p.last().pose(),buffers,Font.DisplayMode.NORMAL,0,FULL);
+        font.drawInBatch(state.npc()?"TEST / 5 FPS":state.audio()?"LIVE / 5 FPS":"VOICE OFF",0,35,0xff91b87a,false,p.last().pose(),buffers,Font.DisplayMode.NORMAL,0,FULL);p.popPose();
     }
     private static void panel(PoseStack p,MultiBufferSource buffers,float x,float width,String... lines){
         Font font=Minecraft.getInstance().font;

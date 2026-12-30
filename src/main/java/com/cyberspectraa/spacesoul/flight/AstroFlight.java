@@ -71,6 +71,11 @@ public final class AstroFlight {
         Session s=SESSIONS.get(p.getUUID());
         return s!=null&&com.cyberspectraa.spacesoul.ship.NomadHelm.manual(s.enabled,s.automatic,s.thrust,AdaptiveCruise.moving(s.controls),p.tickCount-s.lastInput<=8);
     }
+    /** Actual manual or guided propulsion request, not the ship's current speed. */
+    public static boolean shipPowered(ServerPlayer p){
+        Session s=SESSIONS.get(p.getUUID());
+        return s!=null&&s.enabled&&(s.automatic||s.thrust&&AdaptiveCruise.moving(s.controls)&&p.tickCount-s.lastInput<=8);
+    }
     private static boolean eligible(ServerPlayer p){return space(p)&&p.isAlive()&&!p.isSpectator()&&(!p.isPassenger()&&!CabinTravel.tagged(p)&&SoulCoreFlight.hasCore(p)||navigationShip(p)!=null&&SoulCoreFlight.canEnter(p));}
     private static boolean relocate(ServerPlayer p,Vec3 at){
         if(!LaunchChunks.ready(p,p.serverLevel(),at))return false;

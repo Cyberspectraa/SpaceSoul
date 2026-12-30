@@ -54,7 +54,8 @@ public final class NomadEffects {
             double clear=clearLength(ship,start,dir,3.2);
             if(clear>.10&&quality<2&&i%2==ship.tickCount/2%2){
                 Vec3 at=start.add(dir.scale(Math.min(.35,clear*.4))),motion=dir.scale(.12+.16*ship.exhaust(1));
-                ship.level().addParticle(ParticleTypes.FLAME,at.x,at.y,at.z,motion.x,motion.y,motion.z);used++;
+                var tint=ship.space()?new org.joml.Vector3f(.68f,.78f,.80f):new org.joml.Vector3f(.85f,.65f,.43f);
+                ship.level().addParticle(new net.minecraft.core.particles.DustParticleOptions(tint,.65f),at.x,at.y,at.z,motion.x,motion.y,motion.z);used++;
             }
             if(!ship.space()&&dir.y<-.3&&clear<3.15){
                 Vec3 dust=start.add(dir.scale(Math.max(.02,clear-.03)));

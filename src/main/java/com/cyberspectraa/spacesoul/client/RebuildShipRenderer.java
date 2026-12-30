@@ -53,6 +53,7 @@ final class RebuildShipRenderer {
                 case 3->p.mulPose(Axis.XP.rotationDegrees((float)(swift?SwiftFit.CANOPY_ANGLE:NomadRamp.ANGLE)*ship.ramp(partial)));
                 case 5->p.mulPose(Axis.ZP.rotationDegrees(65*ship.lockerOpen(g.index(),partial)));
                 case 6->p.mulPose(Axis.XP.rotationDegrees(-22*ship.exhaust(partial)));
+                case 8->p.mulPose(Axis.ZP.rotationDegrees(-65*ship.lockerOpen(0,partial)));
                 case 7->{p.mulPose(Axis.ZP.rotationDegrees(bank*1.5f));p.mulPose(Axis.XP.rotationDegrees(Math.max(-18,Math.min(18,ship.hullPitch(partial)*.3f))));}
                 default->{}
             }
@@ -68,7 +69,7 @@ final class RebuildShipRenderer {
             p.popPose();
         }
         double power=SwiftFit.mainPower(ship.exhaust(partial),ship.tilt(partial));
-        for(int side:new int[]{-1,1}){
+        if(power>.03)for(int side:new int[]{-1,1}){
             float x=(float)(side*(swift?SwiftFit.MAIN_X:NomadFit.MAIN_X)),y=(float)(swift?SwiftFit.MAIN_Y:NomadFit.MAIN_Y),z=(float)(swift?SwiftFit.MAIN_Z:NomadFit.MAIN_Z);
             var at=NomadEffects.world(ship,x,y,z,x,z,0,bank);float length=(float)(16*NomadEffects.clearLength(ship,at,NomadEffects.mainDirection(ship,bank),power*(swift?2.5:3.2)));
             ShipVisuals.exhaust(p,buffers,x,y,z,swift?4.6f:5.6f,length,true,ship.space());

@@ -80,6 +80,13 @@ public final class SwiftInterior {
         Vec3 end=NomadInterior.local(s,p.getEyePosition().add(p.getLookAngle().scale(2.8)));
         return new AABB(-.32,1.44,-.31,.32,2.79,.37).clip(eye,end).isPresent();
     }
+    private static final AABB CARGO=new AABB(.9,2.18,1.65,1.22,2.38,3.20);
+    public static boolean nearCargo(KestrelEntity s,Player p){
+        if(p.level()!=s.level()||p.isPassenger())return false;
+        Vec3 feet=NomadInterior.local(s,p.position()),eye=NomadInterior.local(s,p.getEyePosition());
+        return feet.x>.9&&feet.x<3.4&&feet.z>1.1&&feet.z<3.8&&eye.distanceTo(new Vec3(1.08,2.28,2.42))<3;
+    }
+    public static boolean cargoHit(KestrelEntity s,Player p){return nearCargo(s,p)&&CARGO.clip(NomadInterior.local(s,p.getEyePosition()),NomadInterior.local(s,p.getEyePosition().add(p.getLookAngle().scale(3)))).isPresent();}
     public static Vec3 exit(KestrelEntity s,net.minecraft.world.entity.LivingEntity p){
         for(int side:new int[]{1,-1}){
             Vec3 at=NomadInterior.world(s,new Vec3(side*1.44,1.05,-.19));
