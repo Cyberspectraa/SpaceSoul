@@ -2,6 +2,11 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-rebuild.2.4] — 2026-12-30 — Directional assisted flight and local ship audio
+
+- Preserve owner-approved take-off. Look-directed climb/dive on forward input clear of terrain, role-specific pitch/roll, explicit vertical override and levelling, conservative rotated flight envelope and gravity-aware pod deflection. Full space rotation/momentum unchanged. Standalone math harness passed 2856 thrust combinations; local/CI regression gates added. Full Forge and gameplay retest pending.
+- Local optional three owner-supplied MP3s, checksum-pinned FFmpeg loop and startup preparation, actual ship-specific sound events and spool/cabin mix; no public raw or edited third-party assets. Fallback retained. Conversion tested on source uploads, source provenance/in-game audio pending.
+
 ## [0.5.0-rebuild.2.3] — 2026-12-30 — First propulsion and handling slice
 
 - Server-owned cold/warm spool and interlocks, gradual exhaust feedback, differentiated Swift/Nomad horizontal/vertical acceleration, braking and yaw/tilt rates, near-ground climb/descent caps. CRT propulsion status; no cosmic navigation or hull changes. Removed fireworks/extinguish startup/shutdown sounds and softened existing placeholder Elytra loop; recorded engines still pending. Protocol 28. Launch lifecycle test added to local/CI. Actual Forge/gameplay verification pending.

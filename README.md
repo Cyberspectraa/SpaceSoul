@@ -38,6 +38,10 @@ Owner confirmed the Windows local build works. This version targets overlapping 
 ## Rebuild.2.3 — propulsion and surface handling
 Cold-start Swift 1.5s / Nomad 3s after boarding seals, hold Space; release to abort, warm relift, distinct handling and CRT feedback. Matching protocol 28. Local build runs the new launch policy test before compilation. Actual flight and multiplayer verification pending. No new engine recording or full 3D orientation yet.
 
+## Rebuild.2.4 — directional surface flight and optional ship audio
+Hold W and aim above/below the horizon well clear of terrain; Swift pitches up to 32°, Nomad 22°, automatically levels near terrain and on release. Space and sprint retain vertical control. Take-off unchanged. Full 3D space attitude remains pending.
+For the three owner-supplied Pixabay MP3s, keep original filenames in Downloads or in `local-audio\` inside the checkout (ignored by Git). Install FFmpeg if needed (`winget install --id Gyan.FFmpeg -e`, reopen PowerShell). Normal build-local.bat imports and verifies the files automatically, prints Local ship audio packaged for each, restores source resources and outputs dist-local/spacesoul.jar. Missing files retain fallback. Public CI does not distribute these samples. See audio credits. Protocol 28, use matching JARs, test in fresh world.
+
 ## Current status
 
 Current test version: 0.5.0-alpha.32 textured ships and cabin fittings (full CI passed, gameplay verification pending).

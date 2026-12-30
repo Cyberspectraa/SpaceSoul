@@ -90,6 +90,12 @@ def verify_jar(path):
             raise RuntimeError("Missing JAR entries: " + ", ".join(sorted(missing)))
         if not json.loads(z.read("spacesoul.refmap.json")).get("mappings"):
             raise RuntimeError("Missing generated mixin mappings.")
+        report=json.loads(z.read("assets/spacesoul/ship-audio-manifest.json"))
+        events=json.loads(z.read("assets/spacesoul/sounds.json"))
+        for name,record in report.items():
+            if record["included"]:
+                if events[name]["sounds"][0]["name"]!="spacesoul:"+name or not z.read("assets/spacesoul/sounds/"+name+".ogg").startswith(b"OggS"):
+                    raise RuntimeError("Missing prepared ship audio: "+name)
         if z.testzip() is not None:
             raise RuntimeError("Corrupt JAR archive.")
 

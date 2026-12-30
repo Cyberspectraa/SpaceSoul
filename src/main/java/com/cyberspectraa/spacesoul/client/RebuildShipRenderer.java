@@ -77,7 +77,7 @@ final class RebuildShipRenderer {
             }
             p.popPose();
         }
-        double power=SwiftFit.mainPower(ship.exhaust(partial),ship.tilt(partial));
+        double power=SwiftFit.mainPower(ship.exhaust(partial),ship.tilt(partial)+(ship.space()?0:ship.hullPitch(partial)));
         if(power>.03)for(int side:new int[]{-1,1}){
             float x=(float)(side*(swift?SwiftFit.MAIN_X:NomadFit.MAIN_X)),y=(float)(swift?SwiftFit.MAIN_Y:NomadFit.MAIN_Y),z=(float)(swift?SwiftFit.MAIN_Z:NomadFit.MAIN_Z);
             var at=NomadEffects.world(ship,x,y,z,x,z,0,bank);float length=(float)(16*NomadEffects.clearLength(ship,at,NomadEffects.mainDirection(ship,bank),power*(swift?2.5:3.2)));

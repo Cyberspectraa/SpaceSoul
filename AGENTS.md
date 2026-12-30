@@ -50,6 +50,9 @@ FLIGHT-01/02, read docs/flight-feel-review.md. Cold launch builds power before a
 ## Rebuild.2.3 local flight handling implementation
 Owner authorized first slice. Server-owned LaunchDynamics cold 30/60 tick spool, interlocks and fresh ascend, warm relift window, distinct handling and near-ground limits, CRT feedback, no fireworks and quieter placeholder engine loop. No full attitude/cosmic rewrite yet, existing safety gates retained. Protocol 28; matching local JARs; Forge/gameplay retest pending. Candidate Pixabay recordings for audition, never ask for account credentials; prefer original reusable source licences, no generated audio or standalone restricted redistributions. See docs/flight-feel-review.md. New pure math gate in local and full CI.
 
+## Rebuild.2.4 directional flight and local audio
+Owner liked .2.3 startup/handling, preserve. Next assisted surface pitch (W + look, altitude fade, explicit vertical override), bounded Swift/Nomad angle, exact nozzle lift reserve, conservative airborne collision and origin correction; no full space attitude/cosmic changes yet. Pure Java math checks sampled 2856 combinations; full Forge/client tests pending. Owner supplied three Pixabay MP3s, local build checksum verifies and converts from Downloads or ignored local-audio/ (FFmpeg). No raw/edited third-party audio committed; public releases retain fallback, credits/provenance review in docs/audio-credits.md. Distinct local engine loops, spool cue, quieter cabin. Protocol v28 unchanged. See docs/flight-feel-review.md. 
+
 ## Confirmed project direction
 - Project owner: Cyberspectraa. Repository: https://github.com/Cyberspectraa/SpaceSoul
 - Minecraft Java Edition 1.20.1, Forge 47.x, Java 17. Use ForgeGradle; do not change Minecraft version or loader without owner approval.
