@@ -2,6 +2,14 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-rebuild.2] — 2026-12-30 — First R2 spacecraft integration (experimental)
+ 
+- Import exact owner-approved R2 meshes and pixel atlases, shared renderer, editable reconstructed sources and active source/export tests. Swift raised 1.11m to align deployed gear with entity origin; Nomad original local metres. Exclude preview avatars.
+- Refit seat/eye, collision envelopes and parked collision, boarding, ramp/canopy, gear/jet and exhaust origins. Approximate collision, client testing required. Physical green COMMS/FLIGHT/NAV panels and service readout; live data; existing call portrait.
+- Native-size Nomad bed/chest visuals and two 27-slot inventories retaining flat 54 saved slots, lid animation, Swift exterior cargo hatch. Preserve limited existing bunk rest; true ship respawn still pending.
+- Preliminary moving controls from existing ship state (no actual hand IK yet), stepped custom plume, existing ground-material particles and speed lines, command-based cosmic exhaust. Existing vanilla/recorded fallback sounds only; new recordings unavailable.
+- Matching protocol v27, fresh test worlds; main unchanged. Existing build/server gates retained, new active asset and ray tests. Native app validation and actual gameplay not yet verified. Experimental prerelease only on successful CI.
+
 ## Unreleased — flight effects study (design prototype only)
 
 - Owner approved pilot motion prototype. Deliver both approved hulls in HTML with nozzle-aligned thrust, surface-dependent dust, vacuum exhaust, coasting streaks, independent demo controls and capped particles. Both browser state tests passed. Recorded audio source pages reviewed; binary downloads blocked, opt-in online/local audition controls only, no packaged or verified audio. No runtime changes.

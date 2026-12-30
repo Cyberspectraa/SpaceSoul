@@ -14,7 +14,7 @@ public final class CabinPolicyTest {
         check(CabinPolicy.within(0,.98,-1.70),"safe aisle exit");
         check(CabinPolicy.within(0, .96,4.2)&&!CabinPolicy.within(0, .96,6),"rear cabin sealed");
         check(!CabinPolicy.within(2, .96,0)&&!CabinPolicy.within(0,0,0),"outside deck recovery");
-        check(CabinPolicy.LOCKERS*CabinPolicy.SLOTS==54&&CabinPolicy.locker(2)&&!CabinPolicy.locker(3),"distinct inventory banks");
+        check(CabinPolicy.LOCKERS*CabinPolicy.SLOTS==54&&CabinPolicy.LOCKERS==2&&CabinPolicy.SLOTS==27&&CabinPolicy.locker(1)&&!CabinPolicy.locker(2),"distinct inventory banks");
         check(ShipStyle.streaks(0,true)==0&&ShipStyle.streaks(1e6,true)==0&&ShipStyle.streaks(30e6,true)==1,"space threshold");
         check(ShipStyle.streaks(24,false)==0&&ShipStyle.streaks(60,false)==1,"surface threshold");
         check(ShipStyle.streaks(1e7,true)>0&&ShipStyle.streaks(1e7,true)<1&&ShipStyle.streaks(Double.NaN,true)==0,"smooth bounded streaks");

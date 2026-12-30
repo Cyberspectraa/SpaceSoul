@@ -7,12 +7,11 @@ runtime=json.loads((root/"src/main/resources/assets/spacesoul/ships/nomad_blockl
 assert src["id"]=="Nomad_Blockline_R2" and len(src["parts"])==len(bb["elements"])==309
 assert len(runtime)==len(src["groups"])==len(bb["outliner"])==18
 parts=src["parts"]
-ramp_source=(root/"src/main/java/com/cyberspectraa/spacesoul/ship/NomadRamp.java").read_text()
-def ramp_constant(name):
-    return float(re.search(r"\b"+name+r"\s*=\s*([0-9.]+)",ramp_source).group(1))
-ramp_angle=ramp_constant("ANGLE")
-ramp_end=ramp_constant("END")
-ramp_sweep_end=ramp_constant("SWEEP_END")
+# Historical Blockline asset retained and validated against its own original ramp.
+# Active rebuild R2 uses different pivots and is checked by validate_rebuild_ships.py.
+ramp_angle=111.5
+ramp_end=109.08
+ramp_sweep_end=111.40
 assert sum("windscreen shoulder closure" in p["name"] for p in parts)==2
 def sub(a,b):return [x-y for x,y in zip(a,b)]
 def cross(a,b):return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]

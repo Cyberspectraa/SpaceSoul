@@ -1,5 +1,6 @@
 import com.cyberspectraa.spacesoul.ship.NomadPanel;
 import com.cyberspectraa.spacesoul.ship.NomadHelm;
+import com.cyberspectraa.spacesoul.ship.RebuildPanels;
 public final class NomadCockpitTest {
     static void check(boolean ok,String reason){if(!ok)throw new AssertionError(reason);}
     static double[] point(double x,double y,double z,float yaw,float pitch){
@@ -11,23 +12,23 @@ public final class NomadCockpitTest {
         a=Math.toRadians(180-yaw);c=Math.cos(a);s=Math.sin(a);
         return new double[]{(x*c+z*s)/16,y/16,(-x*s+z*c)/16};
     }
-    static NomadPanel.Panel ray(double x,double y,float yaw,boolean front){
-        return ray(x,y,yaw,front,0);
-    }
-    static NomadPanel.Panel ray(double x,double y,float yaw,boolean front,float pitch){
-        double[] from=point(0,41,NomadPanel.FACE_Z+(front?20:-20),yaw,pitch),to=point(x,y,NomadPanel.FACE_Z,yaw,pitch);
+    static NomadPanel.Panel ray(int screen,float yaw,boolean front,float pitch,double horizontal,double vertical){
+        double[][] q=RebuildPanels.corners(false,screen);
+        double[] v=new double[3];
+        for(int k=0;k<3;k++)v[k]=q[0][k]+horizontal*(q[1][k]-q[0][k])+vertical*(q[2][k]-q[0][k]);
+        double[] from=point(0,NomadHelm.EYE_Y*16,v[2]+(front?20:-20),yaw,pitch),to=point(v[0],v[1],v[2],yaw,pitch);
         double dx=to[0]-from[0],dy=to[1]-from[1],dz=to[2]-from[2],d=Math.sqrt(dx*dx+dy*dy+dz*dz);
         return NomadPanel.hit(from[0],from[1],from[2],dx/d,dy/d,dz/d,yaw,pitch);
     }
     public static void main(String[] args){
         for(float yaw:new float[]{0,45,90,180,-90,359}){
-            check(ray(-13,31,yaw,true)==NomadPanel.Panel.COMMS,"left screen");
-            check(ray(0,31,yaw,true)==NomadPanel.Panel.NAVIGATION,"middle screen");
-            check(ray(13,31,yaw,true)==NomadPanel.Panel.FLIGHT,"right screen");
-            check(ray(6.5,31,yaw,true)==NomadPanel.Panel.NONE,"physical gap");
-            check(ray(0,36,yaw,true)==NomadPanel.Panel.NONE,"outside bezel");
-            check(ray(0,31,yaw,false)==NomadPanel.Panel.NONE,"backface rejected");
-            double sx=3.25,sz=-8.125,d=47.04/16;
+            check(ray(0,yaw,true,0,.5,.5)==NomadPanel.Panel.COMMS,"left screen");
+            check(ray(1,yaw,true,0,.5,.5)==NomadPanel.Panel.FLIGHT,"middle screen");
+            check(ray(2,yaw,true,0,.5,.5)==NomadPanel.Panel.NAVIGATION,"right screen");
+            check(ray(1,yaw,true,0,1.15,.5)==NomadPanel.Panel.NONE,"physical gap");
+            check(ray(1,yaw,true,0,.5,1.4)==NomadPanel.Panel.NONE,"outside bezel");
+            check(ray(1,yaw,false,0,.5,.5)==NomadPanel.Panel.NONE,"backface rejected");
+            double sx=3.25,sz=-8.125,d=4.45;
             double x=NomadHelm.originX(sx,yaw,d),z=NomadHelm.originZ(sz,yaw,d);
             check(Math.abs(x-Math.sin(Math.toRadians(yaw))*d-sx)<1e-9,"seat X preserved");
             check(Math.abs(z+Math.cos(Math.toRadians(yaw))*d-sz)<1e-9,"seat Z preserved");
@@ -56,9 +57,9 @@ public final class NomadCockpitTest {
         for(int i=0;i<20;i++)pitch=NomadHelm.pitchStep(pitch,90);
         check(pitch==80,"clamped nose-down");
         for(float yaw:new float[]{0,45,90,180})for(float tilt:new float[]{-80,-35,35,80}){
-            check(ray(-13,31,yaw,true,tilt)==NomadPanel.Panel.COMMS,"pitched left panel");
-            check(ray(0,31,yaw,true,tilt)==NomadPanel.Panel.NAVIGATION,"pitched centre panel");
-            check(ray(13,31,yaw,true,tilt)==NomadPanel.Panel.FLIGHT,"pitched right panel");
+            check(ray(0,yaw,true,tilt,.5,.5)==NomadPanel.Panel.COMMS,"pitched left panel");
+            check(ray(1,yaw,true,tilt,.5,.5)==NomadPanel.Panel.FLIGHT,"pitched centre panel");
+            check(ray(2,yaw,true,tilt,.5,.5)==NomadPanel.Panel.NAVIGATION,"pitched right panel");
         }
         for(int i=0;i<20;i++)pitch=NomadHelm.pitchStep(pitch,0);
         check(pitch==0,"levels for hold");

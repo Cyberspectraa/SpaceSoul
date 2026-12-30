@@ -15,19 +15,19 @@ public final class CabinInteractionTest {
         check(!access(false,true,false,true,false,false)&&!access(true,false,false,true,false,false),"ownership and world gate");
         check(!CabinInteraction.accessible(false,true,true,true,true,true,false,true,false,false),"transfer unavailable");
         check(!CabinInteraction.accessible(true,true,true,true,false,true,false,true,false,false),"no access while seated");
-        for(int i=0;i<3;i++){
-            double z=(.525+25.44*i)/16;
+        for(int i=0;i<2;i++){
+            double z=-1.3425+i;
             check(ray(0,1.55,z,-1,0,0).locker()==i,"locker "+i);
             check(CabinInteraction.nearLocker(i,new Point(0,1.55,z)),"menu range "+i);
         }
-        check(ray(0,1.5,1.3,1,0,0)==Target.BUNK,"bunk");
-        check(ray(0,1.8,3.2,1,0,0)==Target.LIFE_SUPPORT,"service cabinet");
-        check(ray(0,1.8,-1.7,0,0,-1)==Target.SEAT,"pilot seat");
+        check(ray(0,1.2,.75,1,0,0)==Target.BUNK,"bunk");
+        check(ray(0,1.8,2.7,1,0,0)==Target.LIFE_SUPPORT,"service cabinet");
+        check(ray(0,1.8,-3.1,0,0,-1)==Target.SEAT,"pilot seat");
         check(ray(0,1.55,0,0,0,1)==Target.NONE,"empty aisle");
         check(ray(0,1.55,7,0,0,1)==Target.NONE,"beyond reach");
         check(ray(Double.NaN,1,0,-1,0,0)==Target.NONE&&ray(0,1,0,0,0,0)==Target.NONE,"invalid rays");
         check(!CabinInteraction.nearLocker(0,new Point(8,1,0)),"distant menu closes");
-        check(ray(0,1.55,0,-10,0,0)==Target.LOCKER_1,"normalised direction");
+        check(ray(0,1.55,-1.3425,-10,0,0)==Target.LOCKER_1,"normalised direction");
         System.out.println("Shared cabin permissions, landed access and physical fixture rays passed.");
     }
 }

@@ -102,6 +102,7 @@ jobs:
           python3 tools/validate_nomad.py
           python3 tools/validate_nomad_blockline.py
           python3 tools/validate_textured_ships.py
+          python3 tools/validate_rebuild_ships.py
       - name: Test radio filter response
         run: |
           javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/ship/RadioFilter.java tools/RadioFilterTest.java
@@ -112,7 +113,7 @@ jobs:
           java -cp /tmp/spacesoul-math NomadRampTest
       - name: Test Nomad screen rays and independent helm
         run: |
-          javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/ship/NomadPanel.java src/main/java/com/cyberspectraa/spacesoul/ship/NomadHelm.java tools/NomadCockpitTest.java
+          javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/ship/NomadPanel.java src/main/java/com/cyberspectraa/spacesoul/ship/NomadHelm.java src/main/java/com/cyberspectraa/spacesoul/ship/RebuildPanels.java src/main/java/com/cyberspectraa/spacesoul/ship/SwiftFit.java src/main/java/com/cyberspectraa/spacesoul/ship/KestrelPhysics.java tools/NomadCockpitTest.java
           java -cp /tmp/spacesoul-math NomadCockpitTest
       - name: Test private space frame separation
         run: |
@@ -129,7 +130,7 @@ jobs:
       - name: Test approved Blockline geometry and scout policy
         run: |
           python3 tools/validate_swift.py
-          javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/ship/KestrelPhysics.java src/main/java/com/cyberspectraa/spacesoul/ship/NomadHelm.java src/main/java/com/cyberspectraa/spacesoul/ship/NomadPanel.java src/main/java/com/cyberspectraa/spacesoul/ship/SwiftFit.java src/main/java/com/cyberspectraa/spacesoul/ship/SwiftPanel.java tools/SwiftFitTest.java
+          javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/ship/KestrelPhysics.java src/main/java/com/cyberspectraa/spacesoul/ship/NomadHelm.java src/main/java/com/cyberspectraa/spacesoul/ship/NomadPanel.java src/main/java/com/cyberspectraa/spacesoul/ship/SwiftFit.java src/main/java/com/cyberspectraa/spacesoul/ship/SwiftPanel.java src/main/java/com/cyberspectraa/spacesoul/ship/RebuildPanels.java tools/SwiftFitTest.java
           java -cp /tmp/spacesoul-math SwiftFitTest
       - name: Test cabin and shared ship presentation policy
         run: |
@@ -191,6 +192,11 @@ jobs:
           grep -Fx 'com/cyberspectraa/spacesoul/client/NomadRenderer.class' jar-contents.txt
           grep -Fx 'assets/spacesoul/ships/nomad_blockline.json' jar-contents.txt
           grep -Fx 'assets/spacesoul/ships/nomad_textured.json' jar-contents.txt
+          grep -Fx 'assets/spacesoul/ships/nomad_rebuild.json' jar-contents.txt
+          grep -Fx 'assets/spacesoul/ships/swift_rebuild.json' jar-contents.txt
+          grep -Fx 'assets/spacesoul/textures/entity/nomad_rebuild.png' jar-contents.txt
+          grep -Fx 'assets/spacesoul/textures/entity/swift_rebuild.png' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/client/RebuildShipRenderer.class' jar-contents.txt
           grep -Fx 'assets/spacesoul/ships/swift_textured.json' jar-contents.txt
           grep -Fx 'assets/spacesoul/textures/entity/nomad_textured.png' jar-contents.txt
           grep -Fx 'assets/spacesoul/textures/entity/swift_textured.png' jar-contents.txt
@@ -328,7 +334,7 @@ jobs:
             ${{ steps.dist.outputs.jar }}.sha256
           if-no-files-found: error
       - name: Publish versioned test release
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: (github.ref == 'refs/heads/main' || (github.ref == 'refs/heads/rebuild' && startsWith(steps.dist.outputs.version, '0.5.0-rebuild.2'))) && github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.dist.outputs.version }}

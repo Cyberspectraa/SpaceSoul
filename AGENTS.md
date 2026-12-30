@@ -29,6 +29,9 @@ Both Swift and Nomad R2 volume-study hulls visually approved. Preserve geometry 
 ## HTML-only model review (owner requirement, 2026-12-30)
 Never present AI-generated photographs, renders, concept boards or mock screenshots as SpaceSoul model previews. Owner wants actual interactive 3D HTML viewers only. Render the actual editable geometry with working orbit/zoom and relevant animation controls, and test the viewer before handoff. Do not use image generation for model designs or previews. External reference research may inform designs without substituting images for the model. Swift blue/ochre decorative stripes rejected; use stripe-free neutral off-white/grey finish with restrained material detail. Keep approved geometry, UVs and cockpit; Nomad unchanged by this correction. See docs/ship-classes.md. No runtime change yet.
 
+## Rebuild.2 first Minecraft integration (2026-12-30)
+Owner approved effects prototype and requested Minecraft testing. See docs/rebuild-integration.md. Exact approved R2 assets staged into shared active runtime renderer, corrected collision/seat/pivots/CRT ray geometry, two native-size 27-slot chests preserving 54 slots, preliminary control motion, bounded propulsion/dust and Swift cargo hatch. Existing tests retained/updated to real active geometry, legacy asset validation retained. Protocol v27; versioned rebuild.2 experimental prerelease after CI; fresh worlds only. Main unchanged. Full hand IK, true ship bed respawn, native model authoring/import, recorded engine sound acquisition and gameplay/multiplayer validation outstanding. CI pending. Do not claim complete revamp.
+
 ## Confirmed project direction
 - Project owner: Cyberspectraa. Repository: https://github.com/Cyberspectraa/SpaceSoul
 - Minecraft Java Edition 1.20.1, Forge 47.x, Java 17. Use ForgeGradle; do not change Minecraft version or loader without owner approval.
