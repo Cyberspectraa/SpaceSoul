@@ -2,6 +2,10 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## Unreleased — full-size furnishings and Nomad volume study (design only)
+
+- Owner requires native Minecraft bed/chest/furniture dimensions. Record ART-09. Proposed Nomad hull blockout retains CRT R2 and gives full-size furniture, walkable aisle and expansion space. HTML/mesh study provided for owner review. No runtime change; storage migration and final model approval pending.
+
 ## Unreleased — animation, custom particles and recorded sound (documentation only)
 
 - Owner requires pilot hands following physical controls, extensive meaningful animation, original custom particle effects and immersive real-recorded sounds. Record ART-06–08 and shared state-driven presentation, pose/clearance, performance, source licensing and vacuum/cabin rules. Prioritize first ship slice; no runtime, audio or model assets added.

@@ -20,6 +20,7 @@
 | ART-06 | Pilot visibly grips and operates physical ship controls; meaningful animations across interactive systems | Approved; [presentation standard](animation-effects-audio.md) | actual animated grip contact, correct seated pose/free-look, third/first-person and multiplayer/reset tests; moving assemblies use actual state |
 | ART-07 | Original custom particles and smooth environmental/ship/equipment feedback | Approved direction; performance budgets pending | event-aligned effects, atmosphere/vacuum differences, bounded rates and distance, respect particle settings and cleanup |
 | ART-08 | Immersive custom sound effects based on real recordings, no generated audio | Approved; sources pending | verified redistribution rights/checksums, actual state-driven loops, vacuum/cabin distinction, volume and multiplayer tests |
+| ART-09 | Beds, chests and comparable cabin furniture retain native Minecraft dimensions; hulls fit furniture/player rather than scaling them down | Approved | 1×2 bed, native chest model sizes and block footprints; full opening/interaction clearance, actual player fit and functional storage/respawn tests |
 | SCOPE-01 | Existing exploration roadmap, NPCs, communications, fleets | Approved long-term | retain scope; stage after first playable slice |
  
 ## Implementation sequence and first pass
