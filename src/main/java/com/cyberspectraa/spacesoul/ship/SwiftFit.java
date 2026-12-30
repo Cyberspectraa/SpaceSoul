@@ -1,16 +1,16 @@
 package com.cyberspectraa.spacesoul.ship;
 /** Approved Swift Blockline, model units 16/m; role tuning independent of Nomad. */
 public final class SwiftFit {
-    public static final double RIDER_Y=.42,RIDER_Z=.76,EYE_Y=RIDER_Y+1.62,EYE_Z=-RIDER_Z;
-    public static final double HALF_WIDTH=2.94,HALF_LENGTH=4.25,HEIGHT=2.88,CANOPY_ANGLE=70;
-    public static final double JET_Y=7.36,NOZZLE_Y=1.84;
-    public static final double[][] LIFT_JETS={{-22.08,-1.28},{-22.08,28.32},{22.08,-1.28},{22.08,28.32}};
-    public static final double MAIN_X=23.68,MAIN_Y=22.72,MAIN_Z=68;
+    public static final double RIDER_Y=.81,RIDER_Z=0,EYE_Y=RIDER_Y+1.62,EYE_Z=-RIDER_Z;
+    public static final double HALF_WIDTH=2.95,HALF_LENGTH=5.0,HEIGHT=3.278,CANOPY_ANGLE=70;
+    public static final double JET_Y=18.32,NOZZLE_Y=11.36;
+    public static final double[][] LIFT_JETS={{-29.28,-23.36},{-38.88,46.88},{29.28,-23.36},{38.88,46.88}};
+    public static final double MAIN_X=23.2,MAIN_Y=26.08,MAIN_Z=80;
     public static double gearScale(double extension){return .14+.86*Math.max(0,Math.min(1,extension));}
     public static double mainPower(double exhaust,double tilt){return Math.max(0,Math.min(1,tilt/60))*Math.max(0,exhaust);}
     public static double liftPower(double exhaust,double tilt,boolean space){return space?Math.max(0,exhaust-mainPower(exhaust,tilt)):Math.max(0,exhaust);}
     public static final int CARGO=9;
-    public static boolean fits(double width,double height){return width>0&&height>0&&width<=.90&&RIDER_Y+height<2.30;}
+    public static boolean fits(double width,double height){return width>0&&height>0&&width<=.90&&RIDER_Y+height<3.12;}
     public static double localLimit(int level){return 1.45*KestrelPhysics.localLimit(level);}
     public static double cruiseLimit(int level){return 1.35*KestrelPhysics.cruiseLimit(level);}
     public static float yawStep(float current,float target){double d=((target-current)%360+540)%360-180;return current+(float)Math.max(-14,Math.min(14,d));}

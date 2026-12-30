@@ -15,26 +15,58 @@ import java.util.List;
 public final class NomadInterior {
     // Model-unit local bounds (16 per block, nose is negative Z).
     private static final double[][] FIXED={
-        {-24.48,14.4,-72.32,24.48,15.36,76.48},
-        {-23,8,-93.6,23,30,-72.32},
-        {-28.16,13.28,-71.2,-24.32,32.96,74.4},{24.32,13.28,-71.2,28.16,32.96,74.4},
-        {-28.16,32.96,-39.2,-24.32,53.44,74.4},{24.32,32.96,-39.2,28.16,53.44,74.4},
-        {-21.76,53.44,-53.92,21.76,56.96,74.4},
-        {-28.16,15.04,72.8,-13.44,53.28,77.28},{13.44,15.04,72.8,28.16,53.28,77.28},
-        {-13.44,49.6,73.44,13.44,54.4,77.28},
-        {-6.88,15.36,-49.92,6.88,22.88,-38.24},
-        {-6.08,20.8,-40,6.08,41.76,-35.2},
-        {-8.48,21.76,-49.6,-5.28,30.4,-38.72},{5.28,21.76,-49.6,8.48,30.4,-38.72},
-        {-22.08,15.36,-68.64,22.08,28.32,-59.84},
-        {-24.32,15.36,-9.36,-11.04,31.36,10.4},
-        {-24.32,15.36,16.08,-11.04,31.36,35.84},
-        {-24.32,15.36,41.52,-11.04,31.36,61.28},
-        {-24.32,42.72,-8.8,-14.56,49.92,60.64},
-        {10.4,15.36,2.56,24.16,28.1,36.8},{15.1,44,2.56,24.16,46.6,36.8},{10.86,15.36,41.76,24.16,38.08,63.04},
-        {-46.56,18,4,-28,46,78},{28,18,4,46.56,46,78},
-        {-46.56,13,56,-28,45,94.4},{28,13,56,46.56,45,94.4},
-        {-22.88,0,-60.64,-16.32,11.52,-52.96},{16.32,0,-60.64,22.88,11.52,-52.96},
-        {-22.88,0,55.68,-16.32,11.52,63.36},{16.32,0,55.68,22.88,11.52,63.36}
+        {-18.88,3.2,-111.68,18.88,14.4,-57.6},
+        {-31.68,3.2,-57.6,31.68,14.4,89.92},
+        {-18.88,14.4,-96,-17.6,25.92,-57.6},
+        {17.6,14.4,-96,18.88,25.92,-57.6},
+        {-18.88,25.92,-89.6,-16.96,50.88,-57.6},
+        {16.96,25.92,-89.6,18.88,50.88,-57.6},
+        {-14.88,50.56,-89.6,14.88,51.84,-57.6},
+        {-31.68,14.4,-40.8,-29.76,51.2,76},
+        {29.76,14.4,-40.8,31.68,51.2,76},
+        {-31.68,14.4,76,-28.16,51.2,89.92},
+        {28.16,14.4,76,31.68,51.2,89.92},
+        {-25.6,53.76,-57.6,25.6,57.12,89.92},
+        {-30.08,14.4,87.68,-14.4,52,89.92},
+        {14.4,14.4,87.68,30.08,52,89.92},
+        {-14.4,52,87.68,14.4,56,89.92},
+        {-5.12,14.4,-76.16,5.12,23.52,-66.24},
+        {-5.12,23.04,-68,5.12,43.2,-65.28},
+        {-11.2,14.4,-85.12,-6.24,27.04,-67.84},
+        {6.24,14.4,-85.12,11.2,27.04,-67.84},
+        {-14.88,14.4,-92.32,14.88,35.68,-86.56},
+        {-25.12,14.4,-28.48,-10.56,28.4,-14.48},
+        {-25.12,14.4,-12.48,-10.56,28.4,1.52},
+        {12,14.4,-4,28,23.4,28},
+        {11.072,14.4,35.2,28,46.4,51.2},
+        {-29.44,7.36,-46.08,-16.64,14.4,-37.12},
+        {16.64,7.36,-46.08,29.44,14.4,-37.12},
+        {-29.44,7.36,62.72,-16.64,14.4,71.68},
+        {16.64,7.36,62.72,29.44,14.4,71.68},
+        {-31.2,11.2,71.2,-14.4,36,102.272},
+        {14.4,11.2,71.2,31.2,36,102.272},
+        {-20.48,14.4,-57.6,-17.6,51.2,-54.24},
+        {17.6,14.4,-57.6,20.48,51.2,-54.24},
+        {-22.912,14.4,-54.24,-20.032,51.2,-50.88},
+        {20.032,14.4,-54.24,22.912,51.2,-50.88},
+        {-25.344,14.4,-50.88,-22.464,51.2,-47.52},
+        {22.464,14.4,-50.88,25.344,51.2,-47.52},
+        {-27.776,14.4,-47.52,-24.896,51.2,-44.16},
+        {24.896,14.4,-47.52,27.776,51.2,-44.16},
+        {-30.208,14.4,-44.16,-27.328,51.2,-40.8},
+        {27.328,14.4,-44.16,30.208,51.2,-40.8},
+        {-17.92,25.92,-96.64,17.92,29.04,-94.24},
+        {-17.92,29.04,-95.84,17.92,32.16,-93.44},
+        {-17.92,32.16,-95.04,17.92,35.28,-92.64},
+        {-17.92,35.28,-94.24,17.92,38.4,-91.84},
+        {-17.92,38.4,-93.44,17.92,41.52,-91.04},
+        {-17.92,41.52,-92.64,17.92,44.64,-90.24},
+        {-17.92,44.64,-91.84,17.92,47.76,-89.44},
+        {-17.92,47.76,-91.04,17.92,50.88,-88.64},
+        {-26.88,0,-46.24,-19.2,7.36,-36.96},
+        {-26.88,0,62.56,-19.2,7.36,71.84},
+        {19.2,0,-46.24,26.88,7.36,-36.96},
+        {19.2,0,62.56,26.88,7.36,71.84}
     };
     public static Vec3 local(KestrelEntity ship,Vec3 world){
         return NomadEffects.rotateY(world.subtract(ship.position()),ship.getYRot()-180);
@@ -44,7 +76,7 @@ public final class NomadInterior {
     }
     public static boolean inside(KestrelEntity ship,Entity e){
         Vec3 v=local(ship,e.position());
-        return Math.abs(v.x)<1.52&&v.z>-4.5&&v.z<4.78&&v.y>=.88&&v.y<3.34;
+        return Math.abs(v.x)<(v.z< -3.6?1.08:1.78)&&v.z>-5.75&&v.z<5.55&&v.y>=.85&&v.y<3.36;
     }
     private static CabinInteraction.Point point(Vec3 v){return new CabinInteraction.Point(v.x,v.y,v.z);}
     public static CabinInteraction.Target target(KestrelEntity ship,Player p){
@@ -83,17 +115,7 @@ public final class NomadInterior {
     public static List<AABB> boxes(KestrelEntity ship){
         List<AABB> result=new ArrayList<>();
         for(double[] box:FIXED)append(ship,result,box);
-        for(var jet:NomadFit.LIFT_JETS)append(ship,result,new double[]{jet[0]-5.76,4.56,jet[1]-5.76,jet[0]+5.76,20,jet[1]+5.76});
-        // Stepped windscreen and cockpit sides follow the approved faceted shell.
-        for(int y=30;y<56;y+=3){
-            double z=-71.68+(y-30)*18.32/26;
-            append(ship,result,new double[]{-25,y,z-1,25,Math.min(56,y+3),z+3.3});
-        }
-        for(int z=-71;z<-39;z+=4){
-            double top=Math.min(56,32+(z+71)*24.0/32);
-            append(ship,result,new double[]{-28,32,z,-24,top+1,Math.min(-39,z+4)});
-            append(ship,result,new double[]{24,32,z,28,top+1,Math.min(-39,z+4)});
-        }
+        for(var jet:NomadFit.LIFT_JETS)append(ship,result,new double[]{jet[0]-6.88,7.28,jet[1]-6.88,jet[0]+6.88,20.8,jet[1]+6.88});
         // Ramp stair collision matches the deployed slope. During transition keep rear door blocked
         // until it is nearly open; only open/close while parked.
         if(!ship.space()&&ship.rampState()>=NomadRamp.OPEN){
@@ -101,7 +123,7 @@ public final class NomadInterior {
             for(int i=0;i<NomadRamp.STEPS;i++){
                 append(ship,result,new double[]{-NomadRamp.WIDTH/2,0,NomadRamp.start(i),NomadRamp.WIDTH/2,NomadRamp.top(i),NomadRamp.start(i+1)+.02});
             }
-        }else append(ship,result,new double[]{-13.12,14.72,75.52,13.12,49.6,78.4});
+        }else append(ship,result,new double[]{-14.32,14.4,89.92,14.32,52,91.52});
         return result;
     }
     // Slice thin/long rotated features before enclosing them, rather than filling the aisle
@@ -129,7 +151,7 @@ public final class NomadInterior {
         // At the rear of an eleven-metre hull the origin can be in a different
         // chunk section, outside vanilla's small entity-search margin.
         // Only widen candidate discovery; never widen the physical collision.
-        double reach=Math.hypot(3.15,7.5)+.5;
+        double reach=Math.hypot(3.2,8.1)+.5;
         var ships=mover.level().getEntitiesOfClass(KestrelEntity.class,stepQuery.inflate(reach,0,reach),
                 s->s!=mover&&s.modern()&&(s.parked()||s.cabinActive())&&!s.hasPassenger(mover)&&s.getBoundingBox().intersects(stepQuery));
         if(ships.isEmpty())return original;

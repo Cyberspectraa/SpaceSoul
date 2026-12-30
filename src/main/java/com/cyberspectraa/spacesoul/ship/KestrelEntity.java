@@ -37,7 +37,7 @@ public final class KestrelEntity extends Entity {
     private static final EntityDataAccessor<Float> RAMP=SynchedEntityData.defineId(KestrelEntity.class,EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<java.util.Optional<UUID>> CABIN_WALKER=SynchedEntityData.defineId(KestrelEntity.class,EntityDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Integer> OPEN_LOCKERS=SynchedEntityData.defineId(KestrelEntity.class,EntityDataSerializers.INT);
-    private final float[] oldLocker=new float[3],renderLocker=new float[3];
+    private final float[] oldLocker=new float[CabinPolicy.LOCKERS],renderLocker=new float[CabinPolicy.LOCKERS];
     private static final EntityDataAccessor<Boolean> PARKED=SynchedEntityData.defineId(KestrelEntity.class,EntityDataSerializers.BOOLEAN);
     private List<AABB> cachedInterior=List.of();
     private double cachedX=Double.NaN,cachedY,cachedZ;private float cachedYaw;private boolean cachedOpen;
@@ -62,7 +62,7 @@ public final class KestrelEntity extends Entity {
     }
     private void openLocker(ServerPlayer p,int index){
         if(!lockerAccess(p,index))return;
-        p.openMenu(new SimpleMenuProvider((id,inventory,player)->new net.minecraft.world.inventory.ChestMenu(net.minecraft.world.inventory.MenuType.GENERIC_9x2,id,inventory,lockers[index],2),Component.literal("Nomad cargo "+(index+1))));
+        p.openMenu(new SimpleMenuProvider((id,inventory,player)->new net.minecraft.world.inventory.ChestMenu(net.minecraft.world.inventory.MenuType.GENERIC_9x3,id,inventory,lockers[index],3),Component.literal("Nomad cargo "+(index+1))));
     }
     private boolean cargoEmpty(){if(swift())return swiftCargo.isEmpty();for(var c:lockers)if(!c.isEmpty())return false;return true;}
     private CompoundTag nomadCargoTag(){
@@ -75,7 +75,7 @@ public final class KestrelEntity extends Entity {
         ContainerHelper.loadAllItems(tag,items);
         for(int i=0;i<items.size();i++)lockers[i/CabinPolicy.SLOTS].setItem(i%CabinPolicy.SLOTS,items.get(i));
     }
-    public float lockerOpen(int i,float partial){return i>=0&&i<3?Mth.lerp(partial,oldLocker[i],renderLocker[i]):0;}
+    public float lockerOpen(int i,float partial){return i>=0&&i<CabinPolicy.LOCKERS?Mth.lerp(partial,oldLocker[i],renderLocker[i]):0;}
     public boolean cabinField(){return nomad()&&space()&&!testPilot()&&!isRemoved()&&!transferring&&rampState()<=.01f&&(isVehicle()||cabinActive());}
     public boolean cabinProtects(Player p){return cabinField()&&ownedBy(p)&&p.isAlive()&&(getFirstPassenger()==p||cabinMember(p)&&NomadInterior.inside(this,p));}
     private boolean furnitureAccess(Player p){
@@ -233,7 +233,7 @@ public final class KestrelEntity extends Entity {
         super.tick();
         if(level().isClientSide){
             oldHullPitch=renderHullPitch;renderHullPitch=Mth.lerp(.65f,renderHullPitch,entityData.get(HULL_PITCH));
-            for(int i=0;i<3;i++){oldLocker[i]=renderLocker[i];renderLocker[i]=Mth.lerp(.32f,renderLocker[i],(entityData.get(OPEN_LOCKERS)&(1<<i))!=0?1f:0f);}
+            for(int i=0;i<CabinPolicy.LOCKERS;i++){oldLocker[i]=renderLocker[i];renderLocker[i]=Mth.lerp(.32f,renderLocker[i],(entityData.get(OPEN_LOCKERS)&(1<<i))!=0?1f:0f);}
             oldTilt=renderTilt;oldBank=renderBank;oldGear=renderGear;oldExhaust=renderExhaust;oldRamp=renderRamp;
             renderTilt=Mth.lerp(.50f,renderTilt,entityData.get(TILT));renderBank=Mth.lerp(.50f,renderBank,entityData.get(BANK));
             renderGear=Mth.lerp(.50f,renderGear,entityData.get(GEAR));renderExhaust=Mth.lerp(.50f,renderExhaust,entityData.get(EXHAUST));renderRamp=Mth.lerp(.50f,renderRamp,entityData.get(RAMP));
@@ -248,7 +248,7 @@ public final class KestrelEntity extends Entity {
         if(nomad()&&entityData.get(OPEN_LOCKERS)!=0&&level() instanceof ServerLevel server){
             var user=owner==null?null:server.getServer().getPlayerList().getPlayer(owner);
             int open=entityData.get(OPEN_LOCKERS);
-            for(int i=0;i<3;i++)if((open&(1<<i))!=0&&(user==null||!lockerAccess(user,i)||!(user.containerMenu instanceof net.minecraft.world.inventory.ChestMenu menu)||menu.getContainer()!=lockers[i]))open&=~(1<<i);
+            for(int i=0;i<CabinPolicy.LOCKERS;i++)if((open&(1<<i))!=0&&(user==null||!lockerAccess(user,i)||!(user.containerMenu instanceof net.minecraft.world.inventory.ChestMenu menu)||menu.getContainer()!=lockers[i]))open&=~(1<<i);
             entityData.set(OPEN_LOCKERS,open);
         }
         oldTilt=entityData.get(TILT);oldBank=entityData.get(BANK);

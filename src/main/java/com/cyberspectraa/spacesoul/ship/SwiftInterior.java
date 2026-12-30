@@ -16,24 +16,37 @@ public final class SwiftInterior {
                 halfZ=Math.max(halfZ,Math.abs(SwiftFit.pitchZ(y,z,s.hullPitch())));
             }
         }
-        if(!s.space()&&s.onGround()&&s.rampState()>.01)maxY=4.62;
+        if(!s.space()&&s.onGround()&&s.rampState()>.01)maxY=6.3;
         double x=c*SwiftFit.HALF_WIDTH+n*halfZ,z=n*SwiftFit.HALF_WIDTH+c*halfZ;
         return new AABB(s.getX()-x,s.getY()+minY,s.getZ()-z,s.getX()+x,s.getY()+maxY,s.getZ()+z);
     }
     // Approximate actual hull surfaces, not a filled cockpit or a huge vehicle cube.
     private static final double[][] FIXED={
-        {-.34,.67,-4.25,.34,1,-4.08},{-.65,.46,-4.08,.65,1.41,-2.75},
-        {-.82,.33,-3.8,.82,.895,3.82},
-        {-.95,.79,-2.75,-.51,1.42,.67},{.51,.79,-2.75,.95,1.42,.67},
-        {-1.13,.46,.72,1.13,1.94,3.76},
-        {-.56,.99,-2.23,.56,1.61,-1.91},
-        {-.245,.955,-1.05,.245,1.095,-.53},{-.25,1.02,-.57,.25,1.60,-.23},
-        {-1.15,.53,-1.61,-.89,.67,-1.07},{.89,.53,-1.61,1.15,.67,-1.07},
-        {-2.94,.80,-.05,-.79,1.14,2.47},{.79,.80,-.05,2.94,1.14,2.47},
-        {-2.18,.85,.24,-.78,2.01,3.5},{.78,.85,.24,2.18,2.01,3.5},
-        {-2.256,.644,3.45,-.704,2.196,4.25},{.704,.644,3.45,2.256,2.196,4.25},
-        {-1.545,1.92,1.46,-1.355,2.88,3.19},{1.355,1.92,1.46,1.545,2.88,3.19},
-        {-.19,0,-3.25,.19,.65,-2.87},{-1.04,0,2.44,-.66,.65,2.82},{.66,0,2.44,1.04,.65,2.82}
+        {-0.34,0.79,-4.492,0.34,1.22,-4.04},
+        {-0.88,0.57,-4.04,0.88,1.57,-2.22},
+        {-1.105,0.49,-2.22,1.105,1.11,0.867},
+        {-1.21,0.51,0.867,1.21,2.27,3.18},
+        {-1.12,0.61,3.18,1.12,2.14,4.68},
+        {-1.03,1.11,-2.17,-0.91,1.87,0.84},
+        {0.91,1.11,-2.17,1.03,1.87,0.84},
+        {-0.91,1.11,-2.21,0.91,1.73,-1.995},
+        {-0.32,1.11,-0.31,0.32,1.56,0.31},
+        {-0.32,1.53,0.2,0.32,2.79,0.37},
+        {-0.7,1.11,-0.87,-0.39,1.78,0.21},
+        {0.39,1.11,-0.87,0.7,1.78,0.21},
+        {-0.76,1.98,-1.5,0.76,2.39,-1.14},
+        {-1.03,1.11,0.73,1.03,3.223,0.867},
+        {-2.95,1.7,0.68,-1.01,1.97,3.91},
+        {1.01,1.7,0.68,2.95,1.97,3.91},
+        {-2.22,1.7,-2.13,-1.045,1.89,-0.78},
+        {1.045,1.7,-2.13,2.22,1.89,-0.78},
+        {-1.5,0.97,-0.48,-1.08,1.05,0.1},
+        {1.08,0.97,-0.48,1.5,1.05,0.1},
+        {-0.2,0,-3.29,0.2,0.87,-2.81},
+        {-1.69,0,3.62,-1.29,1.17,4.1},
+        {1.29,0,3.62,1.69,1.17,4.1},
+        {-1.86,1.1,3.9,-1.05,2.1,5},
+        {1.05,1.1,3.9,1.86,2.1,5}
     };
     private static void box(KestrelEntity s,List<AABB> out,double... coords){
         for(int i=0;i<coords.length;i++)coords[i]*=16;NomadInterior.append(s,out,coords);
@@ -41,37 +54,35 @@ public final class SwiftInterior {
     static List<AABB> boxes(KestrelEntity s){
         List<AABB> out=new ArrayList<>();
         for(var b:FIXED)box(s,out,b.clone());
-        for(var jet:SwiftFit.LIFT_JETS)box(s,out,jet[0]/16-.268,.115,jet[1]/16-.268,jet[0]/16+.268,.92,jet[1]/16+.268);
-        // Closed/transitioning canopy stays a collision barrier; fully open is boardable.
+        for(var jet:SwiftFit.LIFT_JETS)box(s,out,jet[0]/16-.35,.71,jet[1]/16-.35,jet[0]/16+.35,1.65,jet[1]/16+.35);
         if(s.rampState()<.95){
-            box(s,out,-.84,1.42,-1.68,-.55,2.31,.24);
-            box(s,out,.55,1.42,-1.68,.84,2.31,.24);
-            box(s,out,-.55,2.28,-1.68,.55,2.342,.24);
-            for(int i=0;i<5;i++){
-                double z=-2.6+i*.184,y=1.42+i*.178;
-                box(s,out,-.66,y,z,.66,y+.19,z+.19);
+            for(int k=0;k<8;k++){
+                double y=1.73+k*1.493/8,Y=y+1.493/8,z=-2.1075+(y-1.73)*1.2125/1.493;
+                box(s,out,-.97,y,z-.04,.97,Y,z+.20);
             }
-            box(s,out,-.69,1.42,.24,.69,2.31,.68);
+            box(s,out,-1.065,1.70,-2.11,-.62,3.25,.68);
+            box(s,out,.62,1.70,-2.11,1.065,3.25,.68);
+            box(s,out,-.63,3.20,-.90,.63,3.25,.68);
         }
         return out;
     }
     /** Test only the canopy's swept region for ceiling blocks before opening. */
     static boolean canOpen(KestrelEntity s){
         List<AABB> sweep=new ArrayList<>();
-        box(s,sweep,-.88,1.36,-2.65,.88,4.62,1.42);
+        box(s,sweep,-1.10,1.65,-2.20,1.10,6.30,2.40);
         for(AABB bounds:sweep)if(s.level().getBlockCollisions(s,bounds).iterator().hasNext())return false;
         return true;
     }
     public static boolean seatHit(KestrelEntity s,Player p){
         if(!SwiftFit.canBoard(s.rampState(),s.onGround(),s.space(),s.isVehicle()))return false;
         Vec3 feet=NomadInterior.local(s,p.position()),eye=NomadInterior.local(s,p.getEyePosition());
-        if(Math.abs(feet.x)<.98||Math.abs(feet.x)>1.60||feet.z<-1.85||feet.z>-.85||feet.y<.58||feet.y>1.65)return false;
+        if(Math.abs(feet.x)>1.80||feet.z<-.95||feet.z>.60||feet.y<.94||feet.y>2.05)return false;
         Vec3 end=NomadInterior.local(s,p.getEyePosition().add(p.getLookAngle().scale(2.8)));
-        return new AABB(-.30,.95,-1.08,.30,1.79,-.18).clip(eye,end).isPresent();
+        return new AABB(-.32,1.44,-.31,.32,2.79,.37).clip(eye,end).isPresent();
     }
     public static Vec3 exit(KestrelEntity s,net.minecraft.world.entity.LivingEntity p){
         for(int side:new int[]{1,-1}){
-            Vec3 at=NomadInterior.world(s,new Vec3(side*1.27,.69,-1.34));
+            Vec3 at=NomadInterior.world(s,new Vec3(side*1.44,1.05,-.19));
             if(s.level().noCollision(p,p.getBoundingBox().move(at.subtract(p.position()))))return at;
         }
         return null;

@@ -2,13 +2,13 @@ package com.cyberspectraa.spacesoul.ship;
 
 /** Approved N-01 Blockline R2 cabin and hardware coordinates. Units are metres except model pivots. */
 public final class NomadFit {
-    public static final double RIDER_Y=.70,RIDER_Z=47.04/16;
-    public static final double SEAT_TOP=22.88,ROOF=53.44,CABIN_WIDTH=48.64;
-    public static final double DECK=.96,HALF_WIDTH=2.91,HALF_LENGTH=5.90,HEIGHT=4.13;
-    public static final double JET_Y=13.12,NOZZLE_Y=4.56;
-    public static final double[][] LIFT_JETS={{-40.8,-17.6},{-40.8,42.72},{40.8,-17.6},{40.8,42.72}};
-    public static final double MAIN_X=36.16,MAIN_Y=31.28,MAIN_Z=94.4;
-    public static final double COLLISION_WIDTH=15.5,COLLISION_HEIGHT=5;
+    public static final double RIDER_Y=.72,RIDER_Z=4.45;
+    public static final double SEAT_TOP=23.52,ROOF=50.88,CABIN_WIDTH=58.24;
+    public static final double DECK=.90,HALF_WIDTH=3.13,HALF_LENGTH=6.98,HEIGHT=3.57;
+    public static final double JET_Y=16.8,NOZZLE_Y=7.28;
+    public static final double[][] LIFT_JETS={{-43.2,-32.8},{-43.2,52.16},{43.2,-32.8},{43.2,52.16}};
+    public static final double MAIN_X=22.4,MAIN_Y=27.04,MAIN_Z=102.272;
+    public static final double COLLISION_WIDTH=17.4,COLLISION_HEIGHT=4.0;
     public static boolean fits(double width,double height){
         return width>0&&height>0&&width<=.90&&height<=2.2&&(RIDER_Y+height)*16<ROOF;
     }

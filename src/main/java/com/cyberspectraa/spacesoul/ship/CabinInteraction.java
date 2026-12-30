@@ -31,15 +31,14 @@ public final class CabinInteraction {
     private record Fixture(Target target,Box box){}
     private static Box units(double x,double y,double z,double X,double Y,double Z){return new Box(x/16,y/16,z/16,X/16,Y/16,Z/16);}
     private static final Box[] LOCKERS={
-        units(-24.28,15.36,-9.30,-11.04,31.42,10.35),
-        units(-24.28,15.36,16.14,-11.04,31.42,35.79),
-        units(-24.28,15.36,41.58,-11.04,31.42,61.23)
+        new Box(-1.57,.90,-1.78,-.66,1.775,-.905),
+        new Box(-1.57,.90,-.78,-.66,1.775,.095)
     };
     private static final Fixture[] FIXTURES={
-        new Fixture(Target.SEAT,units(-8.48,15.36,-50.56,8.48,41.76,-35.2)),
-        new Fixture(Target.LOCKER_1,LOCKERS[0]),new Fixture(Target.LOCKER_2,LOCKERS[1]),new Fixture(Target.LOCKER_3,LOCKERS[2]),
-        new Fixture(Target.BUNK,units(10.4,15.36,2.56,24.16,28.1,36.8)),
-        new Fixture(Target.LIFE_SUPPORT,units(10.86,15.36,41.76,24.16,38.08,63.04))
+        new Fixture(Target.SEAT,new Box(-.39,1.32,-4.76,.39,2.70,-4.08)),
+        new Fixture(Target.LOCKER_1,LOCKERS[0]),new Fixture(Target.LOCKER_2,LOCKERS[1]),
+        new Fixture(Target.BUNK,new Box(.75,.90,-.25,1.75,1.4625,1.75)),
+        new Fixture(Target.LIFE_SUPPORT,new Box(.692,.90,2.2,1.75,2.9,3.2))
     };
     public static boolean accessible(boolean available,boolean owner,boolean alive,boolean sameWorld,boolean unmounted,boolean inside,boolean space,boolean landed,boolean cabinMember,boolean cabinActive){
         return available&&owner&&alive&&sameWorld&&unmounted&&inside&&(space?cabinMember&&cabinActive:landed);
