@@ -21,6 +21,7 @@
 | ART-07 | Original custom particles and smooth environmental/ship/equipment feedback | Approved direction; performance budgets pending | event-aligned effects, atmosphere/vacuum differences, bounded rates and distance, respect particle settings and cleanup |
 | ART-08 | Immersive custom sound effects based on real recordings, no generated audio | Approved; sources pending | verified redistribution rights/checksums, actual state-driven loops, vacuum/cabin distinction, volume and multiplayer tests |
 | ART-09 | Beds, chests and comparable cabin furniture retain native Minecraft dimensions; hulls fit furniture/player rather than scaling them down | Approved | 1×2 bed, native chest model sizes and block footprints; full opening/interaction clearance, actual player fit and functional storage/respawn tests |
+| ART-10 | Nomad Hull Revision 2 repaired sealed volume study (13.37 × 6.26 × 3.57 m) is approved visual baseline; both hull shapes preserved through finishing | Approved shapes; shared material study 01 pending approval | source geometry unchanged except justified functional repairs, native-size furniture, original UV textures, actual pose/collision and multiplayer tests |
 | SCOPE-01 | Existing exploration roadmap, NPCs, communications, fleets | Approved long-term | retain scope; stage after first playable slice |
  
 ## Implementation sequence and first pass

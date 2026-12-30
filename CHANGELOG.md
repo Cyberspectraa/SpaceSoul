@@ -2,6 +2,10 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## Unreleased — approved Nomad hull and shared material proposal (design only)
+
+- Owner approved repaired Nomad R2 hull; archive exact approved HTML. Both hull geometries retained in delivered shared material study 01 with original UV pixel-art textures and preserved CRT samples, editor sources and tested browser previews. Palette awaiting owner review; no runtime change or JAR.
+
 ## Unreleased — full-size furnishings and Nomad volume study (design only)
 
 - Owner requires native Minecraft bed/chest/furniture dimensions. Record ART-09. Proposed Nomad hull blockout retains CRT R2 and gives full-size furniture, walkable aisle and expansion space. HTML/mesh study provided for owner review. No runtime change; storage migration and final model approval pending.
