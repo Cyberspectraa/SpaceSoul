@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "spacesoul:item/swift"
+    "layer0": "spacesoul:item/swift_landing_flare"
   }
 }

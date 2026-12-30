@@ -206,3 +206,9 @@ for name in ("AstroControls.java","KestrelControls.java","NomadCommsScreen.java"
 flight=(ROOT/"src/main/java/com/cyberspectraa/spacesoul/flight/AstroFlight.java").read_text()
 assert "getChunkAt(" not in flight and "SpaceFrameStore.adopt(p,fresh)" in flight
 print(f"Validated fourteen solid surface and five atmospheric/plasma dimension definitions, {len(palette)} new textures and JSON assets.")
+
+# New flares must not reuse old ship or generic firework icons.
+for hull in ("swift","nomad"):
+    model=read(ASSETS/"models/item"/(hull+".json"))
+    assert model["textures"]["layer0"]=="spacesoul:item/"+hull+"_landing_flare"
+    png(ASSETS/"textures/item"/(hull+"_landing_flare.png"))

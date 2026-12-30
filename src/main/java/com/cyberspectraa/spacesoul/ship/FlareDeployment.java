@@ -61,6 +61,7 @@ public final class FlareDeployment {
             double a=Math.toRadians(yaw),dx=-Math.sin(a),dz=Math.cos(a);
             for(int distance:swift?new int[]{64,48,32}:new int[]{80,64,48,32}){
                 double sx=x-dx*distance,sz=z-dz*distance;
+                if(p.distanceToSqr(sx,y+height,sz)>112*112)continue;
                 ship.moveTo(sx,y+height,sz,yaw,0);
                 ship.setBoundingBox(swift?SwiftInterior.envelope(ship):NomadInterior.envelope(ship));
                 AABB corridor=ship.getBoundingBox().inflate(.5,.25,.5).expandTowards(x-sx,0,z-sz);

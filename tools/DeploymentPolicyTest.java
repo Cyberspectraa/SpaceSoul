@@ -12,7 +12,26 @@ public final class DeploymentPolicyTest {
         check(remaining<=.045,"finite touchdown");
         return ticks;
     }
+    private static int inbound(boolean swift,double distance){
+        double remaining=distance,speed=0;int ticks=0;
+        while(remaining>.045&&ticks<1000){
+            double next=DeploymentPolicy.inbound(swift,remaining,speed);
+            check(next>0&&next<=remaining,"inbound no overshoot");
+            check(next-speed<=(swift?.085:.048)+1e-8,"bounded acceleration");
+            check(next<=(swift?1.65:1.10),"speed cap");
+            remaining-=next;speed=next;ticks++;
+        }
+        check(remaining<=.045&&speed<.15,"slow alignment");
+        return ticks;
+    }
     public static void main(String[] args){
+        for(double distance:new double[]{32,48,64,80}){
+            int swift=inbound(true,distance),nomad=inbound(false,distance);
+            check(swift<nomad,"distinct inbound roles");
+            System.out.println(distance+"m inbound: Swift "+swift+" ticks, Nomad "+nomad+" ticks");
+        }
+        check(DeploymentPolicy.inbound(true,0,1)==0,"no motion at target");
+        check(DeploymentPolicy.alignTicks(false)>DeploymentPolicy.alignTicks(true),"distinct hover times");
         check(DeploymentPolicy.approachHeight(64,320)==48,"normal sky");
         check(DeploymentPolicy.approachHeight(300,320)<DeploymentPolicy.MIN_APPROACH,"ceiling rejects");
         check(DeploymentPolicy.descent(true,-1)==0&&DeploymentPolicy.descent(false,Double.NaN)==0,"invalid distance");

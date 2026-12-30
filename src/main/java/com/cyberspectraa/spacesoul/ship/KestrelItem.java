@@ -21,7 +21,7 @@ public final class KestrelItem extends Item {
         if(!p.isCreative()||p.isPassenger()||!KestrelEntity.supported(level)||com.cyberspectraa.spacesoul.space.SpaceTravel.SPACE.equals(level.dimension()))return InteractionResultHolder.fail(stack);
         if(p instanceof ServerPlayer server){
             if(!FlareDeployment.allowed(server))return InteractionResultHolder.fail(stack);
-            var area=p.getBoundingBox().inflate(DeploymentPolicy.MAX_RANGE+16);
+            var area=p.getBoundingBox().inflate(DeploymentPolicy.MAX_RANGE+112);
             if(!level.getEntitiesOfClass(LandingFlare.class,area,f->f.getOwner()==p).isEmpty()||
                 !level.getEntitiesOfClass(KestrelEntity.class,area,s->s.deploying()&&s.ownedBy(p)).isEmpty()){
                 p.displayClientMessage(Component.literal("A deployment is already in progress nearby."),true);return InteractionResultHolder.fail(stack);

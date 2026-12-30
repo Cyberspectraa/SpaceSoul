@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "minecraft:item/minecart"
+    "layer0": "spacesoul:item/nomad_landing_flare"
   }
 }

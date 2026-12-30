@@ -139,6 +139,7 @@ public final class KestrelEntity extends Entity {
         if(requester==null||requester.level()!=server||!FlareDeployment.allowed(requester)){discard();return;}
         entityData.set(PARKED,false);entityData.set(RAMP,0f);entityData.set(BANK,0f);
         int phase=entityData.get(DEPLOY_PHASE);
+        if(phase!=DeploymentPolicy.APPROACH&&distance>.06){discard();return;}
         if(tickCount%5==0)server.sendParticles(net.minecraft.core.particles.ParticleTypes.FLAME,deploymentX,deploymentY+.12,deploymentZ,3,.06,.04,.06,.015);
         if(tickCount%10==0)server.sendParticles(net.minecraft.core.particles.ParticleTypes.CAMPFIRE_COSY_SMOKE,deploymentX,deploymentY+.18,deploymentZ,2,.08,.02,.08,.012);
         double step=phase==DeploymentPolicy.APPROACH?DeploymentPolicy.inbound(swift(),distance,getDeltaMovement().horizontalDistance()):phase==DeploymentPolicy.LAND?DeploymentPolicy.descent(swift(),remaining):0;
