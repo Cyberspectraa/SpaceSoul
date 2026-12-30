@@ -19,3 +19,10 @@ Reuses Minecraft's existing sound events (beacon ambient/activate/deactivate, pi
 
 ## Rebuild recorded audio direction (2026-12-30)
 Owner reiterated immersive real sound effects. See [animation, effects and sound](animation-effects-audio.md) for source licensing, documented edits, state-driven loops, vacuum/cabin distinctions and test requirements. Candidate sources include real propulsion, motors, servos, latches, machinery and environmental recordings. No specific new recordings have been acquired, licensed or packaged in this documentation update. Never rip game/film audio, assume all online/NASA media is redistribution-safe, or use generated recordings. Existing audio manifest and vanilla fallback policy remain.
+
+## Flight effects study 01 candidate recordings (not bundled)
+- [Compressor motor](https://commons.wikimedia.org/wiki/File:Compressor_motor.ogg), Stephan, worldwide public-domain dedication; temporary recorded motor proxy, not rocket audio.
+- [Mechanical tack](https://commons.wikimedia.org/wiki/File:Mechanical_tack.ogg), Stephan, worldwide public-domain dedication; switch sample.
+- [Rusty metal door clasp 02](https://commons.wikimedia.org/wiki/File:Rusty_metal_door_clasp_02.ogg), Stephan, worldwide public-domain dedication; untrimmed latch audition.
+- [AT&T copper fan small box](https://commons.wikimedia.org/wiki/File:AT%26T_copper_fan_small_box.ogg), Ranch9613, CC0 1.0; ventilation sample.
+Source pages reviewed 2026-12-30, but binary retrieval failed due to network restrictions. No source bytes independently verified, no sound assets packaged and no listening tests performed. HTML preview provides explicit opt-in remote audition and local loading; no generated audio fallback. Final game assets must be acquired and checksum-pinned, edited/listened to and packaged offline before integration.
