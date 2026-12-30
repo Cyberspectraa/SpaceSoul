@@ -114,48 +114,68 @@ public final class KestrelEntity extends Entity {
         for(int i=0;i<items.size();i++)swiftCargo.setItem(i,items.get(i));
     }
     private static final EntityDataAccessor<Boolean> DEPLOYING=SynchedEntityData.defineId(KestrelEntity.class,EntityDataSerializers.BOOLEAN);
-    private double deploymentY=Double.NaN;
-    private int deploymentBlocked;
+    private static final EntityDataAccessor<Integer> DEPLOY_PHASE=SynchedEntityData.defineId(KestrelEntity.class,EntityDataSerializers.INT);
+    private double deploymentX, deploymentY=Double.NaN, deploymentZ, deploymentHeight;
+    private int deploymentBlocked,deploymentAlign,deploymentAge;
     public boolean deploying(){return entityData.get(DEPLOYING);}
-    void beginDeployment(double y){
-        deploymentY=y;deploymentBlocked=0;entityData.set(DEPLOYING,true);
-        entityData.set(PARKED,false);entityData.set(RAMP,0f);entityData.set(GEAR,1f);entityData.set(EXHAUST,.49f);
-        setBoundingBox(makeBoundingBox());
+    public String deploymentLabel(){return switch(entityData.get(DEPLOY_PHASE)){case DeploymentPolicy.APPROACH->"INBOUND";case DeploymentPolicy.ALIGN->"ALIGN";default->"AUTO LAND";};}
+    void beginDeployment(double x,double y,double z,double height,boolean inbound){
+        deploymentX=x;deploymentY=y;deploymentZ=z;deploymentHeight=height;
+        deploymentBlocked=deploymentAlign=deploymentAge=0;entityData.set(DEPLOYING,true);
+        entityData.set(DEPLOY_PHASE,inbound?DeploymentPolicy.APPROACH:DeploymentPolicy.LAND);
+        entityData.set(PARKED,false);entityData.set(RAMP,0f);entityData.set(GEAR,inbound?0f:1f);entityData.set(EXHAUST,.49f);
+        setDeltaMovement(Vec3.ZERO);setBoundingBox(makeBoundingBox());
     }
     private void finishDeployment(){
-        deploymentY=Double.NaN;deploymentBlocked=0;entityData.set(DEPLOYING,false);
+        deploymentY=Double.NaN;deploymentBlocked=0;entityData.set(DEPLOYING,false);entityData.set(DEPLOY_PHASE,0);
         setDeltaMovement(Vec3.ZERO);entityData.set(ACTUAL_SPEED,0f);
     }
     private void deploymentTick(){
-        if(!(level() instanceof ServerLevel server)||!modern()||space()||!Double.isFinite(deploymentY)||deploymentY>getY()+.06||getY()-deploymentY>DeploymentPolicy.MAX_APPROACH+1||isVehicle()||!cargoEmpty()){
-            finishDeployment();return;
-        }
+        if(!(level() instanceof ServerLevel server)||!modern()||space()||isVehicle()||!cargoEmpty()){finishDeployment();return;}
+        double remaining=getY()-deploymentY;
+        double dx=deploymentX-getX(),dz=deploymentZ-getZ(),distance=Math.hypot(dx,dz);
+        if(!Double.isFinite(deploymentY)||!Double.isFinite(distance)||!Double.isFinite(deploymentHeight)||remaining<-.06||remaining>DeploymentPolicy.MAX_APPROACH+1||distance>100||++deploymentAge>1200){discard();return;}
         ServerPlayer requester=owner==null?null:server.getServer().getPlayerList().getPlayer(owner);
         if(requester==null||requester.level()!=server||!FlareDeployment.allowed(requester)){discard();return;}
-        entityData.set(PARKED,false);entityData.set(RAMP,0f);entityData.set(TILT,0f);entityData.set(BANK,0f);
-        double remaining=Math.max(0,getY()-deploymentY);
-        animate(1,DeploymentPolicy.power(remaining));
-        if(tickCount%5==0)server.sendParticles(net.minecraft.core.particles.ParticleTypes.FLAME,getX(),deploymentY+.12,getZ(),3,.06,.04,.06,.015);
-        if(tickCount%10==0)server.sendParticles(net.minecraft.core.particles.ParticleTypes.CAMPFIRE_COSY_SMOKE,getX(),deploymentY+.18,getZ(),2,.08,.02,.08,.012);
-        double step=DeploymentPolicy.descent(swift(),remaining);
-        AABB pad=FlareDeployment.pad(this,deploymentY);
-        // Initial request checks the entire approach. During descent check the
-        // swept next step (plus a metre of braking room) and the pad, not 48m
-        // of blocks every tick. No world generation or unchecked movement.
-        AABB sweep=getBoundingBox().inflate(.25,0,.25).expandTowards(0,-Math.min(remaining,step+1),0);
-        if(!FlareDeployment.loaded(server,pad)||!FlareDeployment.supports(this,server,deploymentY)||!FlareDeployment.clear(this,server,pad)||!FlareDeployment.clear(this,server,sweep)){
+        entityData.set(PARKED,false);entityData.set(RAMP,0f);entityData.set(BANK,0f);
+        int phase=entityData.get(DEPLOY_PHASE);
+        if(tickCount%5==0)server.sendParticles(net.minecraft.core.particles.ParticleTypes.FLAME,deploymentX,deploymentY+.12,deploymentZ,3,.06,.04,.06,.015);
+        if(tickCount%10==0)server.sendParticles(net.minecraft.core.particles.ParticleTypes.CAMPFIRE_COSY_SMOKE,deploymentX,deploymentY+.18,deploymentZ,2,.08,.02,.08,.012);
+        double step=phase==DeploymentPolicy.APPROACH?DeploymentPolicy.inbound(swift(),distance,getDeltaMovement().horizontalDistance()):phase==DeploymentPolicy.LAND?DeploymentPolicy.descent(swift(),remaining):0;
+        Vec3 motion=phase==DeploymentPolicy.APPROACH&&distance>1e-8?new Vec3(dx/distance*step,0,dz/distance*step):new Vec3(0,-step,0);
+        AABB pad=FlareDeployment.targetPad(this,deploymentX,deploymentY,deploymentZ);
+        AABB sweep=getBoundingBox().inflate(.25,0,.25).expandTowards(motion.x*1.5,motion.y,motion.z*1.5);
+        // Never project the downward sweep below the actual support plane.
+        if(!FlareDeployment.loaded(server,pad)||!FlareDeployment.supports(this,server,deploymentX,deploymentY,deploymentZ)||!FlareDeployment.clear(this,server,pad)||!FlareDeployment.clear(this,server,sweep)){
             setDeltaMovement(Vec3.ZERO);entityData.set(ACTUAL_SPEED,0f);
+            entityData.set(TILT,(float)KestrelPhysics.approach(entityData.get(TILT),0,4));animate(1,.55);
             if(++deploymentBlocked>=DeploymentPolicy.BLOCKED_LIMIT){FlareDeployment.message(requester,"Landing aborted: zone blocked. Throw a new flare.");discard();}
             return;
         }
         deploymentBlocked=0;
-        if(remaining<=.045){
-            setPos(getX(),deploymentY,getZ());setOnGround(true);finishDeployment();entityData.set(PARKED,true);
-            FlareDeployment.message(requester,shipName()+" landed.");return;
+        if(phase==DeploymentPolicy.APPROACH){
+            double tilt=Math.min(52,Math.max(0,step*45));
+            entityData.set(TILT,(float)KestrelPhysics.approach(entityData.get(TILT),tilt,4));
+            animate(distance<14?1:0,.60+.15*Math.min(1,step));
+            if(distance<=.045){
+                // The residual is at most 4.5cm; the swept pad is already clear.
+                setPos(deploymentX,getY(),deploymentZ);setDeltaMovement(Vec3.ZERO);entityData.set(ACTUAL_SPEED,0f);
+                entityData.set(DEPLOY_PHASE,DeploymentPolicy.ALIGN);deploymentAlign=0;return;
+            }
+        }else if(phase==DeploymentPolicy.ALIGN){
+            entityData.set(TILT,(float)KestrelPhysics.approach(entityData.get(TILT),0,4));
+            animate(1,.57);setDeltaMovement(Vec3.ZERO);entityData.set(ACTUAL_SPEED,0f);
+            if(++deploymentAlign>=DeploymentPolicy.alignTicks(swift())&&Math.abs(entityData.get(TILT))<.01&&entityData.get(GEAR)>.98)entityData.set(DEPLOY_PHASE,DeploymentPolicy.LAND);
+            return;
+        }else{
+            entityData.set(TILT,0f);animate(1,DeploymentPolicy.power(remaining));
+            if(remaining<=.045){
+                setPos(deploymentX,deploymentY,deploymentZ);setOnGround(true);finishDeployment();entityData.set(PARKED,true);
+                FlareDeployment.message(requester,shipName()+" landed.");return;
+            }
         }
-        Vec3 motion=new Vec3(0,-step,0);
         setDeltaMovement(motion);move(MoverType.SELF,motion);
-        entityData.set(ACTUAL_SPEED,(float)(step*20));fallDistance=0;
+        entityData.set(ACTUAL_SPEED,(float)(motion.length()*20));fallDistance=0;
     }
     private boolean transferring;
     private UUID testOwner;
@@ -199,7 +219,7 @@ public final class KestrelEntity extends Entity {
         pilot.setYRot(getYRot()+look);pilot.setYHeadRot(getYRot()+look);pilot.setYBodyRot(getYRot());
         pilot.setXRot((float)(Math.sin(t*1.2)*8));pilot.fallDistance=0;fallDistance=0;
     }
-    @Override protected void defineSynchedData(){entityData.define(HULL_PITCH,0f);entityData.define(DEPLOYING,false);entityData.define(PROPULSION,LaunchDynamics.Phase.OFF.ordinal());entityData.define(TILT,0f);entityData.define(BANK,0f);entityData.define(SPEED,KestrelPhysics.DEFAULT_SPEED);entityData.define(ACTUAL_SPEED,0f);entityData.define(GEAR,1f);entityData.define(EXHAUST,0f);entityData.define(RAMP,0f);entityData.define(PARKED,false);entityData.define(OPEN_LOCKERS,0);entityData.define(CABIN_WALKER,java.util.Optional.empty());}
+    @Override protected void defineSynchedData(){entityData.define(HULL_PITCH,0f);entityData.define(DEPLOYING,false);entityData.define(DEPLOY_PHASE,0);entityData.define(PROPULSION,LaunchDynamics.Phase.OFF.ordinal());entityData.define(TILT,0f);entityData.define(BANK,0f);entityData.define(SPEED,KestrelPhysics.DEFAULT_SPEED);entityData.define(ACTUAL_SPEED,0f);entityData.define(GEAR,1f);entityData.define(EXHAUST,0f);entityData.define(RAMP,0f);entityData.define(PARKED,false);entityData.define(OPEN_LOCKERS,0);entityData.define(CABIN_WALKER,java.util.Optional.empty());}
     public boolean mouseSteering(){return modern()&&space()&&mousePreferred&&tickCount-lastInput<=8;}
     public float hullPitch(){return level().isClientSide?renderHullPitch:hullPitch;}
     public float hullPitch(float partial){return level().isClientSide?Mth.lerp(partial,oldHullPitch,renderHullPitch):hullPitch;}
@@ -571,8 +591,12 @@ public final class KestrelEntity extends Entity {
         if(swift()&&tag.contains("SwiftCargo"))loadCargo(tag.getCompound("SwiftCargo"));
         if(nomad()&&tag.contains("NomadCargo"))loadNomadCargo(tag.getCompound("NomadCargo"));
         if(nomad()&&tag.hasUUID("CabinWalker"))setCabinWalker(tag.getUUID("CabinWalker"));
-        propulsion.reset();entityData.set(PROPULSION,LaunchDynamics.Phase.OFF.ordinal());if(modern()&&tag.contains("DeploymentY")&&Double.isFinite(tag.getDouble("DeploymentY"))){beginDeployment(tag.getDouble("DeploymentY"));deploymentBlocked=Math.max(0,Math.min(DeploymentPolicy.BLOCKED_LIMIT,tag.getInt("DeploymentBlocked")));}
+        propulsion.reset();entityData.set(PROPULSION,LaunchDynamics.Phase.OFF.ordinal());if(modern()&&tag.contains("DeploymentY")&&Double.isFinite(tag.getDouble("DeploymentY"))){double y=tag.getDouble("DeploymentY"),x=tag.contains("DeploymentX")?tag.getDouble("DeploymentX"):getX(),z=tag.contains("DeploymentZ")?tag.getDouble("DeploymentZ"):getZ();
+            int phase=tag.contains("DeploymentPhase")?tag.getInt("DeploymentPhase"):DeploymentPolicy.LAND;
+            beginDeployment(x,y,z,tag.contains("DeploymentHeight")?tag.getDouble("DeploymentHeight"):getY()-y,phase==DeploymentPolicy.APPROACH);
+            entityData.set(DEPLOY_PHASE,Math.max(DeploymentPolicy.APPROACH,Math.min(DeploymentPolicy.LAND,phase)));
+            deploymentAge=Math.max(0,Math.min(1200,tag.getInt("DeploymentAge")));deploymentAlign=Math.max(0,Math.min(24,tag.getInt("DeploymentAlign")));deploymentBlocked=Math.max(0,Math.min(DeploymentPolicy.BLOCKED_LIMIT,tag.getInt("DeploymentBlocked")));}
         input=0;lastInput=-100;int speed=tag.getInt("SpeedLevel");if(KestrelPhysics.validSpeed(speed))entityData.set(SPEED,speed);}
-    @Override protected void addAdditionalSaveData(CompoundTag tag){if(owner!=null)tag.putUUID("Owner",owner);if(deploying()&&Double.isFinite(deploymentY)){tag.putDouble("DeploymentY",deploymentY);tag.putInt("DeploymentBlocked",deploymentBlocked);}if(testPilot()){tag.putUUID("TestOwner",testOwner);tag.putDouble("PatrolX",patrolHome.x);tag.putDouble("PatrolY",patrolHome.y);tag.putDouble("PatrolZ",patrolHome.z);}tag.putInt("SpeedLevel",speedLevel());if(swift())tag.put("SwiftCargo",cargoTag());if(nomad()){tag.put("NomadCargo",nomadCargoTag());entityData.get(CABIN_WALKER).ifPresent(id->tag.putUUID("CabinWalker",id));}}
+    @Override protected void addAdditionalSaveData(CompoundTag tag){if(owner!=null)tag.putUUID("Owner",owner);if(deploying()&&Double.isFinite(deploymentY)){tag.putDouble("DeploymentX",deploymentX);tag.putDouble("DeploymentY",deploymentY);tag.putDouble("DeploymentZ",deploymentZ);tag.putDouble("DeploymentHeight",deploymentHeight);tag.putInt("DeploymentPhase",entityData.get(DEPLOY_PHASE));tag.putInt("DeploymentAge",deploymentAge);tag.putInt("DeploymentAlign",deploymentAlign);tag.putInt("DeploymentBlocked",deploymentBlocked);}if(testPilot()){tag.putUUID("TestOwner",testOwner);tag.putDouble("PatrolX",patrolHome.x);tag.putDouble("PatrolY",patrolHome.y);tag.putDouble("PatrolZ",patrolHome.z);}tag.putInt("SpeedLevel",speedLevel());if(swift())tag.put("SwiftCargo",cargoTag());if(nomad()){tag.put("NomadCargo",nomadCargoTag());entityData.get(CABIN_WALKER).ifPresent(id->tag.putUUID("CabinWalker",id));}}
     @Override public Packet<ClientGamePacketListener> getAddEntityPacket(){return NetworkHooks.getEntitySpawningPacket(this);}
 }

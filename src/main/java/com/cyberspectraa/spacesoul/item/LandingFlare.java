@@ -23,7 +23,7 @@ public final class LandingFlare extends ThrowableItemProjectile {
     public LandingFlare(Level level,LivingEntity owner,boolean swift){
         super(SoulEntities.LANDING_FLARE.get(),owner,level);
         this.swift=swift;heading=Math.round(owner.getYRot()/90f)*90f;
-        setItem(new ItemStack(Items.FIREWORK_ROCKET));
+        setItem(new ItemStack(swift?SoulItems.SWIFT.get():SoulItems.NOMAD.get()));
     }
     @Override protected Item getDefaultItem(){return Items.FIREWORK_ROCKET;}
     @Override protected float getGravity(){return (float)Math.max(.025,.05*com.cyberspectraa.spacesoul.space.EntityGravity.factor(level()));}
