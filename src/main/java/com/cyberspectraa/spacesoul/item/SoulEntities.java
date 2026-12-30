@@ -4,6 +4,7 @@ import net.minecraft.world.entity.*;
 import net.minecraftforge.registries.*;
 public final class SoulEntities {
     public static final DeferredRegister<EntityType<?>> TYPES=DeferredRegister.create(ForgeRegistries.ENTITY_TYPES,SpaceSoul.MOD_ID);
+    public static final RegistryObject<EntityType<LandingFlare>> LANDING_FLARE=TYPES.register("landing_flare",()->EntityType.Builder.<LandingFlare>of(LandingFlare::new,MobCategory.MISC).sized(.18f,.18f).clientTrackingRange(8).updateInterval(1).build("spacesoul:landing_flare"));
     public static final RegistryObject<EntityType<RockProjectile>> ROCK=TYPES.register("rock",()->EntityType.Builder.<RockProjectile>of(RockProjectile::new,MobCategory.MISC).sized(.20f,.20f).clientTrackingRange(8).updateInterval(1).build("spacesoul:rock"));
     public static final RegistryObject<EntityType<com.cyberspectraa.spacesoul.ship.KestrelEntity>> KESTREL=TYPES.register("kestrel",()->EntityType.Builder.<com.cyberspectraa.spacesoul.ship.KestrelEntity>of(com.cyberspectraa.spacesoul.ship.KestrelEntity::new,MobCategory.MISC).sized(9.5f,3.75f).clientTrackingRange(12).updateInterval(1).build("spacesoul:kestrel"));
     public static final RegistryObject<EntityType<com.cyberspectraa.spacesoul.ship.KestrelEntity>> WAYFARER=TYPES.register("wayfarer",()->EntityType.Builder.<com.cyberspectraa.spacesoul.ship.KestrelEntity>of(com.cyberspectraa.spacesoul.ship.KestrelEntity::new,MobCategory.MISC).sized(9.5f,4.25f).clientTrackingRange(12).updateInterval(1).build("spacesoul:wayfarer"));

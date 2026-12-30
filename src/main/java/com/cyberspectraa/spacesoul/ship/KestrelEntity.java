@@ -113,6 +113,48 @@ public final class KestrelEntity extends Entity {
         ContainerHelper.loadAllItems(tag,items);
         for(int i=0;i<items.size();i++)swiftCargo.setItem(i,items.get(i));
     }
+    private static final EntityDataAccessor<Boolean> DEPLOYING=SynchedEntityData.defineId(KestrelEntity.class,EntityDataSerializers.BOOLEAN);
+    private double deploymentY=Double.NaN;
+    private int deploymentBlocked;
+    public boolean deploying(){return entityData.get(DEPLOYING);}
+    void beginDeployment(double y){
+        deploymentY=y;deploymentBlocked=0;entityData.set(DEPLOYING,true);
+        entityData.set(PARKED,false);entityData.set(RAMP,0f);entityData.set(GEAR,1f);entityData.set(EXHAUST,.49f);
+        setBoundingBox(makeBoundingBox());
+    }
+    private void finishDeployment(){
+        deploymentY=Double.NaN;deploymentBlocked=0;entityData.set(DEPLOYING,false);
+        setDeltaMovement(Vec3.ZERO);entityData.set(ACTUAL_SPEED,0f);
+    }
+    private void deploymentTick(){
+        if(!(level() instanceof ServerLevel server)||!modern()||space()||!Double.isFinite(deploymentY)||deploymentY>getY()+.06||getY()-deploymentY>DeploymentPolicy.MAX_APPROACH+1||isVehicle()||!cargoEmpty()){
+            finishDeployment();return;
+        }
+        ServerPlayer requester=owner==null?null:server.getServer().getPlayerList().getPlayer(owner);
+        if(requester==null||requester.level()!=server||!FlareDeployment.allowed(requester)){discard();return;}
+        entityData.set(PARKED,false);entityData.set(RAMP,0f);entityData.set(TILT,0f);entityData.set(BANK,0f);
+        double remaining=Math.max(0,getY()-deploymentY);
+        animate(1,DeploymentPolicy.power(remaining));
+        if(tickCount%5==0)server.sendParticles(net.minecraft.core.particles.ParticleTypes.FLAME,getX(),deploymentY+.12,getZ(),3,.06,.04,.06,.015);
+        if(tickCount%10==0)server.sendParticles(net.minecraft.core.particles.ParticleTypes.CAMPFIRE_COSY_SMOKE,getX(),deploymentY+.18,getZ(),2,.08,.02,.08,.012);
+        double step=DeploymentPolicy.descent(swift(),remaining);
+        AABB pad=FlareDeployment.pad(this,deploymentY);
+        AABB corridor=pad.expandTowards(0,remaining,0);
+        // Check entire remaining corridor before moving; no blind descent on a changed pad.
+        if(!FlareDeployment.loaded(server,corridor)||!FlareDeployment.supports(this,server,deploymentY)||!FlareDeployment.clear(this,server,corridor)){
+            setDeltaMovement(Vec3.ZERO);entityData.set(ACTUAL_SPEED,0f);
+            if(++deploymentBlocked>=DeploymentPolicy.BLOCKED_LIMIT){FlareDeployment.message(requester,"Landing aborted: zone blocked. Throw a new flare.");discard();}
+            return;
+        }
+        deploymentBlocked=0;
+        if(remaining<=.045){
+            setPos(getX(),deploymentY,getZ());setOnGround(true);finishDeployment();entityData.set(PARKED,true);
+            FlareDeployment.message(requester,shipName()+" landed.");return;
+        }
+        Vec3 motion=new Vec3(0,-step,0);
+        setDeltaMovement(motion);move(MoverType.SELF,motion);
+        entityData.set(ACTUAL_SPEED,(float)(step*20));fallDistance=0;
+    }
     private boolean transferring;
     private UUID testOwner;
     private Vec3 patrolHome;
@@ -155,7 +197,7 @@ public final class KestrelEntity extends Entity {
         pilot.setYRot(getYRot()+look);pilot.setYHeadRot(getYRot()+look);pilot.setYBodyRot(getYRot());
         pilot.setXRot((float)(Math.sin(t*1.2)*8));pilot.fallDistance=0;fallDistance=0;
     }
-    @Override protected void defineSynchedData(){entityData.define(HULL_PITCH,0f);entityData.define(PROPULSION,LaunchDynamics.Phase.OFF.ordinal());entityData.define(TILT,0f);entityData.define(BANK,0f);entityData.define(SPEED,KestrelPhysics.DEFAULT_SPEED);entityData.define(ACTUAL_SPEED,0f);entityData.define(GEAR,1f);entityData.define(EXHAUST,0f);entityData.define(RAMP,0f);entityData.define(PARKED,false);entityData.define(OPEN_LOCKERS,0);entityData.define(CABIN_WALKER,java.util.Optional.empty());}
+    @Override protected void defineSynchedData(){entityData.define(HULL_PITCH,0f);entityData.define(DEPLOYING,false);entityData.define(PROPULSION,LaunchDynamics.Phase.OFF.ordinal());entityData.define(TILT,0f);entityData.define(BANK,0f);entityData.define(SPEED,KestrelPhysics.DEFAULT_SPEED);entityData.define(ACTUAL_SPEED,0f);entityData.define(GEAR,1f);entityData.define(EXHAUST,0f);entityData.define(RAMP,0f);entityData.define(PARKED,false);entityData.define(OPEN_LOCKERS,0);entityData.define(CABIN_WALKER,java.util.Optional.empty());}
     public boolean mouseSteering(){return modern()&&space()&&mousePreferred&&tickCount-lastInput<=8;}
     public float hullPitch(){return level().isClientSide?renderHullPitch:hullPitch;}
     public float hullPitch(float partial){return level().isClientSide?Mth.lerp(partial,oldHullPitch,renderHullPitch):hullPitch;}
@@ -260,6 +302,7 @@ public final class KestrelEntity extends Entity {
         oldTilt=entityData.get(TILT);oldBank=entityData.get(BANK);
         if(!supported(level())){ejectPassengers();setDeltaMovement(Vec3.ZERO);return;}
         if(testPilot()){patrol();return;}
+        if(deploying()){deploymentTick();return;}
         if(cabinActive()&&level() instanceof ServerLevel server){
             UUID id=entityData.get(CABIN_WALKER).orElse(null);
             ServerPlayer walker=id==null?null:server.getServer().getPlayerList().getPlayer(id);
@@ -411,6 +454,7 @@ public final class KestrelEntity extends Entity {
     }
     @Override public InteractionResult interact(Player p,InteractionHand hand){
         if(hand!=InteractionHand.MAIN_HAND)return InteractionResult.PASS;
+        if(deploying()){if(!level().isClientSide)p.displayClientMessage(Component.literal("Wait until the spacecraft has landed."),true);return InteractionResult.FAIL;}
         if(!level().isClientSide){
             if(testPilot()){p.displayClientMessage(Component.literal("Test pilot ship. Contact it using C from your own Nomad."),true);return InteractionResult.FAIL;}
             if(!supported(level()))return InteractionResult.FAIL;
@@ -525,7 +569,8 @@ public final class KestrelEntity extends Entity {
         if(swift()&&tag.contains("SwiftCargo"))loadCargo(tag.getCompound("SwiftCargo"));
         if(nomad()&&tag.contains("NomadCargo"))loadNomadCargo(tag.getCompound("NomadCargo"));
         if(nomad()&&tag.hasUUID("CabinWalker"))setCabinWalker(tag.getUUID("CabinWalker"));
-        propulsion.reset();entityData.set(PROPULSION,LaunchDynamics.Phase.OFF.ordinal());input=0;lastInput=-100;int speed=tag.getInt("SpeedLevel");if(KestrelPhysics.validSpeed(speed))entityData.set(SPEED,speed);}
-    @Override protected void addAdditionalSaveData(CompoundTag tag){if(owner!=null)tag.putUUID("Owner",owner);if(testPilot()){tag.putUUID("TestOwner",testOwner);tag.putDouble("PatrolX",patrolHome.x);tag.putDouble("PatrolY",patrolHome.y);tag.putDouble("PatrolZ",patrolHome.z);}tag.putInt("SpeedLevel",speedLevel());if(swift())tag.put("SwiftCargo",cargoTag());if(nomad()){tag.put("NomadCargo",nomadCargoTag());entityData.get(CABIN_WALKER).ifPresent(id->tag.putUUID("CabinWalker",id));}}
+        propulsion.reset();entityData.set(PROPULSION,LaunchDynamics.Phase.OFF.ordinal());if(modern()&&tag.contains("DeploymentY")&&Double.isFinite(tag.getDouble("DeploymentY"))){beginDeployment(tag.getDouble("DeploymentY"));deploymentBlocked=Math.max(0,Math.min(DeploymentPolicy.BLOCKED_LIMIT,tag.getInt("DeploymentBlocked")));}
+        input=0;lastInput=-100;int speed=tag.getInt("SpeedLevel");if(KestrelPhysics.validSpeed(speed))entityData.set(SPEED,speed);}
+    @Override protected void addAdditionalSaveData(CompoundTag tag){if(owner!=null)tag.putUUID("Owner",owner);if(deploying()&&Double.isFinite(deploymentY)){tag.putDouble("DeploymentY",deploymentY);tag.putInt("DeploymentBlocked",deploymentBlocked);}if(testPilot()){tag.putUUID("TestOwner",testOwner);tag.putDouble("PatrolX",patrolHome.x);tag.putDouble("PatrolY",patrolHome.y);tag.putDouble("PatrolZ",patrolHome.z);}tag.putInt("SpeedLevel",speedLevel());if(swift())tag.put("SwiftCargo",cargoTag());if(nomad()){tag.put("NomadCargo",nomadCargoTag());entityData.get(CABIN_WALKER).ifPresent(id->tag.putUUID("CabinWalker",id));}}
     @Override public Packet<ClientGamePacketListener> getAddEntityPacket(){return NetworkHooks.getEntitySpawningPacket(this);}
 }

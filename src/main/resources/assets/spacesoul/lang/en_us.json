@@ -93,10 +93,11 @@
   "entity.spacesoul.kestrel": "Kestrel Slimline",
   "item.spacesoul.wayfarer": "Wayfarer S2 (Test Vehicle)",
   "entity.spacesoul.wayfarer": "Wayfarer S2",
-  "item.spacesoul.nomad": "Nomad N-01 (Test Vehicle)",
+  "item.spacesoul.nomad": "Nomad N-01 Landing Flare",
   "entity.spacesoul.nomad": "Nomad N-01",
   "key.spacesoul.comms": "Ship communications",
   "key.spacesoul.mouse_helm": "Toggle Nomad mouse steering",
-  "item.spacesoul.swift": "Swift S-2",
-  "entity.spacesoul.swift": "Swift S-2"
+  "item.spacesoul.swift": "Swift S-2 Landing Flare",
+  "entity.spacesoul.swift": "Swift S-2",
+  "entity.spacesoul.landing_flare": "Landing Flare"
 }
