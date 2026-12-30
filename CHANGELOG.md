@@ -2,6 +2,10 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## Unreleased — directional flight gameplay feedback (documentation only)
+
+- Owner confirms six of ten rebuild.2.4 checks. Four unchecked items remain unresolved; no assumption of failure or acceptance. Preserve confirmed flight and audio behavior.
+
 ## [0.5.0-rebuild.2.4] — 2026-12-30 — Directional assisted flight and local ship audio
 
 - Preserve owner-approved take-off. Look-directed climb/dive on forward input clear of terrain, role-specific pitch/roll, explicit vertical override and levelling, conservative rotated flight envelope and gravity-aware pod deflection. Full space rotation/momentum unchanged. Standalone math harness passed 2856 thrust combinations; local/CI regression gates added. Full Forge and gameplay retest pending.
