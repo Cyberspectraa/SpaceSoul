@@ -51,13 +51,14 @@ def gradle_command():
 def temporary_audio():
     # The existing release audio preparation writes into resources. Restore exactly
     # the original bytes, including absent files, even when a build command fails.
-    paths = [ASSETS / "sounds.json", ASSETS / "audio-manifest.json"]
-    paths += [ASSETS / "sounds" / (name + ".ogg") for name in ("voyager", "cassini", "mars_wind")]
+    paths = [ASSETS / "sounds.json", ASSETS / "audio-manifest.json", ASSETS / "ship-audio-manifest.json"]
+    paths += [ASSETS / "sounds" / (name + ".ogg") for name in ("voyager", "cassini", "mars_wind", "swift_engine", "nomad_engine", "engine_startup")]
     previous = {path: path.read_bytes() if path.is_file() else None for path in paths}
     try:
         if shutil.which("ffmpeg") is None:
             print("FFmpeg not on PATH: recordings requiring conversion may use the existing vanilla fallback.", flush=True)
         run([sys.executable, "tools/fetch_recorded_audio.py"])
+        run([sys.executable, "tools/prepare_ship_audio.py"])
         yield
     finally:
         for path, data in previous.items():
@@ -73,6 +74,7 @@ def verify_jar(path):
         "data/spacesoul/dimension/space.json",
         "com/cyberspectraa/spacesoul/client/RebuildShipRenderer.class",
         "com/cyberspectraa/spacesoul/ship/LaunchDynamics.class",
+        "com/cyberspectraa/spacesoul/ship/DirectionalFlight.class",
         "com/cyberspectraa/spacesoul/client/VanillaCabinFurniture.class",
         "com/cyberspectraa/spacesoul/client/ShipRenderTransform.class",
         "assets/spacesoul/ships/swift_surface_repairs.json",
@@ -104,8 +106,9 @@ def main():
     # Quick standalone flight checks, also required in full CI.
     with tempfile.TemporaryDirectory() as tmp:
         source = ROOT / "src/main/java/com/cyberspectraa/spacesoul/ship"
-        run(["javac", "-d", tmp, source / "KestrelPhysics.java", source / "LaunchDynamics.java", ROOT / "tools/LaunchDynamicsTest.java"])
+        run(["javac", "-d", tmp, source / "KestrelPhysics.java", source / "LaunchDynamics.java", source / "DirectionalFlight.java", ROOT / "tools/LaunchDynamicsTest.java", ROOT / "tools/DirectionalFlightTest.java"])
         run(["java", "-cp", tmp, "LaunchDynamicsTest"])
+        run(["java", "-cp", tmp, "DirectionalFlightTest"])
     props = dict(line.split("=", 1) for line in (ROOT / "gradle.properties").read_text().splitlines() if "=" in line and not line.startswith("#"))
     version, mc = props["mod_version"], props["minecraft_version"]
     if not re.fullmatch(r"[\w.-]+", version) or not re.fullmatch(r"[\w.-]+", mc):

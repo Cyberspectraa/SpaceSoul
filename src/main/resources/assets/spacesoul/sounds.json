@@ -46,5 +46,21 @@
         "type": "event"
       }
     ]
+  },
+  "swift_engine": {
+    "sounds": [
+      {
+        "name": "minecraft:item.elytra.flying",
+        "type": "event"
+      }
+    ]
+  },
+  "nomad_engine": {
+    "sounds": [
+      {
+        "name": "minecraft:item.elytra.flying",
+        "type": "event"
+      }
+    ]
   }
 }

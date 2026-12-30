@@ -16,14 +16,17 @@ public final class DirectionalFlight {
         return clamp(-Math.tan(Math.toRadians(pitch))*Math.max(0,speed),-.65,maxAscent);
     }
     public static double podAngle(double old,double target,double pitch,double bank,double g,double rate){
-        double rollSupport=Math.max(.01,Math.cos(Math.toRadians(bank)));
-        double allowed=Math.toDegrees(Math.acos(clamp(KestrelPhysics.gravity(g)*1.2/(KestrelPhysics.MAX_ACCEL*rollSupport),0,1)));
-        double local=clamp(clamp(target,-allowed,allowed)-pitch,-60,60);
-        double next=KestrelPhysics.approach(old,local,rate);
-        return clamp(clamp(next+pitch,-allowed,allowed)-pitch,-60,60);
+        double A=Math.cos(Math.toRadians(pitch))*Math.cos(Math.toRadians(bank)),B=Math.sin(Math.toRadians(pitch));
+        double phase=Math.toDegrees(Math.atan2(B,A));
+        double allowed=Math.toDegrees(Math.acos(clamp(KestrelPhysics.gravity(g)*1.2/(KestrelPhysics.MAX_ACCEL*Math.max(.01,Math.hypot(A,B))),0,1)));
+        double low=Math.max(-60,-allowed-phase),high=Math.min(60,allowed-phase);
+        if(low>high)return clamp(-phase,-60,60);
+        double local=clamp(target-pitch,low,high);
+        return clamp(KestrelPhysics.approach(old,local,rate),low,high);
     }
     public static double effectiveAngle(double pod,double pitch,double bank){
-        return Math.toDegrees(Math.acos(clamp(Math.cos(Math.toRadians(pod+pitch))*Math.cos(Math.toRadians(bank)),-1,1)));
+        double a=Math.toRadians(pod),p=Math.toRadians(pitch),b=Math.toRadians(bank);
+        return Math.toDegrees(Math.acos(clamp(Math.cos(a)*Math.cos(p)*Math.cos(b)-Math.sin(a)*Math.sin(p),-1,1)));
     }
     public static double bank(double old,double desired,double clearance,boolean swift){
         return KestrelPhysics.approach(old,desired*blend(clearance),swift?2.5:1.4);

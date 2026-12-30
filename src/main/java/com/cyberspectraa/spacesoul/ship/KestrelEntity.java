@@ -377,7 +377,10 @@ public final class KestrelEntity extends Entity {
         double originOffset=modern()?getY()-getBoundingBox().minY:0;
         setDeltaMovement(velocity);
         move(MoverType.SELF,velocity);
-        if(Math.abs(originOffset)>1e-7)setPos(getX(),getY()+originOffset,getZ());
+        if(modern()&&onGround()){
+            // Conservative envelope touched terrain: settle flat at its supported bottom.
+            entityData.set(BANK,0f);setHullPitch(0);setBoundingBox(makeBoundingBox());
+        }else if(Math.abs(originOffset)>1e-7)setPos(getX(),getY()+originOffset,getZ());
         if(modern())entityData.set(PARKED,onGround());
         if(horizontalCollision)setDeltaMovement(0,getDeltaMovement().y,0);
         if(verticalCollision)setDeltaMovement(getDeltaMovement().x,0,getDeltaMovement().z);
