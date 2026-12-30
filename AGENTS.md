@@ -35,6 +35,9 @@ Owner approved effects prototype and requested Minecraft testing. See docs/rebui
 ## Rebuild.2.1 regression checkpoint fix
 Run 52784796423 compiled and passed active asset/ray/fit tests and all ten representative dimensions, then failed stale .96m deck-height checkpoint (actual Y=225.900 on new .90m deck). Rebuild.2.1 updates deck and both cross-section-boundary ramp probes to R2 dimensions, tests cargo slots 26/27, retains full dedicated-server gate. No runtime/protocol change, no published rebuild.2. CI pending; client and later smoke stages still unverified. See docs/rebuild-integration.md.
 
+## Local Windows development builds
+Owner uses Git and build-local.bat for other mods and wants a SpaceSoul equivalent. Keep rebuild as the sole active development source, build locally with Java 17/Python and pinned Gradle 8.10, output dist-local versioned JAR/checksum. Local script checks resources/active exports and packaged assets, restores generated audio inputs, does not replace full CI or imply multiplayer validation. See README. No runtime/version change for tooling-only commit; existing queued CI untouched via skip-ci commit.
+
 ## Confirmed project direction
 - Project owner: Cyberspectraa. Repository: https://github.com/Cyberspectraa/SpaceSoul
 - Minecraft Java Edition 1.20.1, Forge 47.x, Java 17. Use ForgeGradle; do not change Minecraft version or loader without owner approval.

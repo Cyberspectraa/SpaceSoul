@@ -10,6 +10,28 @@ This branch starts the specification-first revamp. Read [requirements](docs/rebu
 ## Rebuild.2 — first ship integration
 Experimental [test plan](docs/rebuild-integration.md): approved Swift/Nomad R2 geometry, CRTs, refit cabin and boarding, two 27-slot Nomad chests, custom propulsion feedback. Use fresh worlds, matching protocol v27. Actual hand IK, ship bed respawn and new recorded sounds pending. Rebuild.2 compiled and passed dimension checks but failed an obsolete deck-height checkpoint; rebuild.2.1 corrects the server test coordinates. Full CI pending. Versioned experimental prerelease after passing build/server gates, main unaffected.
 
+## Windows local development build
+
+Use the same rebuild branch as CI; no duplicate development branch is required. Install a Java 17 **JDK** and Python 3.9+, with Git already available. FFmpeg is recommended for scientific recording conversion; the existing vanilla fallbacks remain if conversion or downloads fail. Gradle 8.10 is reused or downloaded from the official distribution with its pinned SHA-256 checksum. First build requires internet for dependencies and recordings.
+
+```powershell
+cd "$HOME\CyberMods"
+git clone --branch rebuild https://github.com/Cyberspectraa/SpaceSoul.git
+cd SpaceSoul
+.\build-local.bat
+```
+
+Subsequent builds:
+
+```powershell
+cd "$HOME\CyberMods\SpaceSoul"
+git switch rebuild
+git pull --ff-only origin rebuild
+.\build-local.bat
+```
+
+Finished versioned JAR and SHA-256 are in `dist-local\`. Add `--clean` if a full clean Gradle rebuild is needed. The helper restores the original audio source files after the build, does resource and active ship mesh checks, compiles/reobfuscates and verifies the packaged mixin map and assets. Do not run multiple local builds in the same checkout. It does not start a dedicated server or run every CI math gate; use fresh worlds, matching builds, and treat it as a local test only. Official release remains gated by full CI. Never copy multiple SpaceSoul JARs into a mods folder.
+
 ## Current status
 
 Current test version: 0.5.0-alpha.32 textured ships and cabin fittings (full CI passed, gameplay verification pending).

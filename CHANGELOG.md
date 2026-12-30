@@ -2,6 +2,10 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## Unreleased — local build helper (tooling only)
+
+- Add Windows build-local.bat and Python helper for Git checkout-based builds, pinned Gradle 8.10, Java 17 checks, recorded audio preparation/restoration, resource/ship export validation, reobfuscated JAR and checksum in dist-local. Local build is not full server CI; no runtime or version change. Windows execution not yet verified.
+
 ## [0.5.0-rebuild.2.1] — 2026-12-30 — Server regression checkpoint correction
 
 - Rebuild.2 compilation, asset tests and ten dimension smoke checks passed. Cabin deck checkpoint retained obsolete .96m expected height; real stand landed at .90m as designed. Update narrow expected height and both long-ship ramp probes to R2 geometry. Preserve all server gates and check cargo slots across both new chest banks. No runtime changes; CI pending.
