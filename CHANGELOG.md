@@ -2,6 +2,10 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## Unreleased — shared pilot motion study (design prototype only)
+
+- Interactive HTML prototypes for Swift and Nomad, shared model-anchored hand/arm motion, throttle and stick controls, independent head rotation, manual/demo/HOLD and cockpit inspection. Sampled reach and grip tests (250 poses per hull) and Chromium controls passed. Native Minecraft animation and collision verification pending. No runtime changes.
+
 ## Unreleased — HTML-only previews and Swift neutral finish (design only)
 
 - Owner requires real interactive HTML model previews, no generated concept pictures. Remove uneven Swift decorative stripes from actual UV atlas; keep approved geometry and animation anchors. Browser controls tested. No runtime change.
