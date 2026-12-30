@@ -44,6 +44,9 @@ Owner confirmed local build works. Both R2 hulls remain approved. Remove Swift d
 ## Next priority: flight feel and sound (2026-12-30)
 Owner confirmed all six rebuild.2.2 visual retest items checked; dissatisfied with flight and sound. Read docs/flight-feel-review.md. Prioritize per-hull handling response, controlled braking/hover, logical feedback and real-recorded engine/mechanical audio; keep approved models and vanilla fire, mouse steering toggle, autopilot free-look and safety interlocks. Proposed design only, numerical tuning and audio acquisition pending. Do not claim broad gameplay or multiplayer validation. No runtime change in review.
 
+## Engine spool-up and natural 3D flight (owner direction, 2026-12-30)
+FLIGHT-01/02, read docs/flight-feel-review.md. Cold launch builds power before actual lift; close boarding mechanisms first, hold ascend to request, release cancels safely, warm relift avoids pointless delays. Proposed Swift 30 ticks and Nomad 60 ticks after seal; tune in game. Gravity-aware thrust and smooth lift/landing, natural pitch/bank on surfaces, unrestricted 3D attitude in space with smooth momentum and assisted stopping. Keep safe HOLD, independent guided/camera free-look, toggleable mouse steering and existing safety gates. Full attitude requires coherent seat/hull/collision/interaction/nozzle/cabin transforms; not cosmetic roll alone. Real licensed recorded engine/mechanical sound, no generated audio, no new fuel/keybind systems without need. First small implementation: spool-up/local handling; subsequent 3D attitude and cosmic integration. Design only, no code/version change yet.
+
 ## Confirmed project direction
 - Project owner: Cyberspectraa. Repository: https://github.com/Cyberspectraa/SpaceSoul
 - Minecraft Java Edition 1.20.1, Forge 47.x, Java 17. Use ForgeGradle; do not change Minecraft version or loader without owner approval.

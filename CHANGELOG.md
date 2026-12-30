@@ -4,6 +4,8 @@ All meaningful SpaceSoul changes are recorded here. Unreleased changes are not p
 
 ## Unreleased — flight feel review (design only)
 
+- Owner requests engine buildup before lift-off and natural flight at any angle. Record FLIGHT-01/02, proposed cold/warm launch lifecycle, gravity-aware VTOL, full space attitude, smooth momentum and synchronized real recorded audio. Preserve safety and control/camera separation; stage local launch handling before full attitude integration. No runtime change.
+
 - Owner checked all six visual fixes in .2.2 and reports flight and audio still unsatisfactory. Audit current velocity controller, abrupt cosmic braking/heading and Elytra/firework placeholders; document proposed shared handling profiles, safe assisted flight and recorded audio sourcing. No runtime change.
 
 ## [0.5.0-rebuild.2.2] — 2026-12-30 — Native ship furniture, exhaust and pilot bank
