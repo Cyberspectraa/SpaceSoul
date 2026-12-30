@@ -76,6 +76,8 @@ def verify_jar(path):
         "com/cyberspectraa/spacesoul/ship/LaunchDynamics.class",
         "com/cyberspectraa/spacesoul/ship/DirectionalFlight.class",
         "com/cyberspectraa/spacesoul/item/LandingFlare.class",
+        "assets/spacesoul/textures/item/swift_landing_flare.png",
+        "assets/spacesoul/textures/item/nomad_landing_flare.png",
         "com/cyberspectraa/spacesoul/ship/FlareDeployment.class",
         "com/cyberspectraa/spacesoul/client/VanillaCabinFurniture.class",
         "com/cyberspectraa/spacesoul/client/ShipRenderTransform.class",

@@ -2,6 +2,12 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-rebuild.2.6] — 2026-12-30 — Flare fly-in arrival
+
+- Owner confirms all six .2.5 deployment checks. Replace legacy inventory and thrown flare art with two original 16x16 pixel sprites.
+- Search safe horizontal approach corridors, accelerate/brake with distinct Swift/Nomad profiles, extend gear and align in hover, then use existing landing sequence. Preserve pad checks, obstruction hold/abort and vertical fallback. Marker stays on landing target, save pending phase and coordinates. No manual flight/audio or cargo system change.
+- Extended deployment policy and resource tests; numerical inbound simulation passed. Protocol 30, full Forge and gameplay retest pending.
+
 ## [0.5.0-rebuild.2.5] — 2026-12-30 — Flare-guided creative ship deployment
 
 - Replace direct creative ship placement with throwable non-damaging flares. Validate solid gear support, sky clearance, loaded chunks, world border and occupants. New empty owned hull descends under VTOL with visible signal, slowed touchdown, blocked-path hold/abort, saved pending target and no boarding until landed. No existing-ship recall or survival access. Keep existing ship item icons, vanilla firework projectile, normal exhaust/audio.

@@ -45,6 +45,9 @@ For the three owner-supplied Pixabay MP3s, keep original filenames in Downloads 
 ## Rebuild.2.5 — landing flares
 Use Swift S-2 Landing Flare or Nomad N-01 Landing Flare in Creative, right-click towards open level ground and stand well clear. New empty spacecraft descends from above when landing area is safe; blocks/players can interrupt arrival. Not existing-ship recall. [Deployment notes](docs/ship-deployment.md). Use matching protocol 29 JARs and fresh test world. Local/CI descent math test; Forge and gameplay retest pending.
 
+## Rebuild.2.6 — fly-in dispatch
+New Swift/Nomad flare icons, visible horizontal approach from a safe loaded corridor, hover alignment, gear extension and controlled landing. Vertical fallback if no horizontal approach is safe. Use usual build-local.bat and dist-local/spacesoul.jar, matching protocol 30; new gameplay retest pending. [Deployment notes](docs/ship-deployment.md).
+
 ## Current status
 
 Current test version: 0.5.0-alpha.32 textured ships and cabin fittings (full CI passed, gameplay verification pending).

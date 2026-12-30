@@ -59,6 +59,9 @@ Six of ten owner checks confirmed: both ships' climb/dive, terrain levelling, st
 ## Rebuild.2.5 landing flare deployment
 Owner requests ship arriving from sky at thrown flare. Existing creative Swift/Nomad items become throwables, new empty owned hull only, guarded 18–48m vertical approach with solid gear support and clear loaded path, abort blocked empty arrival, no new survival/recall/duplicate existing cargo. No flight handling change. Protocol 29, new entity, see docs/ship-deployment.md. Owner says remaining four .2.4 checks probably work but not confirmed. Preserve verified six, do not mark all passed. Local/CI descent policy test; Forge and client acceptance pending.
 
+## Rebuild.2.6 fly-in dispatch
+Owner confirms all six .2.5 flare/landing checks and requests actual flare icons and horizontal arrival. Original 16x16 role-coded pixel sprites for inventory/projectile; retain item IDs. Three-stage guarded inbound/align/land with Swift/Nomad timing differences, marker fixed to flare, loaded cardinal corridor search and vertical fallback. No forced chunk loading, preserve pad/occupant/abort rules, new empty creative hulls only, no existing-ship recall. Protocol 30. Numerical inbound policy checks passed; full Forge/client retest pending. See docs/ship-deployment.md. Keep approved models/manual handling/audio unchanged.
+
 ## Confirmed project direction
 - Project owner: Cyberspectraa. Repository: https://github.com/Cyberspectraa/SpaceSoul
 - Minecraft Java Edition 1.20.1, Forge 47.x, Java 17. Use ForgeGradle; do not change Minecraft version or loader without owner approval.
