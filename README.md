@@ -12,7 +12,7 @@ Experimental [test plan](docs/rebuild-integration.md): approved Swift/Nomad R2 g
 
 ## Windows local development build
 
-Use the same rebuild branch as CI; no duplicate development branch is required. Install a Java 17 **JDK** and Python 3.9+, with Git already available. FFmpeg is recommended for scientific recording conversion; the existing vanilla fallbacks remain if conversion or downloads fail. Gradle 8.10 is reused or downloaded from the official distribution with its pinned SHA-256 checksum. The helper invokes the distribution Java launcher directly and checks its version before audio preparation; this avoids Windows batch-launcher path errors. First build requires internet for dependencies and recordings.
+Use the same rebuild branch as CI; no duplicate development branch is required. Install a Java 17 **JDK** and Python 3.9+, with Git already available. FFmpeg is recommended for scientific recording conversion; the existing vanilla fallbacks remain if conversion or downloads fail. Gradle 8.10 is reused or downloaded from the official distribution with its pinned SHA-256 checksum. The helper invokes the distribution Java launcher directly and checks its version before audio preparation; this avoids Windows batch-launcher path errors. The optional Gradle instrumentation agent is disabled only for local builds because it failed to initialize on the owner's Windows PC; release CI is unchanged. First build requires internet for dependencies and recordings.
 
 ```powershell
 cd "$HOME\CyberMods"

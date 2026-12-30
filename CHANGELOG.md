@@ -4,6 +4,8 @@ All meaningful SpaceSoul changes are recorded here. Unreleased changes are not p
 
 ## Unreleased — local build helper (tooling only)
 
+- Local launcher found the correct Java 17 JDK but the Gradle instrumentation agent failed to initialize. Omit explicit `-javaagent` and disable Gradle's optional instrumentation agent for the local client and daemon; retain version probe and report the exact isolated cache path if startup still fails. No game/CI change. Windows retest pending.
+
 - Owner reported Windows `gradle.bat` exits with path-not-found after successful resource/model checks. Resolve the actual Java 17 JDK location, bypass Gradle's batch launcher using the installed distribution Java entrypoint, verify Gradle startup before audio downloads and show startup diagnostics on failure. Windows retest pending; no game code change.
 
 - Use a stable local output filename `dist-local/spacesoul.jar`, overwritten only after a successful verified build. No local checksum sidecar. Official release filenames and internal mod versions remain unchanged.

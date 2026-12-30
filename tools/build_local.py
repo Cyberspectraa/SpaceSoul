@@ -54,10 +54,11 @@ def direct_launcher(java, home):
     """Invoke the distribution's Java entrypoint, not cmd.exe/gradle.bat.
     This avoids cmd AutoRun and batch path/quoting problems on Windows."""
     lib = home / "lib"
-    agent = lib / "agents" / ("gradle-instrumentation-agent-" + GRADLE + ".jar")
-    base = [java, "-Xmx64m", "-Xms64m", "-Dorg.gradle.appname=gradle"]
-    if agent.is_file():
-        base.append("-javaagent:" + str(agent))
+    # Gradle's own optional instrumentation agent failed to load on the owner's PC.
+    # Disable it for this local invocation (including its single-use daemon).
+    # Do not change Java security settings, the game, or the release CI configuration.
+    base = [java, "-Xmx64m", "-Xms64m", "-Dorg.gradle.appname=gradle",
+            "-Dorg.gradle.internal.instrumentation.agent=false"]
     for name in ("gradle-gradle-cli-main-", "gradle-launcher-"):
         launcher = lib / (name + GRADLE + ".jar")
         if not launcher.is_file():
@@ -65,11 +66,11 @@ def direct_launcher(java, home):
         with zipfile.ZipFile(launcher) as z:
             names = z.namelist()
             if "org/gradle/launcher/GradleMain.class" in names:
-                return base + ["-classpath", launcher, "org.gradle.launcher.GradleMain"]
+                return base + ["-classpath", launcher, "org.gradle.launcher.GradleMain", "-Dorg.gradle.internal.instrumentation.agent=false"]
             if "META-INF/MANIFEST.MF" in names:
                 manifest = z.read("META-INF/MANIFEST.MF").decode("utf-8", "replace")
                 if re.search(r"(?m)^Main-Class:\s*\S+", manifest):
-                    return base + ["-jar", launcher]
+                    return base + ["-jar", launcher, "-Dorg.gradle.internal.instrumentation.agent=false"]
     raise RuntimeError("Gradle 8.10 Java launcher missing in " + str(home))
 
 def probe_gradle(java, home):
@@ -77,7 +78,7 @@ def probe_gradle(java, home):
     result = run(command + ["--version"], capture_output=True, text=True)
     if not re.search(r"(?m)^Gradle 8\.10\s*$", result.stdout):
         raise RuntimeError("Unexpected Gradle version:\n" + result.stdout + result.stderr)
-    print("Gradle 8.10 ready: " + str(home), flush=True)
+    print("Gradle 8.10 ready (local instrumentation agent disabled): " + str(home), flush=True)
     return command
 
 def gradle_command(java):
@@ -105,7 +106,7 @@ def gradle_command(java):
     try:
         return probe_gradle(java, destination)
     except subprocess.CalledProcessError as exc:
-        raise RuntimeError("Gradle Java launcher could not start:\n" + (exc.stdout or "") + (exc.stderr or "")) from exc
+        raise RuntimeError("Gradle Java launcher could not start:\n" + (exc.stdout or "") + (exc.stderr or "") + "\nIf the distribution is damaged, remove only this cached Gradle installation and retry: " + str(destination)) from exc
 
 @contextmanager
 def temporary_audio():
