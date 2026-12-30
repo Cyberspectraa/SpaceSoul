@@ -61,41 +61,9 @@ public final class NomadRenderer extends EntityRenderer<KestrelEntity> {
         }
     }
     public NomadRenderer(EntityRendererProvider.Context context){super(context);shadowRadius=2f;}
-    @Override public ResourceLocation getTextureLocation(KestrelEntity ship){return ATLAS;}
+    @Override public ResourceLocation getTextureLocation(KestrelEntity ship){return RebuildShipRenderer.atlas(ship.swift());}
     @Override public void render(KestrelEntity ship,float yaw,float partial,PoseStack pose,MultiBufferSource buffers,int light){
-        var mc=Minecraft.getInstance();
-        boolean pilot=mc.player!=null&&(mc.player.getVehicle()==ship||ship.cabinMember(mc.player));
-        boolean inside=pilot&&mc.options.getCameraType().isFirstPerson();
-        float bank=inside?0:ship.bank(partial);
-        pose.pushPose();pose.mulPose(Axis.YP.rotationDegrees(180-yaw));
-        pose.scale(1/16f,1/16f,1/16f);
-        float pitch=ship.hullPitch(partial);
-        if(Math.abs(pitch)>.001f){
-            double py=com.cyberspectraa.spacesoul.ship.NomadHelm.EYE_Y*16,pz=com.cyberspectraa.spacesoul.ship.NomadHelm.EYE_Z*16;
-            pose.translate(0,py,pz);pose.mulPose(Axis.XP.rotationDegrees(-pitch));pose.translate(0,-py,-pz);
-        }
-        pose.translate(0,21,0);pose.mulPose(Axis.ZP.rotationDegrees(bank));pose.translate(0,-21,0);
-        for(var group:Mesh.GROUPS){
-            pose.pushPose();animate(pose,group,ship,partial);
-            VertexConsumer opaque=buffers.getBuffer(RenderType.entityCutoutNoCull(ATLAS));
-            for(var face:group.faces())if(!face.glass())draw(pose,opaque,face,face.emissive()?FULL:light,1);
-            if(group.kind()==1){
-                ShipVisuals.fire(pose,buffers,group.x(),(float)NomadFit.NOZZLE_Y,group.z(),4.16f,length(ship,group,partial,bank),false);
-            }
-            if(group.kind()==4)mainPlumes(ship,pose,buffers,partial,bank);
-            pose.popPose();
-        }
-        servicePanel(pose,buffers,ship);
-        if(pilot&&!mc.options.hideGui)dashboard(pose,buffers,ship,partial);
-        // Glass is queued for a late colour-only pass after all opaque entities, including passengers.
-        NomadGlazing.queue(ship,pose.last().pose(),inside?.10f:.35f);
-        ShipVisuals.speed(pose,buffers,ship,partial);
-        pose.popPose();
-        if(ship.parked()&&mc.getEntityRenderDispatcher().shouldRenderHitBoxes()&&mc.player!=null&&mc.player.distanceToSqr(ship)<24*24){
-            var lines=buffers.getBuffer(RenderType.lines());int n=0;
-            for(var box:ship.interiorBoxes()){if(n++>=768)break;net.minecraft.client.renderer.LevelRenderer.renderLineBox(pose,lines,box.move(-ship.getX(),-ship.getY(),-ship.getZ()),.1f,.8f,.95f,.8f);}
-        }
-        super.render(ship,yaw,partial,pose,buffers,light);
+        RebuildShipRenderer.render(ship,yaw,partial,pose,buffers,light);super.render(ship,yaw,partial,pose,buffers,light);
     }
     static List<NomadMesh.Face> glazing(){return Mesh.GLASS;}
     private static void animate(PoseStack p,Group g,KestrelEntity ship,float partial){

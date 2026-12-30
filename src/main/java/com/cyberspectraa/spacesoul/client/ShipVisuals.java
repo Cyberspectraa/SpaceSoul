@@ -23,6 +23,18 @@ final class ShipVisuals {
             }else quad(p,v,new float[][]{{x-dx,y,z-dz},{x+dx,y,z+dz},{x+dx*.20f,y-length,z+dz*.20f},{x-dx*.20f,y-length,z-dz*.20f}},sprite.getU0(),sprite.getV1(),sprite.getU1(),sprite.getV0(),0xffffff);
         }
     }
+    /** Compact stepped pixel-like plume; no flame sprite or allocation of particle entities. */
+    static void exhaust(PoseStack p,MultiBufferSource b,float x,float y,float z,float width,float length,boolean rear,boolean vacuum){
+        if(length<.18f)return;
+        var v=b.getBuffer(RenderType.entityCutoutNoCull(WHITE));
+        int[] colours=vacuum?new int[]{0xe3e2da,0xb0c5ca,0x657d86}:new int[]{0xf3dfb8,0xd6a56b,0x8b6449};
+        for(int i=0;i<3;i++){float a=length*i/3f,c=length*(i+1)/3f,r=width*(1-i*.27f),s=width*(1-(i+1)*.27f);
+            for(int k=0;k<2;k++){float dx=k==0?r:0,dy=k==1?r:0,ex=k==0?s:0,ey=k==1?s:0;
+                float[][] q=rear?new float[][]{{x-dx,y-dy,z+a},{x+dx,y+dy,z+a},{x+ex,y+ey,z+c},{x-ex,y-ey,z+c}}:new float[][]{{x-dx,y-a,z-dy},{x+dx,y-a,z+dy},{x+ex,y-c,z+ey},{x-ex,y-c,z-ey}};
+                quad(p,v,q,0,0,1,1,colours[i]);
+            }
+        }
+    }
     static void quad(PoseStack p,VertexConsumer v,float[][] q,float u,float t,float U,float T,int color){
         float r=((color>>16)&255)/255f,g=((color>>8)&255)/255f,b=(color&255)/255f;
         float[][] uv={{u,t},{U,t},{U,T},{u,T}};
@@ -36,7 +48,7 @@ final class ShipVisuals {
         flat(p,v,x,y,X,Y,z,ShipStyle.SCREEN);
         float h=Y-y;
         for(int i=0;i<18;i++){float a=y+.02f*h+i*h/18;flat(p,v,x+.08f,a,X-.08f,a+h*.010f,z+.02f,ShipStyle.SCAN);}
-        flat(p,v,x+.12f,Y-h*.028f,X-.12f,Y-h*.008f,z+.03f,hot?ShipStyle.HOT:0x3a6570);
+        flat(p,v,x+.12f,Y-h*.028f,X-.12f,Y-h*.008f,z+.03f,hot?ShipStyle.HOT:0x395036);
     }
     static void speed(PoseStack p,MultiBufferSource b,KestrelEntity ship,float partial){
         var mc=Minecraft.getInstance();

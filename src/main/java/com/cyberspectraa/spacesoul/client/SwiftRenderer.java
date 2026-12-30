@@ -43,28 +43,9 @@ public final class SwiftRenderer extends EntityRenderer<KestrelEntity>{
         }catch(IOException e){throw new IllegalStateException("Swift mesh load",e);}
     }
     public SwiftRenderer(EntityRendererProvider.Context c){super(c);shadowRadius=1.2f;}
-    @Override public ResourceLocation getTextureLocation(KestrelEntity ship){return ATLAS;}
-    @Override public void render(KestrelEntity ship,float yaw,float partial,PoseStack p,MultiBufferSource buffers,int light){
-        var mc=Minecraft.getInstance();boolean pilot=mc.player!=null&&mc.player.getVehicle()==ship,inside=pilot&&mc.options.getCameraType().isFirstPerson();
-        p.pushPose();p.mulPose(Axis.YP.rotationDegrees(180-yaw));p.scale(1/16f,1/16f,1/16f);
-        p.translate(0,SwiftFit.EYE_Y*16,SwiftFit.EYE_Z*16);p.mulPose(Axis.XP.rotationDegrees(-ship.hullPitch(partial)));p.translate(0,-SwiftFit.EYE_Y*16,-SwiftFit.EYE_Z*16);
-        float bank=inside?0:ship.bank(partial);
-        p.translate(0,21,0);p.mulPose(Axis.ZP.rotationDegrees(bank));p.translate(0,-21,0);
-        for(var g:Model.GROUPS){
-            p.pushPose();float angle=switch(g.kind()){case 1->-ship.tilt(partial);case 3->(float)SwiftFit.CANOPY_ANGLE*ship.ramp(partial);default->0;};
-            p.translate(g.x(),g.y(),g.z());p.mulPose(Axis.XP.rotationDegrees(angle));
-            if(g.kind()==2)p.scale(1,(float)SwiftFit.gearScale(ship.gear(partial)),1);
-            p.translate(-g.x(),-g.y(),-g.z());
-            var opaque=buffers.getBuffer(RenderType.entityCutoutNoCull(ATLAS));
-            for(var face:g.solid())NomadRenderer.draw(p,opaque,face,face.emissive()?LightTexture.FULL_BRIGHT:light,1);
-            if(!g.glass().isEmpty())NomadGlazing.queue(ship,p.last().pose(),inside?.10f:.40f,g.glass());
-            if(g.kind()==1)plume(ship,p,buffers,g,partial,bank);
-            if(g.kind()==4)mainPlumes(ship,p,buffers,partial,bank);
-            p.popPose();
-        }
-        if(pilot&&!mc.options.hideGui)dashboard(ship,p,buffers);
-        ShipVisuals.speed(p,buffers,ship,partial);
-        p.popPose();super.render(ship,yaw,partial,p,buffers,light);
+    @Override public ResourceLocation getTextureLocation(KestrelEntity ship){return RebuildShipRenderer.atlas(ship.swift());}
+    @Override public void render(KestrelEntity ship,float yaw,float partial,PoseStack pose,MultiBufferSource buffers,int light){
+        RebuildShipRenderer.render(ship,yaw,partial,pose,buffers,light);super.render(ship,yaw,partial,pose,buffers,light);
     }
     private static void plume(KestrelEntity ship,PoseStack p,MultiBufferSource v,Group g,float partial,float bank){
         double wanted=(ship.space()?20:18)*SwiftFit.liftPower(ship.exhaust(partial),ship.tilt(partial),ship.space())/16;
