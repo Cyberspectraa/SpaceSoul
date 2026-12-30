@@ -4,6 +4,8 @@ All meaningful SpaceSoul changes are recorded here. Unreleased changes are not p
 
 ## Unreleased — local build helper (tooling only)
 
+- Direct Java launcher still failed with `ClassNotFoundException: org.gradle.launcher.GradleMain` on the owner's PC. Replace custom Python distribution extraction/Java launcher with the Windows PowerShell download, official checksum verification, Expand-Archive and native Gradle batch invocation pattern used by CyberLife modules. Use separate shared CyberMods Gradle cache, retain Gradle 8.10, preflight before audio and preserve Python resource/JAR checks and stable spacesoul.jar. No game/CI changes; Windows retest required.
+
 - Local launcher found the correct Java 17 JDK but the Gradle instrumentation agent failed to initialize. Omit explicit `-javaagent` and disable Gradle's optional instrumentation agent for the local client and daemon; retain version probe and report the exact isolated cache path if startup still fails. No game/CI change. Windows retest pending.
 
 - Owner reported Windows `gradle.bat` exits with path-not-found after successful resource/model checks. Resolve the actual Java 17 JDK location, bypass Gradle's batch launcher using the installed distribution Java entrypoint, verify Gradle startup before audio downloads and show startup diagnostics on failure. Windows retest pending; no game code change.
