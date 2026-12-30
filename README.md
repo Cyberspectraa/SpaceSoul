@@ -32,6 +32,9 @@ git pull --ff-only origin rebuild
 
 The finished local JAR is always `dist-local\spacesoul.jar`. Each successful build replaces this file; official releases remain versioned. Add `--clean` if a full clean Gradle rebuild is needed. The helper restores the original audio source files after the build, does resource and active ship mesh checks, compiles/reobfuscates and verifies the packaged mixin map and assets. Do not run multiple local builds in the same checkout. It does not start a dedicated server or run every CI math gate; use fresh worlds, matching builds, and treat it as a local test only. Official release remains gated by full CI. Never copy multiple SpaceSoul JARs into a mods folder. Remove older version-named local JARs from your mods folder before using spacesoul.jar.
 
+## Rebuild.2.2 — visual corrections
+Owner confirmed the Windows local build works. This version targets overlapping hull faces, banked pilot pose, vanilla animated fire exhaust and real vanilla chest/bed rendering. Use the usual local build and fresh test world; new code needs gameplay verification. No new engine recordings or bed respawn yet. Install optional FFmpeg with `winget install --id Gyan.FFmpeg -e` and reopen PowerShell to enable conversion of existing scientific recordings.
+
 ## Current status
 
 Current test version: 0.5.0-alpha.32 textured ships and cabin fittings (full CI passed, gameplay verification pending).

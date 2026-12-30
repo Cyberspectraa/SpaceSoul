@@ -197,6 +197,10 @@ jobs:
           grep -Fx 'assets/spacesoul/textures/entity/nomad_rebuild.png' jar-contents.txt
           grep -Fx 'assets/spacesoul/textures/entity/swift_rebuild.png' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/client/RebuildShipRenderer.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/client/VanillaCabinFurniture.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/client/ShipRenderTransform.class' jar-contents.txt
+          grep -Fx 'assets/spacesoul/ships/swift_surface_repairs.json' jar-contents.txt
+          grep -Fx 'assets/spacesoul/ships/nomad_surface_repairs.json' jar-contents.txt
           grep -Fx 'assets/spacesoul/ships/swift_textured.json' jar-contents.txt
           grep -Fx 'assets/spacesoul/textures/entity/nomad_textured.png' jar-contents.txt
           grep -Fx 'assets/spacesoul/textures/entity/swift_textured.png' jar-contents.txt

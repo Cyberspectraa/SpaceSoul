@@ -2,6 +2,12 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-rebuild.2.2] — 2026-12-30 — Native ship furniture, exhaust and pilot bank
+- Owner reports successful local build and visual defects. Target duplicate roof faces and coplanar overlapping panels without redesign: 12 duplicate Swift triangles removed, 9/74 Swift/Nomad same-facing pairs separated by small render relief. Preserve base mesh and validate repair map against source.
+- Apply shared hull pitch/roll to seated player render pose and position; camera remains independent. Restore animated vanilla fire on both ships.
+- Render actual vanilla chest and bed models/textures in existing Nomad locations; same two 27-slot inventories, lid state, furniture interactions and dimensions. No redistributed art.
+- Owner can install FFmpeg for existing scientific audio conversion; no new recordings. Full grip animation and mobile respawn pending. Local compile and client retest of this version pending, main untouched.
+
 ## Unreleased — local build helper (tooling only)
 
 - Direct Java launcher still failed with `ClassNotFoundException: org.gradle.launcher.GradleMain` on the owner's PC. Replace custom Python distribution extraction/Java launcher with the Windows PowerShell download, official checksum verification, Expand-Archive and native Gradle batch invocation pattern used by CyberLife modules. Use separate shared CyberMods Gradle cache, retain Gradle 8.10, preflight before audio and preserve Python resource/JAR checks and stable spacesoul.jar. No game/CI changes; Windows retest required.

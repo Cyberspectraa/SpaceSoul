@@ -97,3 +97,6 @@ For each visual feature, check:
 - [ ] Major departures, new palettes and visual replacements require owner review before integration; minor corrections stay within this standard.
 
 Record changes and exceptions in the changelog/asset notes. Automated geometry, resource and compile tests complement visual inspection; they do not prove visual quality. Treat this standard as a living reference with deliberate owner-approved revisions, not a reason to rebuild working features.
+
+## Native Minecraft furniture and fire — owner clarification
+For familiar vanilla furniture (including Nomad chests and beds) prefer the actual Minecraft model layers and resource identifiers instead of imitated pixel textures or redistributing extracted art. Preserve native footprints and function. Main and vectoring ship thruster visuals use the animated vanilla fire sprite with custom clearance/thrust response, retaining separate custom ground/weather/speed effects. Avoid coincident opposite-facing duplicate surfaces under no-cull rendering; audit coplanar exterior overlaps, repair deliberate joins without silently redesigning hulls. Seated avatar shares hull bank/pitch render transform, not just yaw. Actual camera free-look remains independent. Reference-only vanilla asset browser: https://github.com/InventivetalentDev/minecraft-assets (choose version 1.20.1).
