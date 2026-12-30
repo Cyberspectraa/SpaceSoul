@@ -6,7 +6,7 @@
 | CORE-01 | Minecraft 1.20.1 Forge/Java 17, cubic planets and metre blocks | Approved, carried forward | build on existing loader; scale consistent |
 | CORE-02 | Physically approachable explorable worlds, Solar System first | Approved | Earth–Moon approach/departure; no automatic encounter teleport |
 | CORE-03 | Shared systems, logical functionality, no unapproved scope or aesthetic changes | Approved direction | explicit requirements, tests and owner review |
-| SHIP-01 | Nomad utility/cargo, Swift scout, modular practical ships | Approved | both use shared flight and interaction; distinct roles |
+| SHIP-01 | Swift small/fast scout, Nomad medium/slow utility/cargo; modular practical ships | Approved; [ship classes](ship-classes.md), exact balance open | shared flight and interaction; Swift meaningfully faster, Nomad useful cargo/cabin; neither obsolete |
 | SHIP-02 | Storage accessible on land and in flight | Approved | all three lockers accessible landed and guided, save/transfer items |
 | SHIP-03 | Correct actual seating, physical boarding, walking cabin | Approved | camera and body fit; no teleport through hull |
 | SHIP-04 | Ship bed binds respawn to current ship | Approved, not implemented | death/rejoin/restart/current position/safe fallback |
@@ -16,6 +16,7 @@
 | ART-02 | Fix clipping/z-fighting, simplify hull colours using actual game references | Approved direction, palette open | model inspection and in-game acceptance |
 | ART-03 | Physical CRT-inspired ship displays with a shared restrained retro-terminal style | Approved direction; exact palette and samples pending review | readable native text, recessed screen and bezel, subtle scanlines, no distracting flicker or glow, actual live readouts on both hulls and service terminals |
 | ART-04 | Cockpit must balance forward/outside visibility and readable physical screens | Owner-requested goal; [layout proposal](cockpit-layout.md) pending approval | actual seated eye view, clear central sightline and landing tests, all three displays visible/readable at normal FOV or small glance, no forced FOV or clipping |
+| ART-05 | Swift Hull Revision 2 (Volume Study, 9.49 × 5.90 × 3.28 m) is the approved blockout; CRT cockpit R3 and Nomad CRT R2 are approved visual baselines | Approved shapes, final textures and game integration pending | retain proportions and pilot fit, actual source/export, full clearance and in-game checks |
 | SCOPE-01 | Existing exploration roadmap, NPCs, communications, fleets | Approved long-term | retain scope; stage after first playable slice |
  
 ## Implementation sequence and first pass

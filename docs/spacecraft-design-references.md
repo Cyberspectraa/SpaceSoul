@@ -25,3 +25,6 @@
 
 ## Swift next design proposal
 Keep approved cockpit R3 dimensions, seat, CRT angles and free-look. Do not force a fixed 8 m length. Start exploring 9–10 m length and a deeper continuous fuselage as a provisional range only; verify fit before locking dimensions. Nose should taper continuously from cockpit shoulders to a useful sensor/avionics compartment, without a separately stuck-on snout. Reserve a genuine small cargo compartment behind pilot and separate rear drive volume. Integrate front/rear lift pods with broad structural roots and shrouded fixed mounting hardware; exposed moving pivot only where necessary, full sweep free. Keep scout silhouette and one-seat purpose distinct from Nomad. Do not replace existing runtime ship until approved. No final new geometry or palette in this document.
+
+## Owner approval — 2026-12-30
+Swift Hull Revision 2 / Volume Study (9.49 x 5.90 x 3.28 m) approved for use as the small fast scout baseline. Nomad is medium slow. See [ship classes](ship-classes.md). The earlier provisional dimension range is superseded by the approved blockout; final materials, complete animation/collision tests and runtime integration remain pending. Do not restart the hull design without a specific reason and owner review.

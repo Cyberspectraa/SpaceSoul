@@ -2,6 +2,10 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## Unreleased — approved ship classes and Swift hull (documentation and design archive only)
+
+- Owner approved Swift Volume Study Hull Revision 2 as small fast scout, Nomad as medium slow utility ship. Archive approved HTML geometry preview; record class roles, approved dimensions and visual baselines. Final textures, actual model authoring/import, runtime integration and numerical balance pending. No new JAR.
+
 ## Unreleased — spacecraft reference library (documentation only)
 
 - Research game ship plans, developer concept models and NASA cutaways; document reference links and proposed orthographic/volume-first workflow. Record owner-approved CRT cockpit prototypes and outstanding Swift hull feedback. No model or runtime changes.

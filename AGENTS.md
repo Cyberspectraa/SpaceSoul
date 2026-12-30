@@ -14,6 +14,9 @@ Owner requests practical first-person visibility with CRT instruments. Read [coc
 ## Spacecraft reference planning
 Owner requests researching existing ship plans to guide future hulls. Read [spacecraft design references](docs/spacecraft-design-references.md); use game orthographic drawings and real engineering cutaways for functional principles, not copied assets. Plan pilot/cargo/propulsion volumes and continuous hull cross-sections, review orthographic blockout and animation clearance before detailed model. Nomad CRT R2 and Swift CRT R3 visually approved as prototypes; full 8.07m Swift rejected for gaps, awkward nose, exposed mounts and cramped proportions. Next hull must fit approved cockpit without shrinking it. Final dimensions and exact design remain open. No model integration yet.
 
+## Approved rebuild ship classes — 2026-12-30
+Read [ship classes](docs/ship-classes.md). Swift small fast scout, Nomad medium slow utility. Owner approved Swift Hull Revision 2 / Volume Study (9.49 x 5.90 x 3.28m), replacing rejected 8.07m concept as design baseline. Preserve shape and CRT R3, Nomad CRT R2, exact proportions subject only to explicit review for functional issues. Archive approved viewer under art/rebuild/Swift_Volume_Study; do not treat its scripted geometry as final authored runtime model. Exact balance and final texture treatment remain open. No runtime changes or new build for this approval.
+
 ## Confirmed project direction
 - Project owner: Cyberspectraa. Repository: https://github.com/Cyberspectraa/SpaceSoul
 - Minecraft Java Edition 1.20.1, Forge 47.x, Java 17. Use ForgeGradle; do not change Minecraft version or loader without owner approval.

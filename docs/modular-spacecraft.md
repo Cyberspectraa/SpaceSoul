@@ -97,3 +97,6 @@ Use exact approved 309-part R2 viewer geometry, equivalent editable Blockbench m
 
 ## Alpha.32 — approved textured workshop
 Use exact owner-approved UV maps and pixel atlases for both hulls, preserve silhouettes and flight pivots, new hollow cargo lockers and menu-driven lids, red integrated bunk and life-support cabinet. Editable reconstructed sources under art/models/ships. Sealed associated owner cabin field in space only; no solar heat or EVA exemption. Limited bunk rest (insomnia reset, one heart, exhaustion cost, 30s cooldown); actual sleep/respawn and drawer inventory not implemented. Existing 54/9 slots and navigation retained. Native model imports and gameplay validation pending; alpha.31 CI passed.
+
+## Rebuild ship classes — 2026-12-30
+Owner confirms Swift small fast, Nomad medium slow. See [ship classes](ship-classes.md). Use approved Swift Volume Study hull with CRT R3, retain Nomad CRT R2 direction; final Nomad shell pending. Role-based shared systems; speed and capacity values not locked. No runtime changes.
