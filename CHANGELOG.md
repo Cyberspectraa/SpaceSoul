@@ -2,6 +2,11 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## Unreleased — .2.11 feedback and leviathan design acceptance (documentation only)
+
+- Owner confirms seven .2.11 gameplay checks; local flight and cruise/cancellation unchecked. Record natural persistent NPC ship ownership, exploration, landing/departure and precise interaction picking requirements.
+- Owner accepts all three distinct leviathan directions within the global three-individual limit; meshes require major refinement, animated HTML review only. No runtime changes or version bump.
+
 ## [0.5.0-rebuild.2.11] — 2026-12-31 — Cosmic traffic first slice and human pilot foundation
 
 - Add server-owned astronomical traffic index and bounded cross-frame visual ship contacts during cruise/local flight; avoid duplicate same-frame meshes, expire stale samples. Prefer nearby occupied shared region at handoff when guard permits. Existing high-speed transit remains physically private; no claim of shared cruise collision/boarding, seamless transitions, NPC routes or party formation.
