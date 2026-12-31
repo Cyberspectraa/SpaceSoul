@@ -138,6 +138,8 @@ jobs:
           java -cp /tmp/spacesoul-math SuitPaletteTest
           javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/ship/HullRay.java tools/HullRayTest.java
           java -cp /tmp/spacesoul-math HullRayTest
+          javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/ship/ShipCameraPolicy.java tools/ShipCameraPolicyTest.java
+          java -cp /tmp/spacesoul-math ShipCameraPolicyTest
       - name: Test independent ship transfer and seat recovery policy
         run: |
           javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/ship/ShipTransferPolicy.java tools/ShipTransferTest.java
@@ -196,6 +198,8 @@ jobs:
           grep -Fx 'assets/spacesoul/textures/entity/human/space_outfit.png' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/ship/ShipPicking.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/ship/AmbientTraffic.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/ship/PilotShoreLeave.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/mixin/ShipCamera.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/flight/LaunchChunks.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/flight/LaunchQueuePolicy.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/client/SpaceKeys.class' jar-contents.txt

@@ -36,5 +36,41 @@ final class PilotShoreLeave {
                 &&pilot.getNavigation().moveTo(at.x,at.y,at.z,1.0))return;
         }
     }
+    /** Occasionally skip one actual harmless stone when already beside Earth water.
+     * Check the ballistic path first, never force chunks or manufacture a lake. */
+    static boolean skipStone(KestrelEntity ship,HumanPilot pilot,ServerLevel level){
+        if(!level.dimension().equals(net.minecraft.world.level.Level.OVERWORLD)||!pilot.onGround()||!pilot.getNavigation().isDone())return false;
+        Vec3 eye=pilot.getEyePosition();
+        double start=level.random.nextDouble()*Math.PI*2;
+        for(int i=0;i<8;i++){
+            double yaw=start+i*Math.PI/4;
+            Vec3 v=new Vec3(Math.cos(yaw),-.09,Math.sin(yaw)).normalize().scale(1.8),at=eye;
+            boolean water=false;
+            for(int step=0;step<12;step++){
+                Vec3 next=at.add(v);AABB sweep=new AABB(at,next).inflate(.35);
+                if(!FlareDeployment.loaded(level,sweep)||sweep.intersects(ship.getBoundingBox())||
+                    !level.getEntities(pilot,sweep,e->e instanceof net.minecraft.world.entity.LivingEntity&&!e.isSpectator()).isEmpty())break;
+                var hit=level.clip(new net.minecraft.world.level.ClipContext(at,next,net.minecraft.world.level.ClipContext.Block.COLLIDER,net.minecraft.world.level.ClipContext.Fluid.ANY,pilot));
+                if(hit.getType()==net.minecraft.world.phys.HitResult.Type.BLOCK){
+                    water=hit.getDirection()==Direction.UP&&level.getFluidState(hit.getBlockPos()).is(net.minecraft.tags.FluidTags.WATER)&&
+                        level.getBlockState(hit.getBlockPos()).getCollisionShape(level,hit.getBlockPos()).isEmpty()&&step>=2&&-v.y/v.horizontalDistance()<.47;
+                    break;
+                }
+                at=next;v=v.scale(.99).add(0,-.045,0);
+            }
+            if(water){
+                var rock=new com.cyberspectraa.spacesoul.item.RockProjectile(level,pilot);
+                rock.setItem(new net.minecraft.world.item.ItemStack(com.cyberspectraa.spacesoul.item.SoulItems.ROCK.get()));
+                Vec3 direction=new Vec3(Math.cos(yaw),-.09,Math.sin(yaw));
+                rock.shoot(direction.x,direction.y,direction.z,1.8f,0);
+                if(!level.addFreshEntity(rock))return false;
+                pilot.getLookControl().setLookAt(eye.add(direction.scale(8)));
+                pilot.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+                level.playSound(null,pilot.getX(),pilot.getY(),pilot.getZ(),net.minecraft.sounds.SoundEvents.SNOWBALL_THROW,net.minecraft.sounds.SoundSource.NEUTRAL,.45f,.8f);
+                return true;
+            }
+        }
+        return false;
+    }
     private PilotShoreLeave(){}
 }

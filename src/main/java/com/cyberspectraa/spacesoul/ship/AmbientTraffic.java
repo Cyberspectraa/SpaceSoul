@@ -57,6 +57,21 @@ public final class AmbientTraffic extends SavedData {
         if(y<=level.getMinBuildHeight()+1||y+30>=level.getMaxBuildHeight())return null;
         return new Vec3(ix+.5,y,iz+.5);
     }
+    /** Roam between persistent waypoints within the physical region, not a circle around a player. */
+    static Vec3 spaceWaypoint(KestrelEntity ship,ServerLevel level,String key){
+        int marker=key.indexOf("|region:");if(marker<0)return null;
+        String[] fields=key.substring(marker+8).split(":");if(fields.length!=2)return null;
+        double ax,az;
+        try{ax=Long.parseLong(fields[0]);az=Long.parseLong(fields[1]);}catch(NumberFormatException e){return null;}
+        Vec3 from=ship.position();
+        for(int i=0;i<8;i++){
+            double angle=level.random.nextDouble()*Math.PI*2,d=40+level.random.nextDouble()*80;
+            Vec3 to=new Vec3(Math.max(ax-430,Math.min(ax+430,from.x+Math.cos(angle)*d)),Math.max(65,Math.min(190,from.y+level.random.nextDouble()*24-12)),Math.max(az-430,Math.min(az+430,from.z+Math.sin(angle)*d)));
+            if(to.distanceToSqr(from)<24*24)continue;
+            if(clear(ship,level,ship.getBoundingBox().inflate(2,1,2).expandTowards(to.subtract(from))))return to;
+        }
+        return null;
+    }
     record Route(Vec3 pad,double altitude,float heading){}
     static Route next(KestrelEntity ship,ServerLevel level){
         float oldYaw=ship.getYRot();Vec3 at=ship.position();AABB originBounds=ship.getBoundingBox();
