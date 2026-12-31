@@ -8,7 +8,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.npc.Villager;
+import com.cyberspectraa.spacesoul.npc.HumanPilot;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import java.util.*;
@@ -35,7 +35,7 @@ public final class TestPilot {
     public static void forget(KestrelEntity ship,UUID owner){ships.remove(owner,ship.getUUID());}
     public static boolean available(MinecraftServer server,UUID owner){
         var ship=find(server,owner);
-        return ship!=null&&ship.getFirstPassenger() instanceof Villager v&&v.isAlive();
+        return ship!=null&&ship.getFirstPassenger() instanceof HumanPilot v&&v.isAlive();
     }
     public static int summon(CommandSourceStack source){
         UUID owner=owner(source);var server=source.getServer();var level=source.getLevel();
@@ -45,7 +45,7 @@ public final class TestPilot {
             source.sendFailure(Component.literal("Test pilot is in an unloaded area. Use /nomadcomms remove before summoning another."));return 0;
         }
         var ship=SoulEntities.NOMAD.get().create(level);
-        Villager pilot=EntityType.VILLAGER.create(level);
+        HumanPilot pilot=SoulEntities.HUMAN_PILOT.get().create(level);
         if(ship==null||pilot==null)return 0;
         Vec3 origin=source.getPosition(),home=null;float yaw=0;
         boolean space=ship.space();
@@ -68,7 +68,7 @@ public final class TestPilot {
         if(home==null){source.sendFailure(Component.literal("No clear loaded space for the test pilot. Move to an open area."));return 0;}
         ship.configureTestPilot(owner,home);ship.addTag(SHIP_TAG);
         pilot.setNoAi(true);pilot.setInvulnerable(true);pilot.setSilent(true);pilot.setPersistenceRequired();
-        pilot.setCustomName(Component.literal("Nomad Test Pilot"));pilot.setCustomNameVisible(true);pilot.addTag(PILOT_TAG);
+        pilot.setCustomName(Component.literal("Nomad Test Pilot"));pilot.setCustomNameVisible(false);pilot.addTag(PILOT_TAG);
         pilot.moveTo(home.x,home.y+ship.getPassengersRidingOffset(),home.z,yaw,0);
         if(!level.addFreshEntity(ship)){source.sendFailure(Component.literal("Test ship could not spawn."));return 0;}
         if(!level.addFreshEntity(pilot)||!pilot.startRiding(ship,true)){pilot.discard();ship.discard();source.sendFailure(Component.literal("Test pilot could not board."));return 0;}

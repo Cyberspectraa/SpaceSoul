@@ -11,6 +11,7 @@ import tempfile
 import zipfile
 from contextlib import contextmanager
 from prepare_surface_stones import temporary_stones
+from prepare_pilot_appearance import temporary_pilots
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "src/main/resources/assets/spacesoul"
@@ -135,6 +136,9 @@ def main():
         run(["java", "-cp", tmp, "VesselIdentityTest"])
         run(["javac", "-d", tmp, source.parent / "flight/SpaceFramePolicy.java", source.parent / "flight/SharedSpacePolicy.java", ROOT / "tools/SharedSpacePolicyTest.java"])
         run(["java", "-cp", tmp, "SharedSpacePolicyTest"])
+        run(["javac", "-d", tmp, source.parent / "flight/TrafficPolicy.java", ROOT / "tools/TrafficPolicyTest.java", source.parent / "npc/PilotAppearance.java", ROOT / "tools/PilotAppearanceTest.java"])
+        run(["java", "-cp", tmp, "TrafficPolicyTest"])
+        run(["java", "-cp", tmp, "PilotAppearanceTest"])
         run(["java", "-cp", tmp, "PhysicsWeatherTest"])
     props = dict(line.split("=", 1) for line in (ROOT / "gradle.properties").read_text().splitlines() if "=" in line and not line.startswith("#"))
     version, mc = props["mod_version"], props["minecraft_version"]
@@ -142,7 +146,7 @@ def main():
         raise RuntimeError("Invalid version in gradle.properties.")
     raw = ROOT / "build/libs" / ("SpaceSoul-" + version + ".jar")
     # Do not remove previous successful distribution files on a failed build.
-    with temporary_audio(), temporary_stones():
+    with temporary_audio(), temporary_stones(), temporary_pilots():
         run([sys.executable, "tools/validate_resources.py"])
         run([sys.executable, "tools/validate_rebuild_ships.py"])
         if args.clean:

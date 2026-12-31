@@ -234,7 +234,7 @@ public final class KestrelEntity extends Entity {
     }
     private void patrol(){
         if(!(level() instanceof ServerLevel server))return;
-        if(!TestPilot.claim(this,testOwner)||!TestPilot.ownerOnline(server.getServer(),testOwner)||!(getFirstPassenger() instanceof net.minecraft.world.entity.npc.Villager pilot)||!pilot.isAlive()){
+        if(!TestPilot.claim(this,testOwner)||!TestPilot.ownerOnline(server.getServer(),testOwner)||!(getFirstPassenger() instanceof com.cyberspectraa.spacesoul.npc.HumanPilot pilot)||!pilot.isAlive()){
             removeTestPilot();return;
         }
         entityData.set(PARKED,false);entityData.set(RAMP,0f);
@@ -511,7 +511,7 @@ public final class KestrelEntity extends Entity {
         }
         tx=x;ty=y;tz=z;tyaw=yaw;lerpTicks=Math.max(1,steps);
     }
-    @Override protected boolean canAddPassenger(Entity p){return getPassengers().isEmpty()&&(testPilot()?p instanceof net.minecraft.world.entity.npc.Villager&&p.getTags().contains(TestPilot.PILOT_TAG):p instanceof Player player&&pilotFits(player));}
+    @Override protected boolean canAddPassenger(Entity p){return getPassengers().isEmpty()&&(testPilot()?p instanceof com.cyberspectraa.spacesoul.npc.HumanPilot&&p.getTags().contains(TestPilot.PILOT_TAG):p instanceof Player player&&pilotFits(player));}
     @Override public double getPassengersRidingOffset(){return swift()?SwiftFit.RIDER_Y:nomad()?NomadFit.RIDER_Y:wayfarer()?WayfarerFit.RIDER_Y:KestrelFit.RIDER_Y;}
     @Override protected void positionRider(Entity p,MoveFunction move){
         if(!hasPassenger(p))return;

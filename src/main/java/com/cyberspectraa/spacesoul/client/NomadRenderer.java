@@ -168,18 +168,12 @@ public final class NomadRenderer extends EntityRenderer<KestrelEntity> {
         }
         var mc=Minecraft.getInstance();
         var info=mc.getConnection()==null?null:mc.getConnection().getPlayerInfo(state.peer());
-        var skin=state.npc()?new ResourceLocation("minecraft","textures/entity/villager/villager.png"):info==null?net.minecraft.client.resources.DefaultPlayerSkin.getDefaultSkin(state.peer()):info.getSkinLocation();
+        var skin=state.npc()?HumanPilotSkins.texture(state.peer()):info==null?net.minecraft.client.resources.DefaultPlayerSkin.getDefaultSkin(state.peer()):info.getSkinLocation();
         var v=buffers.getBuffer(RenderType.entityCutoutNoCull(skin));
         // A live low-rate pixel portrait: actual skin, quantized head direction and audio meter.
         float center=-13.5f+state.yaw()/65f*.6f,half=1.5f-.35f*Math.abs(state.yaw()/65f);
         float top=33.4f-state.pitch()/40f*.35f;
-        if(state.npc()){
-            // Vanilla villager texture, same world-space portrait and 5Hz head pose as player calls.
-            flat(p,v,center-2.05f,29.35f,center+2.05f,top-2.7f,-55.43f,0x9eb987,1,22/64f,26/64f,30/64f,38/64f);
-            flat(p,v,center-half,top-3.4f,center+half,top,-55.42f,0xadc98d,1,8/64f,8/64f,16/64f,18/64f);
-            var nose=buffers.getBuffer(RenderType.entityCutoutNoCull(WHITE));
-            flat(p,nose,center-.31f,top-3.18f,center+.31f,top-2.05f,-55.40f,0x8f7561,1,0,0,1,1);
-        }else{
+        {
             flat(p,v,center-2.05f,29.5f,center+2.05f,top-2.2f,-55.43f,0x9eb987,1,20/64f,20/64f,28/64f,32/64f);
             flat(p,v,center-half,top-3,center+half,top,-55.42f,0xadc98d,1,8/64f,8/64f,16/64f,16/64f);
             var overlay=buffers.getBuffer(RenderType.entityTranslucent(skin));

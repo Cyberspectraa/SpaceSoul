@@ -12,3 +12,5 @@ __pycache__/
 local-audio/
 
 local-assets/
+
+/src/main/resources/assets/spacesoul/appearance/human_layers.b64

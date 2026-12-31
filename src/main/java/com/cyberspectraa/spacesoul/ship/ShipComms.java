@@ -44,7 +44,7 @@ public final class ShipComms {
         TestCall test=tests.get(p.getUUID());
         if(test!=null){
             var ship=TestPilot.find(p.getServer(),p.getUUID());
-            if(ship!=null&&ship.getFirstPassenger() instanceof net.minecraft.world.entity.npc.Villager v){
+            if(ship!=null&&ship.getFirstPassenger() instanceof com.cyberspectraa.spacesoul.npc.HumanPilot v){
                 long elapsed=p.getServer().getTickCount()-test.connectAt();boolean active=elapsed>=0;
                 int activity=active&&elapsed%100<18?(int)(25+55*Math.abs(Math.sin(elapsed*.7))):0;
                 float yaw=Mth.clamp(Mth.wrapDegrees(v.getYHeadRot()-ship.getYRot()),-65,65);

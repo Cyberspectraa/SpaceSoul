@@ -131,6 +131,9 @@ jobs:
           java -cp /tmp/spacesoul-math SpaceFrameTest
           javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/flight/SpaceFramePolicy.java src/main/java/com/cyberspectraa/spacesoul/flight/SharedSpacePolicy.java tools/SharedSpacePolicyTest.java
           java -cp /tmp/spacesoul-math SharedSpacePolicyTest
+          javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/flight/TrafficPolicy.java src/main/java/com/cyberspectraa/spacesoul/npc/PilotAppearance.java tools/TrafficPolicyTest.java tools/PilotAppearanceTest.java
+          java -cp /tmp/spacesoul-math TrafficPolicyTest
+          java -cp /tmp/spacesoul-math PilotAppearanceTest
       - name: Test independent ship transfer and seat recovery policy
         run: |
           javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/ship/ShipTransferPolicy.java tools/ShipTransferTest.java

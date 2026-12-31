@@ -132,7 +132,7 @@ try:
             if time.monotonic()>end:raise
     send("execute in spacesoul:moon positioned 0.5 225 0.5 run nomadcomms summon")
     time.sleep(3)
-    send('execute in spacesoul:moon if entity @e[type=spacesoul:nomad,tag=ss_test_ship,nbt={Passengers:[{id:"minecraft:villager"}]}] run say SPACESOUL_TEST_PILOT_MOUNTED')
+    send('execute in spacesoul:moon if entity @e[type=spacesoul:nomad,tag=ss_test_ship,nbt={Passengers:[{id:"spacesoul:human_pilot"}]}] run say SPACESOUL_TEST_PILOT_MOUNTED')
     wait_for(lambda line: "SPACESOUL_TEST_PILOT_MOUNTED" in line and "[Server]" in line,20)
     send("execute in spacesoul:moon run nomadcomms remove")
     time.sleep(1)

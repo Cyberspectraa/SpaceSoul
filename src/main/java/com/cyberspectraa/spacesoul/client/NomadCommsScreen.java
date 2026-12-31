@@ -63,7 +63,7 @@ public final class NomadCommsScreen extends Screen {
         var s=AstroNetwork.comms();g.drawCenteredString(font,"MILKY WAY / SHIP COMMS",width/2,y,0x9de8ed);
         String line=s.mode()==0?(s.audio()?"RADIO READY":"VOICE OFFLINE"):s.mode()==1?"CALLING "+s.name():s.mode()==2?"INCOMING "+s.name():"LINK: "+s.name()+(s.npc()?" / NPC TEST":s.audio()?" / RADIO":" / VIDEO ONLY");
         g.drawCenteredString(font,line,width/2,y+14,0xd3dfdf);
-        if(s.mode()==3)g.drawCenteredString(font,s.npc()?"Simulated villager transmission":s.audio()?"Use Simple Voice Chat push-to-talk":"Voice Chat unavailable",width/2,y+88,0xaed3dc);
+        if(s.mode()==3)g.drawCenteredString(font,s.npc()?"Simulated human pilot transmission":s.audio()?"Use Simple Voice Chat push-to-talk":"Voice Chat unavailable",width/2,y+88,0xaed3dc);
         super.render(g,mx,my,partial);
     }
 }

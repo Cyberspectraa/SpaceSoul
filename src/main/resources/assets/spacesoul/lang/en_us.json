@@ -133,5 +133,6 @@
   "item.spacesoul.io_pebble": "Ionian Loose Pebble",
   "item.spacesoul.io_surface_rock": "Ionian Surface Rock",
   "block.spacesoul.io_loose_pebbles": "Ionian Loose Pebbles",
-  "block.spacesoul.io_loose_rock": "Ionian Loose Rock"
+  "block.spacesoul.io_loose_rock": "Ionian Loose Rock",
+  "entity.spacesoul.human_pilot": "Human Pilot"
 }
