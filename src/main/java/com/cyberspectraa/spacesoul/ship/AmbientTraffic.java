@@ -43,7 +43,7 @@ public final class AmbientTraffic extends SavedData {
         return server.overworld().getDataStorage().computeIfAbsent(AmbientTraffic::load,AmbientTraffic::new,"spacesoul_ambient_traffic");
     }
     static boolean clear(KestrelEntity ship,ServerLevel level,AABB box){
-        if(!FlareDeployment.loaded(level,box)||level.getBlockCollisions(ship,box).iterator().hasNext()||level.containsAnyLiquid(box))return false;
+        if(!FlareDeployment.loaded(level,box)||!level.noCollision(ship,box)||level.containsAnyLiquid(box))return false;
         return level.getEntities(ship,box.inflate(8,2,8),e->e.getBoundingBox().intersects(box)&&!e.isSpectator()&&e.getRootVehicle()!=ship&&(e instanceof LivingEntity||e instanceof KestrelEntity)).isEmpty();
     }
     static boolean pad(KestrelEntity ship,ServerLevel level,Vec3 at){

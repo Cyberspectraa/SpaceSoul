@@ -268,7 +268,7 @@ public final class KestrelEntity extends Entity {
                 if(tickCount%40==0){Vec3 target=AmbientTraffic.spaceWaypoint(this,server,ambientKey);if(target!=null){ambientTarget=target;ambientWait=0;}}
                 animate(0,0);return;
             }
-            if(d.horizontalDistanceSqr()>.04&&!ambientTurn(server,(float)Math.toDegrees(Math.atan2(-d.x,d.z)))){animate(0,.35);return;}
+            if(d.horizontalDistanceSqr()>.04&&!ambientTurn(server,(float)Math.toDegrees(Math.atan2(-d.x,d.z)))){ambientWait++;animate(0,.35);return;}
             Vec3 step=d.scale(Math.min(d.length(),swift()?.68:.42)/d.length());
             entityData.set(TILT,(float)KestrelPhysics.tilt(oldTilt,1,0,false));
             if(ambientMove(server,step,false,.52))ambientWait=0;else ambientWait++;return;
@@ -277,7 +277,7 @@ public final class KestrelEntity extends Entity {
             entityData.set(PARKED,true);setOnGround(true);setDeltaMovement(Vec3.ZERO);
             entityData.set(ACTUAL_SPEED,0f);entityData.set(TILT,0f);animate(1,0);
             if(!shoreDone){
-                boolean opening=!swift()||SwiftInterior.canOpen(this)||entityData.get(RAMP)>.05;
+                boolean opening=entityData.get(RAMP)>.05||(swift()?SwiftInterior.canOpen(this):AmbientTraffic.pad(this,server,position()));
                 if(opening){
                     entityData.set(RAMP,(float)KestrelPhysics.approach(entityData.get(RAMP),1,.065));
                     setBoundingBox(makeBoundingBox());

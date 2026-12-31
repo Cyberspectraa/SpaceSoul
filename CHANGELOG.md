@@ -2,6 +2,14 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-rebuild.2.13] — 2026-12-31 — NPC shore leave, ship camera and cabin HOLD correction
+
+- Record ten owner-confirmed .2.12 checks; cosmic cruise/cancellation remains unchecked.
+- Persistent pilot shore leave, open canopy/ramp, safe exterior dismount, vanilla pathfinding, same-vessel return and launch interlock, optional actual Earth stone skip. Longer local surface routes and independent shared-region waypoint roaming. Interplanetary/offscreen travel not implemented.
+- Stop residual cabin local movement, suspend shared handoff while walking, finish client deck correction instead of sliding. Guided cabin behavior retained. F5 automatically extends third-person camera boom for Swift/Nomad with vanilla block clipping.
+- R4 Rift Serpent head-only HTML study on original R2 body, revised connected jaw, teeth, eyes; other two unchanged. No runtime creatures.
+- Protocol 35 unchanged. Isolated camera policy test passed, HTML browser checks passed; full Forge build, Mixin and actual gameplay pending.
+
 ## [0.5.0-rebuild.2.12] — 2026-12-31 — Human spacesuits and creature anatomy study
 
 - Use owner-supplied 64×64 spacesuit with preserved dark hardware, transparent head, three cloth/accent palette pairs, and slim/wide arm UV conversion. Existing CyberNpc faces retained; no helmet.

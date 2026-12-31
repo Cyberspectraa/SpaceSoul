@@ -69,6 +69,9 @@ Cross-frame ship contacts use actual astronomical coordinates (up to 256m), with
 ## Rebuild.2.12 — human spacesuits and natural traffic
 Owner-supplied spacesuit on human pilots, three subdued recolours, matching wide/slim UVs. Inherits .2.11.1 natural persistent Swift/Nomad traffic, local survey landings/departures, and more precise hull selection. Look in open loaded terrain or shared local space with mob spawning enabled; existing /nomadcomms summon remains useful for suit testing. No interplanetary NPC transit or physical shared high-speed cruise yet. Protocol 35, fresh test world recommended. Full compile and gameplay pending. [NPC details](docs/human-npcs.md).
 
+## Rebuild.2.13 — independent pilots and ship camera
+Natural pilots may leave their landed ship for 20–60s, explore nearby, occasionally skip a stone on Earth and return to the same vessel before takeoff. Local waypoint routes extend exploration; no interplanetary/offscreen simulation yet. F5 uses a longer collision-aware ship camera (Swift 14m, Nomad 22m) while seated; normal first person/walking unchanged. Nomad shared HOLD cabin dismount clears residual thrust and prevents region handoff during walking. Full Forge and gameplay verification pending; matching protocol 35.
+
 ## Current status
 
 Current test version: 0.5.0-alpha.32 textured ships and cabin fittings (full CI passed, gameplay verification pending).
