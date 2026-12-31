@@ -2,6 +2,10 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## Unreleased — shared-space owner acceptance (documentation only)
+
+- Owner reports all ten .2.10 single-player gameplay checks passed. Real multiplayer encounters and rendezvous remain untested. Preserve shared local space, NPC visibility, cruise/guide, altitude entry and persistence. No runtime changes.
+
 ## [0.5.0-rebuild.2.10] — 2026-12-31 — Shared local space foundation
 
 - Persist shared astronomical region keys and unique chunk slots, common region offsets independent of parties. Translate with orbit body without spin. Guarded admission/handoff and safe separation, reload recovery, operator rendezvous.

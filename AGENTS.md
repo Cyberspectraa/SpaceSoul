@@ -83,6 +83,9 @@ All eight single-player ship identity checks passed per owner, including registr
 ## Rebuild.2.10 shared space first slice
 Owner approves shared actual space for everyone and future NPC traffic, independent of party. Persistent body-relative/inertial shared region grid and common offset, physical local ship steering/translation with loaded/collision checks, guarded region handoff, safe operator rendezvous. Cruise/guide still private transit (explicit limitation), return to shared on stopping, no seamless seams/formation or persistent NPC routes yet. Orbit HOLD translation not spin. Read docs/multiplayer.md; protocol 33, fresh test worlds. Isolated 10k slot/20k coordinate tests passed; Forge and real multiplayer unverified. Preserve all owner-approved ship identity, models, sounds, flare and stone behavior. Next improve shared moving cruise and actual rendezvous before party/3D attitude expansion.
 
+## Rebuild.2.10 owner acceptance
+All ten single-player shared-space baseline checks reported passed, including local flight around test NPC, cruise/guide, altitude departure and position/identity/cargo persistence. Preserve these behaviours; real two-client shared encounters and rendezvous remain unverified. Next resolve shared moving transit and region handoffs before coordinated party cruise, then continue full 3D attitude and approved crew/animation/bed roadmap. Documentation only.
+
 ## Confirmed project direction
 - Project owner: Cyberspectraa. Repository: https://github.com/Cyberspectraa/SpaceSoul
 - Minecraft Java Edition 1.20.1, Forge 47.x, Java 17. Use ForgeGradle; do not change Minecraft version or loader without owner approval.
