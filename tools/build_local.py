@@ -10,6 +10,7 @@ import sys
 import tempfile
 import zipfile
 from contextlib import contextmanager
+from prepare_surface_stones import temporary_stones
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "src/main/resources/assets/spacesoul"
@@ -75,6 +76,9 @@ def verify_jar(path):
         "com/cyberspectraa/spacesoul/client/RebuildShipRenderer.class",
         "com/cyberspectraa/spacesoul/ship/LaunchDynamics.class",
         "com/cyberspectraa/spacesoul/ship/DirectionalFlight.class",
+        "com/cyberspectraa/spacesoul/item/SurfaceStones.class",
+        "data/spacesoul/forge/biome_modifier/mars_surface_stones.json",
+        "assets/spacesoul/models/block/stone_shapes/pebbles_1.json",
         "com/cyberspectraa/spacesoul/item/LandingFlare.class",
         "assets/spacesoul/textures/item/swift_landing_flare.png",
         "assets/spacesoul/textures/item/nomad_landing_flare.png",
@@ -127,7 +131,7 @@ def main():
         raise RuntimeError("Invalid version in gradle.properties.")
     raw = ROOT / "build/libs" / ("SpaceSoul-" + version + ".jar")
     # Do not remove previous successful distribution files on a failed build.
-    with temporary_audio():
+    with temporary_audio(), temporary_stones():
         run([sys.executable, "tools/validate_resources.py"])
         run([sys.executable, "tools/validate_rebuild_ships.py"])
         if args.clean:

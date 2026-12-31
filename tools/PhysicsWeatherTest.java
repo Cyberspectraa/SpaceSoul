@@ -3,6 +3,9 @@ import com.cyberspectraa.spacesoul.space.WorldHazards;
 public class PhysicsWeatherTest {
     static void require(boolean ok,String msg){if(!ok)throw new AssertionError(msg);}
     public static void main(String[] args){
+        require(RockPhysics.Kind.SKIPPING.skips==8&&RockPhysics.Kind.PEBBLE.skips==0&&RockPhysics.Kind.HEAVY.skips==0,"only flat stone skips");
+        require(RockPhysics.Kind.SKIPPING.speed>RockPhysics.Kind.PEBBLE.speed&&RockPhysics.Kind.PEBBLE.speed>RockPhysics.Kind.HEAVY.speed,"throw speed roles");
+        require(RockPhysics.Kind.HEAVY.damage>RockPhysics.Kind.PEBBLE.damage&&RockPhysics.Kind.SKIPPING.damage==0,"impact roles");
         require(RockPhysics.gravity(0)==0,"space zero gravity");
         require(Math.abs(RockPhysics.gravity(.165)/RockPhysics.gravity(1)-.165)<1e-9,"Moon gravity ratio");
         require(RockPhysics.gravity(2.53)>RockPhysics.gravity(1),"Jupiter gravity");

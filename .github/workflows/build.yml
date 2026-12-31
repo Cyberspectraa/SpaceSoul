@@ -184,6 +184,8 @@ jobs:
           grep -Fx 'com/cyberspectraa/spacesoul/client/SolarNavigationHud.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/client/AstroControls.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/item/SoulItems.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/item/SurfaceStones.class' jar-contents.txt
+          grep -Fx 'data/spacesoul/forge/biome_modifier/mars_surface_stones.json' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/item/SoulTabs.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/ship/KestrelEntity.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/client/KestrelRenderer.class' jar-contents.txt

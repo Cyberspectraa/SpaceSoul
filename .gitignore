@@ -10,3 +10,5 @@ dist-local/
 __pycache__/
 
 local-audio/
+
+local-assets/

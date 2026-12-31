@@ -222,3 +222,35 @@ for sprite in flare_specs:
     assert max(y for x,y in pixels)-min(y for x,y in pixels)<=10
     assert all(r>g and r>b and alpha==255 for r,g,b,alpha in sprite["pal"].values())
 assert (ASSETS/"textures/item/swift_landing_flare.png").read_bytes()==(ASSETS/"textures/item/nomad_landing_flare.png").read_bytes()
+
+
+# Surface-stone palette and worldgen references, including optional imported model rotations.
+for pal in read(ROOT/"tools/surface-stone-palettes.json"):
+    id=pal["id"];prefix="" if id=="earth" else id+"_"
+    items=["rock" if id=="earth" else prefix+"skipping_stone",prefix+"pebble",prefix+"surface_rock"]
+    for item in items:
+        model=read(ASSETS/"models/item"/(item+".json"))
+        assert model["parent"].startswith("spacesoul:block/stone_shapes/")
+        assert "item.spacesoul."+item in lang
+        texture=model["textures"]["stone"]
+        if texture.startswith("spacesoul:block/surface_stones/"):
+            p=ASSETS/"textures"/(texture.split(":")[1]+".png")
+            assert p.is_file()
+    for name in (id+"_loose_pebbles",id+"_loose_rock"):
+        state=read(ASSETS/"blockstates"/(name+".json"))
+        assert len(state["variants"][""])==12
+        for variant in state["variants"][""]:
+            model=read(ASSETS/"models"/(variant["model"].split(":")[1]+".json"))
+            read(ASSETS/"models"/(model["parent"].split(":")[1]+".json"))
+        loot=read(DATA/"loot_tables/blocks"/(name+".json"))
+        assert all(p["entries"][0]["name"].split(":")[1] in items for p in loot["pools"])
+    feature=id+"_surface_stones"
+    modifier=read(DATA/"forge/biome_modifier"/(feature+".json"))
+    assert modifier["features"]=="spacesoul:"+feature and modifier["biomes"]==pal["biomes"]
+    read(DATA/"worldgen/placed_feature"/(feature+".json"))
+    read(DATA/"worldgen/configured_feature"/(feature+".json"))
+for path in (ASSETS/"models/block/stone_shapes").glob("*.json"):
+    for element in read(path)["elements"]:
+        if "rotation" in element:assert element["rotation"]["angle"] in (-45,-22.5,0,22.5,45)
+        assert all(face["texture"]=="#stone" for face in element["faces"].values())
+print("Validated seven surface stone sets, shared geometry and generation references.")
