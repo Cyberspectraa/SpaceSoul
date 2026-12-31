@@ -52,3 +52,6 @@ Audio: owner-provided files decoded and FFmpeg edits tested; import optional loc
 
 ### Owner gameplay report — rebuild.2.4
 Owner checked six of ten items: Swift climb/dive, Nomad climb/dive, near-terrain automatic levelling, startup sounds, continuous engine sounds, cancel startup/shutdown. Four unchecked: banking whilst turning, combined forward/vertical movement, hover/controlled landing, sound reduction inside cabin. Unchecked status does not distinguish untested from failed; obtain specific symptoms before changing handling. Preserve the six confirmed behaviors. Do not treat this as full atmospheric flight or multiplayer acceptance. No runtime changes in this report.
+
+## Return to spacecraft development — 2026-12-31
+Owner reports all eight rebuild.2.8 stone/altitude tests passed. Rebuild.2.7 audio and flare appearance previously approved, .2.6 arrival passed. Resume FLIGHT-02: coherent space attitude, ship-relative thrust and retained momentum, smooth assisted braking/HOLD, then pilot control animations and ship-bound Nomad respawn. Preserve existing atmospheric flight and safe transfer/arrival paths; the four previously unchecked .2.4 tests remain unconfirmed, and multiplayer remains unverified. Do not equate mesh-only roll with physical full rotation.

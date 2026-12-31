@@ -68,6 +68,9 @@ Owner checked all ten .2.6 arrival/flare tests, wants much louder ship sounds an
 ## Rebuild.2.8 surface stone and altitude entry
 Owner approved .2.7 louder engines and simplified flares. Owner requests supplied rock/pebble pack, collectible stones and planet recolours, automatic height-based space entry. Seven palettes, three throwable roles, surface scatter/loot, same gravity, exact-item recovery, local-only imported ZIP (no explicit redistribution licence). Creative and Core-equipped survival reach build ceiling+24 automatically, ships no longer need ascent input; keep transfer/seat eligibility. See docs/surface-stones.md. Protocol 31, fresh world, full Forge/worldgen retest pending. Return to approved spacecraft priorities afterward: 360-degree space rotation, momentum/directional thrust, braking/stabilization, control hand animations, ship-based Nomad respawn.
 
+## Rebuild.2.8 owner acceptance
+All eight stone and altitude-entry checks reported passed by owner, including both spacecraft altitude departure. Preserve current models, audio, flares, landing, surface stones and automatic height-based entry. Return to flight priorities in docs/flight-feel-review.md: full space attitude, directional thrust/momentum, assisted braking and stabilisation, pilot control animation, ship-bound Nomad bed respawn. No blanket multiplayer acceptance. Documentation only.
+
 ## Confirmed project direction
 - Project owner: Cyberspectraa. Repository: https://github.com/Cyberspectraa/SpaceSoul
 - Minecraft Java Edition 1.20.1, Forge 47.x, Java 17. Use ForgeGradle; do not change Minecraft version or loader without owner approval.
