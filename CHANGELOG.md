@@ -2,6 +2,12 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## Unreleased — shared-space parties, registration plates and future leviathans (design only)
+
+- Record owner qualitative multiplayer report and requirements for real shared encounters, independent party ships, safe rendezvous and explicit crew/separation (NET-02/03). No claim of full multiplayer testing.
+- Record SHIP-07 physical identification plates and proposed persistent unique registration, editable ship names and COMMS identity.
+- Record LIFE-01 exactly three persistent immortal swimming leviathans, rapid or intergalactic portal escape; future shared-space and galaxy dependencies. No runtime/version changes.
+
 ## Unreleased — rebuild.2.8 owner acceptance (documentation only)
 
 - All eight rock and altitude departure gameplay checks confirmed by owner. Preserve baseline; resume spacecraft flight overhaul. No runtime changes or multiplayer acceptance claimed.

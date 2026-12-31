@@ -54,6 +54,9 @@ Short red stick-style flare icons for both ships and substantially louder engine
 ## Rebuild.2.8 — collectible stones and natural altitude departure
 Earth, Moon, Mercury, Mars, Europa, Titan and Io generate loose collectible rocks and pebbles in new chunks. Right-click with empty hand in Survival or break them, throw flat skipping stones low over water. For the exact supplied models, keep `hpc_rocksandpebbles.zip` in Downloads or `local-assets/` inside the checkout. The normal local build imports/recolours it automatically; missing pack uses original fallback geometry. Automatic space entry at Y344 on Earth (build ceiling +24), no extra key, Survival still needs a Soul Core. Fresh world, matching protocol 31. [Details and test scope](docs/surface-stones.md).
 
+## Upcoming shared space and vessel identity
+[Multiplayer design](docs/multiplayer.md): shared astronomical encounters, independent party ships, explicit crew and safe separation, physical vessel registration and names. Future [space leviathans](docs/space-leviathans.md): three unique immortal creatures roaming and escaping between galaxies. Requirements only; current runtime unchanged.
+
 ## Current status
 
 Current test version: 0.5.0-alpha.32 textured ships and cabin fittings (full CI passed, gameplay verification pending).

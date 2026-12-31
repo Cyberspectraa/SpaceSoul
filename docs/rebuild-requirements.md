@@ -12,6 +12,10 @@
 | SHIP-04 | Ship bed binds respawn to current ship | Approved, not implemented | death/rejoin/restart/current position/safe fallback |
 | SHIP-06 | Flare-guided physical ship arrival rather than direct placement | Owner-approved direction; creative first slice | throw, validate actual landing site, safe descent, blocked-path abort, no existing ship duplication; later survival dispatch/recall |
 | SHIP-05 | Life support and personal Atmosphere Disc, no consumable oxygen refill | Approved | sealed protection vs EVA/heat; no hidden bypass |
+| NET-02 | Shared astronomical encounters and opt-in party travel in independent ships | Owner requested; [multiplayer design](multiplayer.md) | actual proximity, independent controls, rendezvous, shared routes and persistence |
+| NET-03 | Explicit crew and safe incidental occupant separation | Owner requested; safety design proposed | authorised passengers travel, others remain independent, safe departure/EVA |
+| SHIP-07 | Physical ship registration plates and personalisation | Owner requested; proposed stable unique registration and editable names | distinct same-class ships, matching COMMS identity, owner permission, transfer and persistence |
+| LIFE-01 | Exactly three persistent unkillable swimming space leviathans with intergalactic portal escape | Owner requested future scope; [specification](space-leviathans.md) | universe-wide uniqueness, shared encounters, escape and valid galaxy transitions |
 | NET-01 | Multiplayer reliability and persistence | Approved | independent ships; simultaneous transitions; no duplication |
 | ART-01 | Native font, consistent pixel art, real source models, restrained retro terminals | Approved direction | in-game samples and owner review; no generated final art |
 | ART-02 | Fix clipping/z-fighting, simplify hull colours using actual game references | Approved direction, palette open | model inspection and in-game acceptance |

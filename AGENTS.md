@@ -71,6 +71,9 @@ Owner approved .2.7 louder engines and simplified flares. Owner requests supplie
 ## Rebuild.2.8 owner acceptance
 All eight stone and altitude-entry checks reported passed by owner, including both spacecraft altitude departure. Preserve current models, audio, flares, landing, surface stones and automatic height-based entry. Return to flight priorities in docs/flight-feel-review.md: full space attitude, directional thrust/momentum, assisted braking and stabilisation, pilot control animation, ship-bound Nomad bed respawn. No blanket multiplayer acceptance. Documentation only.
 
+## Shared space, party flight, ship identification and future leviathans (2026-12-31)
+Owner reports basic multiplayer seems okay but independent ships cannot travel together, teleport/rendezvous problematic and incidental Nomad occupants must not remain attached. NET-02/03: shared actual astronomical frames, opt-in party COMMS/routes, vessel-owned stable identity/position/attitude/velocity, explicit crew and safe independent occupant separation (no forced ejection). SHIP-07: physical registration/personalisation plates; proposed unique permanent registration, owner-editable name, matching COMMS/navigation and persistence. Read docs/multiplayer.md and flight-feel-review.md; first shared rendezvous and vessel identity foundation, preserve approved surface/altitude/arrival behavior. LIFE-01 future: exactly three persistent unkillable swimming leviathans per save, rapidly escape or create portals to other galaxies. Read docs/space-leviathans.md; shared regions and galaxy destinations prerequisites, 3D HTML preview before final art. No runtime changes in this design update.
+
 ## Confirmed project direction
 - Project owner: Cyberspectraa. Repository: https://github.com/Cyberspectraa/SpaceSoul
 - Minecraft Java Edition 1.20.1, Forge 47.x, Java 17. Use ForgeGradle; do not change Minecraft version or loader without owner approval.
