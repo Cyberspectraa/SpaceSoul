@@ -25,13 +25,14 @@ public final class RockProjectile extends ThrowableItemProjectile {
     public RockProjectile(Level level,LivingEntity owner){super(SoulEntities.ROCK.get(),owner,level);}
     @Override protected Item getDefaultItem(){return SoulItems.ROCK.get();}
     @Override public Packet<ClientGamePacketListener> getAddEntityPacket(){return NetworkHooks.getEntitySpawningPacket(this);}
+    private RockPhysics.Kind kind(){return getItem().getItem() instanceof SkippingRock stone?stone.kind():RockPhysics.Kind.SKIPPING;}
     private double relativeGravity(){
         return com.cyberspectraa.spacesoul.space.EntityGravity.factor(level());
     }
     @Override protected float getGravity(){return (float)RockPhysics.gravity(relativeGravity());}
     @Override public void tick(){
         Vec3 start=position(),v=getDeltaMovement();
-        if(level() instanceof ServerLevel level&&v.y<0&&skips<8){
+        if(level() instanceof ServerLevel level&&v.y<0&&skips<kind().skips){
             BlockHitResult hit=level.clip(new ClipContext(start,start.add(v),ClipContext.Block.COLLIDER,ClipContext.Fluid.ANY,this));
             double h=Math.hypot(v.x,v.z);
             if(hit.getType()==HitResult.Type.BLOCK&&hit.getDirection()==Direction.UP&&level.getFluidState(hit.getBlockPos()).is(FluidTags.WATER)
@@ -49,10 +50,17 @@ public final class RockProjectile extends ThrowableItemProjectile {
         super.tick();
         if(!level().isClientSide&&(tickCount> (relativeGravity()<.05?600:240)||isInWater()&&getDeltaMovement().lengthSqr()<.02))discard();
     }
+    @Override protected void onHitEntity(EntityHitResult hit){
+        super.onHitEntity(hit);
+        if(!level().isClientSide&&kind().damage>0&&hit.getEntity() instanceof LivingEntity target&&target!=getOwner())
+            target.hurt(damageSources().thrown(this,getOwner()),kind().damage);
+    }
     @Override protected void onHit(HitResult hit){
         super.onHit(hit);
         if(!level().isClientSide){
-            if(hit.getType()==HitResult.Type.BLOCK&&!isInWater())spawnAtLocation(new ItemStack(SoulItems.ROCK.get()));
+            if(hit instanceof BlockHitResult block&&!isInWater()&&level().getFluidState(block.getBlockPos()).isEmpty()){
+                ItemStack recovered=getItem().copy();recovered.setCount(1);spawnAtLocation(recovered);
+            }
             discard();
         }
     }

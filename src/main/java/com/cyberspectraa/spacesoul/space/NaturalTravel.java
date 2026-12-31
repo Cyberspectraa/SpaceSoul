@@ -32,7 +32,7 @@ public final class NaturalTravel {
     public static boolean landable(String id){return !id.equals("sun")&&(id.equals("earth")||PlanetSurfaces.named(id)!=null);}
     public static double entryRange(String id){return 350000;}
     public static int launchAltitude(Level level){return level.getMaxBuildHeight()+24;}
-    private static boolean allowed(ServerPlayer p){return p.isAlive()&&!p.isSpectator()&&(!p.isPassenger()&&SoulCoreFlight.hasCore(p)||p.getVehicle() instanceof KestrelEntity&&SoulCoreFlight.canEnter(p));}
+    private static boolean allowed(ServerPlayer p){return p.isAlive()&&!p.isSpectator()&&(!p.isPassenger()||p.getVehicle() instanceof KestrelEntity)&&SoulCoreFlight.canEnter(p);}
     public static boolean requestPersonalLaunch(ServerPlayer p){
         if(p.isPassenger()||!p.isAlive()||p.isSpectator()||!SoulCoreFlight.canEnter(p)||busy(p))return false;
         State s=state(p);s.dimension=p.level().dimension();s.lastY=p.getY();
@@ -54,7 +54,7 @@ public final class NaturalTravel {
         if(s.dimension==null||!s.dimension.equals(dim)){
             s.dimension=dim;s.lastY=p.getY();s.destination=null;s.cooldown=40;s.expectedShip=null;s.lastShip=null;s.launchWait=0;s.directLaunch=false;
         }
-        double climb=p.getY()-s.lastY;s.lastY=p.getY();
+        s.lastY=p.getY();
         if(s.cooldown>0)s.cooldown--;
         if(ShipArrival.active(p))return false;
         UUID currentShip=p.getVehicle() instanceof KestrelEntity mounted?mounted.getUUID():null;
@@ -73,7 +73,7 @@ public final class NaturalTravel {
         }
         if(s.destination!=null){
             boolean launch=s.destination.equals("space");
-            if(!ShipTransferPolicy.matches(s.expectedShip,currentShip)||!allowed(p)||(launch&&(!p.getAbilities().flying||p.getY()<launchAltitude(p.level())-16))){
+            if(!ShipTransferPolicy.matches(s.expectedShip,currentShip)||!allowed(p)||(launch&&p.getY()<launchAltitude(p.level())-16)){
                 s.destination=null;s.cooldown=40;p.displayClientMessage(Component.literal("Transition cancelled"),true);return false;
             }
             p.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
@@ -91,7 +91,7 @@ public final class NaturalTravel {
         }
         boolean surface=Level.OVERWORLD.equals(dim)||PlanetSurfaces.of(dim)!=null;
         if(surface&&p.getVehicle() instanceof KestrelEntity ship){
-            if(s.cooldown==0&&allowed(p)&&ship.wantsLaunch()&&p.getY()>=launchAltitude(p.level())){
+            if(s.cooldown==0&&allowed(p)&&ship.ready()&&!ship.deploying()&&ship.getFirstPassenger()==p&&p.getY()>=launchAltitude(p.level())){
                 s.launchWait=1;s.directLaunch=false;s.expectedShip=ship.getUUID();
                 p.displayClientMessage(Component.literal("Preparing space sector..."),true);
                 return true;
@@ -104,10 +104,10 @@ public final class NaturalTravel {
             if(entity instanceof KestrelEntity ship)ShipArrival.remount(p,ship);
             s.cooldown=60;return true;
         }
-        if(surface&&s.cooldown==0&&allowed(p)&&p.getAbilities().flying
-                &&p.getY()>=launchAltitude(p.level())&&climb>.035){
-            s.destination="space";s.remaining=4;s.expectedShip=null;
-            p.displayClientMessage(Component.literal("Leaving surface..."),true);
+        if(surface&&s.cooldown==0&&allowed(p)&&!p.isPassenger()&&!com.cyberspectraa.spacesoul.ship.CabinTravel.tagged(p)
+                &&p.getY()>=launchAltitude(p.level())){
+            s.launchWait=1;s.directLaunch=false;s.expectedShip=null;
+            p.displayClientMessage(Component.literal("Preparing space sector..."),true);
             return true;
         }
         return false;
