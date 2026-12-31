@@ -219,6 +219,9 @@ public final class KestrelEntity extends Entity {
     private double ambientAltitude;
     private float ambientHeading;
     private int ambientPhase,ambientWait;
+    private boolean shoreDone;
+    private Vec3 shoreExit;
+    private int shoreDuration=600;
     public boolean ambient(){return ambientPilot!=null;}
     void configureAmbient(com.cyberspectraa.spacesoul.npc.HumanPilot pilot,String key,Vec3 target,boolean space){
         ambientPilot=pilot.getUUID();ambientKey=key;ambientTarget=target;ambientAltitude=getY();ambientHeading=getYRot();
@@ -246,13 +249,15 @@ public final class KestrelEntity extends Entity {
     }
     private void ambientTick(){
         if(!(level() instanceof ServerLevel server))return;
+        if(!space()&&ambientPhase==AmbientTraffic.SHORE){shoreTick(server);return;}
         // Never replace a missing pilot or create another ship on reload.
         if(!(getFirstPassenger() instanceof com.cyberspectraa.spacesoul.npc.HumanPilot pilot)||!pilot.isAlive()||!ambientPilot.equals(pilot.getUUID())||!pilot.remembers(getUUID())){
             setDeltaMovement(Vec3.ZERO);entityData.set(ACTUAL_SPEED,0f);entityData.set(PROPULSION,LaunchDynamics.Phase.OFF.ordinal());
             entityData.set(PARKED,!space()&&(ambientPhase==AmbientTraffic.LANDED||ambientPhase==AmbientTraffic.SPOOL));animate(space()?0:1,0);
             return;
         }
-        entityData.set(RAMP,0f);entityData.set(BANK,0f);setHullPitch(0);
+        if(space()||ambientPhase!=AmbientTraffic.LANDED&&ambientPhase!=AmbientTraffic.SPOOL)entityData.set(RAMP,0f);
+        entityData.set(BANK,0f);setHullPitch(0);
         entityData.set(PROPULSION,(space()?LaunchDynamics.Phase.FLIGHT:ambientPhase==AmbientTraffic.LANDED?LaunchDynamics.Phase.OFF:ambientPhase==AmbientTraffic.SPOOL?LaunchDynamics.Phase.SPOOL:LaunchDynamics.Phase.FLIGHT).ordinal());
         pilot.setYRot(getYRot());pilot.setYHeadRot(getYRot());pilot.setYBodyRot(getYRot());pilot.setXRot(0);pilot.fallDistance=0;fallDistance=0;
         if(space()){
@@ -267,6 +272,21 @@ public final class KestrelEntity extends Entity {
         if(ambientPhase==AmbientTraffic.LANDED){
             entityData.set(PARKED,true);setOnGround(true);setDeltaMovement(Vec3.ZERO);
             entityData.set(ACTUAL_SPEED,0f);entityData.set(TILT,0f);animate(1,0);
+            if(!shoreDone){
+                boolean opening=!swift()||SwiftInterior.canOpen(this)||entityData.get(RAMP)>.05;
+                if(opening){
+                    entityData.set(RAMP,(float)KestrelPhysics.approach(entityData.get(RAMP),1,.065));
+                    setBoundingBox(makeBoundingBox());
+                    if(entityData.get(RAMP)<.95f)return;
+                    Vec3 exit=PilotShoreLeave.exit(this,pilot,server);
+                    if(exit!=null){
+                        shoreExit=exit;shoreDuration=400+server.random.nextInt(801);ambientWait=0;ambientPhase=AmbientTraffic.SHORE;
+                        pilot.stopRiding();pilot.moveTo(exit.x,exit.y,exit.z,getYRot(),0);
+                        pilot.setDeltaMovement(Vec3.ZERO);pilot.setNoAi(false);return;
+                    }
+                }
+                shoreDone=true;ambientWait=0;
+            }
             if(++ambientWait<400)return;
             ambientWait=300;
             if(NomadInterior.occupiedByOther(this,pilot))return;
@@ -277,6 +297,8 @@ public final class KestrelEntity extends Entity {
         if(ambientPhase==AmbientTraffic.SPOOL){
             entityData.set(PARKED,true);setOnGround(true);setDeltaMovement(Vec3.ZERO);animate(1,.6);
             if(NomadInterior.occupiedByOther(this,pilot)){ambientPhase=AmbientTraffic.LANDED;ambientWait=0;return;}
+            entityData.set(RAMP,(float)KestrelPhysics.approach(entityData.get(RAMP),0,.065));setBoundingBox(makeBoundingBox());
+            if(entityData.get(RAMP)>.01f)return;
             if(++ambientWait>=LaunchDynamics.profile(swift()).coldTicks()){ambientPhase=AmbientTraffic.CLIMB;ambientWait=0;}
             return;
         }
@@ -300,9 +322,36 @@ public final class KestrelEntity extends Entity {
         if(remaining<-.05){setDeltaMovement(Vec3.ZERO);entityData.set(ACTUAL_SPEED,0f);return;}
         if(remaining<=.045){
             setPos(ambientTarget.x,ambientTarget.y,ambientTarget.z);setOnGround(true);entityData.set(PARKED,true);animate(1,0);
-            setDeltaMovement(Vec3.ZERO);entityData.set(ACTUAL_SPEED,0f);ambientPhase=AmbientTraffic.LANDED;ambientWait=0;return;
+            setDeltaMovement(Vec3.ZERO);entityData.set(ACTUAL_SPEED,0f);ambientPhase=AmbientTraffic.LANDED;ambientWait=0;shoreDone=false;shoreExit=null;return;
         }
         ambientMove(server,new Vec3(0,-DeploymentPolicy.descent(swift(),remaining),0),true,DeploymentPolicy.power(remaining));
+    }
+    private void shoreTick(ServerLevel server){
+        entityData.set(PARKED,true);setOnGround(true);setDeltaMovement(Vec3.ZERO);
+        entityData.set(ACTUAL_SPEED,0f);entityData.set(PROPULSION,LaunchDynamics.Phase.OFF.ordinal());
+        entityData.set(RAMP,1f);setBoundingBox(makeBoundingBox());animate(1,0);
+        if(!(server.getEntity(ambientPilot) instanceof com.cyberspectraa.spacesoul.npc.HumanPilot pilot)||!pilot.isAlive()||!pilot.remembers(getUUID()))return;
+        if(pilot.getVehicle()==this){pilot.setNoAi(true);shoreDone=true;ambientPhase=AmbientTraffic.LANDED;ambientWait=400;return;}
+        if(pilot.isPassenger()||shoreExit==null)return;
+        pilot.setNoAi(false);
+        if(ambientWait<shoreDuration){
+            ambientWait++;
+            if(ambientWait%40==1)PilotShoreLeave.wander(this,pilot,server,shoreExit);
+            return;
+        }
+        if(pilot.position().distanceToSqr(shoreExit)<=2.25&&PilotShoreLeave.safe(pilot,server,shoreExit)){
+            pilot.getNavigation().stop();
+            // Only the exact remembered living pilot can reboard this parked ship.
+            if(pilot.startRiding(this,true)){
+                pilot.setNoAi(true);positionRider(pilot);shoreDone=true;shoreExit=null;
+                ambientPhase=AmbientTraffic.LANDED;ambientWait=400;
+            }
+        }else if(tickCount%40==0){
+            if(!PilotShoreLeave.safe(pilot,server,shoreExit)){
+                Vec3 alternate=PilotShoreLeave.exit(this,pilot,server);if(alternate!=null)shoreExit=alternate;
+            }
+            pilot.getNavigation().moveTo(shoreExit.x,shoreExit.y,shoreExit.z,1.1);
+        }
     }
     private UUID testOwner;
     private Vec3 patrolHome;
@@ -746,7 +795,12 @@ public final class KestrelEntity extends Entity {
             ambientPilot=tag.getUUID("AmbientPilot");ambientKey=tag.getString("AmbientKey");
             ambientTarget=new Vec3(tag.getDouble("AmbientX"),tag.getDouble("AmbientY"),tag.getDouble("AmbientZ"));
             ambientAltitude=tag.getDouble("AmbientAltitude");ambientHeading=tag.getFloat("AmbientHeading");
-            ambientPhase=Mth.clamp(tag.getInt("AmbientPhase"),0,5);ambientWait=Mth.clamp(tag.getInt("AmbientWait"),0,400);
+            ambientPhase=Mth.clamp(tag.getInt("AmbientPhase"),0,6);ambientWait=Mth.clamp(tag.getInt("AmbientWait"),0,1200);
+            shoreDone=tag.getBoolean("ShoreDone");shoreDuration=tag.contains("ShoreDuration")?Mth.clamp(tag.getInt("ShoreDuration"),400,1200):600;
+            if(tag.contains("ShoreX")&&tag.contains("ShoreY")&&tag.contains("ShoreZ")){
+                Vec3 exit=new Vec3(tag.getDouble("ShoreX"),tag.getDouble("ShoreY"),tag.getDouble("ShoreZ"));
+                if(Double.isFinite(exit.lengthSqr()))shoreExit=exit;
+            }
             if(!Double.isFinite(ambientTarget.lengthSqr())||!Double.isFinite(ambientAltitude)||!Float.isFinite(ambientHeading)){
                 ambientTarget=position();ambientAltitude=getY();ambientHeading=getYRot();ambientPhase=AmbientTraffic.LANDED;
             }
@@ -761,6 +815,6 @@ public final class KestrelEntity extends Entity {
             entityData.set(DEPLOY_PHASE,Math.max(DeploymentPolicy.APPROACH,Math.min(DeploymentPolicy.LAND,phase)));
             deploymentAge=Math.max(0,Math.min(1200,tag.getInt("DeploymentAge")));deploymentAlign=Math.max(0,Math.min(24,tag.getInt("DeploymentAlign")));deploymentBlocked=Math.max(0,Math.min(DeploymentPolicy.BLOCKED_LIMIT,tag.getInt("DeploymentBlocked")));}
         input=0;lastInput=-100;int speed=tag.getInt("SpeedLevel");if(KestrelPhysics.validSpeed(speed))entityData.set(SPEED,speed);}
-    @Override protected void addAdditionalSaveData(CompoundTag tag){if(owner!=null)tag.putUUID("Owner",owner);if(modern()){tag.putString("VesselName",customVesselName());tag.putString("VesselOwnerName",entityData.get(OWNER_NAME));}if(deploying()&&Double.isFinite(deploymentY)){tag.putDouble("DeploymentX",deploymentX);tag.putDouble("DeploymentY",deploymentY);tag.putDouble("DeploymentZ",deploymentZ);tag.putDouble("DeploymentHeight",deploymentHeight);tag.putInt("DeploymentPhase",entityData.get(DEPLOY_PHASE));tag.putInt("DeploymentAge",deploymentAge);tag.putInt("DeploymentAlign",deploymentAlign);tag.putInt("DeploymentBlocked",deploymentBlocked);}if(ambient()){tag.putUUID("AmbientPilot",ambientPilot);tag.putString("AmbientKey",ambientKey);tag.putDouble("AmbientX",ambientTarget.x);tag.putDouble("AmbientY",ambientTarget.y);tag.putDouble("AmbientZ",ambientTarget.z);tag.putDouble("AmbientAltitude",ambientAltitude);tag.putFloat("AmbientHeading",ambientHeading);tag.putInt("AmbientPhase",ambientPhase);tag.putInt("AmbientWait",ambientWait);}if(testPilot()){tag.putUUID("TestOwner",testOwner);tag.putDouble("PatrolX",patrolHome.x);tag.putDouble("PatrolY",patrolHome.y);tag.putDouble("PatrolZ",patrolHome.z);}tag.putInt("SpeedLevel",speedLevel());if(swift())tag.put("SwiftCargo",cargoTag());if(nomad()){tag.put("NomadCargo",nomadCargoTag());entityData.get(CABIN_WALKER).ifPresent(id->tag.putUUID("CabinWalker",id));}}
+    @Override protected void addAdditionalSaveData(CompoundTag tag){if(owner!=null)tag.putUUID("Owner",owner);if(modern()){tag.putString("VesselName",customVesselName());tag.putString("VesselOwnerName",entityData.get(OWNER_NAME));}if(deploying()&&Double.isFinite(deploymentY)){tag.putDouble("DeploymentX",deploymentX);tag.putDouble("DeploymentY",deploymentY);tag.putDouble("DeploymentZ",deploymentZ);tag.putDouble("DeploymentHeight",deploymentHeight);tag.putInt("DeploymentPhase",entityData.get(DEPLOY_PHASE));tag.putInt("DeploymentAge",deploymentAge);tag.putInt("DeploymentAlign",deploymentAlign);tag.putInt("DeploymentBlocked",deploymentBlocked);}if(ambient()){tag.putUUID("AmbientPilot",ambientPilot);tag.putString("AmbientKey",ambientKey);tag.putDouble("AmbientX",ambientTarget.x);tag.putDouble("AmbientY",ambientTarget.y);tag.putDouble("AmbientZ",ambientTarget.z);tag.putDouble("AmbientAltitude",ambientAltitude);tag.putFloat("AmbientHeading",ambientHeading);tag.putInt("AmbientPhase",ambientPhase);tag.putInt("AmbientWait",ambientWait);tag.putBoolean("ShoreDone",shoreDone);tag.putInt("ShoreDuration",shoreDuration);if(shoreExit!=null){tag.putDouble("ShoreX",shoreExit.x);tag.putDouble("ShoreY",shoreExit.y);tag.putDouble("ShoreZ",shoreExit.z);}}if(testPilot()){tag.putUUID("TestOwner",testOwner);tag.putDouble("PatrolX",patrolHome.x);tag.putDouble("PatrolY",patrolHome.y);tag.putDouble("PatrolZ",patrolHome.z);}tag.putInt("SpeedLevel",speedLevel());if(swift())tag.put("SwiftCargo",cargoTag());if(nomad()){tag.put("NomadCargo",nomadCargoTag());entityData.get(CABIN_WALKER).ifPresent(id->tag.putUUID("CabinWalker",id));}}
     @Override public Packet<ClientGamePacketListener> getAddEntityPacket(){return NetworkHooks.getEntitySpawningPacket(this);}
 }

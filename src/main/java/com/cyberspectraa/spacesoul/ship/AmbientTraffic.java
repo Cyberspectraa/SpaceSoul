@@ -26,7 +26,7 @@ import java.util.*;
 @Mod.EventBusSubscriber(modid=SpaceSoul.MOD_ID)
 public final class AmbientTraffic extends SavedData {
     static final int MAX_TOTAL=64,MAX_PER_DIMENSION=4;
-    static final int LANDED=0,SPOOL=1,CLIMB=2,TRANSIT=3,DESCEND=4,SPACE_PATROL=5;
+    static final int LANDED=0,SPOOL=1,CLIMB=2,TRANSIT=3,DESCEND=4,SPACE_PATROL=5,SHORE=6;
     private final Map<String,UUID> vessels=new HashMap<>();
     private static AmbientTraffic load(CompoundTag tag){
         AmbientTraffic data=new AmbientTraffic();
@@ -43,14 +43,14 @@ public final class AmbientTraffic extends SavedData {
         return server.overworld().getDataStorage().computeIfAbsent(AmbientTraffic::load,AmbientTraffic::new,"spacesoul_ambient_traffic");
     }
     static boolean clear(KestrelEntity ship,ServerLevel level,AABB box){
-        if(!FlareDeployment.loaded(level,box)||!level.noCollision(ship,box)||level.containsAnyLiquid(box))return false;
-        return level.getEntities(ship,box,e->!e.isSpectator()&&e.getRootVehicle()!=ship&&(e instanceof LivingEntity||e instanceof KestrelEntity)).isEmpty();
+        if(!FlareDeployment.loaded(level,box)||level.getBlockCollisions(ship,box).iterator().hasNext()||level.containsAnyLiquid(box))return false;
+        return level.getEntities(ship,box.inflate(8,2,8),e->e.getBoundingBox().intersects(box)&&!e.isSpectator()&&e.getRootVehicle()!=ship&&(e instanceof LivingEntity||e instanceof KestrelEntity)).isEmpty();
     }
     static boolean pad(KestrelEntity ship,ServerLevel level,Vec3 at){
         AABB box=FlareDeployment.targetPad(ship,at.x,at.y,at.z);
         return FlareDeployment.loaded(level,box)&&FlareDeployment.supports(ship,level,at.x,at.y,at.z)&&clear(ship,level,box);
     }
-    private static Vec3 ground(ServerLevel level,double x,double z){
+    static Vec3 ground(ServerLevel level,double x,double z){
         int ix=(int)Math.floor(x),iz=(int)Math.floor(z);
         if(level.getChunkSource().getChunkNow(ix>>4,iz>>4)==null)return null;
         int y=level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,ix,iz);
@@ -62,7 +62,7 @@ public final class AmbientTraffic extends SavedData {
         float oldYaw=ship.getYRot();Vec3 at=ship.position();AABB originBounds=ship.getBoundingBox();
         int turn=(int)(level.random.nextInt(4));
         try{
-            for(int distance:new int[]{32,48,64})for(int i=0;i<4;i++){
+            for(int distance:new int[]{96,128,64,48,32})for(int i=0;i<4;i++){
                 float yaw=90*((i+turn)%4);double a=Math.toRadians(yaw);
                 Vec3 target=ground(level,at.x-Math.sin(a)*distance,at.z+Math.cos(a)*distance);
                 if(target==null)continue;
