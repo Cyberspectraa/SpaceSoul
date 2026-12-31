@@ -34,6 +34,9 @@ public final class AstroFlight {
         boolean enabled,thrust,automatic,enterOnArrival;
         int gear=DEFAULT_GEAR,target=0,lastInput=-10000,lastControl=-10000,controls;
         Vec3 previous,anchor,pendingFrame;
+        SharedSpaceStore.Region shared;
+        Vec3 localVelocity=Vec3.ZERO;
+        int sharedRetry;
         int frameWait;
         MinorBodies site;
         boolean suppressBelt;
@@ -76,9 +79,9 @@ public final class AstroFlight {
         Session s=SESSIONS.get(p.getUUID());
         return s!=null&&s.enabled&&(s.automatic||s.thrust&&AdaptiveCruise.moving(s.controls)&&p.tickCount-s.lastInput<=8);
     }
-    private static boolean eligible(ServerPlayer p){return space(p)&&p.isAlive()&&!p.isSpectator()&&(!p.isPassenger()&&!CabinTravel.tagged(p)&&SoulCoreFlight.hasCore(p)||navigationShip(p)!=null&&SoulCoreFlight.canEnter(p));}
+    private static boolean eligible(ServerPlayer p){return space(p)&&p.isAlive()&&!p.isSpectator()&&(!p.isPassenger()&&!CabinTravel.tagged(p)&&SoulCoreFlight.canEnter(p)||navigationShip(p)!=null&&SoulCoreFlight.canEnter(p));}
     private static boolean relocate(ServerPlayer p,Vec3 at){
-        if(!LaunchChunks.ready(p,p.serverLevel(),at))return false;
+        if(!LaunchChunks.ready(p,p.serverLevel(),at)||!safeAt(p,at))return false;
         KestrelEntity ship=navigationShip(p);
         if(ship!=null){
             Vec3 delta=at.subtract(ship.seatPosition()),walker=p.position().add(delta);
@@ -97,6 +100,119 @@ public final class AstroFlight {
             else p.connection.teleport(walker.x,walker.y,walker.z,p.getYRot(),p.getXRot());
         }else p.connection.teleport(at.x,at.y,at.z,p.getYRot(),p.getXRot());
         return true;
+    }
+    private static boolean safeBox(ServerPlayer p,net.minecraft.world.entity.Entity root,net.minecraft.world.phys.AABB box){
+        var level=p.serverLevel();
+        for(int x=((int)Math.floor(box.minX))>>4;x<=((int)Math.floor(box.maxX))>>4;x++)
+            for(int z=((int)Math.floor(box.minZ))>>4;z<=((int)Math.floor(box.maxZ))>>4;z++)
+                if(level.getChunkSource().getChunkNow(x,z)==null)return false;
+        return level.getWorldBorder().isWithinBounds(box)&&level.noCollision(root,box)&&level.getEntities(root,box,e->!e.isSpectator()&&e!=p&&e.getRootVehicle()!=root&&(e instanceof net.minecraft.world.entity.LivingEntity||e instanceof KestrelEntity)).isEmpty();
+    }
+    private static boolean safeAt(ServerPlayer p,Vec3 at){
+        KestrelEntity ship=navigationShip(p);
+        var root=ship==null?p:ship;
+        return safeBox(p,root,root.getBoundingBox().move(at.subtract(navigationLocal(p))).inflate(.12));
+    }
+    private static SharedSpacePolicy.Key regionKey(String body,Vec3 absolute,long day){
+        String base=body==null?"":body;
+        Vec3 ref=base.isEmpty()?Vec3.ZERO:SolarSystem.bodyCenter(base,day,0);
+        Vec3 relative=absolute.subtract(ref);
+        return SharedSpacePolicy.key(base,relative.x,relative.y,relative.z);
+    }
+    private static void attachShared(ServerPlayer p,Session s,SharedSpaceStore.Region region){
+        s.shared=region;s.initialized=true;s.previous=navigationLocal(p);s.localVelocity=Vec3.ZERO;s.speed=0;
+        SharedSpaceStore.remember(p,region);
+        setOrbit(p,s,region.key().body().isEmpty()?null:region.key().body(),p.level().getDayTime());
+        save(p,region.offset(p.level().getDayTime()));sync(p,s,true);
+    }
+    /** Join the real local chunks for an astronomical region. Preserve position
+     * except for a small safe separation on an overlapping arrival. */
+    private static boolean joinShared(ServerPlayer p,Session s,SharedSpaceStore.Region region,Vec3 absolute,boolean separate){
+        long day=p.level().getDayTime();Vec3 at=absolute.subtract(region.offset(day));
+        if(!LaunchChunks.commitAllowed(p.getServer())||!LaunchChunks.ready(p,p.serverLevel(),at))return false;
+        if(!safeAt(p,at)){
+            if(!separate)return false;
+            Vec3 chosen=null;
+            for(Vec3 delta:List.of(new Vec3(24,0,0),new Vec3(-24,0,0),new Vec3(0,0,24),new Vec3(0,0,-24),new Vec3(0,24,0))){
+                Vec3 candidate=at.add(delta);
+                if(!region.key().equals(regionKey(region.key().body(),absolute.add(delta),day)))continue;
+                if(!LaunchChunks.ready(p,p.serverLevel(),candidate))return false;
+                if(safeAt(p,candidate)){chosen=candidate;break;}
+            }
+            if(chosen==null)return false;at=chosen;
+        }
+        if(!relocate(p,at))return false;
+        LaunchChunks.committed(p.getServer());attachShared(p,s,region);p.setDeltaMovement(Vec3.ZERO);
+        if(at.add(region.offset(day)).distanceTo(absolute)>1)
+            p.displayClientMessage(Component.literal("Arrival separated from nearby traffic."),true);
+        return true;
+    }
+    private static boolean tryShared(ServerPlayer p,Session s,Vec3 absolute,boolean separate){
+        if(!valid(absolute)||NaturalTravel.busy(p)||!eligible(p))return false;
+        var key=regionKey(s.parked,absolute,p.level().getDayTime());
+        var region=SharedSpaceStore.get(p,key,true);
+        return region!=null&&joinShared(p,s,region,absolute,separate);
+    }
+    private static boolean leaveShared(ServerPlayer p,Session s){
+        Vec3 absolute=navigationLocal(p).add(s.shared.offset(p.level().getDayTime()));
+        Vec3 at=anchor(p,s);
+        if(!LaunchChunks.commitAllowed(p.getServer())||!relocate(p,at))return false;
+        LaunchChunks.committed(p.getServer());s.shared=null;SharedSpaceStore.remember(p,null);
+        save(p,absolute.subtract(navigationLocal(p)));s.previous=navigationLocal(p);s.localVelocity=Vec3.ZERO;p.setDeltaMovement(Vec3.ZERO);sync(p,s,true);
+        return true;
+    }
+    private static void tickShared(ServerPlayer p,Session s){
+        long day=p.level().getDayTime();Vec3 local=navigationLocal(p);
+        save(p,s.shared.offset(day));
+        if(s.enabled){
+            // Long-range cruise remains a private transit representation for now.
+            // Leave the shared chunks BEFORE modifying the astronomical offset.
+            if(!leaveShared(p,s)){s.speed=0;sync(p,s);}
+            return;
+        }
+        Vec3 absolute=local.add(offset(p));updateOrbit(p,s,absolute,day);
+        var target=regionKey(s.parked,absolute,day);
+        if(!target.equals(s.shared.key())){
+            if(tryShared(p,s,absolute,false))return;
+            s.speed=0;s.localVelocity=Vec3.ZERO;sync(p,s);return;
+        }
+        if(s.parked!=null)setOrbit(p,s,s.parked,day);
+        KestrelEntity ship=navigationShip(p);
+        if(shipPilot(p)&&eligible(p)&&ship!=null&&ship.modern()&&!NaturalTravel.busy(p)){
+            int mask=ship.localSpaceInput(p);
+            int forward=AdaptiveCruise.axis(mask,AdaptiveCruise.FORWARD,AdaptiveCruise.BACK);
+            int strafe=AdaptiveCruise.axis(mask,AdaptiveCruise.RIGHT,AdaptiveCruise.LEFT);
+            int vertical=AdaptiveCruise.axis(mask,AdaptiveCruise.UP,AdaptiveCruise.DOWN);
+            double yaw=Math.toRadians(p.getYRot());
+            Vec3 direction=p.getLookAngle().scale(forward).add(new Vec3(Math.cos(yaw),0,Math.sin(yaw)).scale(strafe)).add(0,vertical,0);
+            Vec3 wanted=direction.lengthSqr()<1e-8?Vec3.ZERO:direction.normalize().scale(SharedSpacePolicy.speed(ship.swift(),ship.speedLevel()));
+            Vec3 diff=wanted.subtract(s.localVelocity);double accel=SharedSpacePolicy.acceleration(ship.swift());
+            if(diff.length()>accel)diff=diff.normalize().scale(accel);
+            Vec3 step=s.localVelocity.add(diff);
+            // Keep the previous upright hull approximation until the 3D attitude update.
+            ship.levelHull();
+            if(direction.horizontalDistanceSqr()>.001&&safeBox(p,ship,ship.getBoundingBox().inflate(3))){
+                Vec3 old=ship.position();float oldYaw=ship.getYRot();
+                ship.guideHeading(p.getLookAngle());
+                if(!safeBox(p,ship,ship.getBoundingBox().inflate(.12))){ship.moveTo(old.x,old.y,old.z,oldYaw,0);ship.positionRider(p);}
+            }
+            var sweep=ship.getBoundingBox().expandTowards(step).inflate(.12);
+            if(step.lengthSqr()>1e-8&&allowedFraction(absolute,step,day)>=1&&safeBox(p,ship,sweep)){
+                Vec3 before=ship.position();ship.move(net.minecraft.world.entity.MoverType.SELF,step);ship.positionRider(p);
+                s.localVelocity=ship.position().subtract(before);
+            }else s.localVelocity=Vec3.ZERO;
+            ship.localSpaceVisual(forward,vertical,strafe,s.localVelocity.length());
+        }else s.localVelocity=Vec3.ZERO;
+        Vec3 now=navigationLocal(p);s.speed=s.previous==null?0:Math.min(100000,now.distanceTo(s.previous)*20);s.previous=now;sync(p,s);
+    }
+    /** Explicit operator-only test/rendezvous command; not an ordinary travel exploit. */
+    public static int rendezvous(ServerPlayer p,ServerPlayer peer){
+        if(p==peer||!eligible(p)||!eligible(peer)||NaturalTravel.busy(p)||NaturalTravel.busy(peer)||CabinTravel.tagged(p)||CabinTravel.tagged(peer))return 0;
+        Session s=session(p),other=session(peer);
+        if(!s.initialized||!other.initialized||s.enabled||other.enabled||other.shared==null||s.pendingFrame!=null||other.pendingFrame!=null)return 0;
+        Vec3 absolute=navigationLocal(peer).add(other.shared.offset(p.level().getDayTime()));
+        if(!joinShared(p,s,other.shared,absolute,true)){p.displayClientMessage(Component.literal("No clear loaded rendezvous position; wait and retry."),true);return 0;}
+        p.displayClientMessage(Component.literal("Rendezvous complete."),true);return 1;
     }
     private static Session session(ServerPlayer p){
         Session current=SESSIONS.computeIfAbsent(p.getUUID(),id->new Session());
@@ -128,6 +244,7 @@ public final class AstroFlight {
                 e->!e.isRemoved()&&!e.isSpectator()&&e.getRootVehicle()!=root&&e!=ship&&e.getRootVehicle()!=ship).isEmpty();
     }
     public static Vec3 offset(ServerPlayer p){
+        Session active=SESSIONS.get(p.getUUID());if(space(p)&&active!=null&&active.shared!=null)return active.shared.offset(p.level().getDayTime());
         CompoundTag t=p.getPersistentData().getCompound(OFFSET);
         Vec3 v=new Vec3(t.getDouble("x"),t.getDouble("y"),t.getDouble("z"));
         return t.getInt("version")==COORDINATE_VERSION&&valid(v)?v:Vec3.ZERO;
@@ -142,13 +259,13 @@ public final class AstroFlight {
     }
     public static Vec3 position(ServerPlayer p){return p.position().add(offset(p));}
     public static void clear(ServerPlayer p){
-        SpaceFrameStore.clear(p);
+        SpaceFrameStore.clear(p);SharedSpaceStore.remember(p,null);
         p.getPersistentData().remove(OFFSET);p.getPersistentData().remove(ORBIT_BODY);p.getPersistentData().remove(ORBIT_DAY);p.getPersistentData().remove(SITE);p.getPersistentData().remove(BELT_CELL);p.getPersistentData().remove(BELT_EXIT);p.getPersistentData().remove("spacesoul_region_address");removeSession(p.getUUID());
         AstroNetwork.sync(p,Vec3.ZERO,false,DEFAULT_GEAR,0,0,false,false,p.level().getDayTime(),true);
     }
     public static void place(ServerPlayer p,Vec3 position){
         Vec3 next=position.subtract(p.position());if(!valid(next))return;
-        save(p,next);p.getPersistentData().putString("spacesoul_region_address",RegionAddress.sol("free_space").key());Session s=session(p);s.previous=p.position();s.initialized=shipPilot(p)||p.position().distanceToSqr(anchor(p,s))<.01;sync(p,s,true);
+        save(p,next);p.getPersistentData().putString("spacesoul_region_address",RegionAddress.sol("free_space").key());Session s=session(p);s.shared=null;SharedSpaceStore.remember(p,null);s.previous=p.position();s.initialized=shipPilot(p)||p.position().distanceToSqr(anchor(p,s))<.01;sync(p,s,true);
     }
     public static void holdNear(ServerPlayer p,String body){
         if(!space(p)||!BODIES.contains(body))return;
@@ -161,8 +278,8 @@ public final class AstroFlight {
     }
     private static Vec3 carry(String body,Vec3 absolute,long fromDay,long toDay){
         if(fromDay==toDay)return absolute;
-        Vec3 relative=bodyFrame(body,fromDay).toLocal(absolute.subtract(SolarSystem.bodyCenter(body,fromDay,0)));
-        return SolarSystem.bodyCenter(body,toDay,0).add(bodyFrame(body,toDay).toSpace(relative));
+        // Translate with the body, do not rotate the independent ships around it.
+        return absolute.add(SolarSystem.bodyCenter(body,toDay,0).subtract(SolarSystem.bodyCenter(body,fromDay,0)));
     }
     private static String nearbyOrbit(Vec3 absolute,long day){
         String best=null;double closest=Double.POSITIVE_INFINITY;
@@ -340,6 +457,12 @@ public final class AstroFlight {
         }
         Session s=session(p);
         if(!s.initialized){
+            var storedRegion=SharedSpaceStore.restore(p);
+            if(storedRegion!=null){
+                Vec3 delta=navigationLocal(p).subtract(storedRegion.anchor());
+                if(SharedSpacePolicy.inGuard(delta.x,delta.y,delta.z)){attachShared(p,s,storedRegion);return;}
+                SharedSpaceStore.remember(p,null);
+            }
             MinorBodies saved=MinorBodies.named(p.getPersistentData().getString(SITE));
             s.suppressBelt=p.getPersistentData().getBoolean(BELT_EXIT);
             if(saved==MinorBodies.BELT){s.beltCell=p.getPersistentData().contains(BELT_CELL)?p.getPersistentData().getInt(BELT_CELL):BeltLayout.LEGACY;if(s.beltCell<0||s.beltCell>=BeltLayout.COUNT)s.beltCell=BeltLayout.LEGACY;}
@@ -356,6 +479,7 @@ public final class AstroFlight {
             s.speed=s.previous==null?0:p.position().distanceTo(s.previous)*20;s.previous=p.position();
             sync(p,s);return;
         }
+        if(s.shared!=null){tickShared(p,s);return;}
         Vec3 anchor=anchor(p,s);
         if(!s.initialized){
             if(navigationLocal(p).distanceToSqr(anchor)>.01&&!LaunchChunks.ready(p,p.serverLevel(),anchor))return;
@@ -489,6 +613,10 @@ public final class AstroFlight {
         }
         if(changed)save(p,next);
         s.speed=travelSpeed>0?travelSpeed:localSpeed;
+        if(!s.enabled&&s.pendingFrame==null&&!NaturalTravel.busy(p)&&eligible(p)&&s.speed<5&&p.tickCount>=s.sharedRetry){
+            s.sharedRetry=p.tickCount+5;
+            if(tryShared(p,s,navigationLocal(p).add(next),true))return;
+        }
         // Stream every tick, including idle and parked, for a consistent render clock.
         sync(p,s,rebased);
     }

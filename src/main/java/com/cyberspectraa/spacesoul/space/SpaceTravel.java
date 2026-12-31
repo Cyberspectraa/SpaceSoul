@@ -68,6 +68,7 @@ public final class SpaceTravel {
         event.getDispatcher().register(Commands.literal("spacesoul")
                 .then(Commands.literal("space").executes(context -> enter(context.getSource())))
                 .then(Commands.literal("return").executes(context -> leave(context.getSource())))
+                .then(Commands.literal("rendezvous").requires(source->source.hasPermission(2)).then(Commands.argument("pilot",net.minecraft.commands.arguments.EntityArgument.player()).executes(c->AstroFlight.rendezvous(c.getSource().getPlayerOrException(),net.minecraft.commands.arguments.EntityArgument.getPlayer(c,"pilot")))))
                 .then(land)
                 .then(prepare)
                 .then(belt)

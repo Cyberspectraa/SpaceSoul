@@ -296,6 +296,15 @@ public final class KestrelEntity extends Entity {
     public float ramp(float partial){return Mth.lerp(partial,oldRamp,renderRamp);}
     public float gear(float partial){return Mth.lerp(partial,oldGear,renderGear);}
     public float exhaust(float partial){return Mth.lerp(partial,oldExhaust,renderExhaust);}
+    public int localSpaceInput(ServerPlayer p){
+        return space()&&getFirstPassenger()==p&&p.isAlive()&&!p.isSpectator()&&tickCount-lastInput<=8&&rampState()<=.01f?input:0;
+    }
+    public void localSpaceVisual(int forward,int vertical,int strafe,double step){
+        if(!space()||!modern())return;
+        boolean powered=step>.01||forward!=0||vertical!=0||strafe!=0;
+        entityData.set(TILT,(float)KestrelPhysics.tilt(entityData.get(TILT),powered?forward:0,0,vertical!=0||!powered));
+        animate(0,powered?.55:0);
+    }
     public void cosmicSpeed(double speed){if(space())entityData.set(ACTUAL_SPEED,(float)Math.max(0,speed));}
     private void animate(double gear,double exhaust){
         entityData.set(GEAR,(float)KestrelPhysics.approach(entityData.get(GEAR),gear,.09));
