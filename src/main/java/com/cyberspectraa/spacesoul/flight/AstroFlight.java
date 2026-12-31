@@ -135,14 +135,16 @@ public final class AstroFlight {
             Vec3 chosen=null;
             for(Vec3 delta:List.of(new Vec3(24,0,0),new Vec3(-24,0,0),new Vec3(0,0,24),new Vec3(0,0,-24),new Vec3(0,24,0))){
                 Vec3 candidate=at.add(delta);
-                if(!region.key().equals(regionKey(region.key().body(),absolute.add(delta),day)))continue;
+                Vec3 d=candidate.subtract(region.anchor());if(!SharedSpacePolicy.inGuard(d.x,d.y,d.z))continue;
                 if(!LaunchChunks.ready(p,p.serverLevel(),candidate))return false;
                 if(safeAt(p,candidate)){chosen=candidate;break;}
             }
             if(chosen==null)return false;at=chosen;
         }
+        boolean first=s.shared==null;
         if(!relocate(p,at))return false;
         LaunchChunks.committed(p.getServer());attachShared(p,s,region);p.setDeltaMovement(Vec3.ZERO);
+        if(first)p.displayClientMessage(Component.literal("Shared space ready. Local flight with cruise off."),true);
         if(at.add(region.offset(day)).distanceTo(absolute)>1)
             p.displayClientMessage(Component.literal("Arrival separated from nearby traffic."),true);
         return true;
@@ -158,13 +160,14 @@ public final class AstroFlight {
         Vec3 at=anchor(p,s);
         if(!LaunchChunks.commitAllowed(p.getServer())||!relocate(p,at))return false;
         LaunchChunks.committed(p.getServer());s.shared=null;SharedSpaceStore.remember(p,null);
-        save(p,absolute.subtract(navigationLocal(p)));s.previous=navigationLocal(p);s.localVelocity=Vec3.ZERO;p.setDeltaMovement(Vec3.ZERO);sync(p,s,true);
+        save(p,absolute.subtract(navigationLocal(p)));if(s.parked!=null)setOrbit(p,s,s.parked,p.level().getDayTime());s.previous=navigationLocal(p);s.localVelocity=Vec3.ZERO;p.setDeltaMovement(Vec3.ZERO);sync(p,s,true);
         return true;
     }
     private static void tickShared(ServerPlayer p,Session s){
         long day=p.level().getDayTime();Vec3 local=navigationLocal(p);
         save(p,s.shared.offset(day));
         if(s.enabled){
+            s.localVelocity=Vec3.ZERO;
             // Long-range cruise remains a private transit representation for now.
             // Leave the shared chunks BEFORE modifying the astronomical offset.
             if(!leaveShared(p,s)){s.speed=0;sync(p,s);}
@@ -172,7 +175,9 @@ public final class AstroFlight {
         }
         Vec3 absolute=local.add(offset(p));updateOrbit(p,s,absolute,day);
         var target=regionKey(s.parked,absolute,day);
-        if(!target.equals(s.shared.key())){
+        Vec3 relativeLocal=local.subtract(s.shared.anchor());
+        boolean outside=!SharedSpacePolicy.inGuard(relativeLocal.x,relativeLocal.y,relativeLocal.z);
+        if(!target.equals(s.shared.key())&&(outside||!target.body().equals(s.shared.key().body()))){
             if(tryShared(p,s,absolute,false))return;
             s.speed=0;s.localVelocity=Vec3.ZERO;sync(p,s);return;
         }

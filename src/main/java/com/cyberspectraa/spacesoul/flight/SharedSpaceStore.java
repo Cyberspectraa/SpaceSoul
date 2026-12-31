@@ -19,7 +19,7 @@ final class SharedSpaceStore extends SavedData {
             return new Vec3(SharedSpacePolicy.offset(r.x,key.centerX(),a.x),SharedSpacePolicy.offset(r.y,key.centerY(),a.y),SharedSpacePolicy.offset(r.z,key.centerZ(),a.z));
         }
     }
-    private final Map<SharedSpacePolicy.Key,Integer> slots=new HashMap<>();
+    private final SharedSpacePolicy.Index slots=new SharedSpacePolicy.Index();
     static CompoundTag encode(SharedSpacePolicy.Key key){
         CompoundTag t=new CompoundTag();t.putString("Body",key.body());t.putLong("X",key.x());t.putLong("Y",key.y());t.putLong("Z",key.z());return t;
     }
@@ -31,16 +31,16 @@ final class SharedSpaceStore extends SavedData {
         return Math.abs(key.centerX())<=2e14&&Math.abs(key.centerY())<=2e14&&Math.abs(key.centerZ())<=2e14?key:null;
     }
     private static SharedSpaceStore load(CompoundTag t){
-        SharedSpaceStore data=new SharedSpaceStore();Set<Integer> used=new HashSet<>();
+        SharedSpaceStore data=new SharedSpaceStore();
         for(Tag raw:t.getList("Regions",Tag.TAG_COMPOUND)){
             CompoundTag row=(CompoundTag)raw;var key=decode(row);int slot=row.getInt("Slot");
-            if(key==null||!row.contains("Slot",Tag.TAG_INT)||!SpaceFramePolicy.validSlot(slot)||!used.add(slot)||data.slots.putIfAbsent(key,slot)!=null)
-                throw new IllegalArgumentException("Invalid shared space index");
+            if(key==null||!row.contains("Slot",Tag.TAG_INT))throw new IllegalArgumentException("Invalid shared space index");
+            data.slots.restore(key,slot);
         }
         return data;
     }
     @Override public CompoundTag save(CompoundTag t){
-        ListTag rows=new ListTag();for(var e:slots.entrySet()){CompoundTag row=encode(e.getKey());row.putInt("Slot",e.getValue());rows.add(row);}
+        ListTag rows=new ListTag();for(var e:slots.entries().entrySet()){CompoundTag row=encode(e.getKey());row.putInt("Slot",e.getValue());rows.add(row);}
         t.put("Regions",rows);return t;
     }
     private static SharedSpaceStore of(ServerPlayer p){
@@ -48,8 +48,8 @@ final class SharedSpaceStore extends SavedData {
     }
     static Region get(ServerPlayer p,SharedSpacePolicy.Key key,boolean create){
         if(key==null)return null;SharedSpaceStore store=of(p);Integer slot=store.slots.get(key);
-        if(slot==null&&create){Vec3 anchor=SpaceFrameStore.reserve(p);if(anchor==null)return null;slot=SpaceFramePolicy.slotAt(anchor.x,anchor.z);store.slots.put(key,slot);store.setDirty();}
-        return slot==null?null:new Region(key,slot);
+        if(slot==null&&create){Vec3 anchor=SpaceFrameStore.reserve(p);if(anchor==null)return null;slot=SpaceFramePolicy.slotAt(anchor.x,anchor.z);store.slots.restore(key,slot);store.setDirty();}
+        return slot==null||!SpaceFrameStore.reserved(p,slot)?null:new Region(key,slot);
     }
     static Region restore(ServerPlayer p){return p.getPersistentData().contains(TAG)?get(p,decode(p.getPersistentData().getCompound(TAG)),false):null;}
     static void remember(ServerPlayer p,Region r){if(r==null)p.getPersistentData().remove(TAG);else p.getPersistentData().put(TAG,encode(r.key()));}

@@ -47,5 +47,6 @@ final class SpaceFrameStore extends SavedData {
         if(at.y!=128||!SpaceFramePolicy.validSlot(slot)||slot>=of(p).next)throw new IllegalArgumentException("Invalid reserved space frame");
         p.getPersistentData().putInt(SLOT,slot);
     }
+    static boolean reserved(ServerPlayer p,int slot){return SpaceFramePolicy.validSlot(slot)&&slot<of(p).next;}
     static void clear(ServerPlayer p){p.getPersistentData().remove(SLOT);}
 }
