@@ -2,6 +2,10 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## Unreleased — ship identity owner acceptance (documentation only)
+
+- Owner confirms eight single-player identity checks. Multiplayer rename permissions remain untested; owner currently cannot test multiplayer. Preserve approved plates and identity. No runtime changes.
+
 ## [0.5.0-rebuild.2.9] — 2026-12-31 — Persistent ship registration and names
 
 - Add per-save durable UUID registration ledger, unique sequential SS numbers; save custom name and owner label, preserve identity through existing transactional ship transfer. Owner-only pilot rename, exact UUID validation and bounded name.

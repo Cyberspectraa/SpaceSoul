@@ -77,6 +77,9 @@ Owner reports basic multiplayer seems okay but independent ships cannot travel t
 ## Rebuild.2.9 vessel identity
 Owner approved Swift grey snout rectangle and Nomad rear lower corner; chose rear-right cap below engine outside ramp. Native font nonemissive registration/name marking on actual R2 hull, no floating labels or redesign. Per-save UUID registration ledger, unique monotonic SS numbers, owner-only seated rename via COMMS Ship identity, max 20 ASCII chars, blank class default, NBT/transfer identity copy and opt-in directory labels. Protocol 32, version .2.9; isolated Java identity checks passed, full Forge/gameplay/2-client verification pending. Read docs/multiplayer.md. Preserve approved flight, rocks, flares and audio. Next shared-space rendezvous, not party UI alone.
 
+## Rebuild.2.9 owner acceptance
+All eight single-player ship identity checks passed per owner, including registration placement, readability, rename, uniqueness, reload and transfer persistence, cockpit/COMMS consistency. Multiplayer rename permission untested; owner cannot currently test multiplayer. Use automated server-side checks where practical; real two-client acceptance remains pending. Preserve approved identity. Next Rebuild.2.10 shared-space rendezvous foundation.
+
 ## Confirmed project direction
 - Project owner: Cyberspectraa. Repository: https://github.com/Cyberspectraa/SpaceSoul
 - Minecraft Java Edition 1.20.1, Forge 47.x, Java 17. Use ForgeGradle; do not change Minecraft version or loader without owner approval.
