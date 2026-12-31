@@ -26,6 +26,7 @@ public final class CosmicTraffic {
         for(ServerPlayer p:server.getPlayerList().getPlayers()){
             if(!p.level().dimension().equals(SpaceTravel.SPACE))continue;
             Vec3 offset=AstroFlight.offset(p),origin=p.position().add(offset);
+            if(!point(origin).finite()||!point(offset).finite())continue;
             var self=AstroFlight.trafficSample(p);
             List<Contact> contacts=new ArrayList<>();
             for(var e:index.near(self==null?p.getUUID():self.id(),point(origin),point(offset))){

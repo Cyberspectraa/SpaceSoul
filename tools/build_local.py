@@ -77,6 +77,8 @@ def verify_jar(path):
         "com/cyberspectraa/spacesoul/client/RebuildShipRenderer.class",
         "com/cyberspectraa/spacesoul/ship/VesselRegistry.class",
         "com/cyberspectraa/spacesoul/flight/SharedSpaceStore.class",
+        "com/cyberspectraa/spacesoul/flight/CosmicTraffic.class",
+        "com/cyberspectraa/spacesoul/npc/HumanPilot.class",
         "com/cyberspectraa/spacesoul/client/VesselPlate.class",
         "com/cyberspectraa/spacesoul/client/VesselIdentityScreen.class",
         "com/cyberspectraa/spacesoul/ship/LaunchDynamics.class",

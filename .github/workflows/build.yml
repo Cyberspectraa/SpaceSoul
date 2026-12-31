@@ -187,6 +187,8 @@ jobs:
           grep -Fx 'com/cyberspectraa/spacesoul/flight/SpaceFramePolicy.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/flight/SpaceFrameStore.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/flight/SharedSpaceStore.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/flight/CosmicTraffic.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/npc/HumanPilot.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/flight/LaunchChunks.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/flight/LaunchQueuePolicy.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/client/SpaceKeys.class' jar-contents.txt

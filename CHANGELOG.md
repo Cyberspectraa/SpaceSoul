@@ -2,6 +2,13 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-rebuild.2.11] — 2026-12-31 — Cosmic traffic first slice and human pilot foundation
+
+- Add server-owned astronomical traffic index and bounded cross-frame visual ship contacts during cruise/local flight; avoid duplicate same-frame meshes, expire stale samples. Prefer nearby occupied shared region at handoff when guard permits. Existing high-speed transit remains physically private; no claim of shared cruise collision/boarding, seamless transitions, NPC routes or party formation.
+- Replace temporary villager test pilot with player-shaped human NPC; CyberNpc-compatible deterministic layered faces, slim/wide geometry, three original subdued flight uniforms, seated pose and matching COMMS portrait. Local-only pinned appearance import with original fallback, no required CyberNpc dependency or public third-party asset redistribution.
+- Add isolated traffic/index and 10,000 appearance-ID tests (756 combinations), preserve all previous gates, update dedicated server test-pilot rider expectation. Protocol 34. Full Forge build/gameplay pending.
+- Parallel leviathan visual concept prepared for owner review; exactly three durable immortal creatures, escape and portals remain future runtime work. No creature or galaxy implementation yet.
+
 ## Unreleased — shared-space owner acceptance (documentation only)
 
 - Owner reports all ten .2.10 single-player gameplay checks passed. Real multiplayer encounters and rendezvous remain untested. Preserve shared local space, NPC visibility, cruise/guide, altitude entry and persistence. No runtime changes.

@@ -63,6 +63,9 @@ Every Swift/Nomad gets a persistent per-save SS registration. Sit in your ship, 
 ## Rebuild.2.10 — shared local space
 When stopped in space, eligible pilots/astronauts join actual shared astronomical regions. Cruise off: use ordinary ship movement keys to manoeuvre locally. V still toggles long-distance cruise (private transit for now). Nearby same-region ships do not require party membership. Operator test command /spacesoul rendezvous <pilot> joins a stopped peer's region safely, retry when loaded. Existing /nomadcomms summon creates a temporary test patrol nearby. No seamless high-speed formation, cross-region visibility guarantee or new NPC routes yet. Matching protocol 33 JARs and fresh test world recommended; full Forge and multiplayer tests pending. [Details](docs/multiplayer.md).
 
+## Rebuild.2.11 — cosmic traffic and human pilots
+Cross-frame ship contacts use actual astronomical coordinates (up to 256m), with approved hull meshes and nearby occupied-region preference on stopping. This is a visual first slice: high-speed physical travel remains private. /nomadcomms summon now creates a human test pilot instead of a villager; C COMMS retains matching portrait. The local builder imports the pinned CyberNpc appearance archive automatically when available, otherwise original varied skins; no required extra mod. Protocol 34, fresh test world and matching JARs. [Multiplayer limitations](docs/multiplayer.md) and [human NPC details](docs/human-npcs.md). Leviathan concept only, no runtime creature yet.
+
 ## Current status
 
 Current test version: 0.5.0-alpha.32 textured ships and cabin fittings (full CI passed, gameplay verification pending).

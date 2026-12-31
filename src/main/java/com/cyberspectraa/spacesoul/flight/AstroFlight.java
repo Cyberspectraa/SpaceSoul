@@ -108,7 +108,7 @@ public final class AstroFlight {
         if(!space(p)||s==null||!s.initialized||k==null||!k.modern()||k.isRemoved()||!p.isAlive()||NaturalTravel.busy(p))return null;
         Vec3 o=offset(p),a=k.position().add(o);
         if(!valid(a))return null;
-        return new TrafficSample(k.getUUID(),k.swift(),k.registration(),a,o,k.getYRot(),k.hullPitch(),k.cabinBank(),k.tilt(1));
+        return new TrafficSample(k.getUUID(),k.swift(),k.registration(),a,o,k.getYRot(),k.hullPitch(),(float)k.cabinBank(),k.trafficTilt());
     }
     private static boolean safeBox(ServerPlayer p,net.minecraft.world.entity.Entity root,net.minecraft.world.phys.AABB box){
         var level=p.serverLevel();

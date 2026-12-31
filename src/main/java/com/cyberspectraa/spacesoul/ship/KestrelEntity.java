@@ -269,6 +269,7 @@ public final class KestrelEntity extends Entity {
         hullPitch=next;entityData.set(HULL_PITCH,next);
         if(modern())setBoundingBox(makeBoundingBox());
     }
+    public float trafficTilt(){return entityData.get(TILT);}
     public float tilt(float partial){return Mth.lerp(partial,oldTilt,renderTilt);}
     public float bank(float partial){return Mth.lerp(partial,oldBank,renderBank);}
     public boolean wayfarer(){return getType()==com.cyberspectraa.spacesoul.item.SoulEntities.WAYFARER.get();}

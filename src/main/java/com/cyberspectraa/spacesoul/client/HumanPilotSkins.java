@@ -14,7 +14,7 @@ final class HumanPilotSkins {
     private static Map<String,byte[]> layers;
     private static Map<String,byte[]> layers(){
         if(layers!=null)return layers;Map<String,byte[]> data=new HashMap<>();
-        try(var input=Minecraft.getInstance().getResourceManager().open(PACK);
+        try(var input=Minecraft.getInstance().getResourceManager().getResource(PACK).orElseThrow(()->new IOException("Missing skin pack")).open();
             var zip=new ZipInputStream(new ByteArrayInputStream(Base64.getMimeDecoder().decode(input.readNBytes(100000))))){
             ZipEntry entry;while((entry=zip.getNextEntry())!=null&&data.size()<128){
                 if(!entry.isDirectory()&&entry.getName().endsWith(".png")){byte[] bytes=zip.readNBytes(65537);if(bytes.length>65536)throw new IOException("Skin layer too large");data.put(entry.getName(),bytes);}

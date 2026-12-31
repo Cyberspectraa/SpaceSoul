@@ -8,3 +8,7 @@
 - Simulate only three coarse persistent records when unobserved, animate nearby loaded projections; no forced galaxy loading. Shared-region foundation needed so multiple observers see same creature/state. Tests across simultaneous encounters, unload, restart, damage/retreat and portal transition.
 - Sequence: shared vessel/region architecture and galaxy addressing first, then prototype animated projection, then all three persistent creatures and retreat/portal behavior. Continue current flight/crew/respawn priorities first.
 No runtime implementation or approved numeric/visual balance in this document.
+
+
+## Parallel concept study — Rebuild.2.11
+Owner wants leviathan development in parallel with human NPCs and shared cosmic flight; existing six cruise goals retain priority. Original interactive HTML 3D concept prepared for owner review: segmented body, broad paired fins, tapering tail, subdued slate/ash/stone color variants, traveling spine wave, rapid retreat and stylized portal demo. These are proposed visual studies, not final names, sizes or in-game model. Exactly three persistent individuals remains the approved requirement. No creature entities, spawning, combat, intergalactic transition or portal traversal implemented in this slice. Build actual persistent roster/region projection only after approved geometry and shared travel architecture. Keep galaxy travel prerequisites; no independent per-player random spawns.
