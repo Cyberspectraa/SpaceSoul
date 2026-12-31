@@ -83,6 +83,7 @@ final class RebuildShipRenderer {
             var at=NomadEffects.world(ship,x,y,z,x,z,0,bank);float length=(float)(16*NomadEffects.clearLength(ship,at,NomadEffects.mainDirection(ship,bank),power*(swift?2.5:3.2)));
             ShipVisuals.fire(p,buffers,x,y,z,swift?4.6f:5.6f,length,true);
         }
+        VesselPlate.render(ship,p,buffers,light);
         dashboard(ship,p,buffers,pilot,partial);
         if(!swift){VanillaCabinFurniture.render(ship,partial,p,buffers,light);service(ship,p,buffers);}
         ShipVisuals.speed(p,buffers,ship,partial);p.popPose();
@@ -96,12 +97,13 @@ final class RebuildShipRenderer {
         var mc=Minecraft.getInstance();var state=AstroNetwork.client();
         String mode=ship.deploying()?ship.deploymentLabel():ship.space()?(pilot?state.automatic()?"GUIDED":state.enabled()?"CRUISE":"HOLD":"FLIGHT"):switch(ship.propulsionPhase()){case ARMING->"INTERLOCK";case SPOOL->"SPOOL "+Math.round(ship.exhaust(partial)*100)+"%";case WARM->"IDLE";case FLIGHT->"VTOL";default->"PARKED";};
         String target=pilot&&ship.space()?SolarNavigationHud.title(com.cyberspectraa.spacesoul.flight.AstroFlight.BODIES.get(Math.max(0,Math.min(com.cyberspectraa.spacesoul.flight.AstroFlight.BODIES.size()-1,state.target())))):"LOCAL";
-        String[][] lines={{"COMMS",pilot?"RMB CALL":"STANDBY",""},{"FLIGHT",SolarNavigationHud.speed(ship.actualSpeed()),mode},{"NAV",target,ship.space()?"RMB ATLAS":"ALT "+Math.round(ship.getY())+" m"}};
+        String[][] lines={{"COMMS",ship.registration(),ship.vesselName()},{"FLIGHT",SolarNavigationHud.speed(ship.actualSpeed()),mode},{"NAV",target,ship.space()?"RMB ATLAS":"ALT "+Math.round(ship.getY())+" m"}};
         var hot=pilot&&NomadCockpit.holding(ship)?NomadCockpit.target(ship,partial):NomadPanel.Panel.NONE;
         for(int i=0;i<3;i++){
             p.pushPose();plane(p,RebuildPanels.corners(ship.swift(),i));
             ShipVisuals.screen(p,b,0,10,0,6,0,hot==RebuildPanels.panel(i));
-            if(i==0&&pilot){p.pushPose();p.scale(10/9.8f,6/7.26f,1);p.translate(18.4,-27.82,55.48);NomadRenderer.commsPanel(p,b);p.popPose();}
+            if(i==0&&pilot&&AstroNetwork.comms().mode()!=0){p.pushPose();p.scale(10/9.8f,6/7.26f,1);p.translate(18.4,-27.82,55.48);NomadRenderer.commsPanel(p,b);p.popPose();}
+            else if(i==0&&pilot)text(p,b,new String[]{ship.registration(),ship.vesselName(),"RMB COMMS"});
             else text(p,b,lines[i]);
             p.popPose();
         }

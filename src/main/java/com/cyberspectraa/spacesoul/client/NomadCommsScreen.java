@@ -24,7 +24,7 @@ public final class NomadCommsScreen extends Screen {
         var mc=Minecraft.getInstance();
         while(OPEN.consumeClick())if(mc.player!=null&&mc.player.getVehicle() instanceof KestrelEntity ship&&ship.modern()&&mc.screen==null)mc.setScreen(new NomadCommsScreen());
     }
-    private int page,ticks,lastMode=-1;private boolean lastVisible;private List<String> lastNames=List.of();
+    private int page,ticks,lastMode=-1;private boolean lastVisible;private List<String> lastNames=List.of();private java.util.Map<String,String> lastLabels=java.util.Map.of();
     NomadCommsScreen(){super(Component.literal("Ship communications"));}
     private void send(String command){if(minecraft!=null&&minecraft.player!=null)minecraft.player.connection.sendCommand("nomadcomms "+command);}
     @Override protected void init(){send("list");build();}
@@ -33,7 +33,7 @@ public final class NomadCommsScreen extends Screen {
     }
     private void build(){
         clearWidgets();var state=AstroNetwork.comms();var names=AstroNetwork.directory().pilots();
-        lastMode=state.mode();lastVisible=state.discoverable();lastNames=names;
+        lastMode=state.mode();lastVisible=state.discoverable();lastNames=names;lastLabels=AstroNetwork.directory().labels();
         int w=Math.min(248,width-20),x=(width-w)/2,y=Math.max(20,(height-212)/2);
         button(state.discoverable()?"Available - go offline":"Enable availability",x,y+36,w,()->send("toggle"));
         if(state.mode()==2){button("Accept call",x,y+63,w/2-2,()->send("accept"));button("Decline",x+w/2+2,y+63,w/2-2,()->send("end"));}
@@ -41,20 +41,21 @@ public final class NomadCommsScreen extends Screen {
         else{
             int count=Math.max(1,Math.min(4,(height-y-126)/23));page=Math.min(page,Math.max(0,(names.size()-1)/count));
             for(int i=0;i<count&&page*count+i<names.size();i++){
-                String name=names.get(page*count+i);button("Call "+name,x,y+62+i*23,w,()->send("call "+name));
+                String name=names.get(page*count+i);button(font.plainSubstrByWidth("Call "+AstroNetwork.directory().label(name),w-12),x,y+62+i*23,w,()->send("call "+name));
             }
             int row=y+62+count*23;
             button("<",x,row,28,()->{page=Math.max(0,page-1);build();});
             button("Refresh",x+32,row,w-64,()->send("list"));
             button(">",x+w-28,row,28,()->{if((page+1)*count<names.size())page++;build();});
         }
-        button("Return to cockpit",x,height-26,w,this::onClose);
+        button("Ship identity",x,height-26,w/2-2,()->{if(minecraft.player.getVehicle() instanceof KestrelEntity k)minecraft.setScreen(new VesselIdentityScreen(k));});
+        button("Return",x+w/2+2,height-26,w/2-2,this::onClose);
     }
     @Override public void tick(){
         if(minecraft==null||minecraft.player==null||!(minecraft.player.getVehicle() instanceof KestrelEntity k)||!k.modern()){onClose();return;}
         if(++ticks%40==0)send("list");
         var state=AstroNetwork.comms();
-        if(lastMode!=state.mode()||lastVisible!=state.discoverable()||!lastNames.equals(AstroNetwork.directory().pilots()))build();
+        if(lastMode!=state.mode()||lastVisible!=state.discoverable()||!lastNames.equals(AstroNetwork.directory().pilots())||!lastLabels.equals(AstroNetwork.directory().labels()))build();
     }
     @Override public boolean isPauseScreen(){return false;}
     @Override public void render(GuiGraphics g,int mx,int my,float partial){
