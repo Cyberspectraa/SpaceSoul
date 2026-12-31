@@ -49,7 +49,7 @@ final class HumanPilotSkins {
         int y=12+a.eyes();rect(i,9,y,2,1,0xe5dacf);rect(i,13,y,2,1,0xe5dacf);rect(i,10,y,1,1,0x403b32);rect(i,13,y,1,1,0x403b32);
         return i;
     }
-    private static void uniform(NativeImage i,PilotAppearance a){
+    private static void fallbackUniform(NativeImage i,PilotAppearance a){
         int suit=new int[]{0x505862,0x65645a,0x46544e}[a.uniform()];int arm=a.slim()?3:4;
         clear(i,0,16,64,48);
         box(i,16,16,8,12,4,suit);box(i,40,16,arm,12,4,suit);box(i,32,48,arm,12,4,suit);
@@ -65,6 +65,25 @@ final class HumanPilotSkins {
             rect(i,uv[0]+4+arm,uv[1],arm,4,a.rgb());
         }
         for(int[] uv:new int[][]{{0,16},{16,48}})rect(i,uv[0],uv[1]+13,16,3,0x303437);
+    }
+    private static final ResourceLocation SUIT=new ResourceLocation("spacesoul","textures/entity/human/space_outfit.png");
+    private static void uniform(NativeImage i,PilotAppearance a){
+        try(var stream=Minecraft.getInstance().getResourceManager().getResource(SUIT).orElseThrow(()->new IOException("Missing suit")).open();
+            var outfit=NativeImage.read(stream)){
+            if(outfit.getWidth()!=64||outfit.getHeight()!=64)throw new IOException("Suit must be 64x64");
+            clear(i,0,16,64,48);
+            for(int y=16;y<64;y++)for(int x=0;x<64;x++)
+                i.setPixelRGBA(x,y,com.cyberspectraa.spacesoul.npc.SuitPalette.recolor(outfit.getPixelRGBA(x,y),a.uniform()));
+            if(!a.slim())for(int[] uv:new int[][]{{40,16},{40,32},{32,48},{48,48}}){
+                int u=uv[0],v=uv[1];
+                clear(i,u,v,16,16);
+                for(int y=0;y<16;y++)for(int x=0;x<16;x++){
+                    if(y<4&&(x<4||x>=12))continue;
+                    int sx=y<4?4+com.cyberspectraa.spacesoul.npc.SuitPalette.capSource(x-4):com.cyberspectraa.spacesoul.npc.SuitPalette.sideSource(x);
+                    i.setPixelRGBA(u+x,v+y,com.cyberspectraa.spacesoul.npc.SuitPalette.recolor(outfit.getPixelRGBA(u+sx,v+y),a.uniform()));
+                }
+            }
+        }catch(IOException|RuntimeException e){fallbackUniform(i,a);}
     }
     static ResourceLocation texture(UUID id){
         var a=PilotAppearance.of(id);String key=a.key();var found=CACHE.get(key);if(found!=null)return found;

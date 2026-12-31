@@ -254,3 +254,10 @@ for path in (ASSETS/"models/block/stone_shapes").glob("*.json"):
         if "rotation" in element:assert element["rotation"]["angle"] in (-45,-22.5,0,22.5,45)
         assert all(face["texture"]=="#stone" for face in element["faces"].values())
 print("Validated seven surface stone sets, shared geometry and generation references.")
+
+# Owner-supplied 64x64 RGBA slim suit, lossless conversion from uploaded WebP.
+import hashlib
+suit=(ASSETS/"textures/entity/human/space_outfit.png").read_bytes()
+assert suit[:8]==b"\x89PNG\r\n\x1a\n" and suit[16:24]==b"\x00\x00\x00\x40\x00\x00\x00\x40"
+assert hashlib.sha256(suit).hexdigest()=="3c59d52234adaebeafd43883c6edaa9d39e5bfaf29c110bd85c842f07fdf5ef7", "Supplied suit PNG changed; verify source and update provenance intentionally"
+print("Validated original human suit asset.")
