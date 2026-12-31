@@ -1,0 +1,6 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": "spacesoul:earth_surface_stones",
+  "step": "vegetal_decoration"
+}

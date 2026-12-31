@@ -1,0 +1,7 @@
+{
+  "parent": "spacesoul:block/stone_shapes/item_heavy",
+  "textures": {
+    "stone": "spacesoul:block/ionian_sulfur",
+    "particle": "spacesoul:block/ionian_sulfur"
+  }
+}

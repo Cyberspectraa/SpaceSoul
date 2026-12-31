@@ -1,0 +1,9 @@
+{
+  "type": "forge:add_features",
+  "biomes": [
+    "spacesoul:mercurian_basins",
+    "spacesoul:mercurian_highlands"
+  ],
+  "features": "spacesoul:mercury_surface_stones",
+  "step": "vegetal_decoration"
+}

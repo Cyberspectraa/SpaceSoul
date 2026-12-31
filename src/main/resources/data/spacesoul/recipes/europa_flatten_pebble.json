@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "spacesoul:europa_pebble"
+    }
+  ],
+  "result": {
+    "item": "spacesoul:europa_skipping_stone",
+    "count": 1
+  }
+}

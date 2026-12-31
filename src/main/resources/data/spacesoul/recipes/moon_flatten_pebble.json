@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "spacesoul:moon_pebble"
+    }
+  ],
+  "result": {
+    "item": "spacesoul:moon_skipping_stone",
+    "count": 1
+  }
+}

@@ -1,0 +1,97 @@
+[
+  {
+    "id": "earth",
+    "title": "Earth",
+    "texture": "minecraft:block/stone",
+    "rgb": [
+      128,
+      128,
+      126
+    ],
+    "biomes": "#minecraft:is_overworld"
+  },
+  {
+    "id": "moon",
+    "title": "Lunar",
+    "texture": "spacesoul:block/lunar_stone",
+    "rgb": [
+      143,
+      141,
+      139
+    ],
+    "biomes": [
+      "spacesoul:lunar_highlands",
+      "spacesoul:lunar_maria"
+    ]
+  },
+  {
+    "id": "mercury",
+    "title": "Mercurian",
+    "texture": "spacesoul:block/mercurian_stone",
+    "rgb": [
+      115,
+      109,
+      99
+    ],
+    "biomes": [
+      "spacesoul:mercurian_basins",
+      "spacesoul:mercurian_highlands"
+    ]
+  },
+  {
+    "id": "mars",
+    "title": "Martian",
+    "texture": "spacesoul:block/martian_sandstone",
+    "rgb": [
+      157,
+      89,
+      62
+    ],
+    "biomes": [
+      "spacesoul:martian_canyons",
+      "spacesoul:martian_desert"
+    ]
+  },
+  {
+    "id": "europa",
+    "title": "Europan",
+    "texture": "spacesoul:block/europan_banded_ice",
+    "rgb": [
+      147,
+      175,
+      185
+    ],
+    "biomes": [
+      "spacesoul:europa_ridges",
+      "spacesoul:europa_terrain"
+    ]
+  },
+  {
+    "id": "titan",
+    "title": "Titanian",
+    "texture": "spacesoul:block/titanian_sand",
+    "rgb": [
+      164,
+      133,
+      83
+    ],
+    "biomes": [
+      "spacesoul:titan_ridges",
+      "spacesoul:titan_terrain"
+    ]
+  },
+  {
+    "id": "io",
+    "title": "Ionian",
+    "texture": "spacesoul:block/ionian_sulfur",
+    "rgb": [
+      174,
+      153,
+      74
+    ],
+    "biomes": [
+      "spacesoul:io_ridges",
+      "spacesoul:io_terrain"
+    ]
+  }
+]

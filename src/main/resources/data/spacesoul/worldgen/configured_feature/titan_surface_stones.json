@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:simple_block",
+  "config": {
+    "to_place": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "spacesoul:titan_loose_pebbles"
+          },
+          "weight": 4
+        },
+        {
+          "data": {
+            "Name": "spacesoul:titan_loose_rock"
+          },
+          "weight": 1
+        }
+      ]
+    }
+  }
+}

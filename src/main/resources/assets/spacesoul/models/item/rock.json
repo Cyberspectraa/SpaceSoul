@@ -1,6 +1,7 @@
 {
-  "parent": "minecraft:item/generated",
+  "parent": "spacesoul:block/stone_shapes/item_skipping",
   "textures": {
-    "layer0": "spacesoul:item/rock"
+    "stone": "minecraft:block/stone",
+    "particle": "minecraft:block/stone"
   }
 }

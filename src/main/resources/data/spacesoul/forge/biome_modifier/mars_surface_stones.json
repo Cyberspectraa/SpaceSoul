@@ -1,0 +1,9 @@
+{
+  "type": "forge:add_features",
+  "biomes": [
+    "spacesoul:martian_canyons",
+    "spacesoul:martian_desert"
+  ],
+  "features": "spacesoul:mars_surface_stones",
+  "step": "vegetal_decoration"
+}

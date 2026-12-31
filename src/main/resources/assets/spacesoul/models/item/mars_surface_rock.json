@@ -1,0 +1,7 @@
+{
+  "parent": "spacesoul:block/stone_shapes/item_heavy",
+  "textures": {
+    "stone": "spacesoul:block/martian_sandstone",
+    "particle": "spacesoul:block/martian_sandstone"
+  }
+}

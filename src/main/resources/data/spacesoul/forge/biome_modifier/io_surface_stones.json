@@ -1,0 +1,9 @@
+{
+  "type": "forge:add_features",
+  "biomes": [
+    "spacesoul:io_ridges",
+    "spacesoul:io_terrain"
+  ],
+  "features": "spacesoul:io_surface_stones",
+  "step": "vegetal_decoration"
+}

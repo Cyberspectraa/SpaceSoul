@@ -1,0 +1,54 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "spacesoul:block/surface_stones/mars_rock_1",
+        "y": 0
+      },
+      {
+        "model": "spacesoul:block/surface_stones/mars_rock_1",
+        "y": 90
+      },
+      {
+        "model": "spacesoul:block/surface_stones/mars_rock_1",
+        "y": 180
+      },
+      {
+        "model": "spacesoul:block/surface_stones/mars_rock_1",
+        "y": 270
+      },
+      {
+        "model": "spacesoul:block/surface_stones/mars_rock_2",
+        "y": 0
+      },
+      {
+        "model": "spacesoul:block/surface_stones/mars_rock_2",
+        "y": 90
+      },
+      {
+        "model": "spacesoul:block/surface_stones/mars_rock_2",
+        "y": 180
+      },
+      {
+        "model": "spacesoul:block/surface_stones/mars_rock_2",
+        "y": 270
+      },
+      {
+        "model": "spacesoul:block/surface_stones/mars_rock_3",
+        "y": 0
+      },
+      {
+        "model": "spacesoul:block/surface_stones/mars_rock_3",
+        "y": 90
+      },
+      {
+        "model": "spacesoul:block/surface_stones/mars_rock_3",
+        "y": 180
+      },
+      {
+        "model": "spacesoul:block/surface_stones/mars_rock_3",
+        "y": 270
+      }
+    ]
+  }
+}

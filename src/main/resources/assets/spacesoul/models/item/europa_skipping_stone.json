@@ -1,0 +1,7 @@
+{
+  "parent": "spacesoul:block/stone_shapes/item_skipping",
+  "textures": {
+    "stone": "spacesoul:block/europan_banded_ice",
+    "particle": "spacesoul:block/europan_banded_ice"
+  }
+}

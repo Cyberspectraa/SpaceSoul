@@ -1,0 +1,9 @@
+{
+  "type": "forge:add_features",
+  "biomes": [
+    "spacesoul:europa_ridges",
+    "spacesoul:europa_terrain"
+  ],
+  "features": "spacesoul:europa_surface_stones",
+  "step": "vegetal_decoration"
+}

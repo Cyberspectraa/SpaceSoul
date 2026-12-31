@@ -1,0 +1,9 @@
+{
+  "type": "forge:add_features",
+  "biomes": [
+    "spacesoul:lunar_highlands",
+    "spacesoul:lunar_maria"
+  ],
+  "features": "spacesoul:moon_surface_stones",
+  "step": "vegetal_decoration"
+}
