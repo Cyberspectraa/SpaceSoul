@@ -66,6 +66,9 @@ When stopped in space, eligible pilots/astronauts join actual shared astronomica
 ## Rebuild.2.11 — cosmic traffic and human pilots
 Cross-frame ship contacts use actual astronomical coordinates (up to 256m), with approved hull meshes and nearby occupied-region preference on stopping. This is a visual first slice: high-speed physical travel remains private. /nomadcomms summon now creates a human test pilot instead of a villager; C COMMS retains matching portrait. The local builder imports the pinned CyberNpc appearance archive automatically when available, otherwise original varied skins; no required extra mod. Protocol 34, fresh test world and matching JARs. [Multiplayer limitations](docs/multiplayer.md) and [human NPC details](docs/human-npcs.md). Leviathan concept only, no runtime creature yet.
 
+## Rebuild.2.12 — human spacesuits and natural traffic
+Owner-supplied spacesuit on human pilots, three subdued recolours, matching wide/slim UVs. Inherits .2.11.1 natural persistent Swift/Nomad traffic, local survey landings/departures, and more precise hull selection. Look in open loaded terrain or shared local space with mob spawning enabled; existing /nomadcomms summon remains useful for suit testing. No interplanetary NPC transit or physical shared high-speed cruise yet. Protocol 35, fresh test world recommended. Full compile and gameplay pending. [NPC details](docs/human-npcs.md).
+
 ## Current status
 
 Current test version: 0.5.0-alpha.32 textured ships and cabin fittings (full CI passed, gameplay verification pending).

@@ -106,3 +106,6 @@ Owner prefers a shortened vanilla-stick-like red silhouette over separate decora
 
 ## Ship registration markings (owner location approval)
 Swift uses existing grey rectangle on the snout, Nomad lower rear corner (rear-right selected below engine). Keep physical name and registration in native blocky font, subdued ink, ordinary illumination, no floating label; class/owner in console. Fit text to actual panel, don't enlarge ship geometry to fit a label. Exact in-game readability pending.
+
+## Human suits and familiar modding techniques
+Use owner-supplied 64x64 space outfit skin, no generated replacement or helmet. Keep black hardware shades, vary pale cloth and blue-purple accents with restrained palette pairs. Preserve transparency and pixel detail, use standard wide/slim PlayerModel UV layout and existing layered faces. For new entities prefer ordinary Minecraft/Forge model layers, named articulated parts, pixel textures, registered renderers, synchronized entity data, SavedData and NBT, Forge events and common ray/shape checks before introducing custom systems or dependencies. Existing precise ship selection and custom mesh rendering retained. All creature visual review through animated rotatable HTML, no generated images.

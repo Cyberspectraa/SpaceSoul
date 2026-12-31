@@ -2,6 +2,13 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-rebuild.2.12] — 2026-12-31 — Human spacesuits and creature anatomy study
+
+- Use owner-supplied 64×64 spacesuit with preserved dark hardware, transparent head, three cloth/accent palette pairs, and slim/wide arm UV conversion. Existing CyberNpc faces retained; no helmet.
+- Retain .2.11.1 persistent natural traffic, safe local planetary survey/landing/takeoff and shared-space patrol, repaired-mesh interaction picking. Do not introduce competing fleet or picking systems.
+- R3 interactive HTML anatomy refinement for all three leviathan concepts, not runtime creatures or final model approval.
+- Protocol 35 unchanged from .2.11.1. Standalone Java suit test passed and source asset hash verified. Forge/gameplay verification pending.
+
 ## [0.5.0-rebuild.2.11.1] — 2026-12-31 — Natural local traffic and precise hull picking
 
 - Natural persistent human/Swift or Nomad pairs on loaded solid surfaces and stopped shared-space regions. Durable reciprocal UUIDs and registrations; bounded roster, safe local landing, waiting, takeoff and exploration. No walking or autonomous planet-to-planet transitions yet.
