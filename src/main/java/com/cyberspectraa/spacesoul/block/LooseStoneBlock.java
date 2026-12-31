@@ -23,7 +23,8 @@ public final class LooseStoneBlock extends Block {
     }
     @Override public InteractionResult use(BlockState state,Level level,BlockPos pos,Player player,InteractionHand hand,BlockHitResult hit){
         if(!player.getItemInHand(hand).isEmpty()||!player.mayBuild()||!level.mayInteract(player,pos))return InteractionResult.PASS;
-        if(!level.isClientSide)level.destroyBlock(pos,!player.isCreative(),player);
+        // Go through vanilla/Forge's ordinary player break path, including claim hooks.
+        if(player instanceof net.minecraft.server.level.ServerPlayer server)return server.gameMode.destroyBlock(pos)?InteractionResult.SUCCESS:InteractionResult.FAIL;
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 }

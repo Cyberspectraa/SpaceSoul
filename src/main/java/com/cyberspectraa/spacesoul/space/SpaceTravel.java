@@ -111,7 +111,10 @@ public final class SpaceTravel {
         PlanetSurfaces from=PlanetSurfaces.of(player.level().dimension());
         if(from==null&&!Level.OVERWORLD.equals(player.level().dimension())){source.sendFailure(Component.literal("Depart from Earth or a SpaceSoul surface."));return 0;}
         // Reserve and request the destination before mutating any travel state.
-        if(ship!=null&&(!natural||!ship.ready()||player.getY()<NaturalTravel.launchAltitude(player.level()))){
+        if(natural&&!AltitudeLaunchPolicy.reached(player.getY(),player.level().getMaxBuildHeight())){
+            source.sendFailure(Component.literal("Reach the launch altitude before departing."));return 0;
+        }
+        if(ship!=null&&(!natural||!ship.ready()||ship.deploying()||ship.getFirstPassenger()!=player)){
             source.sendFailure(Component.literal("Fly the ship above the launch altitude first."));return 0;
         }
         Vec3 sector=AstroFlight.reserveEntryAnchor(player);

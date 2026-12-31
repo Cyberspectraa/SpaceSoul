@@ -31,7 +31,7 @@ public final class NaturalTravel {
     public static boolean busy(ServerPlayer p){State s=STATES.get(p.getUUID());return ShipArrival.active(p)||s!=null&&(s.destination!=null||s.launchWait>0);}
     public static boolean landable(String id){return !id.equals("sun")&&(id.equals("earth")||PlanetSurfaces.named(id)!=null);}
     public static double entryRange(String id){return 350000;}
-    public static int launchAltitude(Level level){return level.getMaxBuildHeight()+24;}
+    public static int launchAltitude(Level level){return AltitudeLaunchPolicy.altitude(level.getMaxBuildHeight());}
     private static boolean allowed(ServerPlayer p){return p.isAlive()&&!p.isSpectator()&&(!p.isPassenger()||p.getVehicle() instanceof KestrelEntity)&&SoulCoreFlight.canEnter(p);}
     public static boolean requestPersonalLaunch(ServerPlayer p){
         if(p.isPassenger()||!p.isAlive()||p.isSpectator()||!SoulCoreFlight.canEnter(p)||busy(p))return false;
@@ -60,11 +60,12 @@ public final class NaturalTravel {
         UUID currentShip=p.getVehicle() instanceof KestrelEntity mounted?mounted.getUUID():null;
         if(currentShip!=null){s.lastShip=currentShip;s.lastMounted=p.tickCount;}
         if(s.launchWait>0){
-            if(!(s.directLaunch?p.isAlive()&&!p.isPassenger()&&SoulCoreFlight.canEnter(p):allowed(p))||!ShipTransferPolicy.matches(s.expectedShip,currentShip)||(!s.directLaunch&&p.getY()<launchAltitude(p.level())-16)||++s.launchWait>LaunchChunks.TIMEOUT){
+            if(!(s.directLaunch?p.isAlive()&&!p.isPassenger()&&SoulCoreFlight.canEnter(p):allowed(p))||!ShipTransferPolicy.matches(s.expectedShip,currentShip)||(!s.directLaunch&&!AltitudeLaunchPolicy.retained(p.getY(),p.level().getMaxBuildHeight()))||++s.launchWait>LaunchChunks.TIMEOUT){
                 s.launchWait=0;s.expectedShip=null;s.directLaunch=false;s.cooldown=60;AstroFlight.clear(p);
                 p.displayClientMessage(Component.literal("Launch cancelled: destination not ready or seat changed."),true);return true;
             }
             if(!SpaceTravel.launchReady(p))return true;
+            if(!s.directLaunch&&!AltitudeLaunchPolicy.reached(p.getY(),p.level().getMaxBuildHeight()))return true;
             UUID expected=s.expectedShip;boolean direct=s.directLaunch;s.launchWait=0;s.directLaunch=false;s.expectedShip=null;s.cooldown=60;
             int result=0;
             try{result=direct?SpaceTravel.enter(p.createCommandSourceStack()):SpaceTravel.enterNatural(p.createCommandSourceStack(),expected);}catch(com.mojang.brigadier.exceptions.CommandSyntaxException ignored){}
@@ -91,7 +92,7 @@ public final class NaturalTravel {
         }
         boolean surface=Level.OVERWORLD.equals(dim)||PlanetSurfaces.of(dim)!=null;
         if(surface&&p.getVehicle() instanceof KestrelEntity ship){
-            if(s.cooldown==0&&allowed(p)&&ship.ready()&&!ship.deploying()&&ship.getFirstPassenger()==p&&p.getY()>=launchAltitude(p.level())){
+            if(s.cooldown==0&&allowed(p)&&ship.ready()&&!ship.deploying()&&ship.getFirstPassenger()==p&&AltitudeLaunchPolicy.reached(p.getY(),p.level().getMaxBuildHeight())){
                 s.launchWait=1;s.directLaunch=false;s.expectedShip=ship.getUUID();
                 p.displayClientMessage(Component.literal("Preparing space sector..."),true);
                 return true;
@@ -99,13 +100,13 @@ public final class NaturalTravel {
             return false;
         }
         // A transient dismount at launch height must not become personal flight.
-        if(surface&&currentShip==null&&s.lastShip!=null&&p.tickCount-s.lastMounted<=ShipTransferPolicy.CONFIRM_TICKS&&p.getY()>=launchAltitude(p.level())-16){
+        if(surface&&currentShip==null&&s.lastShip!=null&&p.tickCount-s.lastMounted<=ShipTransferPolicy.CONFIRM_TICKS&&AltitudeLaunchPolicy.reached(p.getY(),p.level().getMaxBuildHeight())-16){
             var entity=p.serverLevel().getEntity(s.lastShip);
             if(entity instanceof KestrelEntity ship)ShipArrival.remount(p,ship);
             s.cooldown=60;return true;
         }
         if(surface&&s.cooldown==0&&allowed(p)&&!p.isPassenger()&&!com.cyberspectraa.spacesoul.ship.CabinTravel.tagged(p)
-                &&p.getY()>=launchAltitude(p.level())){
+                &&AltitudeLaunchPolicy.reached(p.getY(),p.level().getMaxBuildHeight())){
             s.launchWait=1;s.directLaunch=false;s.expectedShip=null;
             p.displayClientMessage(Component.literal("Preparing space sector..."),true);
             return true;

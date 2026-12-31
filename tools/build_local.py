@@ -125,6 +125,9 @@ def main():
         run(["java", "-cp", tmp, "DirectionalFlightTest"])
         run(["javac", "-d", tmp, source / "DeploymentPolicy.java", ROOT / "tools/DeploymentPolicyTest.java"])
         run(["java", "-cp", tmp, "DeploymentPolicyTest"])
+        run(["javac", "-d", tmp, source.parent / "space/AltitudeLaunchPolicy.java", ROOT / "tools/AltitudeLaunchTest.java", source.parent / "item/RockPhysics.java", source.parent / "space/WorldHazards.java", ROOT / "tools/PhysicsWeatherTest.java"])
+        run(["java", "-cp", tmp, "AltitudeLaunchTest"])
+        run(["java", "-cp", tmp, "PhysicsWeatherTest"])
     props = dict(line.split("=", 1) for line in (ROOT / "gradle.properties").read_text().splitlines() if "=" in line and not line.startswith("#"))
     version, mc = props["mod_version"], props["minecraft_version"]
     if not re.fullmatch(r"[\w.-]+", version) or not re.fullmatch(r"[\w.-]+", mc):

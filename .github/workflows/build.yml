@@ -45,6 +45,8 @@ jobs:
           mkdir -p /tmp/spacesoul-math
           javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/item/RockPhysics.java src/main/java/com/cyberspectraa/spacesoul/space/WorldHazards.java tools/PhysicsWeatherTest.java
           java -cp /tmp/spacesoul-math PhysicsWeatherTest
+          javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/space/AltitudeLaunchPolicy.java tools/AltitudeLaunchTest.java
+          java -cp /tmp/spacesoul-math AltitudeLaunchTest
       - name: Test interior depth palettes
         run: |
           javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/space/InteriorProfile.java tools/InteriorProfileTest.java

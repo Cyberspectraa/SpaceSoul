@@ -14,7 +14,7 @@ public final class SurfaceStones {
         for(String palette:PALETTES){
             for(RockPhysics.Kind kind:RockPhysics.Kind.values()){
                 if(palette.equals("earth")&&kind==RockPhysics.Kind.SKIPPING)continue;
-                String id=(palette.equals("earth")?"":palette+"_")+switch(kind){case SKIPPING->"skipping_stone";case PEBBLE->"pebble";case HEAVY->"surface_rock";};
+                String id=(palette.equals("earth")?"":palette+"_")+(switch(kind){case SKIPPING->"skipping_stone";case PEBBLE->"pebble";case HEAVY->"surface_rock";});
                 ITEMS.add(SoulItems.ITEMS.register(id,()->new SkippingRock(new Item.Properties(),kind)));
             }
             for(boolean large:new boolean[]{false,true}){
