@@ -21,7 +21,10 @@ import java.util.*;
 public final class ShipComms {
     public static final UUID NIL=new UUID(0,0);
     public record State(int mode,UUID peer,String name,float yaw,float pitch,int activity,boolean audio,boolean discoverable,boolean npc){}
-    public record Directory(List<String> pilots){}
+    public record Directory(List<String> pilots,Map<String,String> labels){
+        public Directory(List<String> pilots){this(pilots,Map.of());}
+        public String label(String pilot){return labels.getOrDefault(pilot,pilot);}
+    }
     public static final State EMPTY=new State(0,NIL,"",0,0,0,false,false,false);
     private record Call(UUID caller,UUID callee,long expires,boolean active,boolean audio){}
     private static final Map<UUID,Call> calls=new HashMap<>();
@@ -68,7 +71,9 @@ public final class ShipComms {
         names.addAll(p.getServer().getPlayerList().getPlayers().stream()
                 .filter(q->q!=p&&piloting(q)&&available.contains(q.getUUID())&&!calls.containsKey(q.getUUID())&&!tests.containsKey(q.getUUID()))
                 .map(q->q.getGameProfile().getName()).sorted(String.CASE_INSENSITIVE_ORDER).limit(64-names.size()).toList());
-        AstroNetwork.directory(p,new Directory(names));state(p);return 1;
+        Map<String,String> labels=new HashMap<>();
+        for(String name:names){var peer=p.getServer().getPlayerList().getPlayerByName(name);if(peer!=null&&peer.getVehicle() instanceof KestrelEntity ship)labels.put(name,ship.registration()+" / "+ship.vesselName()+" / "+name);}
+        AstroNetwork.directory(p,new Directory(List.copyOf(names),Map.copyOf(labels)));state(p);return 1;
     }
     private static int toggle(ServerPlayer p){
         if(!piloting(p))return 0;

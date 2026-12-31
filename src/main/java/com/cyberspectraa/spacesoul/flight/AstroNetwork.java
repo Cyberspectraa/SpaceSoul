@@ -12,10 +12,12 @@ import java.util.function.Supplier;
 
 /** Server-owned snapshots; a buffered render clock samples position and celestial time together. */
 public final class AstroNetwork {
-    private static final String VERSION="31";
+    private static final String VERSION="32";
     private static final SimpleChannel CHANNEL=NetworkRegistry.newSimpleChannel(new ResourceLocation(SpaceSoul.MOD_ID,"astro"),()->VERSION,VERSION::equals,VERSION::equals);
     public record Input(TravelIntent intent){}
     public record ShipInput(int mask,int speed){}
+    public record RenameVessel(java.util.UUID vessel,String name){}
+    public static void renameVessel(java.util.UUID vessel,String name){CHANNEL.sendToServer(new RenameVessel(vessel,name));}
     private static com.cyberspectraa.spacesoul.ship.ShipComms.State comms=com.cyberspectraa.spacesoul.ship.ShipComms.EMPTY;
     private static com.cyberspectraa.spacesoul.ship.ShipComms.Directory directory=new com.cyberspectraa.spacesoul.ship.ShipComms.Directory(java.util.List.of());
     public static com.cyberspectraa.spacesoul.ship.ShipComms.State comms(){return comms;}
@@ -52,12 +54,13 @@ public final class AstroNetwork {
     private static long renderNanos;
     private AstroNetwork(){}
     public static void register(){
+        CHANNEL.registerMessage(7,RenameVessel.class,(m,buf)->{buf.writeUUID(m.vessel());buf.writeUtf(m.name(),20);},buf->new RenameVessel(buf.readUUID(),buf.readUtf(20)),(m,s)->{var c=s.get();c.enqueueWork(()->{var p=c.getSender();if(p!=null&&p.getVehicle() instanceof com.cyberspectraa.spacesoul.ship.KestrelEntity ship)ship.renameVessel(p,m.vessel(),m.name());});c.setPacketHandled(true);},Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(5,com.cyberspectraa.spacesoul.ship.ShipComms.State.class,(m,b)->{
             b.writeByte(m.mode());b.writeUUID(m.peer());b.writeUtf(m.name(),16);b.writeFloat(m.yaw());b.writeFloat(m.pitch());b.writeByte(m.activity());b.writeBoolean(m.audio());b.writeBoolean(m.discoverable());b.writeBoolean(m.npc());
         },b->new com.cyberspectraa.spacesoul.ship.ShipComms.State(b.readUnsignedByte(),b.readUUID(),b.readUtf(16),b.readFloat(),b.readFloat(),b.readUnsignedByte(),b.readBoolean(),b.readBoolean(),b.readBoolean()),(m,s)->{var c=s.get();c.enqueueWork(()->comms=m);c.setPacketHandled(true);},Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(6,com.cyberspectraa.spacesoul.ship.ShipComms.Directory.class,(m,b)->{
-            b.writeVarInt(m.pilots().size());for(String name:m.pilots())b.writeUtf(name,16);
-        },b->{int n=b.readVarInt();if(n<0||n>64)throw new IllegalArgumentException("Invalid directory");var list=new java.util.ArrayList<String>();for(int i=0;i<n;i++)list.add(b.readUtf(16));return new com.cyberspectraa.spacesoul.ship.ShipComms.Directory(java.util.List.copyOf(list));},(m,s)->{var c=s.get();c.enqueueWork(()->directory=m);c.setPacketHandled(true);},Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+            b.writeVarInt(m.pilots().size());for(String name:m.pilots()){b.writeUtf(name,16);b.writeUtf(m.label(name),64);}
+        },b->{int n=b.readVarInt();if(n<0||n>64)throw new IllegalArgumentException("Invalid directory");var list=new java.util.ArrayList<String>();var labels=new java.util.HashMap<String,String>();for(int i=0;i<n;i++){String name=b.readUtf(16);list.add(name);labels.put(name,b.readUtf(64));}return new com.cyberspectraa.spacesoul.ship.ShipComms.Directory(java.util.List.copyOf(list),java.util.Map.copyOf(labels));},(m,s)->{var c=s.get();c.enqueueWork(()->directory=m);c.setPacketHandled(true);},Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(4,ShipInput.class,(m,buf)->{buf.writeByte(m.mask());buf.writeByte(m.speed());},buf->new ShipInput(buf.readUnsignedByte(),buf.readUnsignedByte()),(m,s)->{var c=s.get();c.enqueueWork(()->{var p=c.getSender();if(p!=null&&p.getVehicle() instanceof com.cyberspectraa.spacesoul.ship.KestrelEntity ship)ship.controls(p,m.mask(),m.speed());});c.setPacketHandled(true);},Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(0,Input.class,(m,b)->{b.writeEnum(m.intent().kind());b.writeUtf(m.intent().destination(),64);b.writeVarInt(m.intent().value());},b->new Input(new TravelIntent(b.readEnum(TravelIntent.Kind.class),b.readUtf(64),b.readVarInt())),AstroNetwork::handleInput,Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(3,Life.class,(m,b)->{b.writeBoolean(m.shield());b.writeBoolean(m.hostile());b.writeInt(m.temperature());},b->new Life(b.readBoolean(),b.readBoolean(),b.readInt()),(m,s)->{var ctx=s.get();ctx.enqueueWork(()->life=m);ctx.setPacketHandled(true);},Optional.of(NetworkDirection.PLAY_TO_CLIENT));

@@ -47,6 +47,40 @@ public final class KestrelEntity extends Entity {
     private float oldRamp,renderRamp;
     private int input,lastInput=-100;
     private UUID owner;
+    private static final EntityDataAccessor<String> REGISTRATION=SynchedEntityData.defineId(KestrelEntity.class,EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<String> VESSEL_NAME=SynchedEntityData.defineId(KestrelEntity.class,EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<String> OWNER_NAME=SynchedEntityData.defineId(KestrelEntity.class,EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<java.util.Optional<UUID>> IDENTITY_OWNER=SynchedEntityData.defineId(KestrelEntity.class,EntityDataSerializers.OPTIONAL_UUID);
+    private long vesselSerial;
+    private int lastRename=-100;
+    public String registration(){return entityData.get(REGISTRATION);}
+    public String customVesselName(){return entityData.get(VESSEL_NAME);}
+    public String vesselName(){return customVesselName().isEmpty()?shipName():customVesselName();}
+    public String vesselOwnerName(){return entityData.get(OWNER_NAME).isEmpty()?(entityData.get(IDENTITY_OWNER).isPresent()?"Unknown":"Unassigned"):entityData.get(OWNER_NAME);}
+    public boolean identityOwnedBy(Player p){return p!=null&&entityData.get(IDENTITY_OWNER).filter(p.getUUID()::equals).isPresent();}
+    private void ensureIdentity(){
+        if(!modern()||!(level() instanceof ServerLevel server))return;
+        if(vesselSerial==0){
+            vesselSerial=VesselRegistry.serial(server.getServer(),getUUID());
+            entityData.set(REGISTRATION,VesselIdentity.registration(vesselSerial));
+        }
+        entityData.set(IDENTITY_OWNER,java.util.Optional.ofNullable(owner));
+        if(owner!=null&&(entityData.get(OWNER_NAME).isEmpty()||tickCount%100==0)){
+            var online=server.getServer().getPlayerList().getPlayer(owner);
+            if(online!=null)entityData.set(OWNER_NAME,online.getGameProfile().getName());
+        }
+    }
+    public void renameVessel(ServerPlayer p,UUID expected,String value){
+        if(!modern()||deploying()||transferring||testPilot()||!p.isAlive()||p.isSpectator()||p.level()!=level()||
+            !VesselIdentity.mayRename(owner,p.getUUID(),getUUID(),expected,getFirstPassenger()==p&&p.getVehicle()==this)){
+            p.displayClientMessage(Component.literal("Only the owner at the pilot seat can rename this ship."),true);return;
+        }
+        String name=VesselIdentity.cleanName(value);
+        if(name==null){p.displayClientMessage(Component.literal("Use up to 20 letters, numbers, spaces or . _ ' -"),true);return;}
+        if(tickCount-lastRename<10)return;
+        lastRename=tickCount;ensureIdentity();entityData.set(VESSEL_NAME,name);
+        p.displayClientMessage(Component.literal(registration()+" / "+vesselName()),true);
+    }
     private final SimpleContainer swiftCargo=new SimpleContainer(SwiftFit.CARGO){
         @Override public boolean stillValid(Player player){return cargoAccess(player);}
         @Override public void startOpen(Player player){if(!level().isClientSide&&swift()&&!space()&&getFirstPassenger()!=player&&cargoAccess(player))entityData.set(OPEN_LOCKERS,1);}
@@ -189,7 +223,7 @@ public final class KestrelEntity extends Entity {
         var s=PlanetSurfaces.of(level.dimension());
         return com.cyberspectraa.spacesoul.space.SpaceTravel.SPACE.equals(level.dimension())||Level.OVERWORLD.equals(level.dimension())||(s!=null&&!s.atmosphereOnly());
     }
-    public void assignOwner(Player p){owner=p.getUUID();}
+    public void assignOwner(Player p){owner=p.getUUID();entityData.set(IDENTITY_OWNER,java.util.Optional.of(owner));entityData.set(OWNER_NAME,p.getGameProfile().getName());}
     public boolean testPilot(){return testOwner!=null&&patrolHome!=null;}
     public void configureTestPilot(UUID owner,Vec3 home){this.testOwner=owner;this.patrolHome=home;entityData.set(SPEED,1);}
     public void removeTestPilot(){
@@ -220,7 +254,7 @@ public final class KestrelEntity extends Entity {
         pilot.setYRot(getYRot()+look);pilot.setYHeadRot(getYRot()+look);pilot.setYBodyRot(getYRot());
         pilot.setXRot((float)(Math.sin(t*1.2)*8));pilot.fallDistance=0;fallDistance=0;
     }
-    @Override protected void defineSynchedData(){entityData.define(HULL_PITCH,0f);entityData.define(DEPLOYING,false);entityData.define(DEPLOY_PHASE,0);entityData.define(PROPULSION,LaunchDynamics.Phase.OFF.ordinal());entityData.define(TILT,0f);entityData.define(BANK,0f);entityData.define(SPEED,KestrelPhysics.DEFAULT_SPEED);entityData.define(ACTUAL_SPEED,0f);entityData.define(GEAR,1f);entityData.define(EXHAUST,0f);entityData.define(RAMP,0f);entityData.define(PARKED,false);entityData.define(OPEN_LOCKERS,0);entityData.define(CABIN_WALKER,java.util.Optional.empty());}
+    @Override protected void defineSynchedData(){entityData.define(REGISTRATION,"");entityData.define(VESSEL_NAME,"");entityData.define(OWNER_NAME,"");entityData.define(IDENTITY_OWNER,java.util.Optional.empty());entityData.define(HULL_PITCH,0f);entityData.define(DEPLOYING,false);entityData.define(DEPLOY_PHASE,0);entityData.define(PROPULSION,LaunchDynamics.Phase.OFF.ordinal());entityData.define(TILT,0f);entityData.define(BANK,0f);entityData.define(SPEED,KestrelPhysics.DEFAULT_SPEED);entityData.define(ACTUAL_SPEED,0f);entityData.define(GEAR,1f);entityData.define(EXHAUST,0f);entityData.define(RAMP,0f);entityData.define(PARKED,false);entityData.define(OPEN_LOCKERS,0);entityData.define(CABIN_WALKER,java.util.Optional.empty());}
     public boolean mouseSteering(){return modern()&&space()&&mousePreferred&&tickCount-lastInput<=8;}
     public float hullPitch(){return level().isClientSide?renderHullPitch:hullPitch;}
     public float hullPitch(float partial){return level().isClientSide?Mth.lerp(partial,oldHullPitch,renderHullPitch):hullPitch;}
@@ -315,6 +349,7 @@ public final class KestrelEntity extends Entity {
             if(modern())setBoundingBox(makeBoundingBox());
             return;
         }
+        ensureIdentity();
         if(swift()&&entityData.get(OPEN_LOCKERS)!=0&&level() instanceof ServerLevel server){var user=owner==null?null:server.getServer().getPlayerList().getPlayer(owner);if(user==null||!cargoAccess(user)||!(user.containerMenu instanceof net.minecraft.world.inventory.ChestMenu menu)||menu.getContainer()!=swiftCargo)entityData.set(OPEN_LOCKERS,0);}
         if(nomad()&&entityData.get(OPEN_LOCKERS)!=0&&level() instanceof ServerLevel server){
             var user=owner==null?null:server.getServer().getPlayerList().getPlayer(owner);
@@ -523,7 +558,9 @@ public final class KestrelEntity extends Entity {
         if(transferring||ShipArrival.active(p)||p.getVehicle()!=this||getFirstPassenger()!=p||!(level() instanceof ServerLevel source)||source==destination||!supported(destination)||!pilotFits(p))return false;
         if(destination.getEntity(getUUID())!=null)return false;
         if(!(getType().create(destination) instanceof KestrelEntity next))return false;
-        next.setUUID(getUUID());next.owner=owner;next.entityData.set(SPEED,speedLevel());next.mousePreferred=mousePreferred;
+        ensureIdentity();next.setUUID(getUUID());next.owner=owner;next.vesselSerial=vesselSerial;
+        next.entityData.set(REGISTRATION,registration());next.entityData.set(VESSEL_NAME,customVesselName());
+        next.entityData.set(OWNER_NAME,entityData.get(OWNER_NAME));next.entityData.set(IDENTITY_OWNER,java.util.Optional.ofNullable(owner));next.entityData.set(SPEED,speedLevel());next.mousePreferred=mousePreferred;
         if(swift())next.loadCargo(cargoTag());
         if(nomad())next.loadNomadCargo(nomadCargoTag()); // source retained until the existing transaction commits
         double heading=Math.toRadians(yaw);
@@ -588,6 +625,9 @@ public final class KestrelEntity extends Entity {
     @Override public boolean isPushable(){return false;}
     @Override public boolean hurt(DamageSource source,float amount){return false;}
     @Override protected void readAdditionalSaveData(CompoundTag tag){owner=tag.hasUUID("Owner")?tag.getUUID("Owner"):null;
+        vesselSerial=0;entityData.set(REGISTRATION,"");entityData.set(IDENTITY_OWNER,java.util.Optional.ofNullable(owner));
+        String savedName=VesselIdentity.cleanName(tag.getString("VesselName"));entityData.set(VESSEL_NAME,savedName==null?"":savedName);
+        String savedOwner=tag.getString("VesselOwnerName");entityData.set(OWNER_NAME,savedOwner.matches("[A-Za-z0-9_]{1,16}")?savedOwner:"");
         if(tag.hasUUID("TestOwner")){testOwner=tag.getUUID("TestOwner");patrolHome=new Vec3(tag.getDouble("PatrolX"),tag.getDouble("PatrolY"),tag.getDouble("PatrolZ"));}
         if(swift()&&tag.contains("SwiftCargo"))loadCargo(tag.getCompound("SwiftCargo"));
         if(nomad()&&tag.contains("NomadCargo"))loadNomadCargo(tag.getCompound("NomadCargo"));
@@ -598,6 +638,6 @@ public final class KestrelEntity extends Entity {
             entityData.set(DEPLOY_PHASE,Math.max(DeploymentPolicy.APPROACH,Math.min(DeploymentPolicy.LAND,phase)));
             deploymentAge=Math.max(0,Math.min(1200,tag.getInt("DeploymentAge")));deploymentAlign=Math.max(0,Math.min(24,tag.getInt("DeploymentAlign")));deploymentBlocked=Math.max(0,Math.min(DeploymentPolicy.BLOCKED_LIMIT,tag.getInt("DeploymentBlocked")));}
         input=0;lastInput=-100;int speed=tag.getInt("SpeedLevel");if(KestrelPhysics.validSpeed(speed))entityData.set(SPEED,speed);}
-    @Override protected void addAdditionalSaveData(CompoundTag tag){if(owner!=null)tag.putUUID("Owner",owner);if(deploying()&&Double.isFinite(deploymentY)){tag.putDouble("DeploymentX",deploymentX);tag.putDouble("DeploymentY",deploymentY);tag.putDouble("DeploymentZ",deploymentZ);tag.putDouble("DeploymentHeight",deploymentHeight);tag.putInt("DeploymentPhase",entityData.get(DEPLOY_PHASE));tag.putInt("DeploymentAge",deploymentAge);tag.putInt("DeploymentAlign",deploymentAlign);tag.putInt("DeploymentBlocked",deploymentBlocked);}if(testPilot()){tag.putUUID("TestOwner",testOwner);tag.putDouble("PatrolX",patrolHome.x);tag.putDouble("PatrolY",patrolHome.y);tag.putDouble("PatrolZ",patrolHome.z);}tag.putInt("SpeedLevel",speedLevel());if(swift())tag.put("SwiftCargo",cargoTag());if(nomad()){tag.put("NomadCargo",nomadCargoTag());entityData.get(CABIN_WALKER).ifPresent(id->tag.putUUID("CabinWalker",id));}}
+    @Override protected void addAdditionalSaveData(CompoundTag tag){if(owner!=null)tag.putUUID("Owner",owner);if(modern()){tag.putString("VesselName",customVesselName());tag.putString("VesselOwnerName",entityData.get(OWNER_NAME));}if(deploying()&&Double.isFinite(deploymentY)){tag.putDouble("DeploymentX",deploymentX);tag.putDouble("DeploymentY",deploymentY);tag.putDouble("DeploymentZ",deploymentZ);tag.putDouble("DeploymentHeight",deploymentHeight);tag.putInt("DeploymentPhase",entityData.get(DEPLOY_PHASE));tag.putInt("DeploymentAge",deploymentAge);tag.putInt("DeploymentAlign",deploymentAlign);tag.putInt("DeploymentBlocked",deploymentBlocked);}if(testPilot()){tag.putUUID("TestOwner",testOwner);tag.putDouble("PatrolX",patrolHome.x);tag.putDouble("PatrolY",patrolHome.y);tag.putDouble("PatrolZ",patrolHome.z);}tag.putInt("SpeedLevel",speedLevel());if(swift())tag.put("SwiftCargo",cargoTag());if(nomad()){tag.put("NomadCargo",nomadCargoTag());entityData.get(CABIN_WALKER).ifPresent(id->tag.putUUID("CabinWalker",id));}}
     @Override public Packet<ClientGamePacketListener> getAddEntityPacket(){return NetworkHooks.getEntitySpawningPacket(this);}
 }
