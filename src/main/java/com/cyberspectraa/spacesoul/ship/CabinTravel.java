@@ -25,6 +25,7 @@ public final class CabinTravel {
     }
     public static boolean begin(ServerPlayer p,KestrelEntity s){
         if(!s.nomad()||s.testPilot()||!s.space()||s.getFirstPassenger()!=p||!s.ownedBy(p)||!AstroFlight.canWalk(p,s))return false;
+        AstroFlight.settleCabin(p,s);s.clearPilotInput();
         p.getPersistentData().putUUID(KEY,s.getUUID());p.getPersistentData().remove(WAIT);
         s.setCabinWalker(p.getUUID());
         p.getAbilities().flying=false;p.getAbilities().mayfly=false;p.onUpdateAbilities();

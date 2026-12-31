@@ -65,9 +65,18 @@ public final class AstroFlight {
         Session s=SESSIONS.get(p.getUUID());
         return s!=null&&shipPilot(p)&&s.pendingFrame==null&&CabinPolicy.canWalk(NaturalTravel.busy(p),s.initialized,s.enabled,s.automatic,ship.hullPitch(),ship.cabinBank());
     }
+    /** Dismount brakes local motion atomically. Preserve an already running guided route. */
+    public static void settleCabin(ServerPlayer p,KestrelEntity ship){
+        Session s=SESSIONS.get(p.getUUID());
+        if(s==null)return;
+        s.localVelocity=Vec3.ZERO;s.controls=0;s.thrust=false;
+        if(!s.automatic){s.velocity=Vec3.ZERO;s.speed=0;ship.cosmicSpeed(0);}
+        s.previous=ship.seatPosition();
+        ship.setDeltaMovement(Vec3.ZERO);p.setDeltaMovement(Vec3.ZERO);p.fallDistance=0;
+    }
     public static void stopCabinRoute(ServerPlayer p){
         Session s=SESSIONS.get(p.getUUID());
-        if(s!=null){s.enabled=false;s.automatic=false;s.thrust=false;s.enterOnArrival=false;s.controls=0;s.velocity=Vec3.ZERO;s.pendingFrame=null;s.frameWait=0;s.speed=0;}
+        if(s!=null){s.enabled=false;s.automatic=false;s.thrust=false;s.enterOnArrival=false;s.controls=0;s.velocity=Vec3.ZERO;s.pendingFrame=null;s.frameWait=0;s.speed=0;s.localVelocity=Vec3.ZERO;}
     }
     /** Hold and guided travel must never use the player's head yaw to steer the hull. */
     public static boolean manualShipSteering(ServerPlayer p){
@@ -207,6 +216,14 @@ public final class AstroFlight {
             return;
         }
         s.sharedWait=0;
+        if(CabinTravel.tagged(p)){
+            // Do not hand off a shared chunk region under a walking cabin.
+            // It follows the region's existing reference translation until re-seating.
+            s.localVelocity=Vec3.ZERO;s.velocity=Vec3.ZERO;s.speed=0;s.previous=local;
+            KestrelEntity held=navigationShip(p);
+            if(held!=null){held.setDeltaMovement(Vec3.ZERO);held.localSpaceVisual(0,0,0,0);held.cosmicSpeed(0);}
+            sync(p,s);return;
+        }
         Vec3 absolute=local.add(offset(p));updateOrbit(p,s,absolute,day);
         var target=regionKey(s.parked,absolute,day);
         Vec3 relativeLocal=local.subtract(s.shared.anchor());

@@ -393,6 +393,7 @@ public final class KestrelEntity extends Entity {
     public float ramp(float partial){return Mth.lerp(partial,oldRamp,renderRamp);}
     public float gear(float partial){return Mth.lerp(partial,oldGear,renderGear);}
     public float exhaust(float partial){return Mth.lerp(partial,oldExhaust,renderExhaust);}
+    public void clearPilotInput(){input=0;lastInput=-100;setDeltaMovement(Vec3.ZERO);}
     public int localSpaceInput(ServerPlayer p){
         return space()&&getFirstPassenger()==p&&p.isAlive()&&!p.isSpectator()&&tickCount-lastInput<=8&&rampState()<=.01f?input:0;
     }
@@ -447,6 +448,10 @@ public final class KestrelEntity extends Entity {
             oldTilt=renderTilt;oldBank=renderBank;oldGear=renderGear;oldExhaust=renderExhaust;oldRamp=renderRamp;
             renderTilt=Mth.lerp(.50f,renderTilt,entityData.get(TILT));renderBank=Mth.lerp(.50f,renderBank,entityData.get(BANK));
             renderGear=Mth.lerp(.50f,renderGear,entityData.get(GEAR));renderExhaust=Mth.lerp(.50f,renderExhaust,entityData.get(EXHAUST));renderRamp=Mth.lerp(.50f,renderRamp,entityData.get(RAMP));
+            if(cabinActive()&&lerpTicks>0){
+                // Finish a queued hull correction immediately rather than sliding the deck for several ticks under the walker.
+                setPos(tx,ty,tz);setYRot((float)tyaw);xo=tx;yo=ty;zo=tz;yRotO=(float)tyaw;lerpTicks=0;
+            }
             if(lerpTicks>0){
                 setPos(getX()+(tx-getX())/lerpTicks,getY()+(ty-getY())/lerpTicks,getZ()+(tz-getZ())/lerpTicks);
                 setYRot(getYRot()+Mth.wrapDegrees((float)tyaw-getYRot())/lerpTicks);
@@ -602,7 +607,7 @@ public final class KestrelEntity extends Entity {
     @Override public void lerpTo(double x,double y,double z,float yaw,float pitch,int steps,boolean teleport){
         // Sector handoffs are discrete changes of local frame, never a flight
         // animation through tens of kilometres of vanilla coordinates.
-        if(distanceToSqr(x,y,z)>512.0*512){
+        if(cabinActive()||distanceToSqr(x,y,z)>512.0*512){
             setPos(x,y,z);setYRot(yaw);
             xo=x;yo=y;zo=z;yRotO=yaw;
             lerpTicks=0;return;
