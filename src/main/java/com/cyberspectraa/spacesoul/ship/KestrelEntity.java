@@ -410,7 +410,7 @@ public final class KestrelEntity extends Entity {
             boolean active=operator!=null&&com.cyberspectraa.spacesoul.flight.AstroFlight.shipPowered(operator);
             if(forward==0&&strafe==0&&vertical==0&&active)forward=1;
             entityData.set(TILT,(float)KestrelPhysics.tilt(oldTilt,active?forward:0,g,vertical!=0||!active));
-            animate(0,WayfarerFit.exhaustTarget(true,false,pilot!=null||cabinActive(),active,vertical,g));
+            if(operator==null||!com.cyberspectraa.spacesoul.flight.AstroFlight.sharedLocalMode(operator))animate(0,WayfarerFit.exhaustTarget(true,false,pilot!=null||cabinActive(),active,vertical,g));
             if(pilot==null){if(!cabinActive())entityData.set(ACTUAL_SPEED,0f);levelHull();}
             setDeltaMovement(Vec3.ZERO);fallDistance=0;return;
         }

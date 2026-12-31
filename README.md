@@ -60,6 +60,9 @@ Earth, Moon, Mercury, Mars, Europa, Titan and Io generate loose collectible rock
 ## Rebuild.2.9 — ship identity
 Every Swift/Nomad gets a persistent per-save SS registration. Sit in your ship, press C, select Ship identity, enter up to 20 characters and Save name (blank restores class name). Owner-only. Swift nose plate and Nomad lower rear-right plate show registration/name, COMMS lists visible available vessels by identity. Matching protocol 32 JARs required. Local build as usual; actual visual and persistence testing pending. [Multiplayer notes](docs/multiplayer.md).
 
+## Rebuild.2.10 — shared local space
+When stopped in space, eligible pilots/astronauts join actual shared astronomical regions. Cruise off: use ordinary ship movement keys to manoeuvre locally. V still toggles long-distance cruise (private transit for now). Nearby same-region ships do not require party membership. Operator test command /spacesoul rendezvous <pilot> joins a stopped peer's region safely, retry when loaded. Existing /nomadcomms summon creates a temporary test patrol nearby. No seamless high-speed formation, cross-region visibility guarantee or new NPC routes yet. Matching protocol 33 JARs and fresh test world recommended; full Forge and multiplayer tests pending. [Details](docs/multiplayer.md).
+
 ## Current status
 
 Current test version: 0.5.0-alpha.32 textured ships and cabin fittings (full CI passed, gameplay verification pending).

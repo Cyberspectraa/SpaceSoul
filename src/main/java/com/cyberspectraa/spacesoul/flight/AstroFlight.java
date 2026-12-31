@@ -36,7 +36,7 @@ public final class AstroFlight {
         Vec3 previous,anchor,pendingFrame;
         SharedSpaceStore.Region shared;
         Vec3 localVelocity=Vec3.ZERO;
-        int sharedRetry;
+        int sharedRetry,sharedWait;
         int frameWait;
         MinorBodies site;
         boolean suppressBelt;
@@ -74,6 +74,7 @@ public final class AstroFlight {
         Session s=SESSIONS.get(p.getUUID());
         return s!=null&&com.cyberspectraa.spacesoul.ship.NomadHelm.manual(s.enabled,s.automatic,s.thrust,AdaptiveCruise.moving(s.controls),p.tickCount-s.lastInput<=8);
     }
+    public static boolean sharedLocalMode(ServerPlayer p){Session s=SESSIONS.get(p.getUUID());return s!=null&&s.shared!=null&&!s.enabled&&shipPilot(p);}
     /** Actual manual or guided propulsion request, not the ship's current speed. */
     public static boolean shipPowered(ServerPlayer p){
         Session s=SESSIONS.get(p.getUUID());
@@ -120,7 +121,7 @@ public final class AstroFlight {
         return SharedSpacePolicy.key(base,relative.x,relative.y,relative.z);
     }
     private static void attachShared(ServerPlayer p,Session s,SharedSpaceStore.Region region){
-        s.shared=region;s.initialized=true;s.previous=navigationLocal(p);s.localVelocity=Vec3.ZERO;s.speed=0;
+        s.shared=region;s.initialized=true;s.previous=navigationLocal(p);s.localVelocity=Vec3.ZERO;s.speed=0;s.sharedWait=0;
         SharedSpaceStore.remember(p,region);
         setOrbit(p,s,region.key().body().isEmpty()?null:region.key().body(),p.level().getDayTime());
         save(p,region.offset(p.level().getDayTime()));sync(p,s,true);
@@ -158,8 +159,14 @@ public final class AstroFlight {
     private static boolean leaveShared(ServerPlayer p,Session s){
         Vec3 absolute=navigationLocal(p).add(s.shared.offset(p.level().getDayTime()));
         Vec3 at=anchor(p,s);
-        if(!LaunchChunks.commitAllowed(p.getServer())||!relocate(p,at))return false;
-        LaunchChunks.committed(p.getServer());s.shared=null;SharedSpaceStore.remember(p,null);
+        if(!LaunchChunks.commitAllowed(p.getServer())||!LaunchChunks.ready(p,p.serverLevel(),at))return false;
+        if(!safeAt(p,at)){
+            Vec3 fresh=SpaceFrameStore.reserve(p);
+            if(fresh==null)return false;
+            s.anchor=fresh;SpaceFrameStore.adopt(p,fresh);return false;
+        }
+        if(!relocate(p,at))return false;
+        LaunchChunks.committed(p.getServer());s.shared=null;s.sharedWait=0;SharedSpaceStore.remember(p,null);
         save(p,absolute.subtract(navigationLocal(p)));if(s.parked!=null)setOrbit(p,s,s.parked,p.level().getDayTime());s.previous=navigationLocal(p);s.localVelocity=Vec3.ZERO;p.setDeltaMovement(Vec3.ZERO);sync(p,s,true);
         return true;
     }
@@ -170,16 +177,20 @@ public final class AstroFlight {
             s.localVelocity=Vec3.ZERO;
             // Long-range cruise remains a private transit representation for now.
             // Leave the shared chunks BEFORE modifying the astronomical offset.
-            if(!leaveShared(p,s)){s.speed=0;sync(p,s);}
+            if(!leaveShared(p,s)){
+                if(++s.sharedWait>LaunchChunks.TIMEOUT){s.enabled=false;s.automatic=false;s.thrust=false;s.controls=0;s.velocity=Vec3.ZERO;s.sharedWait=0;p.displayClientMessage(Component.literal("Cruise departure unavailable; remaining in shared space."),true);}
+                s.speed=0;sync(p,s);
+            }
             return;
         }
+        s.sharedWait=0;
         Vec3 absolute=local.add(offset(p));updateOrbit(p,s,absolute,day);
         var target=regionKey(s.parked,absolute,day);
         Vec3 relativeLocal=local.subtract(s.shared.anchor());
         boolean outside=!SharedSpacePolicy.inGuard(relativeLocal.x,relativeLocal.y,relativeLocal.z);
         if(!target.equals(s.shared.key())&&(outside||!target.body().equals(s.shared.key().body()))){
             if(tryShared(p,s,absolute,false))return;
-            s.speed=0;s.localVelocity=Vec3.ZERO;sync(p,s);return;
+            s.speed=0;s.localVelocity=Vec3.ZERO;var vessel=navigationShip(p);if(vessel!=null)vessel.localSpaceVisual(0,0,0,0);sync(p,s);return;
         }
         if(s.parked!=null)setOrbit(p,s,s.parked,day);
         KestrelEntity ship=navigationShip(p);
@@ -196,6 +207,7 @@ public final class AstroFlight {
             Vec3 step=s.localVelocity.add(diff);
             // Keep the previous upright hull approximation until the 3D attitude update.
             ship.levelHull();
+            if(Math.abs(ship.hullPitch())>.01){s.localVelocity=Vec3.ZERO;ship.localSpaceVisual(0,0,0,0);s.speed=0;sync(p,s);return;}
             if(direction.horizontalDistanceSqr()>.001&&safeBox(p,ship,ship.getBoundingBox().inflate(3))){
                 Vec3 old=ship.position();float oldYaw=ship.getYRot();
                 ship.guideHeading(p.getLookAngle());

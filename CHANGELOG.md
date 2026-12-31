@@ -2,6 +2,12 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-rebuild.2.10] — 2026-12-31 — Shared local space foundation
+
+- Persist shared astronomical region keys and unique chunk slots, common region offsets independent of parties. Translate with orbit body without spin. Guarded admission/handoff and safe separation, reload recovery, operator rendezvous.
+- Local Swift/Nomad manoeuvring with cruise off, bounded speed/acceleration, swept collision and loaded chunk checks. Cruise/guide first leave shared space for existing private transit; return on stopping. High-speed formation and seamless region boundaries not implemented. No new NPC simulation or crew system.
+- Protocol 33, isolated 10,000 region index and 20,000 coordinate checks passed, local/CI gate added. Forge/dedicated server and multiplayer gameplay pending. Preserve prior assets, identity, atmospheric flight and worldgen.
+
 ## Unreleased — ship identity owner acceptance (documentation only)
 
 - Owner confirms eight single-player identity checks. Multiplayer rename permissions remain untested; owner currently cannot test multiplayer. Preserve approved plates and identity. No runtime changes.

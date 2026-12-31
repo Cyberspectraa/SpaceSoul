@@ -80,6 +80,9 @@ Owner approved Swift grey snout rectangle and Nomad rear lower corner; chose rea
 ## Rebuild.2.9 owner acceptance
 All eight single-player ship identity checks passed per owner, including registration placement, readability, rename, uniqueness, reload and transfer persistence, cockpit/COMMS consistency. Multiplayer rename permission untested; owner cannot currently test multiplayer. Use automated server-side checks where practical; real two-client acceptance remains pending. Preserve approved identity. Next Rebuild.2.10 shared-space rendezvous foundation.
 
+## Rebuild.2.10 shared space first slice
+Owner approves shared actual space for everyone and future NPC traffic, independent of party. Persistent body-relative/inertial shared region grid and common offset, physical local ship steering/translation with loaded/collision checks, guarded region handoff, safe operator rendezvous. Cruise/guide still private transit (explicit limitation), return to shared on stopping, no seamless seams/formation or persistent NPC routes yet. Orbit HOLD translation not spin. Read docs/multiplayer.md; protocol 33, fresh test worlds. Isolated 10k slot/20k coordinate tests passed; Forge and real multiplayer unverified. Preserve all owner-approved ship identity, models, sounds, flare and stone behavior. Next improve shared moving cruise and actual rendezvous before party/3D attitude expansion.
+
 ## Confirmed project direction
 - Project owner: Cyberspectraa. Repository: https://github.com/Cyberspectraa/SpaceSoul
 - Minecraft Java Edition 1.20.1, Forge 47.x, Java 17. Use ForgeGradle; do not change Minecraft version or loader without owner approval.
