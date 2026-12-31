@@ -47,6 +47,8 @@ jobs:
           java -cp /tmp/spacesoul-math PhysicsWeatherTest
           javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/space/AltitudeLaunchPolicy.java tools/AltitudeLaunchTest.java
           java -cp /tmp/spacesoul-math AltitudeLaunchTest
+          javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/ship/VesselIdentity.java tools/VesselIdentityTest.java
+          java -cp /tmp/spacesoul-math VesselIdentityTest
       - name: Test interior depth palettes
         run: |
           javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/space/InteriorProfile.java tools/InteriorProfileTest.java
@@ -207,6 +209,8 @@ jobs:
           grep -Fx 'assets/spacesoul/textures/entity/nomad_rebuild.png' jar-contents.txt
           grep -Fx 'assets/spacesoul/textures/entity/swift_rebuild.png' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/client/RebuildShipRenderer.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/ship/VesselRegistry.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/client/VesselPlate.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/item/LandingFlare.class' jar-contents.txt
           grep -Fx 'assets/spacesoul/textures/item/swift_landing_flare.png' jar-contents.txt
           grep -Fx 'assets/spacesoul/textures/item/nomad_landing_flare.png' jar-contents.txt

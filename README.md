@@ -57,6 +57,9 @@ Earth, Moon, Mercury, Mars, Europa, Titan and Io generate loose collectible rock
 ## Upcoming shared space and vessel identity
 [Multiplayer design](docs/multiplayer.md): shared astronomical encounters, independent party ships, explicit crew and safe separation, physical vessel registration and names. Future [space leviathans](docs/space-leviathans.md): three unique immortal creatures roaming and escaping between galaxies. Requirements only; current runtime unchanged.
 
+## Rebuild.2.9 — ship identity
+Every Swift/Nomad gets a persistent per-save SS registration. Sit in your ship, press C, select Ship identity, enter up to 20 characters and Save name (blank restores class name). Owner-only. Swift nose plate and Nomad lower rear-right plate show registration/name, COMMS lists visible available vessels by identity. Matching protocol 32 JARs required. Local build as usual; actual visual and persistence testing pending. [Multiplayer notes](docs/multiplayer.md).
+
 ## Current status
 
 Current test version: 0.5.0-alpha.32 textured ships and cabin fittings (full CI passed, gameplay verification pending).

@@ -2,6 +2,12 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-rebuild.2.9] — 2026-12-31 — Persistent ship registration and names
+
+- Add per-save durable UUID registration ledger, unique sequential SS numbers; save custom name and owner label, preserve identity through existing transactional ship transfer. Owner-only pilot rename, exact UUID validation and bounded name.
+- Physical native-font registration/name at owner-selected Swift grey nose rectangle and Nomad rear-right lower cap, no hull redesign or floating tag. Existing COMMS Ship identity screen and directory identity labels; active call behavior preserved.
+- Protocol 32. Standalone Java test passed 10,001 unique registrations, reconstruction, validation and permissions; local/CI test gate. Full Forge and in-game visibility/persistence/transfer tests pending. No changes to flight, party or crew systems.
+
 ## Unreleased — shared-space parties, registration plates and future leviathans (design only)
 
 - Record owner qualitative multiplayer report and requirements for real shared encounters, independent party ships, safe rendezvous and explicit crew/separation (NET-02/03). No claim of full multiplayer testing.

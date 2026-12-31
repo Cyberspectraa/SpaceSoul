@@ -103,7 +103,7 @@ final class RebuildShipRenderer {
             p.pushPose();plane(p,RebuildPanels.corners(ship.swift(),i));
             ShipVisuals.screen(p,b,0,10,0,6,0,hot==RebuildPanels.panel(i));
             if(i==0&&pilot&&AstroNetwork.comms().mode()!=0){p.pushPose();p.scale(10/9.8f,6/7.26f,1);p.translate(18.4,-27.82,55.48);NomadRenderer.commsPanel(p,b);p.popPose();}
-            else if(i==0&&pilot)text(p,b,new String[]{ship.registration(),ship.vesselName(),"RMB COMMS"});
+            else if(i==0&&pilot)text(p,b,new String[]{ship.registration(),ship.vesselName(),AstroNetwork.comms().discoverable()?"RMB / ONLINE":"RMB COMMS"});
             else text(p,b,lines[i]);
             p.popPose();
         }

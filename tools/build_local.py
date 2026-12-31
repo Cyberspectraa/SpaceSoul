@@ -74,6 +74,9 @@ def verify_jar(path):
         "META-INF/mods.toml", "spacesoul.mixins.json", "spacesoul.refmap.json",
         "data/spacesoul/dimension/space.json",
         "com/cyberspectraa/spacesoul/client/RebuildShipRenderer.class",
+        "com/cyberspectraa/spacesoul/ship/VesselRegistry.class",
+        "com/cyberspectraa/spacesoul/client/VesselPlate.class",
+        "com/cyberspectraa/spacesoul/client/VesselIdentityScreen.class",
         "com/cyberspectraa/spacesoul/ship/LaunchDynamics.class",
         "com/cyberspectraa/spacesoul/ship/DirectionalFlight.class",
         "com/cyberspectraa/spacesoul/item/SurfaceStones.class",
@@ -127,6 +130,8 @@ def main():
         run(["java", "-cp", tmp, "DeploymentPolicyTest"])
         run(["javac", "-d", tmp, source.parent / "space/AltitudeLaunchPolicy.java", ROOT / "tools/AltitudeLaunchTest.java", source.parent / "item/RockPhysics.java", source.parent / "space/WorldHazards.java", ROOT / "tools/PhysicsWeatherTest.java"])
         run(["java", "-cp", tmp, "AltitudeLaunchTest"])
+        run(["javac", "-d", tmp, source / "VesselIdentity.java", ROOT / "tools/VesselIdentityTest.java"])
+        run(["java", "-cp", tmp, "VesselIdentityTest"])
         run(["java", "-cp", tmp, "PhysicsWeatherTest"])
     props = dict(line.split("=", 1) for line in (ROOT / "gradle.properties").read_text().splitlines() if "=" in line and not line.startswith("#"))
     version, mc = props["mod_version"], props["minecraft_version"]

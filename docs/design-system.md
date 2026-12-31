@@ -103,3 +103,6 @@ For familiar vanilla furniture (including Nomad chests and beds) prefer the actu
 
 ## Landing flare art clarification
 Owner prefers a shortened vanilla-stick-like red silhouette over separate decorative Swift/Nomad designs. Keep simple, original four-shade 16x16 red art with transparent padding; names convey which hull is summoned. Do not add colored bands, metal caps or painted flames unless requested. Projectile particles already communicate ignition.
+
+## Ship registration markings (owner location approval)
+Swift uses existing grey rectangle on the snout, Nomad lower rear corner (rear-right selected below engine). Keep physical name and registration in native blocky font, subdued ink, ordinary illumination, no floating label; class/owner in console. Fit text to actual panel, don't enlarge ship geometry to fit a label. Exact in-game readability pending.
