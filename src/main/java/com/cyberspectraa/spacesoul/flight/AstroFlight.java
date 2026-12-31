@@ -102,6 +102,14 @@ public final class AstroFlight {
         }else p.connection.teleport(at.x,at.y,at.z,p.getYRot(),p.getXRot());
         return true;
     }
+    public record TrafficSample(UUID id,boolean swift,String registration,Vec3 absolute,Vec3 offset,float yaw,float pitch,float bank,float tilt){}
+    public static TrafficSample trafficSample(ServerPlayer p){
+        Session s=SESSIONS.get(p.getUUID());KestrelEntity k=navigationShip(p);
+        if(!space(p)||s==null||!s.initialized||k==null||!k.modern()||k.isRemoved()||!p.isAlive()||NaturalTravel.busy(p))return null;
+        Vec3 o=offset(p),a=k.position().add(o);
+        if(!valid(a))return null;
+        return new TrafficSample(k.getUUID(),k.swift(),k.registration(),a,o,k.getYRot(),k.hullPitch(),k.cabinBank(),k.tilt(1));
+    }
     private static boolean safeBox(ServerPlayer p,net.minecraft.world.entity.Entity root,net.minecraft.world.phys.AABB box){
         var level=p.serverLevel();
         for(int x=((int)Math.floor(box.minX))>>4;x<=((int)Math.floor(box.maxX))>>4;x++)
@@ -153,6 +161,18 @@ public final class AstroFlight {
     private static boolean tryShared(ServerPlayer p,Session s,Vec3 absolute,boolean separate){
         if(!valid(absolute)||NaturalTravel.busy(p)||!eligible(p))return false;
         var key=regionKey(s.parked,absolute,p.level().getDayTime());
+        // Prefer a nearby occupied region if it already covers this coordinate.
+        // This avoids splitting a close encounter just because a grid seam lies between ships.
+        long day=p.level().getDayTime();SharedSpaceStore.Region nearby=null;double best=128*128;
+        for(ServerPlayer peer:p.getServer().getPlayerList().getPlayers()){
+            if(peer==p||peer.level()!=p.level())continue;
+            Session other=SESSIONS.get(peer.getUUID());
+            if(other==null||other.shared==null||other.enabled||!other.shared.key().body().equals(key.body()))continue;
+            Vec3 at=absolute.subtract(other.shared.offset(day)),d=at.subtract(other.shared.anchor());
+            double distance=absolute.distanceToSqr(navigationLocal(peer).add(other.shared.offset(day)));
+            if(distance<best&&SharedSpacePolicy.inGuard(d.x,d.y,d.z)){best=distance;nearby=other.shared;}
+        }
+        if(nearby!=null)return joinShared(p,s,nearby,absolute,separate);
         var region=SharedSpaceStore.get(p,key,true);
         return region!=null&&joinShared(p,s,region,absolute,separate);
     }

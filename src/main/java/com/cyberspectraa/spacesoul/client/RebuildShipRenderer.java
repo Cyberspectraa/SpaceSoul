@@ -88,6 +88,26 @@ final class RebuildShipRenderer {
         if(!swift){VanillaCabinFurniture.render(ship,partial,p,buffers,light);service(ship,p,buffers);}
         ShipVisuals.speed(p,buffers,ship,partial);p.popPose();
     }
+    /** Distant cross-frame contact, using approved geometry without fake entities. */
+    static void projection(com.cyberspectraa.spacesoul.flight.CosmicTraffic.Contact c,PoseStack p,MultiBufferSource b){
+        boolean swift=c.swift();Model model=swift?Models.SWIFT:Models.NOMAD;
+        p.pushPose();p.mulPose(Axis.YP.rotationDegrees(180-c.yaw()));p.scale(1/16f,1/16f,1/16f);
+        double ey=(swift?SwiftFit.EYE_Y:NomadHelm.EYE_Y)*16,ez=(swift?SwiftFit.EYE_Z:NomadHelm.EYE_Z)*16;
+        p.translate(0,ey,ez);p.mulPose(Axis.XP.rotationDegrees(-c.pitch()));p.translate(0,-ey,-ez);
+        p.translate(0,21,0);p.mulPose(Axis.ZP.rotationDegrees(c.bank()));p.translate(0,-21,0);
+        for(Group g:model.groups()){
+            p.pushPose();p.translate(g.x(),g.y(),g.z());
+            if(g.kind()==1)p.mulPose(Axis.XP.rotationDegrees(-c.tilt()));
+            if(g.kind()==2)p.scale(1,.15f,1);
+            p.translate(-g.x(),-g.y(),-g.z());
+            var opaque=b.getBuffer(RenderType.entityCutoutNoCull(model.atlas()));
+            for(var face:g.solid())NomadRenderer.draw(p,opaque,face,LightTexture.FULL_BRIGHT,1);
+            var glass=b.getBuffer(RenderType.entityTranslucent(model.atlas()));
+            for(var face:g.glass())NomadRenderer.draw(p,glass,face,LightTexture.FULL_BRIGHT,.40f);
+            p.popPose();
+        }
+        p.popPose();
+    }
     private static void plane(PoseStack p,double[][] q){
         double[] a=q[0],b=q[1],c=q[2];float x=(float)(b[0]-a[0])/10,y=(float)(b[1]-a[1])/10,z=(float)(b[2]-a[2])/10;
         float X=(float)(c[0]-a[0])/6,Y=(float)(c[1]-a[1])/6,Z=(float)(c[2]-a[2])/6;

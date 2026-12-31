@@ -12,7 +12,7 @@ import java.util.function.Supplier;
 
 /** Server-owned snapshots; a buffered render clock samples position and celestial time together. */
 public final class AstroNetwork {
-    private static final String VERSION="33";
+    private static final String VERSION="34";
     private static final SimpleChannel CHANNEL=NetworkRegistry.newSimpleChannel(new ResourceLocation(SpaceSoul.MOD_ID,"astro"),()->VERSION,VERSION::equals,VERSION::equals);
     public record Input(TravelIntent intent){}
     public record ShipInput(int mask,int speed){}
@@ -53,7 +53,21 @@ public final class AstroNetwork {
     private static double renderDay=Double.NaN;
     private static long renderNanos;
     private AstroNetwork(){}
+    private static CosmicTraffic.Frame traffic=new CosmicTraffic.Frame(0,java.util.List.of());
+    private static long trafficReceived;
+    public static CosmicTraffic.Frame traffic(){return System.nanoTime()-trafficReceived>350_000_000L?new CosmicTraffic.Frame(0,java.util.List.of()):traffic;}
+    public static long trafficReceived(){return trafficReceived;}
+    public static void traffic(ServerPlayer p,CosmicTraffic.Frame frame){CHANNEL.send(PacketDistributor.PLAYER.with(()->p),frame);}
     public static void register(){
+        CHANNEL.registerMessage(8,CosmicTraffic.Frame.class,(m,buf)->{
+            buf.writeLong(m.tick());buf.writeVarInt(m.contacts().size());
+            for(var c:m.contacts()){buf.writeUUID(c.id());buf.writeBoolean(c.swift());buf.writeUtf(c.registration(),32);buf.writeDouble(c.relative().x);buf.writeDouble(c.relative().y);buf.writeDouble(c.relative().z);buf.writeFloat(c.yaw());buf.writeFloat(c.pitch());buf.writeFloat(c.bank());buf.writeFloat(c.tilt());}
+        },buf->{
+            long tick=buf.readLong();int n=buf.readVarInt();if(n<0||n>TrafficPolicy.MAX_CONTACTS)throw new IllegalArgumentException("Traffic count");
+            var list=new java.util.ArrayList<CosmicTraffic.Contact>();
+            for(int i=0;i<n;i++)list.add(new CosmicTraffic.Contact(buf.readUUID(),buf.readBoolean(),buf.readUtf(32),new Vec3(buf.readDouble(),buf.readDouble(),buf.readDouble()),buf.readFloat(),buf.readFloat(),buf.readFloat(),buf.readFloat()));
+            return new CosmicTraffic.Frame(tick,java.util.List.copyOf(list));
+        },(m,s)->{var ctx=s.get();ctx.enqueueWork(()->{traffic=m;trafficReceived=System.nanoTime();});ctx.setPacketHandled(true);},Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(7,RenameVessel.class,(m,buf)->{buf.writeUUID(m.vessel());buf.writeUtf(m.name(),20);},buf->new RenameVessel(buf.readUUID(),buf.readUtf(20)),(m,s)->{var c=s.get();c.enqueueWork(()->{var p=c.getSender();if(p!=null&&p.getVehicle() instanceof com.cyberspectraa.spacesoul.ship.KestrelEntity ship)ship.renameVessel(p,m.vessel(),m.name());});c.setPacketHandled(true);},Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(5,com.cyberspectraa.spacesoul.ship.ShipComms.State.class,(m,b)->{
             b.writeByte(m.mode());b.writeUUID(m.peer());b.writeUtf(m.name(),16);b.writeFloat(m.yaw());b.writeFloat(m.pitch());b.writeByte(m.activity());b.writeBoolean(m.audio());b.writeBoolean(m.discoverable());b.writeBoolean(m.npc());
@@ -125,6 +139,6 @@ public final class AstroNetwork {
         return new RenderSample(a.offset().lerp(b.offset(),blend),day,(float)(celestialDay-day));
     }
     public static void resetCommsClient(){comms=com.cyberspectraa.spacesoul.ship.ShipComms.EMPTY;directory=new com.cyberspectraa.spacesoul.ship.ShipComms.Directory(java.util.List.of());}
-    public static void resetFlightClient(){client=EMPTY;history.clear();renderDay=Double.NaN;renderNanos=0;}
+    public static void resetFlightClient(){traffic=new CosmicTraffic.Frame(0,java.util.List.of());trafficReceived=0;client=EMPTY;history.clear();renderDay=Double.NaN;renderNanos=0;}
     public static void resetClient(){resetCommsClient();resetFlightClient();}
 }
