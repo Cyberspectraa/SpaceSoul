@@ -51,6 +51,9 @@ New Swift/Nomad flare icons, visible horizontal approach from a safe loaded corr
 ## Rebuild.2.7 — louder engines and red flares
 Short red stick-style flare icons for both ships and substantially louder engine/spool mix with extended imported sound range. Owner confirmed previous fly-in tests; arrival logic unchanged. Usual local build imports original audio files automatically, output dist-local/spacesoul.jar. Protocol 30 unchanged, volume and sprite retest pending.
 
+## Rebuild.2.8 — collectible stones and natural altitude departure
+Earth, Moon, Mercury, Mars, Europa, Titan and Io generate loose collectible rocks and pebbles in new chunks. Right-click with empty hand in Survival or break them, throw flat skipping stones low over water. For the exact supplied models, keep `hpc_rocksandpebbles.zip` in Downloads or `local-assets/` inside the checkout. The normal local build imports/recolours it automatically; missing pack uses original fallback geometry. Automatic space entry at Y344 on Earth (build ceiling +24), no extra key, Survival still needs a Soul Core. Fresh world, matching protocol 31. [Details and test scope](docs/surface-stones.md).
+
 ## Current status
 
 Current test version: 0.5.0-alpha.32 textured ships and cabin fittings (full CI passed, gameplay verification pending).

@@ -100,7 +100,7 @@ public final class NaturalTravel {
             return false;
         }
         // A transient dismount at launch height must not become personal flight.
-        if(surface&&currentShip==null&&s.lastShip!=null&&p.tickCount-s.lastMounted<=ShipTransferPolicy.CONFIRM_TICKS&&AltitudeLaunchPolicy.reached(p.getY(),p.level().getMaxBuildHeight())-16){
+        if(surface&&currentShip==null&&s.lastShip!=null&&p.tickCount-s.lastMounted<=ShipTransferPolicy.CONFIRM_TICKS&&AltitudeLaunchPolicy.retained(p.getY(),p.level().getMaxBuildHeight())){
             var entity=p.serverLevel().getEntity(s.lastShip);
             if(entity instanceof KestrelEntity ship)ShipArrival.remount(p,ship);
             s.cooldown=60;return true;

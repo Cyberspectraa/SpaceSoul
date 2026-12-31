@@ -2,6 +2,13 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-rebuild.2.8] — 2026-12-31 — Collectible surface stones and altitude entry
+
+- Owner approves .2.7 sound and flare polish. Seven rock palettes with naturally generated pebble/rock clusters, empty-hand collection and normal mining, skipping stone/pebble/heavy rock roles, same gravity, correct palette on recovered throws.
+- Local optional import of supplied six Blockbench shapes and recoloured texture atlases (42 files), compatible rotation conversion; public fallback original geometry and native terrain textures. No third-party pack redistribution. ZIP checksum pinned, temporary files restored.
+- Enter space automatically at build height +24 without ascent key, including personal Creative flight without Core and existing eligible Survival flight. Preserve seat/sector safeguards and exact threshold. Protocol 31.
+- Isolated Java threshold and rock checks and 42 PNG recolour tests passed; full Forge compilation, worldgen and gameplay pending. No changes to approved ship handling or audio.
+
 ## [0.5.0-rebuild.2.7] — 2026-12-30 — Louder engines and simple red flares
 
 - Owner confirms all ten .2.6 checks, requests substantially louder ship audio and short red stick flare artwork. Use one original four-shade red silhouette in both existing texture paths, retaining item names and throwable behavior.
