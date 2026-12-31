@@ -2,6 +2,12 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-rebuild.2.11.1] — 2026-12-31 — Natural local traffic and precise hull picking
+
+- Natural persistent human/Swift or Nomad pairs on loaded solid surfaces and stopped shared-space regions. Durable reciprocal UUIDs and registrations; bounded roster, safe local landing, waiting, takeoff and exploration. No walking or autonomous planet-to-planet transitions yet.
+- R2 repaired model geometry and moving group transforms now used for selection; preserve broad collision/tracking bounds. Client pick hook and server reach/obstruction validation. Standalone hull-ray tests passed; actual Forge compilation and gameplay pending.
+- Preserve seven confirmed .2.11 checks; local flight and cruise remain unchecked. Shared high-speed physical flight remains outstanding. Protocol 35.
+
 ## Unreleased — .2.11 feedback and leviathan design acceptance (documentation only)
 
 - Owner confirms seven .2.11 gameplay checks; local flight and cruise/cancellation unchecked. Record natural persistent NPC ship ownership, exploration, landing/departure and precise interaction picking requirements.

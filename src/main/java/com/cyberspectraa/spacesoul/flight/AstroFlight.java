@@ -74,6 +74,9 @@ public final class AstroFlight {
         Session s=SESSIONS.get(p.getUUID());
         return s!=null&&com.cyberspectraa.spacesoul.ship.NomadHelm.manual(s.enabled,s.automatic,s.thrust,AdaptiveCruise.moving(s.controls),p.tickCount-s.lastInput<=8);
     }
+    public static Vec3 ambientAnchor(ServerPlayer p){
+        Session s=SESSIONS.get(p.getUUID());return space(p)&&s!=null&&s.initialized&&s.shared!=null&&!s.enabled&&!NaturalTravel.busy(p)?s.shared.anchor():null;
+    }
     public static boolean sharedLocalMode(ServerPlayer p){Session s=SESSIONS.get(p.getUUID());return s!=null&&s.shared!=null&&!s.enabled&&shipPilot(p);}
     /** Actual manual or guided propulsion request, not the ship's current speed. */
     public static boolean shipPowered(ServerPlayer p){

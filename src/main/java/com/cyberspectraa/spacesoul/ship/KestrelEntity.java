@@ -213,6 +213,97 @@ public final class KestrelEntity extends Entity {
         entityData.set(ACTUAL_SPEED,(float)(motion.length()*20));fallDistance=0;
     }
     private boolean transferring;
+    private UUID ambientPilot;
+    private String ambientKey="";
+    private Vec3 ambientTarget=Vec3.ZERO;
+    private double ambientAltitude;
+    private float ambientHeading;
+    private int ambientPhase,ambientWait;
+    public boolean ambient(){return ambientPilot!=null;}
+    void configureAmbient(com.cyberspectraa.spacesoul.npc.HumanPilot pilot,String key,Vec3 target,boolean space){
+        ambientPilot=pilot.getUUID();ambientKey=key;ambientTarget=target;ambientAltitude=getY();ambientHeading=getYRot();
+        ambientPhase=space?AmbientTraffic.SPACE_PATROL:AmbientTraffic.DESCEND;ambientWait=0;
+        owner=ambientPilot;entityData.set(IDENTITY_OWNER,java.util.Optional.of(owner));entityData.set(OWNER_NAME,pilot.getName().getString());
+        entityData.set(VESSEL_NAME,space?"Survey Vessel":"Surface Explorer");entityData.set(RAMP,0f);entityData.set(GEAR,space?0f:1f);
+    }
+    private boolean ambientTurn(ServerLevel level,float heading){
+        float old=getYRot(),next=swift()?SwiftFit.yawStep(old,heading):NomadHelm.yawStep(old,heading);
+        setYRot(next);setBoundingBox(makeBoundingBox());
+        if(!AmbientTraffic.clear(this,level,getBoundingBox().inflate(.12,0,.12))){
+            setYRot(old);setBoundingBox(makeBoundingBox());return false;
+        }
+        return Math.abs(Mth.wrapDegrees(next-heading))<.05;
+    }
+    private boolean ambientMove(ServerLevel level,Vec3 motion,boolean gear,double power){
+        if(!AmbientTraffic.clear(this,level,getBoundingBox().inflate(.12,0,.12).expandTowards(motion))){
+            setDeltaMovement(Vec3.ZERO);entityData.set(ACTUAL_SPEED,0f);animate(gear?1:0,.50);return false;
+        }
+        Vec3 before=position();
+        setOnGround(false);setDeltaMovement(motion);move(MoverType.SELF,motion);
+        Vec3 moved=position().subtract(before);
+        entityData.set(ACTUAL_SPEED,(float)(moved.length()*20));animate(gear?1:0,power);fallDistance=0;
+        return moved.subtract(motion).lengthSqr()<.0025;
+    }
+    private void ambientTick(){
+        if(!(level() instanceof ServerLevel server))return;
+        // Never replace a missing pilot or create another ship on reload.
+        if(!(getFirstPassenger() instanceof com.cyberspectraa.spacesoul.npc.HumanPilot pilot)||!pilot.isAlive()||!ambientPilot.equals(pilot.getUUID())||!pilot.remembers(getUUID())){
+            setDeltaMovement(Vec3.ZERO);entityData.set(ACTUAL_SPEED,0f);entityData.set(PROPULSION,LaunchDynamics.Phase.OFF.ordinal());
+            entityData.set(PARKED,!space()&&(ambientPhase==AmbientTraffic.LANDED||ambientPhase==AmbientTraffic.SPOOL));animate(space()?0:1,0);
+            return;
+        }
+        entityData.set(RAMP,0f);entityData.set(BANK,0f);setHullPitch(0);
+        entityData.set(PROPULSION,(space()?LaunchDynamics.Phase.FLIGHT:ambientPhase==AmbientTraffic.LANDED?LaunchDynamics.Phase.OFF:ambientPhase==AmbientTraffic.SPOOL?LaunchDynamics.Phase.SPOOL:LaunchDynamics.Phase.FLIGHT).ordinal());
+        pilot.setYRot(getYRot());pilot.setYHeadRot(getYRot());pilot.setYBodyRot(getYRot());pilot.setXRot(0);pilot.fallDistance=0;fallDistance=0;
+        if(space()){
+            entityData.set(PARKED,false);
+            double t=tickCount*.012;
+            Vec3 target=ambientTarget.add(Math.sin(t)*12,Math.sin(t*.6)*2,Math.cos(t)*12);
+            Vec3 d=target.subtract(position());Vec3 move=d.length()>.23?d.normalize().scale(.23):d;
+            if(d.horizontalDistanceSqr()>.04)ambientTurn(server,(float)Math.toDegrees(Math.atan2(-d.x,d.z)));
+            entityData.set(TILT,(float)KestrelPhysics.tilt(oldTilt,1,0,false));
+            ambientMove(server,move,false,.52);return;
+        }
+        if(ambientPhase==AmbientTraffic.LANDED){
+            entityData.set(PARKED,true);setOnGround(true);setDeltaMovement(Vec3.ZERO);
+            entityData.set(ACTUAL_SPEED,0f);entityData.set(TILT,0f);animate(1,0);
+            if(++ambientWait<400)return;
+            ambientWait=300;
+            if(NomadInterior.occupiedByOther(this,pilot))return;
+            AmbientTraffic.Route next=AmbientTraffic.next(this,server);if(next==null)return;
+            ambientTarget=next.pad();ambientAltitude=next.altitude();ambientHeading=next.heading();
+            ambientPhase=AmbientTraffic.SPOOL;ambientWait=0;return;
+        }
+        if(ambientPhase==AmbientTraffic.SPOOL){
+            entityData.set(PARKED,true);setOnGround(true);setDeltaMovement(Vec3.ZERO);animate(1,.6);
+            if(NomadInterior.occupiedByOther(this,pilot)){ambientPhase=AmbientTraffic.LANDED;ambientWait=0;return;}
+            if(++ambientWait>=LaunchDynamics.profile(swift()).coldTicks()){ambientPhase=AmbientTraffic.CLIMB;ambientWait=0;}
+            return;
+        }
+        entityData.set(PARKED,false);
+        if(ambientPhase==AmbientTraffic.CLIMB){
+            double dy=ambientAltitude-getY();entityData.set(TILT,0f);
+            if(dy<=.05){ambientPhase=AmbientTraffic.TRANSIT;setDeltaMovement(Vec3.ZERO);return;}
+            ambientMove(server,new Vec3(0,Math.min(swift()?.44:.30,dy),0),dy>17,.66);return;
+        }
+        if(ambientPhase==AmbientTraffic.TRANSIT){
+            if(!ambientTurn(server,ambientHeading)){setDeltaMovement(Vec3.ZERO);entityData.set(ACTUAL_SPEED,0f);animate(0,.55);return;}
+            Vec3 d=new Vec3(ambientTarget.x-getX(),0,ambientTarget.z-getZ());
+            if(d.length()<.05){if(!ambientMove(server,d,false,.55))return;ambientPhase=AmbientTraffic.DESCEND;setDeltaMovement(Vec3.ZERO);return;}
+            double speed=DeploymentPolicy.inbound(swift(),d.length(),getDeltaMovement().horizontalDistance());
+            entityData.set(TILT,(float)KestrelPhysics.tilt(oldTilt,1,gravityFactor(),false));
+            ambientMove(server,d.normalize().scale(speed),false,.65);return;
+        }
+        entityData.set(TILT,(float)KestrelPhysics.approach(entityData.get(TILT),0,4));
+        if(!AmbientTraffic.pad(this,server,ambientTarget)){setDeltaMovement(Vec3.ZERO);entityData.set(ACTUAL_SPEED,0f);animate(1,.55);return;}
+        double remaining=getY()-ambientTarget.y;
+        if(remaining<-.05){setDeltaMovement(Vec3.ZERO);entityData.set(ACTUAL_SPEED,0f);return;}
+        if(remaining<=.045){
+            setPos(ambientTarget.x,ambientTarget.y,ambientTarget.z);setOnGround(true);entityData.set(PARKED,true);animate(1,0);
+            setDeltaMovement(Vec3.ZERO);entityData.set(ACTUAL_SPEED,0f);ambientPhase=AmbientTraffic.LANDED;ambientWait=0;return;
+        }
+        ambientMove(server,new Vec3(0,-DeploymentPolicy.descent(swift(),remaining),0),true,DeploymentPolicy.power(remaining));
+    }
     private UUID testOwner;
     private Vec3 patrolHome;
     private float oldTilt,oldBank,oldGear=1,oldExhaust,renderTilt,renderBank,renderGear=1,renderExhaust;
@@ -269,6 +360,11 @@ public final class KestrelEntity extends Entity {
         hullPitch=next;entityData.set(HULL_PITCH,next);
         if(modern())setBoundingBox(makeBoundingBox());
     }
+    public float pickTilt(){return level().isClientSide?renderTilt:entityData.get(TILT);}
+    public float pickGear(){return level().isClientSide?renderGear:entityData.get(GEAR);}
+    public float pickRamp(){return level().isClientSide?renderRamp:entityData.get(RAMP);}
+    public float pickExhaust(){return level().isClientSide?renderExhaust:entityData.get(EXHAUST);}
+    public float pickLocker(int i){return i>=0&&i<CabinPolicy.LOCKERS?(level().isClientSide?renderLocker[i]:(entityData.get(OPEN_LOCKERS)&(1<<i))!=0?1:0):0;}
     public float trafficTilt(){return entityData.get(TILT);}
     public float tilt(float partial){return Mth.lerp(partial,oldTilt,renderTilt);}
     public float bank(float partial){return Mth.lerp(partial,oldBank,renderBank);}
@@ -370,6 +466,7 @@ public final class KestrelEntity extends Entity {
         oldTilt=entityData.get(TILT);oldBank=entityData.get(BANK);
         if(!supported(level())){ejectPassengers();setDeltaMovement(Vec3.ZERO);return;}
         if(testPilot()){patrol();return;}
+        if(ambient()){ambientTick();return;}
         if(deploying()){deploymentTick();return;}
         if(cabinActive()&&level() instanceof ServerLevel server){
             UUID id=entityData.get(CABIN_WALKER).orElse(null);
@@ -512,7 +609,7 @@ public final class KestrelEntity extends Entity {
         }
         tx=x;ty=y;tz=z;tyaw=yaw;lerpTicks=Math.max(1,steps);
     }
-    @Override protected boolean canAddPassenger(Entity p){return getPassengers().isEmpty()&&(testPilot()?p instanceof com.cyberspectraa.spacesoul.npc.HumanPilot&&p.getTags().contains(TestPilot.PILOT_TAG):p instanceof Player player&&pilotFits(player));}
+    @Override protected boolean canAddPassenger(Entity p){return getPassengers().isEmpty()&&(ambient()?p instanceof com.cyberspectraa.spacesoul.npc.HumanPilot h&&ambientPilot.equals(h.getUUID())&&h.remembers(getUUID()):testPilot()?p instanceof com.cyberspectraa.spacesoul.npc.HumanPilot&&p.getTags().contains(TestPilot.PILOT_TAG):p instanceof Player player&&pilotFits(player));}
     @Override public double getPassengersRidingOffset(){return swift()?SwiftFit.RIDER_Y:nomad()?NomadFit.RIDER_Y:wayfarer()?WayfarerFit.RIDER_Y:KestrelFit.RIDER_Y;}
     @Override protected void positionRider(Entity p,MoveFunction move){
         if(!hasPassenger(p))return;
@@ -522,8 +619,10 @@ public final class KestrelEntity extends Entity {
     }
     @Override public InteractionResult interact(Player p,InteractionHand hand){
         if(hand!=InteractionHand.MAIN_HAND)return InteractionResult.PASS;
+        if(modern()&&!ShipPicking.reachable(this,p))return InteractionResult.PASS;
         if(deploying()){if(!level().isClientSide)p.displayClientMessage(Component.literal("Wait until the spacecraft has landed."),true);return InteractionResult.FAIL;}
         if(!level().isClientSide){
+            if(ambient()){p.displayClientMessage(Component.literal("This spacecraft belongs to an independent pilot."),true);return InteractionResult.FAIL;}
             if(testPilot()){p.displayClientMessage(Component.literal("Test pilot ship. Contact it using C from your own Nomad."),true);return InteractionResult.FAIL;}
             if(!supported(level()))return InteractionResult.FAIL;
             if(owner!=null&&!owner.equals(p.getUUID())&&(space()||!p.isCreative())){
@@ -638,6 +737,15 @@ public final class KestrelEntity extends Entity {
         vesselSerial=0;entityData.set(REGISTRATION,"");entityData.set(IDENTITY_OWNER,java.util.Optional.ofNullable(owner));
         String savedName=VesselIdentity.cleanName(tag.getString("VesselName"));entityData.set(VESSEL_NAME,savedName==null?"":savedName);
         String savedOwner=tag.getString("VesselOwnerName");entityData.set(OWNER_NAME,savedOwner.matches("[A-Za-z0-9_]{1,16}")?savedOwner:"");
+        if(tag.hasUUID("AmbientPilot")){
+            ambientPilot=tag.getUUID("AmbientPilot");ambientKey=tag.getString("AmbientKey");
+            ambientTarget=new Vec3(tag.getDouble("AmbientX"),tag.getDouble("AmbientY"),tag.getDouble("AmbientZ"));
+            ambientAltitude=tag.getDouble("AmbientAltitude");ambientHeading=tag.getFloat("AmbientHeading");
+            ambientPhase=Mth.clamp(tag.getInt("AmbientPhase"),0,5);ambientWait=Mth.clamp(tag.getInt("AmbientWait"),0,400);
+            if(!Double.isFinite(ambientTarget.lengthSqr())||!Double.isFinite(ambientAltitude)||!Float.isFinite(ambientHeading)){
+                ambientTarget=position();ambientAltitude=getY();ambientHeading=getYRot();ambientPhase=AmbientTraffic.LANDED;
+            }
+        }
         if(tag.hasUUID("TestOwner")){testOwner=tag.getUUID("TestOwner");patrolHome=new Vec3(tag.getDouble("PatrolX"),tag.getDouble("PatrolY"),tag.getDouble("PatrolZ"));}
         if(swift()&&tag.contains("SwiftCargo"))loadCargo(tag.getCompound("SwiftCargo"));
         if(nomad()&&tag.contains("NomadCargo"))loadNomadCargo(tag.getCompound("NomadCargo"));
@@ -648,6 +756,6 @@ public final class KestrelEntity extends Entity {
             entityData.set(DEPLOY_PHASE,Math.max(DeploymentPolicy.APPROACH,Math.min(DeploymentPolicy.LAND,phase)));
             deploymentAge=Math.max(0,Math.min(1200,tag.getInt("DeploymentAge")));deploymentAlign=Math.max(0,Math.min(24,tag.getInt("DeploymentAlign")));deploymentBlocked=Math.max(0,Math.min(DeploymentPolicy.BLOCKED_LIMIT,tag.getInt("DeploymentBlocked")));}
         input=0;lastInput=-100;int speed=tag.getInt("SpeedLevel");if(KestrelPhysics.validSpeed(speed))entityData.set(SPEED,speed);}
-    @Override protected void addAdditionalSaveData(CompoundTag tag){if(owner!=null)tag.putUUID("Owner",owner);if(modern()){tag.putString("VesselName",customVesselName());tag.putString("VesselOwnerName",entityData.get(OWNER_NAME));}if(deploying()&&Double.isFinite(deploymentY)){tag.putDouble("DeploymentX",deploymentX);tag.putDouble("DeploymentY",deploymentY);tag.putDouble("DeploymentZ",deploymentZ);tag.putDouble("DeploymentHeight",deploymentHeight);tag.putInt("DeploymentPhase",entityData.get(DEPLOY_PHASE));tag.putInt("DeploymentAge",deploymentAge);tag.putInt("DeploymentAlign",deploymentAlign);tag.putInt("DeploymentBlocked",deploymentBlocked);}if(testPilot()){tag.putUUID("TestOwner",testOwner);tag.putDouble("PatrolX",patrolHome.x);tag.putDouble("PatrolY",patrolHome.y);tag.putDouble("PatrolZ",patrolHome.z);}tag.putInt("SpeedLevel",speedLevel());if(swift())tag.put("SwiftCargo",cargoTag());if(nomad()){tag.put("NomadCargo",nomadCargoTag());entityData.get(CABIN_WALKER).ifPresent(id->tag.putUUID("CabinWalker",id));}}
+    @Override protected void addAdditionalSaveData(CompoundTag tag){if(owner!=null)tag.putUUID("Owner",owner);if(modern()){tag.putString("VesselName",customVesselName());tag.putString("VesselOwnerName",entityData.get(OWNER_NAME));}if(deploying()&&Double.isFinite(deploymentY)){tag.putDouble("DeploymentX",deploymentX);tag.putDouble("DeploymentY",deploymentY);tag.putDouble("DeploymentZ",deploymentZ);tag.putDouble("DeploymentHeight",deploymentHeight);tag.putInt("DeploymentPhase",entityData.get(DEPLOY_PHASE));tag.putInt("DeploymentAge",deploymentAge);tag.putInt("DeploymentAlign",deploymentAlign);tag.putInt("DeploymentBlocked",deploymentBlocked);}if(ambient()){tag.putUUID("AmbientPilot",ambientPilot);tag.putString("AmbientKey",ambientKey);tag.putDouble("AmbientX",ambientTarget.x);tag.putDouble("AmbientY",ambientTarget.y);tag.putDouble("AmbientZ",ambientTarget.z);tag.putDouble("AmbientAltitude",ambientAltitude);tag.putFloat("AmbientHeading",ambientHeading);tag.putInt("AmbientPhase",ambientPhase);tag.putInt("AmbientWait",ambientWait);}if(testPilot()){tag.putUUID("TestOwner",testOwner);tag.putDouble("PatrolX",patrolHome.x);tag.putDouble("PatrolY",patrolHome.y);tag.putDouble("PatrolZ",patrolHome.z);}tag.putInt("SpeedLevel",speedLevel());if(swift())tag.put("SwiftCargo",cargoTag());if(nomad()){tag.put("NomadCargo",nomadCargoTag());entityData.get(CABIN_WALKER).ifPresent(id->tag.putUUID("CabinWalker",id));}}
     @Override public Packet<ClientGamePacketListener> getAddEntityPacket(){return NetworkHooks.getEntitySpawningPacket(this);}
 }

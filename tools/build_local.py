@@ -79,6 +79,8 @@ def verify_jar(path):
         "com/cyberspectraa/spacesoul/flight/SharedSpaceStore.class",
         "com/cyberspectraa/spacesoul/flight/CosmicTraffic.class",
         "com/cyberspectraa/spacesoul/npc/HumanPilot.class",
+        "com/cyberspectraa/spacesoul/ship/ShipPicking.class",
+        "com/cyberspectraa/spacesoul/ship/AmbientTraffic.class",
         "com/cyberspectraa/spacesoul/client/VesselPlate.class",
         "com/cyberspectraa/spacesoul/client/VesselIdentityScreen.class",
         "com/cyberspectraa/spacesoul/ship/LaunchDynamics.class",
@@ -141,6 +143,8 @@ def main():
         run(["javac", "-d", tmp, source.parent / "flight/TrafficPolicy.java", ROOT / "tools/TrafficPolicyTest.java", source.parent / "npc/PilotAppearance.java", ROOT / "tools/PilotAppearanceTest.java"])
         run(["java", "-cp", tmp, "TrafficPolicyTest"])
         run(["java", "-cp", tmp, "PilotAppearanceTest"])
+        run(["javac", "-d", tmp, source / "HullRay.java", ROOT / "tools/HullRayTest.java"])
+        run(["java", "-cp", tmp, "HullRayTest"])
         run(["java", "-cp", tmp, "PhysicsWeatherTest"])
     props = dict(line.split("=", 1) for line in (ROOT / "gradle.properties").read_text().splitlines() if "=" in line and not line.startswith("#"))
     version, mc = props["mod_version"], props["minecraft_version"]

@@ -404,3 +404,6 @@ Known limitations: metre-scale Earth with stylized visual mesh, no geographic la
 - [Changelog](CHANGELOG.md)
 
 The initial milestone is a space dimension and teleportation for testing. The exact flight behavior and other future features will be refined with the project owner.
+
+## Rebuild.2.11.1 — natural local traffic and ship picking
+Natural NPC pairs may appear with mob spawning enabled in safe loaded surface cells or stopped shared-space regions. Same pilot and vessel persist; surface ships land, wait and take off to other local pads. Interplanetary NPC transfers and ground walking are not yet implemented. Selection uses actual hull geometry; F3+B still shows conservative collision bounds. Protocol 35, matching JARs, fresh test world recommended. Full gameplay pending.

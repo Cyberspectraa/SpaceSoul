@@ -341,3 +341,6 @@ Owner proposed remaking SpaceSoul around preset ideas and rules. See [draft rebu
 - Use a fresh version in gradle.properties for every changed test release; never overwrite a published version.
 - Initial return restores the saved location if safe, otherwise uses the Overworld spawn area when safe. Flight is temporary and uses the player's saved ability state; external flight mods and mode changes need testing.
 
+
+## Rebuild.2.11.1 runtime slice
+Persistent local natural NPC traffic and actual mesh ray selection, preserving broad collision bounds. No ground walking or interplanetary NPC transfers yet; shared high-speed physical cruise remains outstanding. Protocol 35, isolated ray tests passed, full Forge/gameplay pending. Three additional interactive leviathan anatomy studies delivered separately for review; no creature runtime.
