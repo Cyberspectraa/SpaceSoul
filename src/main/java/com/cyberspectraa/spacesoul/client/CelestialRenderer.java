@@ -94,6 +94,23 @@ final class CelestialRenderer {
         bodies.forEach(d->d.action().run());
     }
 
+    /** Same approved pixel materials, fixed shared centers and compressed cube sizes.
+     * Draw directly from the live physical camera: no buffered offset can move a body. */
+    static void compressed(Matrix4f view,Vec3 camera){
+        var bodies=new java.util.ArrayList<>(com.cyberspectraa.spacesoul.space.CompressedSolLayout.BODIES);
+        bodies.sort((a,b)->Double.compare(com.cyberspectraa.spacesoul.space.CompressedSol.vec(b.center()).distanceToSqr(camera),com.cyberspectraa.spacesoul.space.CompressedSol.vec(a.center()).distanceToSqr(camera)));
+        Vec3 sun=com.cyberspectraa.spacesoul.space.CompressedSol.center("sun");
+        for(var item:bodies){
+            String id=item.id();Vec3 center=com.cyberspectraa.spacesoul.space.CompressedSol.vec(item.center()),relative=center.subtract(camera);
+            Vec3 light=sun.subtract(center).normalize();double half=item.half();
+            if(id.equals("earth")){EarthRenderer.compressed(view,relative,half,light);continue;}
+            if(id.equals("sun")||id.equals("moon")){body(view,relative,half,id.equals("sun"),light,UnaryOperator.identity(),false,1);continue;}
+            var extra=ExtendedBodies.named(id);
+            if(extra!=null){body(view,relative,half,false,light,UnaryOperator.identity(),false,1,EXTRA_MATERIALS.computeIfAbsent(extra,CelestialRenderer::extraMaterial));continue;}
+            PlanetRenderer.compressed(view,PlanetCatalog.valueOf(id.toUpperCase(java.util.Locale.ROOT)),relative,half,light);
+        }
+    }
+
     static void surface(Matrix4f view, long day, float partial, float visibility) {
         if(visibility<=.01f)return;
         UnaryOperator<Vec3> transform=v->SolarSystem.surfaceDirection(v,day,partial);

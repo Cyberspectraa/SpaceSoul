@@ -36,6 +36,18 @@ public final class EarthRenderer {
         CloseBodyRenderer.layer(view,localEye,half+12000,false,light,orientation::toSpace,false,1,CLOUDS,CLOUD_DETAIL,0,-1,Math.min(32,grid));
     }
 
+    static void compressed(Matrix4f view,Vec3 relative,double half,Vec3 light){
+        Vec3 eye=relative.scale(-1);
+        if(Math.max(Math.abs(eye.x),Math.max(Math.abs(eye.y),Math.abs(eye.z)))<=half)return;
+        double pixels=CloseBodyRenderer.pixels(half,relative.length());
+        if(com.cyberspectraa.spacesoul.space.CelestialDetail.unresolved(pixels)){
+            CloseBodyRenderer.point(view,relative,0x69a8cb,.55);return;
+        }
+        int grid=CloseBodyRenderer.grid(half,relative.length());
+        CloseBodyRenderer.layer(view,eye,half*1.018,false,light,java.util.function.UnaryOperator.identity(),false,1,null,1,0x3389ec,30,4);
+        CloseBodyRenderer.layer(view,eye,half,false,light,java.util.function.UnaryOperator.identity(),false,1,SURFACE,DETAIL,0,255,grid);
+        CloseBodyRenderer.layer(view,eye,half*1.003,false,light,java.util.function.UnaryOperator.identity(),false,1,CLOUDS,CLOUD_DETAIL,0,-1,Math.min(32,grid));
+    }
     static int atlasColor(int face,double u,double v){
         return CloseBodyRenderer.sample(SURFACE,DETAIL,face,u,v);
     }

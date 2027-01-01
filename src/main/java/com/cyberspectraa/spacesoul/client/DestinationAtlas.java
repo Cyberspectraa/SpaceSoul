@@ -81,12 +81,12 @@ public final class DestinationAtlas extends Screen {
     private String id(){return AstroFlight.BODIES.get(selected);}
     private void select(String body){String old=parent(id());selected=AstroFlight.BODIES.indexOf(body);if(!Objects.equals(old,parent(body)))zoom=1;int next=order.indexOf(body)/rows;if(listOpen&&page!=next){page=next;rebuild();}}
     private String parent(String body){if(body.equals("moon"))return "earth";var extra=ExtendedBodies.named(body);return extra!=null&&extra.parent!=null?extra.parent.id():null;}
-    private double selectedDistance(){return minecraft==null||minecraft.player==null||minecraft.level==null?Double.POSITIVE_INFINITY:AstroFlight.surfaceDistance(id(),minecraft.player.position().add(AstroNetwork.client().offset()),minecraft.level.getDayTime(),0);}
-    private boolean canLand(){return NaturalTravel.landable(id())&&selectedDistance()<=NaturalTravel.entryRange(id())&&!AstroNetwork.client().automatic();}
+    private double selectedDistance(){return minecraft==null||minecraft.player==null||minecraft.level==null?Double.POSITIVE_INFINITY:NavigationSpace.gap(id(),minecraft.player.position().add(NavigationSpace.offset(AstroNetwork.client().offset())),minecraft.level.getDayTime(),0);}
+    private boolean canLand(){return NaturalTravel.landable(id())&&selectedDistance()<=NavigationSpace.entry(id())&&!AstroNetwork.client().automatic();}
     private void faceTarget(){
         if(minecraft==null||minecraft.player==null||minecraft.level==null)return;
         var sample=AstroNetwork.sample(minecraft.level.getDayTime(),0);
-        Vec3 d=SolarSystem.bodyCenter(id(),sample.day(),sample.partial()).subtract(minecraft.player.getEyePosition().add(sample.offset()));
+        Vec3 d=NavigationSpace.center(id(),sample.day(),sample.partial()).subtract(minecraft.player.getEyePosition().add(NavigationSpace.offset(sample.offset())));
         if(d.lengthSqr()<1)return;
         minecraft.player.setYRot((float)Math.toDegrees(Math.atan2(-d.x,d.z)));
         minecraft.player.setXRot((float)-Math.toDegrees(Math.atan2(d.y,Math.hypot(d.x,d.z))));
@@ -101,6 +101,7 @@ public final class DestinationAtlas extends Screen {
         return new int[]{mx+mw/2+(int)Math.round(p.x*r*depth),my+mh/2+(int)Math.round(p.y*r*depth)};
     }
     private List<Vec3> orbit(String id,long day){
+        if(NavigationSpace.compressed())return java.util.List.of();
         long bucket=Math.floorDiv(day,24000);if(bucket!=pathDay){paths.clear();pathDay=bucket;}
         return paths.computeIfAbsent(id,key->{
             var extra=ExtendedBodies.named(key);
@@ -108,7 +109,7 @@ public final class DestinationAtlas extends Screen {
                 switch(key){case "mercury"->87.969;case "venus"->224.701;case "earth"->365.256;case "mars"->686.98;case "jupiter"->4332.59;case "saturn"->10759.22;case "uranus"->30688.5;case "pluto"->90560;default->60182;};
             String host=parent(key);if(host==null)host="sun";
             List<Vec3> points=new ArrayList<>();
-            for(int k=0;k<=160;k++){long when=day+Math.round(period*24000*k/160.0);points.add(SolarSystem.bodyCenter(key,when,0).subtract(SolarSystem.bodyCenter(host,when,0)));}
+            for(int k=0;k<=160;k++){long when=day+Math.round(period*24000*k/160.0);points.add(NavigationSpace.center(key,when,0).subtract(NavigationSpace.center(host,when,0)));}
             return points;
         });
     }
@@ -137,8 +138,8 @@ public final class DestinationAtlas extends Screen {
         if(minecraft!=null&&minecraft.player!=null&&minecraft.level!=null){
             var sample=AstroNetwork.sample(minecraft.level.getDayTime(),partial);long day=sample.day();float pt=sample.partial();
             String id=id(),parent=parent(id);boolean local=parent!=null;
-            Vec3 origin=SolarSystem.bodyCenter(local?parent:"sun",day,pt),pos=minecraft.player.position().add(sample.offset());
-            double range=7.7e11;if(local){range=1e6;for(String body:order)if(parent.equals(parent(body)))range=Math.max(range,SolarSystem.bodyCenter(body,day,pt).distanceTo(origin)*1.25);}
+            Vec3 origin=NavigationSpace.center(local?parent:"sun",day,pt),pos=minecraft.player.position().add(NavigationSpace.offset(sample.offset()));
+            double range=NavigationSpace.compressed()?26000:7.7e11;if(local){range=NavigationSpace.compressed()?100:1e6;for(String body:order)if(parent.equals(parent(body)))range=Math.max(range,NavigationSpace.center(body,day,pt).distanceTo(origin)*1.25);}
             g.enableScissor(mx+1,my+1,mx+mw-1,my+mh-1);
             g.fillGradient(mx+1,my+1,mx+mw-1,my+mh-1,0xff0a1320,0xff101e2b);
             for(int i=0;i<100;i++){
@@ -160,12 +161,12 @@ public final class DestinationAtlas extends Screen {
                     last=q;n++;
                 }
             }
-            visible.sort((a,b)->Double.compare(AtlasModels.rotate(SolarSystem.bodyCenter(b,day,pt).subtract(origin),yaw,tilt).z,AtlasModels.rotate(SolarSystem.bodyCenter(a,day,pt).subtract(origin),yaw,tilt).z));
-            for(String body:visible)marks.put(body,project(SolarSystem.bodyCenter(body,day,pt).subtract(origin),range,local));
+            visible.sort((a,b)->Double.compare(AtlasModels.rotate(NavigationSpace.center(b,day,pt).subtract(origin),yaw,tilt).z,AtlasModels.rotate(NavigationSpace.center(a,day,pt).subtract(origin),yaw,tilt).z));
+            for(String body:visible)marks.put(body,project(NavigationSpace.center(body,day,pt).subtract(origin),range,local));
             for(String body:visible){
                 int[] q=marks.get(body);
                 double unit=Math.max(3,Math.min(8,Math.min(mw,mh)/36.0));
-                double relative=Math.max(.42,Math.min(2.15,Math.pow(SolarSystem.half(body)/SolarSystem.half("earth"),.23)));
+                double relative=Math.max(.42,Math.min(2.15,Math.pow(NavigationSpace.half(body)/NavigationSpace.half("earth"),.23)));
                 double radius=Math.max(1.3,unit*relative*AstroControls.atlasBodyScale),outer=1.8;
                 for(var band:RingSystems.bands(body))outer=Math.max(outer,band.outer()/SolarSystem.half(body)*1.42);
                 double nearest=Double.POSITIVE_INFINITY;for(String other:visible)if(!other.equals(body)){int[] o=marks.get(other);nearest=Math.min(nearest,Math.hypot(o[0]-q[0],o[1]-q[1]));}
@@ -175,7 +176,7 @@ public final class DestinationAtlas extends Screen {
                 if(body.equals(id)||body.equals(parent)||body.equals("sun"))line(g,title(body),q[0]+(int)(radius*outer)+4,q[1]-4,90,0xffe0eff7);
             }
             if(!local||pos.distanceTo(origin)<=range*1.2){int[] you=project(pos.subtract(origin),range,local);g.fill(you[0]-2,you[1]-1,you[0]+3,you[1]+2,0xff89d3a5);g.fill(you[0]-1,you[1]-2,you[0]+2,you[1]+3,0xff89d3a5);}
-            line(g,local?title(parent)+" system":"Live orbital map",mx+6,my+5,mw-12,0xffafc9da);
+            line(g,local?title(parent)+" system":NavigationSpace.compressed()?"Shared Sol test map":"Live orbital map",mx+6,my+5,mw-12,0xffafc9da);
             if(mh>45)line(g,"Drag / scroll to explore",mx+6,my+mh-13,mw-12,0xff7490a6);
             g.disableScissor();
             drawProfile(g,id,day,pt);

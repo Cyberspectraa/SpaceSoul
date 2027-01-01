@@ -4,7 +4,7 @@ import java.util.*;
  * not astronomical offsets. Static positions deliberately isolate the first flight test. */
 public final class CompressedSolLayout {
     public static final String SYSTEM="sol";
-    public static final double LIMIT=24576,MIN_Y=-384,MAX_Y=896,SAFETY=16,ENTRY=96,APPROACH=60;
+    public static final double LIMIT=24576,MIN_Y=-384,MAX_Y=896,SAFETY=16,ENTRY=112,APPROACH=60;
     public record Point(double x,double y,double z){
         public Point add(Point b){return new Point(x+b.x,y+b.y,z+b.z);}
         public Point subtract(Point b){return new Point(x-b.x,y-b.y,z-b.z);}

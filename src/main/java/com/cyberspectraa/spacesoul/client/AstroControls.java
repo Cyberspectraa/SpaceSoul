@@ -30,7 +30,7 @@ public final class AstroControls {
     @SubscribeEvent public static void tick(TickEvent.ClientTickEvent e){
         if(e.phase!=TickEvent.Phase.END)return;
         Minecraft mc=Minecraft.getInstance();
-        if(mc.player==null||mc.level==null||!SpaceTravel.SPACE.equals(mc.level.dimension())){
+        if(mc.player==null||mc.level==null||!com.cyberspectraa.spacesoul.space.CompressedSol.vacuum(mc.level)){
             AstroNetwork.resetFlightClient();sent=-1;
             if(mc.player==null||!(mc.player.getVehicle() instanceof com.cyberspectraa.spacesoul.ship.KestrelEntity ship)||!ship.modern())AstroNetwork.resetCommsClient();
             while(TOGGLE.consumeClick()){}while(ATLAS.consumeClick()){}
@@ -46,8 +46,8 @@ public final class AstroControls {
         if(snapshot.automatic()&&!ship&&mc.screen==null){
             String body=AstroFlight.BODIES.get(Math.max(0,Math.min(AstroFlight.BODIES.size()-1,snapshot.target())));
             var sample=AstroNetwork.sample(mc.level.getDayTime(),0);
-            var eye=mc.player.getEyePosition().add(sample.offset());
-            var d=SolarSystem.bodyCenter(body,sample.day(),sample.partial()).subtract(eye);
+            var eye=mc.player.getEyePosition().add(NavigationSpace.offset(sample.offset()));
+            var d=NavigationSpace.center(body,sample.day(),sample.partial()).subtract(eye);
             float yaw=(float)Math.toDegrees(Math.atan2(-d.x,d.z)),pitch=(float)-Math.toDegrees(Math.atan2(d.y,Math.hypot(d.x,d.z)));
             mc.player.setYRot(mc.player.getYRot()+Mth.wrapDegrees(yaw-mc.player.getYRot())*.28f);
             mc.player.setXRot(mc.player.getXRot()+(pitch-mc.player.getXRot())*.2f);
@@ -61,13 +61,13 @@ public final class AstroControls {
             if(mc.options.keyJump.isDown())mask|=AdaptiveCruise.UP;
             if(ship?mc.options.keySprint.isDown():mc.options.keyShift.isDown())mask|=AdaptiveCruise.DOWN;
             if(!ship&&mc.options.keySprint.isDown())mask|=AdaptiveCruise.BOOST;
-            if(aimAssist&&!(ship&&KestrelControls.mouseSteering()))mask|=AdaptiveCruise.ASSIST;
+            if(!NavigationSpace.compressed()&&aimAssist&&!(ship&&KestrelControls.mouseSteering()))mask|=AdaptiveCruise.ASSIST;
         }
         // Only gentle tracking inside the player's existing aim cone, while holding forward.
         if((mask&AdaptiveCruise.ASSIST)!=0&&AdaptiveCruise.forwardOnly(mask)){
             String body=AstroFlight.BODIES.get(Math.max(0,Math.min(AstroFlight.BODIES.size()-1,snapshot.target())));
             var sample=AstroNetwork.sample(mc.level.getDayTime(),0);
-            var d=SolarSystem.bodyCenter(body,sample.day(),sample.partial()).subtract(mc.player.getEyePosition().add(sample.offset()));
+            var d=NavigationSpace.center(body,sample.day(),sample.partial()).subtract(mc.player.getEyePosition().add(NavigationSpace.offset(sample.offset())));
             double weight=AdaptiveCruise.assistWeight(mc.player.getLookAngle().normalize().dot(d.normalize()));
             if(weight>0){
                 float yaw=(float)Math.toDegrees(Math.atan2(-d.x,d.z)),pitch=(float)-Math.toDegrees(Math.atan2(d.y,Math.hypot(d.x,d.z)));

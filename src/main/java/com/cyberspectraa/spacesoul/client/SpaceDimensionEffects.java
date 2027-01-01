@@ -59,6 +59,11 @@ public final class SpaceDimensionEffects extends DimensionSpecialEffects {
             RenderSystem.disableBlend();
             Matrix4f view = poses.last().pose();
             CloseBodyRenderer.configure(projection);
+            if(com.cyberspectraa.spacesoul.space.CompressedSol.is(level)){
+                SpaceSkyRenderer.render(view,projection);
+                CelestialRenderer.compressed(view,camera.getPosition());
+                return true;
+            }
             var surface=PlanetSurfaces.of(level.dimension());
             if(surface!=null&&surface.atmosphereOnly()){
                 InteriorRenderer.render(view,surface,camera.getPosition(),level.getGameTime(),partialTick);
@@ -162,6 +167,7 @@ public final class SpaceDimensionEffects extends DimensionSpecialEffects {
         @SubscribeEvent
         public static void register(RegisterDimensionSpecialEffectsEvent event) {
             event.register(new ResourceLocation(SpaceSoul.MOD_ID, "space"), new SpaceDimensionEffects());
+            event.register(new ResourceLocation(SpaceSoul.MOD_ID,"sol_test"),new SpaceDimensionEffects());
             for(var surface:PlanetSurfaces.values())event.register(new ResourceLocation(SpaceSoul.MOD_ID,surface.id),new SpaceDimensionEffects());
             event.register(new ResourceLocation("minecraft", "overworld"), new EarthSkyEffects());
         }
@@ -171,7 +177,7 @@ public final class SpaceDimensionEffects extends DimensionSpecialEffects {
     public static final class Fog {
         private static boolean inSpace(Camera camera) {
             var level = Minecraft.getInstance().level;
-            return level != null && SpaceTravel.SPACE.equals(level.dimension())
+            return com.cyberspectraa.spacesoul.space.CompressedSol.vacuum(level)
                     && camera.getFluidInCamera() == FogType.NONE;
         }
 

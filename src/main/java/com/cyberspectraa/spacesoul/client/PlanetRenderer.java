@@ -36,15 +36,26 @@ final class PlanetRenderer {
         SolarSystem.Frame frame=planet.frame(day,partial);
         UnaryOperator<Vec3> rotation=v->transform.apply(frame.toSpace(v));
         // Render ring before the planet so the opaque cube masks the far ring.
-        rings(view,planet,relative,rotation,frame,visibility,false);
+        rings(view,planet,relative,rotation,frame,visibility,false,1);
         CelestialRenderer.body(view,frame.toLocal(relative),planet.halfEdge,false,
                 frame.toLocal(light),rotation,surface,visibility,
                 MATERIALS.computeIfAbsent(planet,PlanetRenderer::material));
-        rings(view,planet,relative,rotation,frame,visibility,true);
+        rings(view,planet,relative,rotation,frame,visibility,true,1);
     }
 
+    static void compressed(Matrix4f view,PlanetCatalog planet,Vec3 relative,double half,Vec3 light){
+        if(relative.length()<=half)return;
+        if(CelestialDetail.unresolved(CloseBodyRenderer.pixels(half,relative.length()))){
+            CloseBodyRenderer.point(view,relative,planet.tint,.55);return;
+        }
+        var frame=new SolarSystem.Frame(new Vec3(1,0,0),new Vec3(0,1,0),new Vec3(0,0,1));
+        double scale=half/planet.halfEdge;
+        rings(view,planet,relative,UnaryOperator.identity(),frame,1,false,scale);
+        CelestialRenderer.body(view,relative,half,false,light,UnaryOperator.identity(),false,1,MATERIALS.computeIfAbsent(planet,PlanetRenderer::material));
+        rings(view,planet,relative,UnaryOperator.identity(),frame,1,true,scale);
+    }
     private static void rings(Matrix4f view,PlanetCatalog planet,Vec3 relative,UnaryOperator<Vec3> rotation,
-                              SolarSystem.Frame frame,float visibility,boolean front){
+                              SolarSystem.Frame frame,float visibility,boolean front,double scale){
         var bands=RingSystems.bands(planet.id());
         if(bands.isEmpty())return;
         Vec3 center=frame.toLocal(relative);
@@ -57,14 +68,14 @@ final class PlanetRenderer {
         b.begin(VertexFormat.Mode.QUADS,DefaultVertexFormat.POSITION_COLOR);
         for(var band:bands)for(int k=0;k<96;k++){
             double a=k/24.0,d=(k+1)/24.0;
-            Vec3 mid=RingSystems.point((band.inner()+band.outer())*.5,(a+d)*.5);
+            Vec3 mid=RingSystems.point((band.inner()+band.outer())*.5*scale,(a+d)*.5);
             if((mid.dot(center)<0)!=front)continue;
             int alpha=channel(band.alpha()*visibility*opacity*(.94+.06*Math.cos(k*1.05)));
             if(alpha==0)continue;
-            put(b,view,rotation.apply(center.add(RingSystems.point(band.inner(),a))).normalize().scale(24),band.color(),alpha);
-            put(b,view,rotation.apply(center.add(RingSystems.point(band.outer(),a))).normalize().scale(24),band.color(),alpha);
-            put(b,view,rotation.apply(center.add(RingSystems.point(band.outer(),d))).normalize().scale(24),band.color(),alpha);
-            put(b,view,rotation.apply(center.add(RingSystems.point(band.inner(),d))).normalize().scale(24),band.color(),alpha);
+            put(b,view,rotation.apply(center.add(RingSystems.point(band.inner()*scale,a))).normalize().scale(24),band.color(),alpha);
+            put(b,view,rotation.apply(center.add(RingSystems.point(band.outer()*scale,a))).normalize().scale(24),band.color(),alpha);
+            put(b,view,rotation.apply(center.add(RingSystems.point(band.outer()*scale,d))).normalize().scale(24),band.color(),alpha);
+            put(b,view,rotation.apply(center.add(RingSystems.point(band.inner()*scale,d))).normalize().scale(24),band.color(),alpha);
         }
         var mesh=b.endOrDiscardIfEmpty();if(mesh!=null)BufferUploader.drawWithShader(mesh);
         RenderSystem.disableBlend();

@@ -38,13 +38,13 @@ public final class SolarNavigationHud {
     }
     private static void render(GuiGraphics g,float partial,int w,int h){
         Minecraft mc=Minecraft.getInstance();
-        if(mc.player==null||mc.level==null||mc.screen!=null||mc.options.hideGui||!SpaceTravel.SPACE.equals(mc.level.dimension()))return;
-        if(mc.player.getVehicle() instanceof com.cyberspectraa.spacesoul.ship.KestrelEntity ship&&ship.physicalInstruments()&&mc.options.getCameraType().isFirstPerson())return;
+        if(mc.player==null||mc.level==null||mc.screen!=null||mc.options.hideGui||!CompressedSol.vacuum(mc.level))return;
+        if(!NavigationSpace.compressed()&&mc.player.getVehicle() instanceof com.cyberspectraa.spacesoul.ship.KestrelEntity ship&&ship.physicalInstruments()&&mc.options.getCameraType().isFirstPerson())return;
         var state=AstroNetwork.client();
         var sample=AstroNetwork.sample(mc.level.getDayTime(),partial);
         String id=AstroFlight.BODIES.get(Math.max(0,Math.min(AstroFlight.BODIES.size()-1,state.target())));
-        Vec3 pos=mc.player.position().add(sample.offset()),center=SolarSystem.bodyCenter(id,sample.day(),sample.partial());
-        double dist=AstroFlight.surfaceDistance(id,pos,sample.day(),sample.partial());
+        Vec3 pos=mc.player.position().add(NavigationSpace.offset(sample.offset())),center=NavigationSpace.center(id,sample.day(),sample.partial());
+        double dist=NavigationSpace.gap(id,pos,sample.day(),sample.partial());
         String line=title(id)+"  "+distance(dist);
         String mode=state.automatic()?"Guided":state.enabled()?"Adaptive cruise":"Local";
         String motion=mode+(state.orbit().isEmpty()?"":" / "+title(state.orbit()))+"  "+speed(state.speed());
@@ -52,7 +52,12 @@ public final class SolarNavigationHud {
         right(g,line,x,y,0xffeeeeee);
         right(g,motion,x,y+11,0xffbcbcbc);
         right(g,"["+AstroControls.atlasKey()+"] Atlas  ["+AstroControls.flightKey()+"] "+(state.enabled()?"Stop":"Cruise"),x,y+22,0xffaaaaaa);
-        if(NaturalTravel.landable(id)&&dist<=NaturalTravel.entryRange(id)&&!state.automatic())right(g,PlanetSurfaces.atmosphereOnly(id)?"["+AstroControls.atlasKey()+"] Enter atmosphere":"Landing available",x,y+33,0xffa6d39e);
+        if(NaturalTravel.landable(id)&&dist<=NavigationSpace.entry(id)&&!state.automatic())right(g,PlanetSurfaces.atmosphereOnly(id)?"["+AstroControls.atlasKey()+"] Enter atmosphere":"Landing available",x,y+33,0xffa6d39e);
+        if(NavigationSpace.compressed()){
+            right(g,"SHARED SOL TEST / physical coordinates",x,y+45,0xff9bb4c5);
+            right(g,String.format(Locale.ROOT,"X %.0f  Y %.0f  Z %.0f",pos.x,pos.y,pos.z),x,y+56,0xffa6d39e);
+            return;
+        }
         Vec3 solar=pos.subtract(SolarSystem.sunCenter(sample.day(),sample.partial()));
         boolean insideSun=Math.max(Math.abs(solar.x),Math.max(Math.abs(solar.y),Math.abs(solar.z)))<=SolarSystem.SUN_HALF_EDGE;
         var event=WorldHazards.active(insideSun?"sun":"space",mc.level.getGameTime());
@@ -80,7 +85,7 @@ public final class SolarNavigationHud {
             g.fill(left,top,left+size,top+1,0xff777777);
             double range=Math.max(1e6,Math.hypot(d.x,d.z)*1.3);
             for(String body:AstroFlight.BODIES){
-                Vec3 p=SolarSystem.bodyCenter(body,sample.day(),sample.partial()).subtract(pos);
+                Vec3 p=NavigationSpace.center(body,sample.day(),sample.partial()).subtract(pos);
                 if(Math.hypot(p.x,p.z)>range)continue;
                 int xx=midX+(int)Math.round(p.x/range*31),yy=midY+(int)Math.round(p.z/range*31);
                 if(body.equals(id))g.fill(xx-2,yy-2,xx+3,yy+3,0xffeeeeee);
