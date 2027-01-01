@@ -4,7 +4,9 @@ public final class CabinPolicyTest {
     static void check(boolean ok,String msg){if(!ok)throw new AssertionError(msg);}
     public static void main(String[] args){
         check(CabinPolicy.canWalk(false,true,false,false,0,0),"HOLD walk");
-        check(CabinPolicy.canWalk(false,true,true,true,0,0),"guided walk");
+        check(!CabinPolicy.canWalk(false,true,true,true,0,0),"guided dismount now blocked");
+        check(CabinPolicy.stationary(0,0,0,12),"settled hold");
+        check(!CabinPolicy.stationary(0,0,0,11)&&!CabinPolicy.stationary(.1,0,0,12)&&!CabinPolicy.stationary(0,.01,0,12)&&!CabinPolicy.stationary(0,0,.01,12),"moving or not yet settled");
         check(!CabinPolicy.canWalk(false,true,true,false,0,0),"manual thrust cannot be unattended");
         check(!CabinPolicy.canWalk(true,true,true,true,0,0),"arrival or transfer blocks dismount");
         check(!CabinPolicy.canWalk(false,false,false,false,0,0),"uninitialized frame blocked");

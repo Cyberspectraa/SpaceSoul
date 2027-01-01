@@ -29,6 +29,7 @@ public final class AmbientTraffic extends SavedData {
     static final int LANDED=0,SPOOL=1,CLIMB=2,TRANSIT=3,DESCEND=4,SPACE_PATROL=5,SHORE=6,DEPART=7;
     private final Map<String,UUID> vessels=new HashMap<>();
     private final Map<UUID,CompoundTag> journeys=new HashMap<>();
+    private int resumeCursor;
     private static AmbientTraffic load(CompoundTag tag){
         AmbientTraffic data=new AmbientTraffic();
         for(Tag raw:tag.getList("Vessels",Tag.TAG_COMPOUND)){
@@ -148,7 +149,9 @@ public final class AmbientTraffic extends SavedData {
     }
     private boolean resume(MinecraftServer server){
         long now=server.overworld().getGameTime();
-        for(CompoundTag row:journeys.values()){
+        List<CompoundTag> pending=new ArrayList<>(journeys.values());
+        for(int i=0;i<pending.size();i++){
+            CompoundTag row=pending.get(Math.floorMod(resumeCursor+i,pending.size()));
             if(!row.getBoolean("Transit")||now<row.getLong("ArriveAt"))continue;
             ServerLevel target=null;
             for(ServerLevel level:server.getAllLevels())if(level.dimension().location().toString().equals(row.getString("World"))){target=level;break;}
@@ -162,7 +165,8 @@ public final class AmbientTraffic extends SavedData {
             ship.load(row.getCompound("Ship").copy());pilot.load(row.getCompound("Pilot").copy());
             ServerPlayer observer=target.players().get(target.random.nextInt(target.players().size()));
             if(!observer.isAlive()||observer.isSpectator())continue;
-            Arrival approach=arrival(ship,target,observer);if(approach==null)continue;
+            resumeCursor=Math.floorMod(resumeCursor+i+1,pending.size());
+            Arrival approach=arrival(ship,target,observer);if(approach==null)return false;
             ship.prepareAmbientArrival(approach);
             pilot.setNoAi(true);pilot.getNavigation().stop();pilot.setDeltaMovement(Vec3.ZERO);
             pilot.moveTo(ship.getX(),ship.getY()+ship.getPassengersRidingOffset(),ship.getZ(),ship.getYRot(),0);
@@ -189,7 +193,7 @@ public final class AmbientTraffic extends SavedData {
         long cx=(long)Math.floor(p.getX()/512),cz=(long)Math.floor(p.getZ()/512);
         String key=prefix+(space?"region:"+((long)anchor.x)+":"+((long)anchor.z):cx+":"+cz);
         if(data.vessels.containsKey(key)||data.vessels.keySet().stream().filter(k->k.startsWith(prefix)).count()>=MAX_PER_DIMENSION)return;
-        if(!space&&!level.getEntitiesOfClass(KestrelEntity.class,p.getBoundingBox().inflate(192,360,192),KestrelEntity::ambient).isEmpty())return;
+        if(!space&&!level.getEntitiesOfClass(KestrelEntity.class,p.getBoundingBox().inflate(192,400,192),KestrelEntity::ambient).isEmpty())return;
         boolean swift=level.random.nextBoolean();
         KestrelEntity ship=(swift?SoulEntities.SWIFT:SoulEntities.NOMAD).get().create(level);
         HumanPilot pilot=SoulEntities.HUMAN_PILOT.get().create(level);

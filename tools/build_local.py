@@ -82,6 +82,7 @@ def verify_jar(path):
         "assets/spacesoul/textures/entity/human/space_outfit.png",
         "com/cyberspectraa/spacesoul/ship/ShipPicking.class",
         "com/cyberspectraa/spacesoul/ship/AmbientTraffic.class",
+        "com/cyberspectraa/spacesoul/ship/AmbientJourneyPolicy.class",
         "com/cyberspectraa/spacesoul/ship/PilotShoreLeave.class",
         "com/cyberspectraa/spacesoul/mixin/ShipCamera.class",
         "com/cyberspectraa/spacesoul/client/VesselPlate.class",
@@ -152,6 +153,9 @@ def main():
         run(["java", "-cp", tmp, "HullRayTest"])
         run(["javac", "-d", tmp, source / "ShipCameraPolicy.java", ROOT / "tools/ShipCameraPolicyTest.java"])
         run(["java", "-cp", tmp, "ShipCameraPolicyTest"])
+        run(["javac", "-d", tmp, source / "AmbientJourneyPolicy.java", ROOT / "tools/AmbientJourneyPolicyTest.java", source / "CabinPolicy.java", source / "ShipStyle.java", ROOT / "tools/CabinPolicyTest.java"])
+        run(["java", "-cp", tmp, "AmbientJourneyPolicyTest"])
+        run(["java", "-cp", tmp, "CabinPolicyTest"])
         run(["java", "-cp", tmp, "PhysicsWeatherTest"])
     props = dict(line.split("=", 1) for line in (ROOT / "gradle.properties").read_text().splitlines() if "=" in line and not line.startswith("#"))
     version, mc = props["mod_version"], props["minecraft_version"]

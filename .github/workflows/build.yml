@@ -157,6 +157,8 @@ jobs:
         run: |
           javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/ship/CabinPolicy.java src/main/java/com/cyberspectraa/spacesoul/ship/ShipStyle.java tools/CabinPolicyTest.java
           java -cp /tmp/spacesoul-math CabinPolicyTest
+          javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/ship/AmbientJourneyPolicy.java tools/AmbientJourneyPolicyTest.java
+          java -cp /tmp/spacesoul-math AmbientJourneyPolicyTest
       - name: Test rebuild cabin interaction and frame identity
         run: |
           javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/ship/CabinInteraction.java src/main/java/com/cyberspectraa/spacesoul/flight/SpaceFramePolicy.java tools/CabinInteractionTest.java tools/RebuildFrameTest.java

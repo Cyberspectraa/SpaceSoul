@@ -36,41 +36,63 @@ final class PilotShoreLeave {
                 &&pilot.getNavigation().moveTo(at.x,at.y,at.z,1.0))return;
         }
     }
-    /** Occasionally skip one actual harmless stone when already beside Earth water.
-     * Check the ballistic path first, never force chunks or manufacture a lake. */
-    static boolean skipStone(KestrelEntity ship,HumanPilot pilot,ServerLevel level){
-        if(!level.dimension().equals(net.minecraft.world.level.Level.OVERWORLD)||!pilot.onGround()||!pilot.getNavigation().isDone())return false;
-        Vec3 eye=pilot.getEyePosition();
+    private static Vec3 aim(KestrelEntity ship,HumanPilot pilot,ServerLevel level,Vec3 eye){
+        if(!level.dimension().equals(net.minecraft.world.level.Level.OVERWORLD))return null;
         double start=level.random.nextDouble()*Math.PI*2;
-        for(int i=0;i<8;i++){
-            double yaw=start+i*Math.PI/4;
-            Vec3 v=new Vec3(Math.cos(yaw),-.09,Math.sin(yaw)).normalize().scale(1.8),at=eye;
-            boolean water=false;
+        for(int i=0;i<12;i++){
+            double yaw=start+i*Math.PI/6;
+            Vec3 direction=new Vec3(Math.cos(yaw),-.09,Math.sin(yaw));
+            Vec3 v=direction.normalize().scale(1.8),at=eye;
             for(int step=0;step<12;step++){
                 Vec3 next=at.add(v);AABB sweep=new AABB(at,next).inflate(.35);
                 if(!FlareDeployment.loaded(level,sweep)||sweep.intersects(ship.getBoundingBox())||
                     !level.getEntities(pilot,sweep,e->e instanceof net.minecraft.world.entity.LivingEntity&&!e.isSpectator()).isEmpty())break;
                 var hit=level.clip(new net.minecraft.world.level.ClipContext(at,next,net.minecraft.world.level.ClipContext.Block.COLLIDER,net.minecraft.world.level.ClipContext.Fluid.ANY,pilot));
                 if(hit.getType()==net.minecraft.world.phys.HitResult.Type.BLOCK){
-                    water=hit.getDirection()==Direction.UP&&level.getFluidState(hit.getBlockPos()).is(net.minecraft.tags.FluidTags.WATER)&&
-                        level.getBlockState(hit.getBlockPos()).getCollisionShape(level,hit.getBlockPos()).isEmpty()&&step>=2&&-v.y/v.horizontalDistance()<.47;
+                    if(hit.getDirection()==Direction.UP&&level.getFluidState(hit.getBlockPos()).is(net.minecraft.tags.FluidTags.WATER)&&
+                        level.getBlockState(hit.getBlockPos()).getCollisionShape(level,hit.getBlockPos()).isEmpty()&&step>=2&&-v.y/v.horizontalDistance()<.47)return direction;
                     break;
                 }
                 at=next;v=v.scale(.99).add(0,-.045,0);
             }
-            if(water){
-                var rock=new com.cyberspectraa.spacesoul.item.RockProjectile(level,pilot);
-                rock.setItem(new net.minecraft.world.item.ItemStack(com.cyberspectraa.spacesoul.item.SoulItems.ROCK.get()));
-                Vec3 direction=new Vec3(Math.cos(yaw),-.09,Math.sin(yaw));
-                rock.shoot(direction.x,direction.y,direction.z,1.8f,0);
-                if(!level.addFreshEntity(rock))return false;
-                pilot.getLookControl().setLookAt(eye.add(direction.scale(8)));
-                pilot.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
-                level.playSound(null,pilot.getX(),pilot.getY(),pilot.getZ(),net.minecraft.sounds.SoundEvents.SNOWBALL_THROW,net.minecraft.sounds.SoundSource.NEUTRAL,.45f,.8f);
-                return true;
-            }
+        }
+        return null;
+    }
+    /** Find a walkable shore with a viable throw, only within loaded nearby ground. */
+    static boolean seekWater(KestrelEntity ship,HumanPilot pilot,ServerLevel level,Vec3 exit){
+        if(!level.dimension().equals(net.minecraft.world.level.Level.OVERWORLD)||!pilot.getNavigation().isDone())return false;
+        double rotation=level.random.nextDouble()*Math.PI*2;
+        for(int i=0;i<8;i++){
+            double a=rotation+i*Math.PI/4,d=8+level.random.nextDouble()*18;
+            Vec3 at=AmbientTraffic.ground(level,exit.x+Math.cos(a)*d,exit.z+Math.sin(a)*d);
+            if(at==null||Math.abs(at.y-exit.y)>5||ship.getBoundingBox().inflate(2).contains(at)||!safe(pilot,level,at))continue;
+            if(aim(ship,pilot,level,at.add(0,pilot.getEyeHeight()-.1,0))!=null&&pilot.getNavigation().moveTo(at.x,at.y,at.z,1.0))return true;
         }
         return false;
+    }
+    static boolean prepareRock(KestrelEntity ship,HumanPilot pilot,ServerLevel level){
+        if(!pilot.onGround()||!pilot.getNavigation().isDone())return false;
+        Vec3 eye=pilot.getEyePosition().add(0,-.1,0),direction=aim(ship,pilot,level,eye);
+        if(direction==null)return false;
+        pilot.getNavigation().stop();
+        pilot.getLookControl().setLookAt(eye.add(direction.scale(8)));
+        pilot.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,new net.minecraft.world.item.ItemStack(com.cyberspectraa.spacesoul.item.SoulItems.ROCK.get()));
+        return true;
+    }
+    /** Recheck immediately before throwing; a new obstacle or player can cancel the activity. */
+    static boolean skipStone(KestrelEntity ship,HumanPilot pilot,ServerLevel level){
+        pilot.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,net.minecraft.world.item.ItemStack.EMPTY);
+        if(!pilot.onGround()||!pilot.getNavigation().isDone())return false;
+        Vec3 eye=pilot.getEyePosition().add(0,-.1,0),direction=aim(ship,pilot,level,eye);
+        if(direction==null)return false;
+        var rock=new com.cyberspectraa.spacesoul.item.RockProjectile(level,pilot);
+        rock.setItem(new net.minecraft.world.item.ItemStack(com.cyberspectraa.spacesoul.item.SoulItems.ROCK.get()));
+        rock.shoot(direction.x,direction.y,direction.z,1.8f,0);
+        if(!level.addFreshEntity(rock))return false;
+        pilot.getLookControl().setLookAt(eye.add(direction.scale(8)));
+        pilot.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+        level.playSound(null,pilot.getX(),pilot.getY(),pilot.getZ(),net.minecraft.sounds.SoundEvents.SNOWBALL_THROW,net.minecraft.sounds.SoundSource.NEUTRAL,.45f,.8f);
+        return true;
     }
     private PilotShoreLeave(){}
 }

@@ -261,7 +261,7 @@ public final class AstroFlight {
             ship.localSpaceVisual(forward,vertical,strafe,s.localVelocity.length());
         }else s.localVelocity=Vec3.ZERO;
         Vec3 now=navigationLocal(p);s.speed=s.previous==null?0:Math.min(100000,now.distanceTo(s.previous)*20);s.previous=now;
-        if(shipPilot(p)&&ship!=null&&!NaturalTravel.busy(p)&&ship.localSpaceInput(p)==0&&CabinPolicy.stationary(s.speed,s.localVelocity.length(),ship.getDeltaMovement().length(),12)&&CabinPolicy.canWalk(false,true,false,false,ship.hullPitch(),ship.cabinBank()))s.settledTicks=Math.min(12,s.settledTicks+1);else s.settledTicks=0;
+        if(shipPilot(p)&&ship!=null&&!NaturalTravel.busy(p)&&ship.localSpaceInput(p)==0&&CabinPolicy.stationary(s.speed,s.localVelocity.length(),ship.getDeltaMovement().length(),CabinPolicy.SETTLE_TICKS)&&CabinPolicy.canWalk(false,true,false,false,ship.hullPitch(),ship.cabinBank()))s.settledTicks=Math.min(CabinPolicy.SETTLE_TICKS,s.settledTicks+1);else s.settledTicks=0;
         sync(p,s);
     }
     /** Explicit operator-only test/rendezvous command; not an ordinary travel exploit. */

@@ -3,7 +3,6 @@ import java.util.*;
 /** Persistent NPC trips are abstract while no physical astronomical frame is available.
  * Arrival and departure themselves are real, loaded entity motion. */
 public final class AmbientJourneyPolicy {
-    public static final int SETTLE_TICKS=12;
     public static double atmosphere(int maxHeight){return maxHeight+24.0;}
     public static long travelTicks(UUID vessel,int epoch){
         return 1200L+Math.floorMod(vessel.hashCode()*31L+epoch*733L,2401L);

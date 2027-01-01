@@ -222,7 +222,7 @@ public final class KestrelEntity extends Entity {
     public int ambientEpoch(){return ambientEpoch;}
     private boolean shoreDone,shoreRock;
     private Vec3 shoreExit;
-    private int shoreDuration=600;
+    private int shoreDuration=600,shoreActivity;
     public boolean ambient(){return ambientPilot!=null;}
     void configureAmbient(com.cyberspectraa.spacesoul.npc.HumanPilot pilot,String key,Vec3 target,boolean space){
         ambientPilot=pilot.getUUID();ambientKey=key;ambientTarget=target;ambientAltitude=getY();ambientHeading=getYRot();
@@ -292,7 +292,7 @@ public final class KestrelEntity extends Entity {
                     if(entityData.get(RAMP)<.95f)return;
                     Vec3 exit=PilotShoreLeave.exit(this,pilot,server);
                     if(exit!=null){
-                        shoreExit=exit;shoreRock=false;shoreDuration=400+server.random.nextInt(801);ambientWait=0;ambientPhase=AmbientTraffic.SHORE;
+                        shoreExit=exit;shoreRock=false;shoreActivity=0;shoreDuration=400+server.random.nextInt(801);ambientWait=0;ambientPhase=AmbientTraffic.SHORE;
                         pilot.stopRiding();pilot.moveTo(exit.x,exit.y,exit.z,getYRot(),0);
                         pilot.setDeltaMovement(Vec3.ZERO);pilot.setNoAi(false);return;
                     }
@@ -351,14 +351,21 @@ public final class KestrelEntity extends Entity {
         if(pilot.getVehicle()==this){pilot.setNoAi(true);shoreDone=true;ambientPhase=AmbientTraffic.LANDED;ambientWait=400;return;}
         if(pilot.isPassenger()||shoreExit==null)return;
         pilot.setNoAi(false);
+        if(shoreActivity>0){
+            pilot.getNavigation().stop();
+            if(--shoreActivity==0)shoreRock=PilotShoreLeave.skipStone(this,pilot,server);
+            return;
+        }
         if(ambientWait<shoreDuration){
             ambientWait++;
             if(ambientWait%40==1){
-                if(!shoreRock&&ambientWait>80&&server.random.nextInt(3)==0)shoreRock=PilotShoreLeave.skipStone(this,pilot,server);
-                if(!shoreRock||ambientWait%80==1)PilotShoreLeave.wander(this,pilot,server,shoreExit);
+                if(!shoreRock&&ambientWait>40&&PilotShoreLeave.prepareRock(this,pilot,server)){shoreActivity=30;return;}
+                if(!shoreRock&&ambientWait%80==1&&PilotShoreLeave.seekWater(this,pilot,server,shoreExit))return;
+                PilotShoreLeave.wander(this,pilot,server,shoreExit);
             }
             return;
         }
+        pilot.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
         if(pilot.position().distanceToSqr(shoreExit)<=2.25&&PilotShoreLeave.safe(pilot,server,shoreExit)){
             pilot.getNavigation().stop();
             // Only the exact remembered living pilot can reboard this parked ship.
@@ -816,7 +823,7 @@ public final class KestrelEntity extends Entity {
             ambientTarget=new Vec3(tag.getDouble("AmbientX"),tag.getDouble("AmbientY"),tag.getDouble("AmbientZ"));
             ambientAltitude=tag.getDouble("AmbientAltitude");ambientHeading=tag.getFloat("AmbientHeading");
             ambientEpoch=Math.max(0,tag.getInt("AmbientEpoch"));ambientPhase=Mth.clamp(tag.getInt("AmbientPhase"),0,7);ambientWait=Mth.clamp(tag.getInt("AmbientWait"),0,1200);
-            shoreDone=tag.getBoolean("ShoreDone");shoreRock=tag.getBoolean("ShoreRock");shoreDuration=tag.contains("ShoreDuration")?Mth.clamp(tag.getInt("ShoreDuration"),400,1200):600;
+            shoreDone=tag.getBoolean("ShoreDone");shoreRock=tag.getBoolean("ShoreRock");shoreActivity=Mth.clamp(tag.getInt("ShoreActivity"),0,30);shoreDuration=tag.contains("ShoreDuration")?Mth.clamp(tag.getInt("ShoreDuration"),400,1200):600;
             if(tag.contains("ShoreX")&&tag.contains("ShoreY")&&tag.contains("ShoreZ")){
                 Vec3 exit=new Vec3(tag.getDouble("ShoreX"),tag.getDouble("ShoreY"),tag.getDouble("ShoreZ"));
                 if(Double.isFinite(exit.lengthSqr()))shoreExit=exit;
@@ -835,6 +842,6 @@ public final class KestrelEntity extends Entity {
             entityData.set(DEPLOY_PHASE,Math.max(DeploymentPolicy.APPROACH,Math.min(DeploymentPolicy.LAND,phase)));
             deploymentAge=Math.max(0,Math.min(1200,tag.getInt("DeploymentAge")));deploymentAlign=Math.max(0,Math.min(24,tag.getInt("DeploymentAlign")));deploymentBlocked=Math.max(0,Math.min(DeploymentPolicy.BLOCKED_LIMIT,tag.getInt("DeploymentBlocked")));}
         input=0;lastInput=-100;int speed=tag.getInt("SpeedLevel");if(KestrelPhysics.validSpeed(speed))entityData.set(SPEED,speed);}
-    @Override protected void addAdditionalSaveData(CompoundTag tag){if(owner!=null)tag.putUUID("Owner",owner);if(modern()){tag.putString("VesselName",customVesselName());tag.putString("VesselOwnerName",entityData.get(OWNER_NAME));}if(deploying()&&Double.isFinite(deploymentY)){tag.putDouble("DeploymentX",deploymentX);tag.putDouble("DeploymentY",deploymentY);tag.putDouble("DeploymentZ",deploymentZ);tag.putDouble("DeploymentHeight",deploymentHeight);tag.putInt("DeploymentPhase",entityData.get(DEPLOY_PHASE));tag.putInt("DeploymentAge",deploymentAge);tag.putInt("DeploymentAlign",deploymentAlign);tag.putInt("DeploymentBlocked",deploymentBlocked);}if(ambient()){tag.putUUID("AmbientPilot",ambientPilot);tag.putString("AmbientKey",ambientKey);tag.putDouble("AmbientX",ambientTarget.x);tag.putDouble("AmbientY",ambientTarget.y);tag.putDouble("AmbientZ",ambientTarget.z);tag.putDouble("AmbientAltitude",ambientAltitude);tag.putFloat("AmbientHeading",ambientHeading);tag.putInt("AmbientPhase",ambientPhase);tag.putInt("AmbientEpoch",ambientEpoch);tag.putInt("AmbientWait",ambientWait);tag.putBoolean("ShoreDone",shoreDone);tag.putBoolean("ShoreRock",shoreRock);tag.putInt("ShoreDuration",shoreDuration);if(shoreExit!=null){tag.putDouble("ShoreX",shoreExit.x);tag.putDouble("ShoreY",shoreExit.y);tag.putDouble("ShoreZ",shoreExit.z);}}if(testPilot()){tag.putUUID("TestOwner",testOwner);tag.putDouble("PatrolX",patrolHome.x);tag.putDouble("PatrolY",patrolHome.y);tag.putDouble("PatrolZ",patrolHome.z);}tag.putInt("SpeedLevel",speedLevel());if(swift())tag.put("SwiftCargo",cargoTag());if(nomad()){tag.put("NomadCargo",nomadCargoTag());entityData.get(CABIN_WALKER).ifPresent(id->tag.putUUID("CabinWalker",id));}}
+    @Override protected void addAdditionalSaveData(CompoundTag tag){if(owner!=null)tag.putUUID("Owner",owner);if(modern()){tag.putString("VesselName",customVesselName());tag.putString("VesselOwnerName",entityData.get(OWNER_NAME));}if(deploying()&&Double.isFinite(deploymentY)){tag.putDouble("DeploymentX",deploymentX);tag.putDouble("DeploymentY",deploymentY);tag.putDouble("DeploymentZ",deploymentZ);tag.putDouble("DeploymentHeight",deploymentHeight);tag.putInt("DeploymentPhase",entityData.get(DEPLOY_PHASE));tag.putInt("DeploymentAge",deploymentAge);tag.putInt("DeploymentAlign",deploymentAlign);tag.putInt("DeploymentBlocked",deploymentBlocked);}if(ambient()){tag.putUUID("AmbientPilot",ambientPilot);tag.putString("AmbientKey",ambientKey);tag.putDouble("AmbientX",ambientTarget.x);tag.putDouble("AmbientY",ambientTarget.y);tag.putDouble("AmbientZ",ambientTarget.z);tag.putDouble("AmbientAltitude",ambientAltitude);tag.putFloat("AmbientHeading",ambientHeading);tag.putInt("AmbientPhase",ambientPhase);tag.putInt("AmbientEpoch",ambientEpoch);tag.putInt("AmbientWait",ambientWait);tag.putBoolean("ShoreDone",shoreDone);tag.putBoolean("ShoreRock",shoreRock);tag.putInt("ShoreActivity",shoreActivity);tag.putInt("ShoreDuration",shoreDuration);if(shoreExit!=null){tag.putDouble("ShoreX",shoreExit.x);tag.putDouble("ShoreY",shoreExit.y);tag.putDouble("ShoreZ",shoreExit.z);}}if(testPilot()){tag.putUUID("TestOwner",testOwner);tag.putDouble("PatrolX",patrolHome.x);tag.putDouble("PatrolY",patrolHome.y);tag.putDouble("PatrolZ",patrolHome.z);}tag.putInt("SpeedLevel",speedLevel());if(swift())tag.put("SwiftCargo",cargoTag());if(nomad()){tag.put("NomadCargo",nomadCargoTag());entityData.get(CABIN_WALKER).ifPresent(id->tag.putUUID("CabinWalker",id));}}
     @Override public Packet<ClientGamePacketListener> getAddEntityPacket(){return NetworkHooks.getEntitySpawningPacket(this);}
 }

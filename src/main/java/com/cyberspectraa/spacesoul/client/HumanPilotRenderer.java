@@ -24,7 +24,7 @@ final class HumanPilotRenderer extends MobRenderer<HumanPilot,PlayerModel<HumanP
         }
     }
     private final PilotModel wide,slim;
-    HumanPilotRenderer(EntityRendererProvider.Context c){super(c,new PilotModel(c,false),.35f);wide=(PilotModel)model;slim=new PilotModel(c,true);}
+    HumanPilotRenderer(EntityRendererProvider.Context c){super(c,new PilotModel(c,false),.35f);wide=(PilotModel)model;slim=new PilotModel(c,true);addLayer(new net.minecraft.client.renderer.entity.layers.ItemInHandLayer<>(this,c.getItemInHandRenderer()));}
     @Override public ResourceLocation getTextureLocation(HumanPilot pilot){return HumanPilotSkins.texture(pilot.getUUID());}
     @Override public void render(HumanPilot pilot,float yaw,float partial,PoseStack p,MultiBufferSource b,int light){
         model=pilot.appearance().slim()?slim:wide;model.setAllVisible(true);
