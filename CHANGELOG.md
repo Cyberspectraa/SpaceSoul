@@ -2,6 +2,10 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## Unreleased — compressed shared solar-system dimensions (documentation only)
+
+- Record gameplay-first compressed shared physical space direction, future per-system dimensions, and proposed crew/convoy shared deep-space routes. Prototype layout and physics before changing runtime; exact scale, orbit behavior and migration unresolved.
+
 ## Unreleased — owner feedback, stable shared coordinates proposal and R9 study (documentation only)
 
 - Record eight successful .2.14 gameplay checks and four unverified checks. Report disappearing nearby planets during local flight; investigate render-frame consistency and culling.
