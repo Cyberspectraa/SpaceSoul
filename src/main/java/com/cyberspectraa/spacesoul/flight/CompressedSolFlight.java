@@ -19,13 +19,14 @@ public final class CompressedSolFlight {
     private static final class State{
         boolean cruise,guide,enter;int target,lastInput=-1000,mask,settled;
         UUID vessel;Vec3 velocity=Vec3.ZERO,goal;
+        final Deque<Vec3> waypoints=new ArrayDeque<>();
     }
     private static final Map<UUID,State> states=new HashMap<>();
     private static State state(ServerPlayer p){return states.computeIfAbsent(p.getUUID(),id->new State());}
     private static KestrelEntity ship(ServerPlayer p){return p.getVehicle() instanceof KestrelEntity k&&k.modern()&&k.getFirstPassenger()==p?k:null;}
     private static boolean allowed(ServerPlayer p){return CompressedSol.is(p.level())&&p.isAlive()&&!p.isSpectator()&&SoulCoreFlight.canEnter(p)&&!ShipArrival.active(p);}
     public static void forget(ServerPlayer p){states.remove(p.getUUID());}
-    public static void stop(ServerPlayer p){State s=state(p);s.cruise=false;s.guide=false;s.enter=false;s.mask=0;s.velocity=Vec3.ZERO;s.settled=0;}
+    public static void stop(ServerPlayer p){State s=state(p);s.cruise=false;s.guide=false;s.enter=false;s.mask=0;s.velocity=Vec3.ZERO;s.settled=0;s.waypoints.clear();s.goal=null;}
     public static boolean localVisual(ServerPlayer p){return CompressedSol.is(p.level());}
     public static boolean canWalk(ServerPlayer p,KestrelEntity k){
         State s=state(p);return ship(p)==k&&allowed(p)&&k.localSpaceInput(p)==0&&!s.cruise&&!s.guide&&
@@ -44,9 +45,10 @@ public final class CompressedSolFlight {
                 if(index<0||ship(p)==null)return;
                 stop(p);s.target=index;
                 var body=CompressedSolLayout.body(intent.destination());Vec3 start=p.position();
-                Vec3 goal=CompressedSol.vec(CompressedSolLayout.approach(body,CompressedSol.point(start)));
-                if(!CompressedSol.clear(start,goal)){p.displayClientMessage(Component.literal("Direct route obstructed. Fly around the body first."),true);return;}
-                s.goal=goal;s.cruise=true;s.guide=true;s.enter=intent.kind()==TravelIntent.Kind.GUIDE_ENTER&&NaturalTravel.landable(body.id());
+                var route=CompressedSolLayout.route(body,CompressedSol.point(start));
+                if(route.isEmpty()){p.displayClientMessage(Component.literal("No clear guide route. Fly around the body first."),true);return;}
+                for(var point:route)s.waypoints.add(CompressedSol.vec(point));
+                s.goal=s.waypoints.removeFirst();s.cruise=true;s.guide=true;s.enter=intent.kind()==TravelIntent.Kind.GUIDE_ENTER&&NaturalTravel.landable(body.id());
             }
             default->{}
         }
@@ -77,15 +79,19 @@ public final class CompressedSolFlight {
         if(s.guide){
             direction=s.goal.subtract(start);double distance=direction.length();
             if(distance<.45){
+                if(!s.waypoints.isEmpty()){
+                    s.goal=s.waypoints.removeFirst();s.velocity=Vec3.ZERO;sync(p,s,0);return;
+                }
                 boolean enter=s.enter;String id=AstroFlight.BODIES.get(s.target);stop(p);k.cosmicSpeed(0);k.localSpaceVisual(0,0,0,0);sync(p,s,0);
                 if(enter)SpaceTravel.landSelected(p,id);return;
             }
-            cap=Math.min(cap,Math.max(.08,distance*.13));forward=1;
+            cap=Math.min(cap,Math.max(.08,Math.min(distance*.13,Math.sqrt(2*(k.swift()?.20:.13)*distance))));forward=1;
         }
         Vec3 desired=direction.lengthSqr()<1e-8?Vec3.ZERO:direction.normalize().scale(cap);
         Vec3 diff=desired.subtract(s.velocity);double acceleration=k.swift()?.20:.13;
         if(diff.length()>acceleration)diff=diff.normalize().scale(acceleration);
         Vec3 step=s.velocity.add(diff);
+        if(s.guide&&step.length()>=s.goal.distanceTo(start))step=s.goal.subtract(start);
         k.levelHull();
         if(Math.abs(k.hullPitch())>.01){s.velocity=Vec3.ZERO;s.settled=0;sync(p,s,0);return;}
         if(direction.horizontalDistanceSqr()>.01&&safe(p,k,k.getBoundingBox().inflate(3))){

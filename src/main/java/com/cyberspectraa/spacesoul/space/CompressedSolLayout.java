@@ -4,7 +4,7 @@ import java.util.*;
  * not astronomical offsets. Static positions deliberately isolate the first flight test. */
 public final class CompressedSolLayout {
     public static final String SYSTEM="sol";
-    public static final double LIMIT=24576,MIN_Y=-384,MAX_Y=896,SAFETY=16,ENTRY=112,APPROACH=60;
+    public static final double LIMIT=24576,MIN_Y=-384,MAX_Y=896,SAFETY=32,ENTRY=112,APPROACH=60;
     public record Point(double x,double y,double z){
         public Point add(Point b){return new Point(x+b.x,y+b.y,z+b.z);}
         public Point subtract(Point b){return new Point(x-b.x,y-b.y,z-b.z);}
@@ -57,6 +57,19 @@ public final class CompressedSolLayout {
         double angle=Math.floorMod(lane,32)*Math.PI*2/32;
         double x=Math.cos(angle),z=Math.sin(angle),scale=(b.half+120)/Math.max(Math.abs(x),Math.abs(z));
         return b.center.add(new Point(x*scale,0,z*scale));
+    }
+    /** A fixed high/low corridor avoids crossing any solid body; no chunk relocation. */
+    public static List<Point> route(Body target,Point start){
+        Point goal=approach(target,start);
+        if(clear(start,goal))return List.of(goal);
+        List<Point> best=List.of();double shortest=Double.POSITIVE_INFINITY;
+        for(double y:new double[]{800,-300}){
+            Point a=new Point(start.x,y,start.z),b=new Point(goal.x,y,goal.z);
+            if(!clear(start,a)||!clear(a,b)||!clear(b,goal))continue;
+            double length=a.subtract(start).length()+b.subtract(a).length()+goal.subtract(b).length();
+            if(length<shortest){shortest=length;best=List.of(a,b,goal);}
+        }
+        return best;
     }
     public static double speed(boolean swift,boolean cruise,int level){
         double n=Math.max(1,Math.min(5,level))/5.0;

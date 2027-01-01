@@ -61,7 +61,7 @@ public final class TestPilot {
                     var at=BlockPos.containing(cx,y,cz);
                     if(!level.hasChunkAt(at)||!level.getWorldBorder().isWithinBounds(at))loaded=false;
                 }
-                if(loaded&&level.noCollision(ship,bounds)&&level.getEntitiesOfClass(KestrelEntity.class,bounds).isEmpty()){home=ship.position();break;}
+                if(loaded&&(!com.cyberspectraa.spacesoul.space.CompressedSol.is(level)||com.cyberspectraa.spacesoul.space.CompressedSol.clear(ship.position(),ship.position()))&&level.noCollision(ship,bounds)&&level.getEntitiesOfClass(KestrelEntity.class,bounds).isEmpty()){home=ship.position();break;}
             }
             if(home!=null)break;
         }

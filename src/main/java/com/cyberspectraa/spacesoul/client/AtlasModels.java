@@ -20,8 +20,8 @@ final class AtlasModels {
         drawModel(g,id,x,y,radius,day,partial,spin,.43,true);
     }
     private static void drawModel(GuiGraphics g,String id,int x,int y,double radius,long day,float partial,double yaw,double tilt,boolean preview){
-        var frame=SolarSystem.frame(id,day,partial);
-        Vec3 light=SolarSystem.sunCenter(day,partial).subtract(SolarSystem.bodyCenter(id,day,partial)).normalize();
+        var frame=NavigationSpace.compressed()?new SolarSystem.Frame(new Vec3(1,0,0),new Vec3(0,1,0),new Vec3(0,0,1)):SolarSystem.frame(id,day,partial);
+        Vec3 light=NavigationSpace.center("sun",day,partial).subtract(NavigationSpace.center(id,day,partial)).normalize();
         List<Face> faces=new ArrayList<>();
         Vec3 key=new Vec3(-.5,-.65,-1).normalize();
         for(int f=0;f<6;f++){

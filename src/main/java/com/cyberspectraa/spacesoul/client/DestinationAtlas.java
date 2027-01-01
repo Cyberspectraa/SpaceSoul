@@ -94,7 +94,7 @@ public final class DestinationAtlas extends Screen {
     private void choosePrimary(){AstroNetwork.send(TravelIntent.target(canLand()?TravelIntent.Kind.ENTER:AstroControls.autoEntry&&NaturalTravel.landable(id())?TravelIntent.Kind.GUIDE_ENTER:TravelIntent.Kind.GUIDE,id()));onClose();}
     private boolean over(double x,double y){return x>=mx&&x<mx+mw&&y>=my&&y<my+mh;}
     private int[] project(Vec3 v,double range,boolean local){
-        double d=v.length(),scale=local?1/range:d<1?0:AtlasProjection.radial(d,range)/d;
+        double d=v.length(),scale=local||NavigationSpace.compressed()?1/range:d<1?0:AtlasProjection.radial(d,range)/d;
         Vec3 p=AtlasModels.rotate(v.scale(scale),yaw,tilt);
         double depth=1/(1+Math.max(-.8,Math.min(.8,p.z))*.22);
         double r=Math.min(mw,mh)*.45*zoom;

@@ -410,7 +410,7 @@ public final class KestrelEntity extends Entity {
         Vec3 target=patrolHome.add(Math.sin(t)*2.5,Math.sin(t*.7)*.5,Math.cos(t)*2.5);
         Vec3 velocity=target.subtract(position()).scale(.09);
         if(velocity.length()>.12)velocity=velocity.normalize().scale(.12);
-        if(!server.hasChunkAt(BlockPos.containing(position().add(velocity)))||!server.noCollision(this,getBoundingBox().move(velocity)))velocity=Vec3.ZERO;
+        if(!server.hasChunkAt(BlockPos.containing(position().add(velocity)))||!server.noCollision(this,getBoundingBox().move(velocity))||com.cyberspectraa.spacesoul.space.CompressedSol.is(level())&&!com.cyberspectraa.spacesoul.space.CompressedSol.clear(position(),position().add(velocity)))velocity=Vec3.ZERO;
         setDeltaMovement(velocity);move(MoverType.SELF,velocity);
         double yaw=Math.toRadians(getYRot());Vec3 forward=new Vec3(-Math.sin(yaw),0,Math.cos(yaw));
         int direction=Math.abs(velocity.dot(forward))<.015?0:velocity.dot(forward)>0?1:-1;

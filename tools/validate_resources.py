@@ -261,3 +261,9 @@ suit=(ASSETS/"textures/entity/human/space_outfit.png").read_bytes()
 assert suit[:8]==b"\x89PNG\r\n\x1a\n" and suit[16:24]==b"\x00\x00\x00\x40\x00\x00\x00\x40"
 assert hashlib.sha256(suit).hexdigest()=="3c59d52234adaebeafd43883c6edaa9d39e5bfaf29c110bd85c842f07fdf5ef7", "Supplied suit PNG changed; verify source and update provenance intentionally"
 print("Validated original human suit asset.")
+
+# Experimental Sol is additive; no changes to legacy space or surface dimensions.
+sol=read(DATA/"dimension"/"sol_test.json");st=read(DATA/"dimension_type"/"sol_test.json")
+assert sol["type"]=="spacesoul:sol_test" and sol["generator"]["settings"]["layers"]==[{"height":1,"block":"minecraft:air"}]
+assert st["min_y"]==-512 and st["height"]==1536 and st["logical_height"]==1536 and st["effects"]=="spacesoul:sol_test"
+print("Validated additive shared Sol prototype dimension.")

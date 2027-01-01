@@ -35,7 +35,7 @@ public final class SpaceTravel {
             Registries.DIMENSION, new ResourceLocation(SpaceSoul.MOD_ID, "space"));
     public static final ResourceKey<Level> MOON=ResourceKey.create(Registries.DIMENSION,new ResourceLocation(SpaceSoul.MOD_ID,"moon"));
     private static final String DATA = "spacesoul_travel";
-    private static final String SITES="spacesoul_surface_sites";
+    private static final String SITES="spacesoul_surface_sites",SOL_TEST="spacesoul_use_sol_test";
     private static final double ENTRY_Y = 128.0;
 
     private SpaceTravel() {}
@@ -67,6 +67,7 @@ public final class SpaceTravel {
             }));
         event.getDispatcher().register(Commands.literal("spacesoul")
                 .then(Commands.literal("soltest").requires(source->source.hasPermission(2)).executes(c->enterSolTest(c.getSource())))
+                .then(Commands.literal("legacyspace").requires(source->source.hasPermission(2)).executes(c->{ServerPlayer p=c.getSource().getPlayerOrException();if(inSpace(p))return 0;p.getPersistentData().remove(SOL_TEST);c.getSource().sendSuccess(()->Component.literal("Legacy space selected for future launches."),false);return 1;}))
                 .then(Commands.literal("space").executes(context -> enter(context.getSource())))
                 .then(Commands.literal("return").executes(context -> leave(context.getSource())))
                 .then(Commands.literal("rendezvous").requires(source->source.hasPermission(2)).then(Commands.argument("pilot",net.minecraft.commands.arguments.EntityArgument.player()).executes(c->AstroFlight.rendezvous(c.getSource().getPlayerOrException(),net.minecraft.commands.arguments.EntityArgument.getPlayer(c,"pilot")))))
@@ -76,20 +77,23 @@ public final class SpaceTravel {
                 .then(look));
     }
 
-    /** Explicit test entry only. Old natural launch is deliberately not migrated. */
+    private static Vec3 solArrival(ServerPlayer p){
+        var surface=PlanetSurfaces.of(p.level().dimension());String id=surface==null?"earth":surface.id;
+        return CompressedSol.vec(CompressedSolLayout.arrival(CompressedSolLayout.body(id),Math.floorMod(p.getUUID().hashCode(),32)));
+    }
+    /** Opt in explicitly; subsequent natural departures use the same system.
+     * Existing worlds and pilots that did not opt in retain legacy travel. */
     private static int enterSolTest(CommandSourceStack source)throws com.mojang.brigadier.exceptions.CommandSyntaxException{
         ServerPlayer p=source.getPlayerOrException();
         if(inSpace(p)||!p.isAlive()||p.isSpectator()||!SoulCoreFlight.canEnter(p)||ShipArrival.active(p)||com.cyberspectraa.spacesoul.ship.CabinTravel.tagged(p))return 0;
         var surface=PlanetSurfaces.of(p.level().dimension());
-        if(!Level.OVERWORLD.equals(p.level().dimension())&&(surface==null||surface.atmosphereOnly()))return 0;
+        if(!Level.OVERWORLD.equals(p.level().dimension())&&surface==null)return 0;
         KestrelEntity ship=p.getVehicle() instanceof KestrelEntity k?k:null;
         if(p.isPassenger()&&(ship==null||!ship.modern()||!ship.ready()||ship.deploying()||ship.getFirstPassenger()!=p))return 0;
         if(ship==null&&!p.isCreative()){source.sendFailure(Component.literal("Use a seated Swift/Nomad or Creative flight for this prototype."));return 0;}
         ServerLevel destination=p.getServer().getLevel(CompressedSol.DIMENSION);if(destination==null)return 0;
         String body=surface==null?"earth":surface.id;
-        var layout=CompressedSolLayout.body(body);
-        int lane=Math.floorMod(p.getUUID().hashCode(),32);
-        Vec3 at=CompressedSol.vec(CompressedSolLayout.arrival(layout,lane));
+        Vec3 at=solArrival(p);
         if(!LaunchChunks.ready(p,destination,at)||!LaunchChunks.commitAllowed(p.getServer())){
             source.sendFailure(Component.literal("Preparing shared arrival chunks. Run /spacesoul soltest again shortly."));return 0;
         }
@@ -100,17 +104,19 @@ public final class SpaceTravel {
             source.sendFailure(Component.literal("Shared arrival occupied. Wait for traffic to move away."));return 0;
         }
         CompoundTag previous=new CompoundTag();previous.putString("dimension",p.level().dimension().location().toString());
-        BlockPos safe=findLanding(p,p.serverLevel(),p.blockPosition(),true);
-        if(safe==null){source.sendFailure(Component.literal("No safe departure site; move to open terrain first."));return 0;}
-        previous.putDouble("x",safe.getX()+.5);previous.putDouble("y",safe.getY());previous.putDouble("z",safe.getZ()+.5);
+        if(surface==null||!surface.atmosphereOnly()){
+            BlockPos safe=findLanding(p,p.serverLevel(),p.blockPosition(),true);
+            if(safe==null){source.sendFailure(Component.literal("No safe departure site; move to open terrain first."));return 0;}
+            previous.putDouble("x",safe.getX()+.5);previous.putDouble("y",safe.getY());previous.putDouble("z",safe.getZ()+.5);
+        }
         previous.putFloat("yaw",p.getYRot());previous.putFloat("pitch",0);
         Vec3 direction=CompressedSol.center(body).subtract(at);
         float yaw=(float)Math.toDegrees(Math.atan2(-direction.x,direction.z));
         if(ship!=null){if(!ship.transferPilot(p,destination,at.x,at.y,at.z,yaw,0)){source.sendFailure(Component.literal("Test entry failed; original ship retained."));return 0;}}
         else p.teleportTo(destination,at.x,at.y,at.z,yaw,0);
-        LaunchChunks.committed(p.getServer());AstroFlight.clear(p);
+        LaunchChunks.committed(p.getServer());AstroFlight.clear(p);p.getPersistentData().putBoolean(SOL_TEST,true);
         if(surface==null)p.getPersistentData().put(DATA,previous);
-        else{CompoundTag sites=p.getPersistentData().getCompound(SITES);sites.put(body,previous);p.getPersistentData().put(SITES,sites);}
+        else if(!surface.atmosphereOnly()){CompoundTag sites=p.getPersistentData().getCompound(SITES);sites.put(body,previous);p.getPersistentData().put(SITES,sites);}
         com.cyberspectraa.spacesoul.flight.CompressedSolFlight.target(p,body);
         SoulCoreFlight.arriveInSpace(p);p.setDeltaMovement(Vec3.ZERO);p.fallDistance=0;
         source.sendSuccess(()->Component.literal("Shared Sol prototype. B: atlas, V: cruise, /spacesoul return: emergency Earth return."),false);return 1;
@@ -124,6 +130,10 @@ public final class SpaceTravel {
     }
     /** Natural launch waits on a non-blocking readiness check, retaining its reservation. */
     public static boolean launchReady(ServerPlayer p){
+        if(p.getPersistentData().getBoolean(SOL_TEST)){
+            ServerLevel target=p.getServer().getLevel(CompressedSol.DIMENSION);
+            return target!=null&&LaunchChunks.ready(p,target,solArrival(p))&&LaunchChunks.commitAllowed(p.getServer());
+        }
         ServerLevel level=p.getServer().getLevel(SPACE);
         Vec3 at=AstroFlight.reserveEntryAnchor(p);
         return level!=null&&at!=null&&LaunchChunks.ready(p,level,at)&&LaunchChunks.commitAllowed(p.getServer());
@@ -159,6 +169,7 @@ public final class SpaceTravel {
         if(ship!=null&&(!natural||!ship.ready()||ship.deploying()||ship.getFirstPassenger()!=player)){
             source.sendFailure(Component.literal("Fly the ship above the launch altitude first."));return 0;
         }
+        if(player.getPersistentData().getBoolean(SOL_TEST))return enterSolTest(source);
         Vec3 sector=AstroFlight.reserveEntryAnchor(player);
         if(sector==null){AstroFlight.clear(player);source.sendFailure(Component.literal("No private space frame available; launch cancelled."));return 0;}
         if(!LaunchChunks.ready(player,destination,sector)||!LaunchChunks.commitAllowed(source.getServer())){
