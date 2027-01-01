@@ -36,7 +36,7 @@ public final class AstroFlight {
         Vec3 previous,anchor,pendingFrame;
         SharedSpaceStore.Region shared;
         Vec3 localVelocity=Vec3.ZERO;
-        int sharedRetry,sharedWait;
+        int sharedRetry,sharedWait,settledTicks;
         int frameWait;
         MinorBodies site;
         boolean suppressBelt;
@@ -63,7 +63,7 @@ public final class AstroFlight {
     }
     public static boolean canWalk(ServerPlayer p,KestrelEntity ship){
         Session s=SESSIONS.get(p.getUUID());
-        return s!=null&&shipPilot(p)&&s.pendingFrame==null&&CabinPolicy.canWalk(NaturalTravel.busy(p),s.initialized,s.enabled,s.automatic,ship.hullPitch(),ship.cabinBank());
+        return s!=null&&shipPilot(p)&&s.shared!=null&&s.pendingFrame==null&&ship.localSpaceInput(p)==0&&CabinPolicy.stationary(s.speed,s.localVelocity.length(),ship.getDeltaMovement().length(),s.settledTicks)&&CabinPolicy.canWalk(NaturalTravel.busy(p),s.initialized,s.enabled,s.automatic,ship.hullPitch(),ship.cabinBank());
     }
     /** Dismount brakes local motion atomically. Preserve an already running guided route. */
     public static void settleCabin(ServerPlayer p,KestrelEntity ship){
@@ -141,7 +141,7 @@ public final class AstroFlight {
         return SharedSpacePolicy.key(base,relative.x,relative.y,relative.z);
     }
     private static void attachShared(ServerPlayer p,Session s,SharedSpaceStore.Region region){
-        s.shared=region;s.initialized=true;s.previous=navigationLocal(p);s.localVelocity=Vec3.ZERO;s.speed=0;s.sharedWait=0;
+        s.shared=region;s.initialized=true;s.previous=navigationLocal(p);s.localVelocity=Vec3.ZERO;s.speed=0;s.sharedWait=0;s.settledTicks=0;
         SharedSpaceStore.remember(p,region);
         setOrbit(p,s,region.key().body().isEmpty()?null:region.key().body(),p.level().getDayTime());
         save(p,region.offset(p.level().getDayTime()));sync(p,s,true);
@@ -206,7 +206,7 @@ public final class AstroFlight {
         long day=p.level().getDayTime();Vec3 local=navigationLocal(p);
         save(p,s.shared.offset(day));
         if(s.enabled){
-            s.localVelocity=Vec3.ZERO;
+            s.settledTicks=0;s.localVelocity=Vec3.ZERO;
             // Long-range cruise remains a private transit representation for now.
             // Leave the shared chunks BEFORE modifying the astronomical offset.
             if(!leaveShared(p,s)){
@@ -229,7 +229,7 @@ public final class AstroFlight {
         Vec3 relativeLocal=local.subtract(s.shared.anchor());
         boolean outside=!SharedSpacePolicy.inGuard(relativeLocal.x,relativeLocal.y,relativeLocal.z);
         if(!target.equals(s.shared.key())&&(outside||!target.body().equals(s.shared.key().body()))){
-            if(tryShared(p,s,absolute,false))return;
+            s.settledTicks=0;if(tryShared(p,s,absolute,false))return;
             s.speed=0;s.localVelocity=Vec3.ZERO;var vessel=navigationShip(p);if(vessel!=null)vessel.localSpaceVisual(0,0,0,0);sync(p,s);return;
         }
         if(s.parked!=null)setOrbit(p,s,s.parked,day);
@@ -247,7 +247,7 @@ public final class AstroFlight {
             Vec3 step=s.localVelocity.add(diff);
             // Keep the previous upright hull approximation until the 3D attitude update.
             ship.levelHull();
-            if(Math.abs(ship.hullPitch())>.01){s.localVelocity=Vec3.ZERO;ship.localSpaceVisual(0,0,0,0);s.speed=0;sync(p,s);return;}
+            if(Math.abs(ship.hullPitch())>.01){s.settledTicks=0;s.localVelocity=Vec3.ZERO;ship.localSpaceVisual(0,0,0,0);s.speed=0;sync(p,s);return;}
             if(direction.horizontalDistanceSqr()>.001&&safeBox(p,ship,ship.getBoundingBox().inflate(3))){
                 Vec3 old=ship.position();float oldYaw=ship.getYRot();
                 ship.guideHeading(p.getLookAngle());
@@ -260,7 +260,9 @@ public final class AstroFlight {
             }else s.localVelocity=Vec3.ZERO;
             ship.localSpaceVisual(forward,vertical,strafe,s.localVelocity.length());
         }else s.localVelocity=Vec3.ZERO;
-        Vec3 now=navigationLocal(p);s.speed=s.previous==null?0:Math.min(100000,now.distanceTo(s.previous)*20);s.previous=now;sync(p,s);
+        Vec3 now=navigationLocal(p);s.speed=s.previous==null?0:Math.min(100000,now.distanceTo(s.previous)*20);s.previous=now;
+        if(shipPilot(p)&&ship!=null&&!NaturalTravel.busy(p)&&ship.localSpaceInput(p)==0&&CabinPolicy.stationary(s.speed,s.localVelocity.length(),ship.getDeltaMovement().length(),12)&&CabinPolicy.canWalk(false,true,false,false,ship.hullPitch(),ship.cabinBank()))s.settledTicks=Math.min(12,s.settledTicks+1);else s.settledTicks=0;
+        sync(p,s);
     }
     /** Explicit operator-only test/rendezvous command; not an ordinary travel exploit. */
     public static int rendezvous(ServerPlayer p,ServerPlayer peer){

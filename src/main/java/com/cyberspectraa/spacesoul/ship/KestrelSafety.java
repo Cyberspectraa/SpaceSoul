@@ -13,7 +13,7 @@ public final class KestrelSafety {
                 &&e.getEntityBeingMounted() instanceof KestrelEntity ship&&(ship.space()||ship.modern()&&!ship.onGround())&&!ship.transferring()){
             if(ship.nomad()&&ship.space()&&CabinTravel.begin(p,ship))return;
             e.setCanceled(true);
-            if(p.tickCount%20==0)p.displayClientMessage(Component.literal("Use HOLD or autopilot with a level Nomad cabin, or land before leaving."),true);
+            if(p.tickCount%20==0)p.displayClientMessage(Component.literal("Stop completely in HOLD before leaving the Nomad seat, or land on a planet."),true);
         }
     }
 }
