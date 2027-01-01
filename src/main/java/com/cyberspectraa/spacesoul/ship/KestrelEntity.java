@@ -365,7 +365,7 @@ public final class KestrelEntity extends Entity {
             }
             return;
         }
-        pilot.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
+        pilot.setItemInHand(InteractionHand.MAIN_HAND,net.minecraft.world.item.ItemStack.EMPTY);
         if(pilot.position().distanceToSqr(shoreExit)<=2.25&&PilotShoreLeave.safe(pilot,server,shoreExit)){
             pilot.getNavigation().stop();
             // Only the exact remembered living pilot can reboard this parked ship.

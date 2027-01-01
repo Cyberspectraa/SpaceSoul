@@ -22,7 +22,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 /** Natural, bounded traffic. Real entities persist in vanilla chunks, not per observer.
- * No chunk tickets or forced world generation. Planet-to-planet transit is a later slice. */
+ * No chunk tickets or forced world generation. Unobserved interplanetary travel uses saved journeys. */
 @Mod.EventBusSubscriber(modid=SpaceSoul.MOD_ID)
 public final class AmbientTraffic extends SavedData {
     static final int MAX_TOTAL=64,MAX_PER_DIMENSION=4;
@@ -230,6 +230,17 @@ public final class AmbientTraffic extends SavedData {
         if(!level.addFreshEntity(ship)){return;}
         if(!level.addFreshEntity(pilot)||!pilot.startRiding(ship,true)){pilot.discard();ship.discard();return;}
         data.vessels.put(key,shipId);data.setDirty();
+    }
+    static int status(net.minecraft.commands.CommandSourceStack source){
+        var server=source.getServer();var data=of(server);long now=server.overworld().getGameTime();
+        long transit=data.journeys.values().stream().filter(row->row.getBoolean("Transit")).count();
+        source.sendSuccess(()->Component.literal("Natural traffic: "+data.vessels.size()+" persistent vessel identities; "+transit+" offscreen journeys."),false);
+        for(var row:data.journeys.values())if(row.getBoolean("Transit")){
+            long seconds=Math.max(0,(row.getLong("ArriveAt")-now+19)/20);
+            String ship=row.getBoolean("Swift")?"Swift":"Nomad",id=row.getUUID("Vessel").toString().substring(0,8);
+            source.sendSuccess(()->Component.literal(ship+" "+id+" -> "+row.getString("World")+(seconds>0?" / "+seconds+"s transit":" / awaiting a safe loaded arrival")),false);
+        }
+        return (int)transit;
     }
     private AmbientTraffic(){}
 }

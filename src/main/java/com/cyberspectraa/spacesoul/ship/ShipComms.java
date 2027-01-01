@@ -111,6 +111,7 @@ public final class ShipComms {
     }
     @SubscribeEvent public static void register(RegisterCommandsEvent e){
         e.getDispatcher().register(Commands.literal("nomadcomms")
+            .then(Commands.literal("traffic").requires(s->s.hasPermission(2)).executes(c->AmbientTraffic.status(c.getSource())))
             .then(Commands.literal("summon").requires(s->s.hasPermission(2)).executes(c->TestPilot.summon(c.getSource())))
             .then(Commands.literal("remove").requires(s->s.hasPermission(2)).executes(c->{int result=TestPilot.remove(c.getSource());if(c.getSource().getEntity() instanceof ServerPlayer p&&tests.containsKey(p.getUUID()))end(p.getServer(),p.getUUID(),"Test pilot removed.");return result;}))
             .then(Commands.literal("cargo").executes(c->{var p=c.getSource().getPlayerOrException();if(p.getVehicle() instanceof KestrelEntity k&&k.cargoAccess(p)){k.openCargo(p);return 1;}return 0;}))

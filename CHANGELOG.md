@@ -2,6 +2,15 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-rebuild.2.14] — 2027-01-01 — Atmospheric NPC journeys and stationary cabin access
+
+- Record six owner-confirmed .2.13 checks; five remain unchecked.
+- Atmospheric ingress at build height +24, distant safe landing sites and less clustered initial traffic. After exploration and boarding, NPCs depart vertically and begin a durable offscreen journey to another solid planet. Restore same pilot and hull UUID/cargo/registration at a suitable loaded arrival; no forced chunks or extra vessels. Generation and dimension guards reject stale copies; read-only /nomadcomms traffic diagnostic. Offscreen simulation, not physical shared cosmic flight; full persistence and crash recovery unverified.
+- Ambient collision check separates actual block obstacles and independent entities. Improve shore activity with water-site search and visible held stone/windup before actual safe projectile.
+- Nomad dismount requires fully settled shared HOLD for 12 ticks; new guided dismounts blocked per owner. Camera unchanged.
+- R6 block-built Rift Serpent HTML head study only. No creature runtime changes.
+- Protocol 35 unchanged. Isolated route and stationary cabin tests passed, full Forge/gameplay pending.
+
 ## [0.5.0-rebuild.2.13] — 2026-12-31 — NPC shore leave, ship camera and cabin HOLD correction
 
 - Record ten owner-confirmed .2.12 checks; cosmic cruise/cancellation remains unchecked.

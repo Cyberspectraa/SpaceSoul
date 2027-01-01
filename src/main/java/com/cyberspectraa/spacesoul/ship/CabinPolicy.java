@@ -1,5 +1,5 @@
 package com.cyberspectraa.spacesoul.ship;
-/** First cabin slice: one pilot, level hull, HOLD or guided travel only. */
+/** First cabin slice: one pilot, level stationary hull in shared HOLD. Legacy guided walkers may still cancel their route. */
 public final class CabinPolicy {
     public static final int LOCKERS=2,SLOTS=27,SETTLE_TICKS=12;
     public static boolean canWalk(boolean busy,boolean initialized,boolean enabled,boolean automatic,double pitch,double bank){

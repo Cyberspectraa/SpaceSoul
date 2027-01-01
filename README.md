@@ -72,6 +72,9 @@ Owner-supplied spacesuit on human pilots, three subdued recolours, matching wide
 ## Rebuild.2.13 — independent pilots and ship camera
 Natural pilots may leave their landed ship for 20–60s, explore nearby, occasionally skip a stone on Earth and return to the same vessel before takeoff. Local waypoint routes extend exploration; no interplanetary/offscreen simulation yet. F5 uses a longer collision-aware ship camera (Swift 14m, Nomad 22m) while seated; normal first person/walking unchanged. Nomad shared HOLD cabin dismount clears residual thrust and prevents region handoff during walking. Full Forge and gameplay verification pending; matching protocol 35.
 
+## Rebuild.2.14 — atmospheric NPC journeys
+Natural surface NPCs enter from high altitude, land away from players, explore and leave the planet for a saved offscreen journey to another supported solid surface. Operator /nomadcomms traffic shows pending destinations; arrivals require suitable loaded chunks. NPCs can seek Earth shore sites and visibly hold a stone before a safe throw. Nomad walking now requires settled shared HOLD for 12 ticks, not active guided travel. This is experimental; use a fresh test world or backup. Actual cross-dimension persistence and physical cosmic flight are not verified; matching protocol 35. [Details](docs/human-npcs.md).
+
 ## Current status
 
 Current test version: 0.5.0-alpha.32 textured ships and cabin fittings (full CI passed, gameplay verification pending).
