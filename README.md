@@ -81,6 +81,9 @@ New opt-in spacesoul:sol_test dimension, real shared XYZ positions, static compr
 ## Rebuild.2.16 — shared Sol corrections
 Owner confirmed ten of eleven initial shared Sol checks. A/D corrected, moving ships request a bounded chunk neighbourhood ahead, and guides wait for missing chunks rather than discard their route immediately. At a solid planet's 32m safety boundary, face it and keep holding forward for 0.6s to request entry; B > Land remains available within range. Natural departure faces outward. Gas-giant/Sun restrictions unchanged. Use a fresh or backed-up test world, matching protocol36. Actual round-trip and chunk performance need testing. [Details](docs/shared-universe-coordinates.md).
 
+## Rebuild.2.17 — shared Sol is the default
+Fly above the atmosphere as normal; new departures use the existing shared Sol dimension without a test command. Internal dimension ID remains spacesoul:sol_test to preserve saves. On a surface, operator /spacesoul legacyspace selects old space for future departures; /spacesoul soltest explicitly enters and restores shared Sol. Existing legacy-space entities are not relocated. Planet approach and departure are closer; low-gravity fall damage is reduced or eliminated near zero gravity. Natural NPC traffic and asteroid sites still need migration. Keep backups and matching protocol36 client/server JARs. Full gameplay and Forge verification pending.
+
 ## Current status
 
 Current test version: 0.5.0-alpha.32 textured ships and cabin fittings (full CI passed, gameplay verification pending).

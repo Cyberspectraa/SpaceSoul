@@ -2,6 +2,14 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-rebuild.2.17] — 2027-01-01 — Shared Sol default and closer planetary transitions
+
+- Owner approves physical shared Sol as default; seven of nine .2.16 checklist items confirmed. Natural entry reported working with excessive clearance but unchecked; stationary cabin retest unchecked.
+- Default surface departures and personal launches use existing spacesoul:sol_test dimension. Keep legacy dimension and saves intact; explicit operator legacyspace override retained, soltest opts back in. No forced relocation or save migration.
+- Reduce face safety clearance 32→16m, guide approach 60→24m, entry distance 112→42m and departure face clearance 120→48m. Existing entry intent and collision checks retained.
+- Cancel living-entity fall damage in zero/near-zero gravity (<=.001g) and scale fall distance in other low gravity; exempt walking player cabin, preserve normal/higher-gravity fall behavior.
+- Exact Java 17 layout regression passes 640 arrivals and 12,160 routes (5,544 detours). Full Forge, in-game gravity, close approach camera/hull clearance and multiplayer pending. Protocol 36 unchanged. Natural NPC traffic and asteroid sites not migrated yet.
+
 ## [0.5.0-rebuild.2.16] — 2027-01-01 — Shared Sol handling and approaches
 
 - Record ten of eleven owner-confirmed .2.15 checks, including planet visibility and stable HOLD cabin; planetary entry/altitude departure still unverified.
