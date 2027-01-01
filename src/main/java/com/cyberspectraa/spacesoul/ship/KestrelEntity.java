@@ -125,12 +125,13 @@ public final class KestrelEntity extends Entity {
         if(actualSpeed()>.5){p.displayClientMessage(Component.literal("Rest in HOLD or when parked."),true);return;}
         boolean protectedRest=cabinProtects(p)||com.cyberspectraa.spacesoul.item.AtmosphereDisc.equipped(p)||!space()&&PlanetSurfaces.of(level().dimension())==null||p.isCreative();
         if(!protectedRest){p.displayClientMessage(Component.literal("Environmental protection required to rest."),true);return;}
+        if(!NomadBunks.bind(p,this)){p.displayClientMessage(Component.literal("Park or settle in shared HOLD before binding the bunk."),true);return;}
         long now=level().getGameTime(),last=p.getPersistentData().getLong("spacesoul_bunk_rest");
         if(last>0&&now>=last&&now-last<600){p.displayClientMessage(Component.literal("You've rested recently."),true);return;}
         if(!p.isCreative()&&p.getFoodData().getFoodLevel()<6){p.displayClientMessage(Component.literal("Eat before resting."),true);return;}
         p.getPersistentData().putLong("spacesoul_bunk_rest",Math.max(1,now));p.resetStat(net.minecraft.stats.Stats.CUSTOM.get(net.minecraft.stats.Stats.TIME_SINCE_REST));
         if(!p.isCreative())p.causeFoodExhaustion(4);p.heal(2);
-        p.displayClientMessage(Component.literal("Rested. Bunk does not set respawn or skip time."),true);
+        p.displayClientMessage(Component.literal("Rested. Ship respawn bound; time unchanged."),true);
     }
     public boolean cargoAccess(Player p){return swift()&&!isRemoved()&&!transferring&&p.isAlive()&&p.level()==level()&&ownedBy(p)&&actualSpeed()<.5&&(getFirstPassenger()==p||!space()&&parked()&&!isVehicle()&&SwiftInterior.nearCargo(this,p));}
     public void openCargo(ServerPlayer p){
@@ -537,6 +538,7 @@ public final class KestrelEntity extends Entity {
             return;
         }
         ensureIdentity();
+        if(nomad()&&tickCount%20==0)NomadBunks.track(this,owner);
         if(swift()&&entityData.get(OPEN_LOCKERS)!=0&&level() instanceof ServerLevel server){var user=owner==null?null:server.getServer().getPlayerList().getPlayer(owner);if(user==null||!cargoAccess(user)||!(user.containerMenu instanceof net.minecraft.world.inventory.ChestMenu menu)||menu.getContainer()!=swiftCargo)entityData.set(OPEN_LOCKERS,0);}
         if(nomad()&&entityData.get(OPEN_LOCKERS)!=0&&level() instanceof ServerLevel server){
             var user=owner==null?null:server.getServer().getPlayerList().getPlayer(owner);
@@ -794,7 +796,7 @@ public final class KestrelEntity extends Entity {
                 }
             }finally{transferring=false;}
         }
-        if(success)discard();
+        if(success){NomadBunks.track(next,owner);discard();}
         return success;
     }
     @Override public Vec3 getDismountLocationForPassenger(LivingEntity p){

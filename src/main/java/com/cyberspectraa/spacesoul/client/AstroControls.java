@@ -37,7 +37,10 @@ public final class AstroControls {
             return;
         }
         if(mc.screen==null){
-            if(ATLAS.consumeClick())mc.setScreen(new DestinationAtlas());
+            if(ATLAS.consumeClick()){
+                if(com.cyberspectraa.spacesoul.space.DeepSpace.is(mc.level))mc.player.displayClientMessage(net.minecraft.network.chat.Component.literal("Deep Space staging: /spacesoul solreturn"),true);
+                else mc.setScreen(new DestinationAtlas());
+            }
             else if(TOGGLE.consumeClick())AstroNetwork.send(TravelIntent.control(TravelIntent.Kind.TOGGLE));
         }
         var snapshot=AstroNetwork.client();
@@ -61,7 +64,7 @@ public final class AstroControls {
             if(mc.options.keyJump.isDown())mask|=AdaptiveCruise.UP;
             if(ship?mc.options.keySprint.isDown():mc.options.keyShift.isDown())mask|=AdaptiveCruise.DOWN;
             if(!ship&&mc.options.keySprint.isDown())mask|=AdaptiveCruise.BOOST;
-            if(!NavigationSpace.compressed()&&aimAssist&&!(ship&&KestrelControls.mouseSteering()))mask|=AdaptiveCruise.ASSIST;
+            if(!com.cyberspectraa.spacesoul.space.CompressedSol.physical(mc.level)&&aimAssist&&!(ship&&KestrelControls.mouseSteering()))mask|=AdaptiveCruise.ASSIST;
         }
         // Only gentle tracking inside the player's existing aim cone, while holding forward.
         if((mask&AdaptiveCruise.ASSIST)!=0&&AdaptiveCruise.forwardOnly(mask)){

@@ -59,6 +59,7 @@ public final class SpaceDimensionEffects extends DimensionSpecialEffects {
             RenderSystem.disableBlend();
             Matrix4f view = poses.last().pose();
             CloseBodyRenderer.configure(projection);
+            if(com.cyberspectraa.spacesoul.space.DeepSpace.is(level)){SpaceSkyRenderer.render(view,projection);return true;}
             if(com.cyberspectraa.spacesoul.space.CompressedSol.is(level)){
                 SpaceSkyRenderer.render(view,projection);
                 CelestialRenderer.compressed(view,camera.getPosition());
@@ -168,6 +169,7 @@ public final class SpaceDimensionEffects extends DimensionSpecialEffects {
         public static void register(RegisterDimensionSpecialEffectsEvent event) {
             event.register(new ResourceLocation(SpaceSoul.MOD_ID, "space"), new SpaceDimensionEffects());
             event.register(new ResourceLocation(SpaceSoul.MOD_ID,"sol_test"),new SpaceDimensionEffects());
+            event.register(new ResourceLocation(SpaceSoul.MOD_ID,"deep_space"),new SpaceDimensionEffects());
             for(var surface:PlanetSurfaces.values())event.register(new ResourceLocation(SpaceSoul.MOD_ID,surface.id),new SpaceDimensionEffects());
             event.register(new ResourceLocation("minecraft", "overworld"), new EarthSkyEffects());
         }

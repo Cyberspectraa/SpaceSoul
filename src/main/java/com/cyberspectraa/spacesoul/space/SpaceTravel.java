@@ -66,6 +66,9 @@ public final class SpaceTravel {
                 ctx.getSource().sendSuccess(()->Component.literal("Belt cell ready: "+cell),false);return 1;
             }));
         event.getDispatcher().register(Commands.literal("spacesoul")
+                .then(Commands.literal("deepspace").requires(source->source.hasPermission(2)).executes(c->DeepSpace.travel(c.getSource(),false)))
+                .then(Commands.literal("solreturn").requires(source->source.hasPermission(2)).executes(c->DeepSpace.travel(c.getSource(),true)))
+                .then(Commands.literal("clearshipspawn").executes(c->com.cyberspectraa.spacesoul.ship.NomadBunks.clear(c.getSource().getPlayerOrException())))
                 .then(Commands.literal("soltest").requires(source->source.hasPermission(2)).executes(c->enterSolTest(c.getSource(),false)))
                 .then(Commands.literal("legacyspace").requires(source->source.hasPermission(2)).executes(c->{ServerPlayer p=c.getSource().getPlayerOrException();if(inSpace(p))return 0;p.getPersistentData().putBoolean(LEGACY_SPACE,true);c.getSource().sendSuccess(()->Component.literal("Legacy space selected for future launches."),false);return 1;}))
                 .then(Commands.literal("space").executes(context -> enter(context.getSource())))
@@ -271,6 +274,7 @@ public final class SpaceTravel {
     }
 
     public static int landSelected(ServerPlayer p,String body){
+        if(DeepSpace.is(p.level()))return 0;
         if(com.cyberspectraa.spacesoul.ship.CabinTravel.tagged(p)||ShipArrival.active(p)||!inSpace(p)||!SoulCoreFlight.canEnter(p))return 0;
         PlanetSurfaces surface=PlanetSurfaces.named(body);
         if(!NaturalTravel.landable(body)){p.displayClientMessage(Component.literal("This body has no landing destination. Fly through the Sun directly in space."),true);return 0;}
@@ -403,7 +407,7 @@ public final class SpaceTravel {
         if(!com.cyberspectraa.spacesoul.ship.CabinTravel.tick(player))return;
         SoulCoreFlight.update(player);
         if(ShipArrival.tick(player))return;
-        if(CompressedSol.is(player.level())){
+        if(CompressedSol.physical(player.level())){
             com.cyberspectraa.spacesoul.flight.CompressedSolFlight.tick(player);player.fallDistance=0;
             if(!com.cyberspectraa.spacesoul.ship.CabinTravel.tagged(player)&&!SoulCoreFlight.canEnter(player)&&player.tickCount%20==0)returnToSurface(player,player.createCommandSourceStack(),false);
             return;

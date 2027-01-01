@@ -41,7 +41,7 @@ public final class MoonEnvironment {
         var surface=PlanetSurfaces.of(p.level().dimension());
         boolean space=CompressedSol.vacuum(p.level());
         applyGravity(p,space?(com.cyberspectraa.spacesoul.ship.CabinTravel.walking(p)?1:0):surface==null?1:surface.gravity);
-        if(space&&!CompressedSol.is(p.level())&&p.isAlive()&&!p.isCreative()&&!p.isSpectator()){
+        if(space&&!CompressedSol.physical(p.level())&&p.isAlive()&&!p.isCreative()&&!p.isSpectator()){
             var q=AstroFlight.position(p).subtract(SolarSystem.sunCenter(p.level().getDayTime(),0));
             double gap=CloseBodyGeometry.gap(q.x,q.y,q.z,SolarSystem.SUN_HALF_EDGE);
             double heat=SolarHeat.intensity(gap);

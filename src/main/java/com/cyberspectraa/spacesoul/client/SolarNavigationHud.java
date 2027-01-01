@@ -39,6 +39,7 @@ public final class SolarNavigationHud {
     private static void render(GuiGraphics g,float partial,int w,int h){
         Minecraft mc=Minecraft.getInstance();
         if(mc.player==null||mc.level==null||mc.screen!=null||mc.options.hideGui||!CompressedSol.vacuum(mc.level))return;
+        if(DeepSpace.is(mc.level)){var state=AstroNetwork.client();right(g,"DEEP SPACE / staging",w-7,7,0xffc4d8e0);right(g,(state.enabled()?"Cruise":"Local")+"  "+speed(state.speed()),w-7,18,0xffbcbcbc);right(g,"/spacesoul solreturn",w-7,29,0xffaaaaaa);return;}
         if(!NavigationSpace.compressed()&&mc.player.getVehicle() instanceof com.cyberspectraa.spacesoul.ship.KestrelEntity ship&&ship.physicalInstruments()&&mc.options.getCameraType().isFirstPerson())return;
         var state=AstroNetwork.client();
         var sample=AstroNetwork.sample(mc.level.getDayTime(),partial);

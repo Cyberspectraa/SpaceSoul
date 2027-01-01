@@ -25,10 +25,10 @@ public final class CompressedSolFlight {
     private static final Map<UUID,State> states=new HashMap<>();
     private static State state(ServerPlayer p){return states.computeIfAbsent(p.getUUID(),id->new State());}
     private static KestrelEntity ship(ServerPlayer p){return p.getVehicle() instanceof KestrelEntity k&&k.modern()&&k.getFirstPassenger()==p?k:null;}
-    private static boolean allowed(ServerPlayer p){return CompressedSol.is(p.level())&&p.isAlive()&&!p.isSpectator()&&SoulCoreFlight.canEnter(p)&&!ShipArrival.active(p);}
+    private static boolean allowed(ServerPlayer p){return CompressedSol.physical(p.level())&&p.isAlive()&&!p.isSpectator()&&SoulCoreFlight.canEnter(p)&&!ShipArrival.active(p);}
     public static void forget(ServerPlayer p){states.remove(p.getUUID());}
     public static void stop(ServerPlayer p){State s=state(p);s.cruise=false;s.guide=false;s.enter=false;s.mask=0;s.velocity=Vec3.ZERO;s.settled=0;s.waypoints.clear();s.goal=null;s.chunkWait=0;s.entryTicks=0;s.entryBody=null;}
-    public static boolean localVisual(ServerPlayer p){return CompressedSol.is(p.level());}
+    public static boolean localVisual(ServerPlayer p){return CompressedSol.physical(p.level());}
     public static boolean canWalk(ServerPlayer p,KestrelEntity k){
         State s=state(p);return ship(p)==k&&allowed(p)&&k.localSpaceInput(p)==0&&!s.cruise&&!s.guide&&
             CabinPolicy.stationary(k.actualSpeed(),s.velocity.length(),k.getDeltaMovement().length(),s.settled)&&CabinPolicy.canWalk(false,true,false,false,k.hullPitch(),k.cabinBank());
@@ -37,13 +37,14 @@ public final class CompressedSolFlight {
     public static void input(ServerPlayer p,TravelIntent intent){
         if(!allowed(p)||CabinTravel.tagged(p))return;
         State s=state(p);int index=AstroFlight.BODIES.indexOf(intent.destination());
+        if(DeepSpace.is(p.level())&&intent.kind()!=TravelIntent.Kind.TOGGLE&&intent.kind()!=TravelIntent.Kind.MOVE)return;
         switch(intent.kind()){
             case TOGGLE->{boolean on=!s.cruise;stop(p);s.cruise=on;p.displayClientMessage(Component.literal(on?"Shared cruise enabled.":"Local flight / braking."),true);}
             case MOVE->{if(AdaptiveCruise.valid(intent.value())&&s.cruise&&!s.guide){s.mask=intent.value();s.lastInput=p.tickCount;}}
             case TARGET->{if(index>=0)target(p,intent.destination());}
-            case ENTER->{if(index>=0&&NaturalTravel.landable(intent.destination())&&CompressedSol.gap(intent.destination(),p.position())<=CompressedSolLayout.ENTRY)attemptEntry(p,s,ship(p),intent.destination());}
+            case ENTER->{if(index>=0&&CompressedSolLayout.body(intent.destination())!=null&&NaturalTravel.landable(intent.destination())&&CompressedSol.gap(intent.destination(),p.position())<=CompressedSolLayout.ENTRY)attemptEntry(p,s,ship(p),intent.destination());}
             case GUIDE,GUIDE_ENTER->{
-                if(index<0||ship(p)==null)return;
+                if(index<0||ship(p)==null||CompressedSolLayout.body(intent.destination())==null)return;
                 stop(p);s.target=index;
                 var body=CompressedSolLayout.body(intent.destination());Vec3 start=p.position();
                 var route=CompressedSolLayout.route(body,CompressedSol.point(start));
@@ -124,9 +125,9 @@ public final class CompressedSolFlight {
         AABB sweep=k.getBoundingBox().expandTowards(step).inflate(.12);
         if(!moving){
             s.velocity=Vec3.ZERO;s.chunkWait=0;resetApproach(s);
-        }else if(!CompressedSol.clear(start,next)){
+        }else if(!(DeepSpace.is(p.level())?DeepSpace.clear(start,next):CompressedSol.clear(start,next))){
             s.velocity=Vec3.ZERO;s.chunkWait=0;
-            var body=CompressedSolLayout.blockingBody(CompressedSol.point(start),CompressedSol.point(next));
+            var body=DeepSpace.is(p.level())?null:CompressedSolLayout.blockingBody(CompressedSol.point(start),CompressedSol.point(next));
             if(s.guide){stop(p);notice(p,s,"Guide stopped: celestial safety boundary.");}
             else if(body!=null&&NaturalTravel.landable(body.id())&&!PlanetSurfaces.atmosphereOnly(body.id())){
                 if(!safe(p,k,sweep)){
@@ -139,7 +140,7 @@ public final class CompressedSolFlight {
                     if(++s.entryTicks>=12){attemptEntry(p,s,k,body.id());return;}
                     if(s.entryTicks==1)p.displayClientMessage(Component.literal("Hold forward to enter "+body.id()+", or use B > Land."),true);
                 }else{resetApproach(s);notice(p,s,"Planet approach boundary. Use B > Land or face the planet and hold forward.");}
-            }else{resetApproach(s);notice(p,s,body!=null?"Celestial safety boundary. This ship cannot enter "+body.id()+".":"Reached the Sol flight boundary.");}
+            }else{resetApproach(s);notice(p,s,body!=null?"Celestial safety boundary. This ship cannot enter "+body.id()+".":"Reached the system flight boundary.");}
         }else if(!loaded(p,sweep)){
             resetApproach(s);s.velocity=Vec3.ZERO;
             LaunchChunks.ready(p,p.serverLevel(),next);
@@ -156,7 +157,7 @@ public final class CompressedSolFlight {
             // server-wide non-blocking ticket budget and expiration policy.
             if(p.tickCount%5==0){
                 Vec3 ahead=CompressedSol.vec(CompressedSolLayout.lookAhead(CompressedSol.point(next),CompressedSol.point(step)));
-                if(ahead.distanceToSqr(next)>1&&CompressedSol.clear(next,ahead))LaunchChunks.ready(p,p.serverLevel(),ahead);
+                if(ahead.distanceToSqr(next)>1&&(DeepSpace.is(p.level())?DeepSpace.clear(next,ahead):CompressedSol.clear(next,ahead)))LaunchChunks.ready(p,p.serverLevel(),ahead);
             }
         }
         k.setDeltaMovement(Vec3.ZERO);double speed=s.velocity.length()*20;k.cosmicSpeed(speed);k.localSpaceVisual(forward,vertical,side,s.velocity.length());

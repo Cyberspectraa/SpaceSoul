@@ -62,13 +62,13 @@ public final class AstroFlight {
         KestrelEntity ship=navigationShip(p);return ship==null?p.position():ship.seatPosition();
     }
     public static boolean canWalk(ServerPlayer p,KestrelEntity ship){
-        if(CompressedSol.is(p.level()))return CompressedSolFlight.canWalk(p,ship);
+        if(CompressedSol.physical(p.level()))return CompressedSolFlight.canWalk(p,ship);
         Session s=SESSIONS.get(p.getUUID());
         return s!=null&&shipPilot(p)&&s.shared!=null&&s.pendingFrame==null&&ship.localSpaceInput(p)==0&&CabinPolicy.stationary(s.speed,s.localVelocity.length(),ship.getDeltaMovement().length(),s.settledTicks)&&CabinPolicy.canWalk(NaturalTravel.busy(p),s.initialized,s.enabled,s.automatic,ship.hullPitch(),ship.cabinBank());
     }
     /** Dismount brakes local motion atomically. Preserve an already running guided route. */
     public static void settleCabin(ServerPlayer p,KestrelEntity ship){
-        if(CompressedSol.is(p.level())){CompressedSolFlight.stop(p);ship.setDeltaMovement(Vec3.ZERO);ship.cosmicSpeed(0);p.setDeltaMovement(Vec3.ZERO);return;}
+        if(CompressedSol.physical(p.level())){CompressedSolFlight.stop(p);ship.setDeltaMovement(Vec3.ZERO);ship.cosmicSpeed(0);p.setDeltaMovement(Vec3.ZERO);return;}
         Session s=SESSIONS.get(p.getUUID());
         if(s==null)return;
         s.localVelocity=Vec3.ZERO;s.controls=0;s.thrust=false;
@@ -77,7 +77,7 @@ public final class AstroFlight {
         ship.setDeltaMovement(Vec3.ZERO);p.setDeltaMovement(Vec3.ZERO);p.fallDistance=0;
     }
     public static void stopCabinRoute(ServerPlayer p){
-        if(CompressedSol.is(p.level())){CompressedSolFlight.stop(p);return;}
+        if(CompressedSol.physical(p.level())){CompressedSolFlight.stop(p);return;}
         Session s=SESSIONS.get(p.getUUID());
         if(s!=null){s.enabled=false;s.automatic=false;s.thrust=false;s.enterOnArrival=false;s.controls=0;s.velocity=Vec3.ZERO;s.pendingFrame=null;s.frameWait=0;s.speed=0;s.localVelocity=Vec3.ZERO;}
     }
@@ -89,7 +89,7 @@ public final class AstroFlight {
     public static Vec3 ambientAnchor(ServerPlayer p){
         Session s=SESSIONS.get(p.getUUID());return space(p)&&s!=null&&s.initialized&&s.shared!=null&&!s.enabled&&!NaturalTravel.busy(p)?s.shared.anchor():null;
     }
-    public static boolean sharedLocalMode(ServerPlayer p){if(CompressedSol.is(p.level()))return true;Session s=SESSIONS.get(p.getUUID());return s!=null&&s.shared!=null&&!s.enabled&&shipPilot(p);}
+    public static boolean sharedLocalMode(ServerPlayer p){if(CompressedSol.physical(p.level()))return true;Session s=SESSIONS.get(p.getUUID());return s!=null&&s.shared!=null&&!s.enabled&&shipPilot(p);}
     /** Actual manual or guided propulsion request, not the ship's current speed. */
     public static boolean shipPowered(ServerPlayer p){
         Session s=SESSIONS.get(p.getUUID());
@@ -306,7 +306,7 @@ public final class AstroFlight {
                 e->!e.isRemoved()&&!e.isSpectator()&&e.getRootVehicle()!=root&&e!=ship&&e.getRootVehicle()!=ship).isEmpty();
     }
     public static Vec3 offset(ServerPlayer p){
-        if(CompressedSol.is(p.level()))return Vec3.ZERO;
+        if(CompressedSol.physical(p.level()))return Vec3.ZERO;
         Session active=SESSIONS.get(p.getUUID());if(space(p)&&active!=null&&active.shared!=null)return active.shared.offset(p.level().getDayTime());
         CompoundTag t=p.getPersistentData().getCompound(OFFSET);
         Vec3 v=new Vec3(t.getDouble("x"),t.getDouble("y"),t.getDouble("z"));
@@ -366,7 +366,7 @@ public final class AstroFlight {
     }
     private static SolarSystem.Frame bodyFrame(String body,long day){return SolarSystem.frame(body,day,0);}
     public static void target(ServerPlayer p,String body){
-        if(CompressedSol.is(p.level())){CompressedSolFlight.target(p,body);return;}
+        if(CompressedSol.physical(p.level())){CompressedSolFlight.target(p,body);return;}
         int i=BODIES.indexOf(body);
         if(space(p)&&i>=0&&!CabinTravel.tagged(p)){Session s=session(p);s.target=i;if(s.automatic){s.enabled=false;s.thrust=false;s.controls=0;s.automatic=false;s.velocity=Vec3.ZERO;}sync(p,s);}
     }
@@ -462,7 +462,7 @@ public final class AstroFlight {
         return best;
     }
     public static void input(ServerPlayer p,TravelIntent intent){
-        if(CompressedSol.is(p.level())){CompressedSolFlight.input(p,intent);return;}
+        if(CompressedSol.physical(p.level())){CompressedSolFlight.input(p,intent);return;}
         if(!space(p)||!p.isAlive()||NaturalTravel.busy(p))return;
         Session s=session(p);var kind=intent.kind();
         if(CabinTravel.tagged(p)){

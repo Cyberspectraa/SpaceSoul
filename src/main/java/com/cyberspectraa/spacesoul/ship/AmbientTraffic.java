@@ -185,7 +185,7 @@ public final class AmbientTraffic extends SavedData {
         // One observer considered per interval, independent of the number of clients.
         ServerPlayer p=players.get((server.getTickCount()/200)%players.size());
         ServerLevel level=p.serverLevel();
-        if(com.cyberspectraa.spacesoul.space.CompressedSol.is(level))return; // autonomous traffic migration is a later slice
+        if(com.cyberspectraa.spacesoul.space.CompressedSol.physical(level))return; // autonomous traffic migration is a later slice
         if(!p.isAlive()||p.isSpectator()||!KestrelEntity.supported(level)||!level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING))return;
         String dimension=level.dimension().location().toString(),prefix=dimension+"|";
         boolean space=level.dimension().equals(com.cyberspectraa.spacesoul.space.SpaceTravel.SPACE);

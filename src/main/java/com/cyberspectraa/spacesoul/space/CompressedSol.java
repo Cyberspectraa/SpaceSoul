@@ -8,7 +8,8 @@ import net.minecraft.world.phys.Vec3;
 public final class CompressedSol {
     public static final ResourceKey<Level> DIMENSION=ResourceKey.create(Registries.DIMENSION,new ResourceLocation(SpaceSoul.MOD_ID,"sol_test"));
     public static boolean is(Level level){return level!=null&&DIMENSION.equals(level.dimension());}
-    public static boolean vacuum(Level level){return level!=null&&(is(level)||SpaceTravel.SPACE.equals(level.dimension()));}
+    public static boolean physical(Level level){return is(level)||DeepSpace.is(level);}
+    public static boolean vacuum(Level level){return level!=null&&(physical(level)||SpaceTravel.SPACE.equals(level.dimension()));}
     public static Vec3 vec(CompressedSolLayout.Point p){return new Vec3(p.x(),p.y(),p.z());}
     public static CompressedSolLayout.Point point(Vec3 v){return new CompressedSolLayout.Point(v.x,v.y,v.z);}
     public static Vec3 center(String id){return vec(CompressedSolLayout.body(id).center());}

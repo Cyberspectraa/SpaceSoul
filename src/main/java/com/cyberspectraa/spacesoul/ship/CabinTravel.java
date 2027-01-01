@@ -32,6 +32,11 @@ public final class CabinTravel {
         p.displayClientMessage(Component.literal("Cabin mode. Right-click the pilot seat to resume controls."),true);
         return true;
     }
+    static void restoreBunk(ServerPlayer p,KestrelEntity ship){
+        ship.clearPilotInput();ship.setDeltaMovement(Vec3.ZERO);ship.setCabinWalker(p.getUUID());
+        p.getPersistentData().putUUID(KEY,ship.getUUID());p.getPersistentData().remove(WAIT);
+        p.getAbilities().flying=false;p.getAbilities().mayfly=false;p.onUpdateAbilities();
+    }
     public static Vec3 aisle(KestrelEntity ship){return NomadInterior.world(ship,new Vec3(0,NomadFit.DECK+.02,-1.70));}
     public static void finish(ServerPlayer p,KestrelEntity s){
         if(s!=null&&s.cabinMember(p))s.setCabinWalker(null);
