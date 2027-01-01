@@ -26,6 +26,7 @@ public final class CompressedSolFlight {
     private static State state(ServerPlayer p){return states.computeIfAbsent(p.getUUID(),id->new State());}
     private static KestrelEntity ship(ServerPlayer p){return p.getVehicle() instanceof KestrelEntity k&&k.modern()&&k.getFirstPassenger()==p?k:null;}
     private static boolean allowed(ServerPlayer p){return CompressedSol.physical(p.level())&&p.isAlive()&&!p.isSpectator()&&SoulCoreFlight.canEnter(p)&&!ShipArrival.active(p);}
+    public static boolean navigationBusy(ServerPlayer p){State s=states.get(p.getUUID());return s!=null&&(s.cruise||s.guide);}
     public static void forget(ServerPlayer p){states.remove(p.getUUID());}
     public static void stop(ServerPlayer p){State s=state(p);s.cruise=false;s.guide=false;s.enter=false;s.mask=0;s.velocity=Vec3.ZERO;s.settled=0;s.waypoints.clear();s.goal=null;s.chunkWait=0;s.entryTicks=0;s.entryBody=null;}
     public static boolean localVisual(ServerPlayer p){return CompressedSol.physical(p.level());}

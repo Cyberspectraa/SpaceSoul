@@ -76,6 +76,10 @@ public final class AstroFlight {
         s.previous=ship.seatPosition();
         ship.setDeltaMovement(Vec3.ZERO);p.setDeltaMovement(Vec3.ZERO);p.fallDistance=0;
     }
+    public static boolean navigationBusy(ServerPlayer p){
+        if(CompressedSol.physical(p.level()))return CompressedSolFlight.navigationBusy(p);
+        Session s=SESSIONS.get(p.getUUID());return s!=null&&(s.enabled||s.automatic||s.pendingFrame!=null);
+    }
     public static void stopCabinRoute(ServerPlayer p){
         if(CompressedSol.physical(p.level())){CompressedSolFlight.stop(p);return;}
         Session s=SESSIONS.get(p.getUUID());

@@ -41,13 +41,14 @@ public final class NomadCockpit {
         if(mc.player==null||!(mc.player.getVehicle() instanceof KestrelEntity ship)||!ship.modern())return;
         var panel=target(ship,mc.getFrameTime());if(panel==NomadPanel.Panel.NONE)return;
         suppressOffhand=true;e.setCanceled(true);e.setSwingHand(false);
-        if(!holding(ship)){
+        if(panel!=NomadPanel.Panel.NAVIGATION&&!holding(ship)){
             mc.player.displayClientMessage(Component.literal("Hold position to operate the cockpit screens."),true);return;
         }
         switch(panel){
             case COMMS->mc.setScreen(new NomadCommsScreen());
             case NAVIGATION->{
-                if(ship.space())mc.setScreen(new DestinationAtlas());
+                if(ship.space()&&!com.cyberspectraa.spacesoul.space.DeepSpace.is(mc.level))AstroNetwork.openNavigation();
+                else if(com.cyberspectraa.spacesoul.space.DeepSpace.is(mc.level))mc.player.displayClientMessage(Component.literal("No stellar navigation in Deep Space staging."),true);
                 else mc.player.displayClientMessage(Component.literal("Launch into space to use the navigation atlas."),true);
             }
             case FLIGHT->mc.setScreen(new NomadFlightScreen());

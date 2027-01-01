@@ -50,7 +50,7 @@ public final class AtmosphereClient {
     @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut e){AstroNetwork.clearSuits();AtmosphereLayer.clear();}
     @Mod.EventBusSubscriber(modid=SpaceSoul.MOD_ID,value=Dist.CLIENT,bus=Mod.EventBusSubscriber.Bus.MOD)
     public static final class Setup {
-        @SubscribeEvent public static void setup(FMLClientSetupEvent e){e.enqueueWork(()->MenuScreens.register(AtmosphereMenu.TYPE.get(),AtmosphereScreen::new));}
+        @SubscribeEvent public static void setup(FMLClientSetupEvent e){e.enqueueWork(()->{MenuScreens.register(AtmosphereMenu.TYPE.get(),AtmosphereScreen::new);MenuScreens.register(com.cyberspectraa.spacesoul.ship.NavigationMenu.TYPE.get(),DestinationAtlas::new);});}
         @SubscribeEvent public static void layers(EntityRenderersEvent.AddLayers e){
             for(String skin:e.getSkins()){
                 net.minecraft.client.renderer.entity.player.PlayerRenderer renderer=e.getSkin(skin);

@@ -12,7 +12,7 @@ import java.util.function.Supplier;
 
 /** Server-owned snapshots; a buffered render clock samples position and celestial time together. */
 public final class AstroNetwork {
-    private static final String VERSION="37";
+    private static final String VERSION="38";
     private static final SimpleChannel CHANNEL=NetworkRegistry.newSimpleChannel(new ResourceLocation(SpaceSoul.MOD_ID,"astro"),()->VERSION,VERSION::equals,VERSION::equals);
     public record Input(TravelIntent intent){}
     public record ShipInput(int mask,int speed){}
@@ -68,7 +68,12 @@ public final class AstroNetwork {
     public static void openAtmosphere(){CHANNEL.sendToServer(new SuitRequest());}
     public static void suitTo(ServerPlayer observer,java.util.UUID id,boolean active,int primary,int accent){CHANNEL.send(PacketDistributor.PLAYER.with(()->observer),new SuitState(id,active,primary,accent,false));}
     public static void suitSync(ServerPlayer p,boolean active,int primary,int accent,boolean animate){CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(()->p),new SuitState(p.getUUID(),active,primary,accent,animate));}
+    public record NavRequest(){}
+    public static void openNavigation(){CHANNEL.sendToServer(new NavRequest());}
     public static void register(){
+        CHANNEL.registerMessage(11,NavRequest.class,(m,buf)->{},buf->new NavRequest(),(m,s)->{var c=s.get();c.enqueueWork(()->{
+            var p=c.getSender();if(p!=null)com.cyberspectraa.spacesoul.ship.NavigationMenu.open(p);
+        });c.setPacketHandled(true);},Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(9,SuitRequest.class,(m,buf)->{},buf->new SuitRequest(),(m,s)->{var c=s.get();c.enqueueWork(()->{
             var p=c.getSender();if(p!=null&&p.isAlive()&&!p.isSpectator()&&p.containerMenu==p.inventoryMenu&&p.getCapability(com.cyberspectraa.spacesoul.item.AtmosphereEquipment.CAP).isPresent())p.openMenu(new net.minecraft.world.SimpleMenuProvider((id,inv,player)->new com.cyberspectraa.spacesoul.item.AtmosphereMenu(id,inv),net.minecraft.network.chat.Component.literal("Atmosphere")));
         });c.setPacketHandled(true);},Optional.of(NetworkDirection.PLAY_TO_SERVER));
@@ -111,7 +116,7 @@ public final class AstroNetwork {
     }
     private static void handleInput(Input m,Supplier<NetworkEvent.Context> supplier){
         NetworkEvent.Context ctx=supplier.get();
-        ctx.enqueueWork(()->{ServerPlayer p=ctx.getSender();if(p!=null)AstroFlight.input(p,m.intent());});
+        ctx.enqueueWork(()->{ServerPlayer p=ctx.getSender();if(p!=null){var kind=m.intent().kind();if(kind!=TravelIntent.Kind.TARGET&&kind!=TravelIntent.Kind.GUIDE&&kind!=TravelIntent.Kind.GUIDE_ENTER&&kind!=TravelIntent.Kind.ENTER)AstroFlight.input(p,m.intent());}});
         ctx.setPacketHandled(true);
     }
     private static void encode(Snapshot m,FriendlyByteBuf b){

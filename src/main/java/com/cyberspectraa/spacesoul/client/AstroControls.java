@@ -18,12 +18,12 @@ import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(modid=SpaceSoul.MOD_ID,value=Dist.CLIENT)
 public final class AstroControls {
-    private static final KeyMapping TOGGLE=SpaceKeys.TOGGLE, ATLAS=SpaceKeys.ATLAS;
+    private static final KeyMapping TOGGLE=SpaceKeys.TOGGLE;
     static boolean showMinimap=false;
     static double atlasBodyScale=1;
     static boolean autoEntry=false;
     static boolean aimAssist=true;
-    static String atlasKey(){return ATLAS.getTranslatedKeyMessage().getString();}
+    static String atlasKey(){return "NAV";}
     static String flightKey(){return TOGGLE.getTranslatedKeyMessage().getString();}
     private static int sent=-1;
     private AstroControls(){}
@@ -33,16 +33,12 @@ public final class AstroControls {
         if(mc.player==null||mc.level==null||!com.cyberspectraa.spacesoul.space.CompressedSol.vacuum(mc.level)){
             AstroNetwork.resetFlightClient();sent=-1;
             if(mc.player==null||!(mc.player.getVehicle() instanceof com.cyberspectraa.spacesoul.ship.KestrelEntity ship)||!ship.modern())AstroNetwork.resetCommsClient();
-            while(TOGGLE.consumeClick()){}while(ATLAS.consumeClick()){}
+            while(TOGGLE.consumeClick()){}
             return;
         }
         if(mc.screen==null){
-            if(ATLAS.consumeClick()){
-                if(com.cyberspectraa.spacesoul.space.DeepSpace.is(mc.level))mc.player.displayClientMessage(net.minecraft.network.chat.Component.literal("Deep Space staging: /spacesoul solreturn"),true);
-                else mc.setScreen(new DestinationAtlas());
-            }
-            else if(TOGGLE.consumeClick())AstroNetwork.send(TravelIntent.control(TravelIntent.Kind.TOGGLE));
-        }
+            if(TOGGLE.consumeClick())AstroNetwork.send(TravelIntent.control(TravelIntent.Kind.TOGGLE));
+        }else while(TOGGLE.consumeClick()){}
         var snapshot=AstroNetwork.client();
         boolean cabin=com.cyberspectraa.spacesoul.ship.CabinTravel.walking(mc.player);
         boolean ship=mc.player.getVehicle() instanceof com.cyberspectraa.spacesoul.ship.KestrelEntity||cabin;
