@@ -2,6 +2,11 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## Unreleased — Rebuild 2.18 specification (documentation only)
+
+- Record five owner-confirmed .2.17 checks, two unchecked.
+- Specify dedicated Atmosphere Disc equipment, player suit and field, mobile Nomad bunk respawn, additive deep-space dimension, and R10 serpent refinement. Existing shared Sol default and prior compatibility maintained. Proposed implementation details not yet runtime features; no build/version bump.
+
 ## [0.5.0-rebuild.2.17] — 2027-01-01 — Shared Sol default and closer planetary transitions
 
 - Owner approves physical shared Sol as default; seven of nine .2.16 checklist items confirmed. Natural entry reported working with excessive clearance but unchecked; stationary cabin retest unchecked.
