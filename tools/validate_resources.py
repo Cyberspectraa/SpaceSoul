@@ -267,3 +267,8 @@ sol=read(DATA/"dimension"/"sol_test.json");st=read(DATA/"dimension_type"/"sol_te
 assert sol["type"]=="spacesoul:sol_test" and sol["generator"]["settings"]["layers"]==[{"height":1,"block":"minecraft:air"}]
 assert st["min_y"]==-512 and st["height"]==1536 and st["logical_height"]==1536 and st["effects"]=="spacesoul:sol_test"
 print("Validated additive shared Sol prototype dimension.")
+
+deep=read(DATA/"dimension"/"deep_space.json");dt=read(DATA/"dimension_type"/"deep_space.json")
+assert deep["type"]=="spacesoul:deep_space" and deep["generator"]["settings"]["layers"]==[{"height":1,"block":"minecraft:air"}]
+assert dt["min_y"]==-512 and dt["height"]==1536 and dt["effects"]=="spacesoul:deep_space"
+print("Validated additive shared Deep Space dimension.")

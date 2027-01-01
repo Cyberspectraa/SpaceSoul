@@ -15,7 +15,7 @@ public final class DeepSpace {
     public static final ResourceKey<Level> DIMENSION=ResourceKey.create(Registries.DIMENSION,new ResourceLocation(SpaceSoul.MOD_ID,"deep_space"));
     private static final String RETURN="spacesoul_deep_return";
     public static boolean is(Level level){return level!=null&&DIMENSION.equals(level.dimension());}
-    public static boolean clear(Vec3 from,Vec3 to){return CompressedSolLayout.inside(CompressedSol.point(from),32)&&CompressedSolLayout.inside(CompressedSol.point(to),32);}
+    public static boolean clear(Vec3 from,Vec3 to){return CompressedSolLayout.deepClear(CompressedSol.point(from),CompressedSol.point(to));}
     public static int travel(CommandSourceStack source,boolean returning)throws com.mojang.brigadier.exceptions.CommandSyntaxException{
         ServerPlayer p=source.getPlayerOrException();
         if(returning?!is(p.level()):!CompressedSol.is(p.level()))return 0;
@@ -31,7 +31,7 @@ public final class DeepSpace {
             if(!Float.isFinite(yaw)||!CompressedSol.clear(at,at)){source.sendFailure(Component.literal("Saved Sol position is unsafe."));return 0;}
         }else{
             int lane=Math.floorMod(k.getUUID().hashCode(),64);
-            at=new Vec3((lane%8-3.5)*48,256,(lane/8-3.5)*48);yaw=k.getYRot();
+            at=CompressedSol.vec(CompressedSolLayout.deepArrival(lane));yaw=k.getYRot();
         }
         if(!LaunchChunks.ready(p,target,at)||!LaunchChunks.commitAllowed(p.getServer())){source.sendFailure(Component.literal("Preparing transit arrival chunks. Retry shortly."));return 0;}
         AABB box=new AABB(at.x-14,at.y-8,at.z-14,at.x+14,at.y+8,at.z+14);

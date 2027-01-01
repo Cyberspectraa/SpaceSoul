@@ -48,6 +48,8 @@ public final class CompressedSolLayout {
         return true;
     }
     /** Minecraft yaw zero faces +Z; right therefore points toward -X. */
+    public static Point deepArrival(int lane){int n=Math.floorMod(lane,64);return new Point((n%8-3.5)*48,256,(n/8-3.5)*48);}
+    public static boolean deepClear(Point from,Point to){return inside(from,32)&&inside(to,32);}
     public static Point right(double yawDegrees){
         double yaw=Math.toRadians(yawDegrees);
         return new Point(-Math.cos(yaw),0,-Math.sin(yaw));

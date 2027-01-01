@@ -42,7 +42,7 @@ def wait_for(predicate, timeout):
     raise TimeoutError("Dedicated server did not reach checkpoint")
 try:
     wait_for(lambda line: "Done (" in line and "For help" in line, 720)
-    for body in ("moon", "mars", "europa", "venus", "titan", "io", "mercury", "enceladus", "jupiter", "sun", "sol_test"):
+    for body in ("moon", "mars", "europa", "venus", "titan", "io", "mercury", "enceladus", "jupiter", "sun", "sol_test", "deep_space"):
         send(f"execute in spacesoul:{body} run forceload add 0 0")
         marker=f"SPACESOUL_{body.upper()}_READY"
         end=time.monotonic()+90

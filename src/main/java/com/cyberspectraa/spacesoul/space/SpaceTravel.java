@@ -243,6 +243,7 @@ public final class SpaceTravel {
     }
 
     private static int look(CommandSourceStack source,String body) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        if(DeepSpace.is(source.getLevel()))return 0;
         ServerPlayer player=source.getPlayerOrException();
         boolean space=inSpace(player);
         PlanetSurfaces surface=PlanetSurfaces.of(player.level().dimension());

@@ -26,7 +26,7 @@ final class AtmosphereLayer extends RenderLayer<AbstractClientPlayer,PlayerModel
     private final boolean slim;
     AtmosphereLayer(RenderLayerParent<AbstractClientPlayer,PlayerModel<AbstractClientPlayer>> parent,boolean slim){
         super(parent);this.slim=slim;
-        suit=new PlayerModel<>(LayerDefinition.create(PlayerModel.createMesh(new CubeDeformation(.035f),slim),64,64).bakeRoot(),slim);
+        suit=new PlayerModel<>(LayerDefinition.create(PlayerModel.createMesh(new CubeDeformation(.26f),slim),64,64).bakeRoot(),slim);
         MeshDefinition mesh=new MeshDefinition();
         mesh.getRoot().addOrReplaceChild("field",CubeListBuilder.create().texOffs(0,0).addBox(-4,-8,-4,8,8,8,new CubeDeformation(.65f)),net.minecraft.client.model.geom.PartPose.ZERO);
         field=LayerDefinition.create(mesh,64,32).bakeRoot().getChild("field");
@@ -82,7 +82,12 @@ final class AtmosphereLayer extends RenderLayer<AbstractClientPlayer,PlayerModel
         suit.setAllVisible(true);suit.head.visible=false;suit.hat.visible=false;
         if(player.isSpectator())return;
         float progress=AstroNetwork.suitProgress(player.getUUID());
-        suit.renderToBuffer(poses,buffers.getBuffer(RenderType.entityTranslucent(tex)),light,OverlayTexture.NO_OVERLAY,1,1,1,Math.min(1,.15f+progress*1.5f));
+        suit.body.visible=suit.jacket.visible=true;
+        suit.leftArm.visible=suit.rightArm.visible=suit.leftSleeve.visible=suit.rightSleeve.visible=progress>.18f;
+        suit.leftLeg.visible=suit.rightLeg.visible=suit.leftPants.visible=suit.rightPants.visible=progress>.38f;
+        if(!player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).isEmpty())suit.jacket.visible=suit.leftSleeve.visible=suit.rightSleeve.visible=false;
+        if(!player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.LEGS).isEmpty()||!player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.FEET).isEmpty())suit.leftPants.visible=suit.rightPants.visible=false;
+        suit.renderToBuffer(poses,buffers.getBuffer(progress>=1?RenderType.entityCutoutNoCull(tex):RenderType.entityTranslucent(tex)),light,OverlayTexture.NO_OVERLAY,1,1,1,Math.min(1,.15f+progress*1.5f));
         fieldTexture();field.copyFrom(model.head);
         poses.pushPose();try{field.xScale=field.yScale=field.zScale=.95f+.05f*progress;
             field.render(poses,buffers.getBuffer(RenderType.entityTranslucent(FIELD)),light,OverlayTexture.NO_OVERLAY,1,1,1,Math.max(0,(progress-.3f)/.7f));

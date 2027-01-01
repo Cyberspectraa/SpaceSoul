@@ -85,6 +85,10 @@ def verify_jar(path):
         "com/cyberspectraa/spacesoul/ship/AmbientJourneyPolicy.class",
         "com/cyberspectraa/spacesoul/flight/CompressedSolFlight.class",
         "data/spacesoul/dimension/sol_test.json",
+        "data/spacesoul/dimension/deep_space.json",
+        "com/cyberspectraa/spacesoul/item/AtmosphereEquipment.class",
+        "com/cyberspectraa/spacesoul/client/AtmosphereLayer.class",
+        "com/cyberspectraa/spacesoul/ship/NomadBunks.class",
         "data/spacesoul/dimension_type/sol_test.json",
         "com/cyberspectraa/spacesoul/ship/PilotShoreLeave.class",
         "com/cyberspectraa/spacesoul/mixin/ShipCamera.class",
@@ -160,6 +164,8 @@ def main():
         run(["java", "-cp", tmp, "AmbientJourneyPolicyTest"])
         run(["javac", "-d", tmp, source.parent / "space/CompressedSolLayout.java", ROOT / "tools/CompressedSolLayoutTest.java"])
         run(["java", "-cp", tmp, "CompressedSolLayoutTest"])
+        run(["javac", "-cp", tmp, "-d", tmp, source / "BunkSpawnPolicy.java", ROOT / "tools/ShipLivingPolicyTest.java"])
+        run(["java", "-cp", tmp, "ShipLivingPolicyTest"])
         run(["java", "-cp", tmp, "CabinPolicyTest"])
         run(["java", "-cp", tmp, "PhysicsWeatherTest"])
     props = dict(line.split("=", 1) for line in (ROOT / "gradle.properties").read_text().splitlines() if "=" in line and not line.startswith("#"))

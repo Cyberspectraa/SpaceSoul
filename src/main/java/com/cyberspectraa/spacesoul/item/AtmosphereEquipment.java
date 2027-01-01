@@ -72,7 +72,8 @@ public final class AtmosphereEquipment {
     }
     @SubscribeEvent public static void clone(PlayerEvent.Clone e){
         Player old=e.getOriginal();old.reviveCaps();
-        try{if(!e.isWasDeath()||old.level().getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY)){
+        try{if(!stack(old).isEmpty()){
+            // Normal drops already emptied the slot; preserve any remaining item if drops were prevented.
             slot(e.getEntity()).setStackInSlot(0,stack(old).copy());
         }}finally{old.invalidateCaps();}
     }

@@ -43,7 +43,7 @@ public final class NomadBunks extends SavedData {
     }
     static boolean stationary(KestrelEntity ship){
         return ship.nomad()&&!ship.isRemoved()&&!ship.deploying()&&!ship.testPilot()&&!ship.ambient()&&!ship.isVehicle()
-            &&Math.abs(ship.actualSpeed())<.05&&ship.getDeltaMovement().length()<.001&&Math.abs(ship.hullPitch())<.05&&Math.abs(ship.cabinBank())<.5
+            &&BunkSpawnPolicy.settled(ship.actualSpeed(),ship.getDeltaMovement().length(),ship.hullPitch(),ship.cabinBank())
             &&(ship.space()?CompressedSol.physical(ship.level())&&ship.rampState()<=.01:ship.parked()||ship.onGround());
     }
     static boolean bind(ServerPlayer p,KestrelEntity ship){
@@ -62,7 +62,7 @@ public final class NomadBunks extends SavedData {
     }
     public static int clear(ServerPlayer p){var d=of(p.getServer());if(d.bindings.remove(p.getUUID())!=null)d.setDirty();PENDING.remove(p.getUUID());p.sendSystemMessage(Component.literal("Ship respawn binding cleared."));return 1;}
     @SubscribeEvent(priority=EventPriority.LOWEST) public static void vanillaSpawn(PlayerSetSpawnEvent e){
-        if(!e.isCanceled()&&e.getNewSpawn()!=null&&e.getEntity() instanceof ServerPlayer p){var d=of(p.getServer());if(d.bindings.remove(p.getUUID())!=null)d.setDirty();PENDING.remove(p.getUUID());}
+        if(!e.isCanceled()&&e.getNewSpawn()!=null&&e.getEntity() instanceof ServerPlayer p&&p.getServer().getPlayerList().getPlayer(p.getUUID())==p&&!e.getNewSpawn().equals(p.getRespawnPosition())){var d=of(p.getServer());if(d.bindings.remove(p.getUUID())!=null)d.setDirty();PENDING.remove(p.getUUID());}
     }
     @SubscribeEvent public static void respawn(PlayerEvent.PlayerRespawnEvent e){
         if(e.isEndConquered()||!(e.getEntity() instanceof ServerPlayer p)||!of(p.getServer()).bindings.containsKey(p.getUUID()))return;
@@ -72,8 +72,7 @@ public final class NomadBunks extends SavedData {
     @SubscribeEvent public static void tick(TickEvent.PlayerTickEvent e){
         if(e.phase!=TickEvent.Phase.END||!(e.player instanceof ServerPlayer p))return;
         Pending pending=PENDING.get(p.getUUID());if(pending==null)return;
-        if(!p.isAlive()||p.isPassenger()||p.level()!=pending.level()||p.position().distanceToSqr(pending.fallback())>16){fallback(p,"player moved");return;}
-        if(p.getServer().getTickCount()>pending.expires()){fallback(p,"ship not loaded");return;}
+        if(!p.isAlive()||p.isPassenger()||p.level()!=pending.level()||!BunkSpawnPolicy.waiting(p.position().distanceToSqr(pending.fallback()),p.getServer().getTickCount(),pending.expires())){fallback(p,"player moved");return;}
         Binding binding=of(p.getServer()).bindings.get(p.getUUID());if(binding==null){PENDING.remove(p.getUUID());return;}
         KestrelEntity ship=null;ServerLevel target=null;
         for(ServerLevel level:p.getServer().getAllLevels()){
