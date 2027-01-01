@@ -2,6 +2,12 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## Unreleased — owner feedback, stable shared coordinates proposal and R9 study (documentation only)
+
+- Record eight successful .2.14 gameplay checks and four unverified checks. Report disappearing nearby planets during local flight; investigate render-frame consistency and culling.
+- Propose stable shared canonical astronomical coordinates and simulation clock, vessel-owned motion, and common local frames; no frozen planets, runtime architecture change or migration yet.
+- R9 Minecraft-style cuboid Rift Serpent HTML study, flat texture-card details and articulated block body; no runtime creature or final art approval.
+
 ## [0.5.0-rebuild.2.14] — 2027-01-01 — Atmospheric NPC journeys and stationary cabin access
 
 - Record six owner-confirmed .2.13 checks; five remain unchecked.
