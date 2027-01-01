@@ -11,7 +11,7 @@ public final class AtmosphereMenu extends AbstractContainerMenu {
     public static final RegistryObject<MenuType<AtmosphereMenu>> TYPE=TYPES.register("atmosphere",()->new MenuType<>(AtmosphereMenu::new,FeatureFlags.DEFAULT_FLAGS));
     public AtmosphereMenu(int id,Inventory inv){
         super(TYPE.get(),id);
-        addSlot(new SlotItemHandler(AtmosphereEquipment.slot(inv.player),0,80,23));
+        addSlot(new SlotItemHandler(inv.player.level().isClientSide?new AtmosphereEquipment.Slot():AtmosphereEquipment.slot(inv.player),0,80,23));
         for(int row=0;row<3;row++)for(int col=0;col<9;col++)addSlot(new Slot(inv,9+row*9+col,8+col*18,91+row*18));
         for(int col=0;col<9;col++)addSlot(new Slot(inv,col,8+col*18,149));
     }

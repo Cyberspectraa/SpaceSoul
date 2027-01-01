@@ -12,7 +12,7 @@ public final class AtmosphereDisc extends Item {
     @Override public InteractionResultHolder<ItemStack> use(Level level,Player player,InteractionHand hand){
         ItemStack stack=player.getItemInHand(hand);
         if(!level.isClientSide){
-            if(player.isShiftKeyDown()&&player instanceof net.minecraft.server.level.ServerPlayer p){
+            if(player.isShiftKeyDown()&&player instanceof net.minecraft.server.level.ServerPlayer p&&player.getCapability(AtmosphereEquipment.CAP).isPresent()){
                 p.openMenu(new net.minecraft.world.SimpleMenuProvider((id,inv,owner)->new AtmosphereMenu(id,inv),Component.literal("Atmosphere")));
                 return InteractionResultHolder.success(stack);
             }

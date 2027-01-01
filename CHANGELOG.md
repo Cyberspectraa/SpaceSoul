@@ -2,6 +2,14 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-rebuild.2.18.1] — 2027-01-01 — Atmosphere Module stability hotfix
+
+- Record four owner-confirmed .2.18 tests, inventory overlap, visible disc complaint and space-entry crash. No current exception available.
+- Remove obsolete duplicate AtmosphereFieldRenderer and physical disc overlay; retain one supplied suit render layer, improve transparent head field visibility and bound texture cache by the finite palette combinations.
+- Rename display item Atmosphere Module, original rectangular regulator sprite. Preserve registry ID, recipe and equipment data. Inventory A button outside vanilla/creative panel with narrow-screen hide, H shortcut and sneak-use menu.
+- Defer equipment sync after dimension changes, guard transient missing capability in tick/drop and menu access, separate client menu inventory. Move bunk location bookkeeping outside ship-transfer commit and add transition log markers. Suspected crash regression mitigation; exact cause not reproduced.
+- Add resource/sprite and stale-renderer JAR checks. Exact unchanged Java17 layout/bunk tests rerun: 640 arrivals, 12,160 routes, 64 deep lanes passed. Full Forge/gameplay pending, protocol37 unchanged. R10 accepted direction, unchanged pending minor polish.
+
 ## [0.5.0-rebuild.2.18] — 2027-01-01 — Atmosphere equipment, mobile bunk and Deep Space staging
 
 - Existing Atmosphere Disc now has a separate persistent equipment slot and native inventory-accessible menu, two 8-colour channels, hand equip, old chest-slot migration, authoritative protection and tracking sync. Reuse supplied NPC suit texture, wide/slim model pose and translucent head field with staged visual deployment. No new fuel or armour requirement.

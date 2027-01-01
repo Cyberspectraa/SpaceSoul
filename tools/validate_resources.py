@@ -272,3 +272,25 @@ deep=read(DATA/"dimension"/"deep_space.json");dt=read(DATA/"dimension_type"/"dee
 assert deep["type"]=="spacesoul:deep_space" and deep["generator"]["settings"]["layers"]==[{"height":1,"block":"minecraft:air"}]
 assert dt["min_y"]==-512 and dt["height"]==1536 and dt["effects"]=="spacesoul:deep_space"
 print("Validated additive shared Deep Space dimension.")
+
+# Module artwork matches the original authored pixel motif, and the retired
+# chest-disc/full-body projection renderer must not return.
+assert lang["item.spacesoul.atmosphere_disc"]=="Atmosphere Module"
+assert not (ROOT/"src/main/java/com/cyberspectraa/spacesoul/client/AtmosphereFieldRenderer.java").exists()
+spec=read(ROOT/"tools/atmosphere-disc-sprite.json")
+raw=(ASSETS/"textures/item/atmosphere_disc.png").read_bytes()
+offset=8
+module_data=bytearray()
+while offset<len(raw):
+    size=struct.unpack(">I",raw[offset:offset+4])[0]
+    if raw[offset+4:offset+8]==b"IDAT":
+        module_data.extend(raw[offset+8:offset+8+size])
+    offset+=size+12
+expected=bytearray()
+for row in spec["motif"]:
+    assert len(row)==16
+    expected.append(0)
+    for c in row:
+        expected.extend(spec["palette"][c])
+assert len(spec["motif"])==16 and zlib.decompress(module_data)==expected
+print("Validated original Atmosphere Module sprite and single suit renderer.")

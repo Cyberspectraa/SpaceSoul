@@ -113,6 +113,8 @@ def verify_jar(path):
         "assets/spacesoul/textures/entity/nomad_rebuild.png",
     }
     with zipfile.ZipFile(path) as z:
+        if any(name.startswith('com/cyberspectraa/spacesoul/client/AtmosphereFieldRenderer') for name in z.namelist()):
+            raise RuntimeError('Obsolete disc renderer in JAR; run a clean build.')
         missing = expected.difference(z.namelist())
         if missing:
             raise RuntimeError("Missing JAR entries: " + ", ".join(sorted(missing)))

@@ -70,7 +70,7 @@ public final class AstroNetwork {
     public static void suitSync(ServerPlayer p,boolean active,int primary,int accent,boolean animate){CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(()->p),new SuitState(p.getUUID(),active,primary,accent,animate));}
     public static void register(){
         CHANNEL.registerMessage(9,SuitRequest.class,(m,buf)->{},buf->new SuitRequest(),(m,s)->{var c=s.get();c.enqueueWork(()->{
-            var p=c.getSender();if(p!=null&&p.isAlive()&&!p.isSpectator()&&p.containerMenu==p.inventoryMenu)p.openMenu(new net.minecraft.world.SimpleMenuProvider((id,inv,player)->new com.cyberspectraa.spacesoul.item.AtmosphereMenu(id,inv),net.minecraft.network.chat.Component.literal("Atmosphere")));
+            var p=c.getSender();if(p!=null&&p.isAlive()&&!p.isSpectator()&&p.containerMenu==p.inventoryMenu&&p.getCapability(com.cyberspectraa.spacesoul.item.AtmosphereEquipment.CAP).isPresent())p.openMenu(new net.minecraft.world.SimpleMenuProvider((id,inv,player)->new com.cyberspectraa.spacesoul.item.AtmosphereMenu(id,inv),net.minecraft.network.chat.Component.literal("Atmosphere")));
         });c.setPacketHandled(true);},Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(10,SuitState.class,(m,buf)->{buf.writeUUID(m.id());buf.writeBoolean(m.active());buf.writeByte(m.primary());buf.writeByte(m.accent());buf.writeBoolean(m.animate());},buf->new SuitState(buf.readUUID(),buf.readBoolean(),buf.readUnsignedByte(),buf.readUnsignedByte(),buf.readBoolean()),(m,s)->{var c=s.get();c.enqueueWork(()->{
             if(!com.cyberspectraa.spacesoul.item.SuitColours.valid(m.primary())||!com.cyberspectraa.spacesoul.item.SuitColours.valid(m.accent()))return;

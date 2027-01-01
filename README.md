@@ -90,6 +90,9 @@ Fly above the atmosphere as normal; new departures use the existing shared Sol d
 ## Rebuild.2.18 — Atmosphere, Nomad bunk and Deep Space
 Right-click an Atmosphere Disc to equip it, or use Atmosphere above the inventory (also Creative) to insert/remove it and choose primary/accent colours. Existing chest Discs migrate if the dedicated slot is empty. Nomad bunk binds your owned stationary ship; /spacesoul clearshipspawn clears it. Normal Minecraft spawn is fallback if unavailable. Operator /spacesoul deepspace from a stationary seated ship in Sol, retry if chunks preparing, then /spacesoul solreturn to its saved origin. Shared Sol remains default, no extra systems yet. Use fresh test world or backup; matching protocol37 client/server. Full Forge and gameplay verification pending. R10 model review is separate from gameplay.
 
+## Rebuild.2.18.1 — Atmosphere Module hotfix
+The existing Disc is now named Atmosphere Module with a rectangular regulator icon and no chest/back disc overlay. Use the compact A button beside inventory/creative inventory, H (rebindable), or sneak-use a held module to open equipment. The button hides when the screen is too narrow. Space transition lifecycle hardened and diagnostic log markers added; actual crash cause not confirmed without current logs. Back up and retest entering shared Sol first. Protocol37 unchanged; full Forge/gameplay pending.
+
 ## Current status
 
 Current test version: 0.5.0-alpha.32 textured ships and cabin fittings (full CI passed, gameplay verification pending).
