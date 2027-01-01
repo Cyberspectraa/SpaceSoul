@@ -99,6 +99,9 @@ Correct the keybinding validator for five controls, including H; renew the Atmos
 ## Rebuild.2.18.3 — normal death and respawn
 No emergency Earth return: dying uses your last valid vanilla spawn or bound Nomad bunk. Missing or unsafe bunk falls back to vanilla spawn; the ship itself never teleports because of death or missing equipment. Owned piloted Swift/Nomad can travel without a Soul Core, which remains personal flight equipment. Land on Earth by approaching it normally. The old /spacesoul return and sneak-use return instructions in historical test sections below are obsolete. Deep Space solreturn remains an intentional transit command, not a rescue. Atlas overview uses clearer schematic spacing and icons. Full Forge/gameplay verification pending; use backups.
 
+## Active development queue
+[Focused Sol roadmap and acceptance gates](docs/active-roadmap.md). Next: cockpit CRT navigation and remaining flight/respawn checks, then ship paint and persistent NPC liveries. Deep Space usability deferred. Planning only; .2.18.3 runtime unchanged.
+
 ## Current status
 
 Current test version: 0.5.0-alpha.32 textured ships and cabin fittings (full CI passed, gameplay verification pending).

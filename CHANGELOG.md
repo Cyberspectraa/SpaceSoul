@@ -2,6 +2,11 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## Unreleased — focused Sol roadmap (documentation only)
+
+- Owner rejects current atlas visuals, approves cockpit CRT navigation without atlas keybind, requests persistent player/NPC ship paint and scope control.
+- Record three confirmed .2.18.3 death/respawn checks, remaining unverified items and explicit Deep Space deferral. Define sequential completion gates in docs/active-roadmap.md. No runtime or version change.
+
 ## [0.5.0-rebuild.2.18.3] — 2027-01-01 — Respawn without rescue and atlas clarity
 
 - Owner confirms 11/12 .2.18.2 tests; Deep Space unchecked. Reports death returning ship to Earth and preventing departure; atlas visuals unclear.
