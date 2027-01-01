@@ -2,6 +2,12 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-rebuild.2.18.2] — 2027-01-01 — Equipment lifecycle and build gate fix
+
+- Owner's .2.18.1 build passed standalone policy checks but validator still expected four key mappings. Validate all five by exact ID and registration ownership; do not disable the check.
+- Owner's .2.18 server crash report confirms Missing atmosphere equipment in player tick after Sol transfer. Forge removes/revives the same player and its capability dispatcher; the old attached provider kept a permanently invalidated LazyOptional. Recreate the handle on demand around the original Slot, invalidate the current handle on each removal. Retain slot data, colour NBT, existing registry ID and protocol37.
+- No flight, model or balance changes. Full Forge build and live transfer/death/reload verification pending.
+
 ## [0.5.0-rebuild.2.18.1] — 2027-01-01 — Atmosphere Module stability hotfix
 
 - Record four owner-confirmed .2.18 tests, inventory overlap, visible disc complaint and space-entry crash. No current exception available.

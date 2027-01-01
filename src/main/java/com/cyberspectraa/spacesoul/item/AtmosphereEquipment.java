@@ -34,8 +34,17 @@ public final class AtmosphereEquipment {
         @Override public void deserializeNBT(CompoundTag tag){super.deserializeNBT(tag);if(getSlots()!=1)setSize(1);if(!isItemValid(0,getStackInSlot(0)))setStackInSlot(0,ItemStack.EMPTY);else getStackInSlot(0).setCount(1);}
     }
     private static final class Provider implements ICapabilitySerializable<CompoundTag>{
-        final Slot slot=new Slot();final LazyOptional<Slot> optional=LazyOptional.of(()->slot);
-        @Override public <T> @NotNull LazyOptional<T> getCapability(@NotNull Capability<T> cap,@Nullable Direction side){return cap==CAP?optional.cast():LazyOptional.empty();}
+        // The player is reused during Forge dimension transfers. Forge revives
+        // the outer capability dispatcher, but an invalidated LazyOptional
+        // never becomes valid again. Renew the handle, NOT the stored item.
+        final Slot slot=new Slot();
+        private LazyOptional<Slot> optional=LazyOptional.of(()->slot);
+        void invalidate(){optional.invalidate();}
+        @Override public <T> @NotNull LazyOptional<T> getCapability(@NotNull Capability<T> cap,@Nullable Direction side){
+            if(cap!=CAP)return LazyOptional.empty();
+            if(!optional.isPresent())optional=LazyOptional.of(()->slot);
+            return optional.cast();
+        }
         @Override public CompoundTag serializeNBT(){return slot.serializeNBT();}
         @Override public void deserializeNBT(CompoundTag tag){slot.deserializeNBT(tag);}
     }
@@ -44,7 +53,7 @@ public final class AtmosphereEquipment {
         @SubscribeEvent public static void register(RegisterCapabilitiesEvent e){e.register(Slot.class);}
     }
     @SubscribeEvent public static void attach(AttachCapabilitiesEvent<Entity> e){
-        if(e.getObject() instanceof Player){Provider provider=new Provider();e.addCapability(new ResourceLocation(SpaceSoul.MOD_ID,"atmosphere"),provider);e.addListener(provider.optional::invalidate);}
+        if(e.getObject() instanceof Player){Provider provider=new Provider();e.addCapability(new ResourceLocation(SpaceSoul.MOD_ID,"atmosphere"),provider);e.addListener(provider::invalidate);}
     }
     public static Slot slot(Player p){return p.getCapability(CAP).orElseThrow(()->new IllegalStateException("Missing atmosphere equipment"));}
     public static ItemStack stack(Player p){return p.getCapability(CAP).map(s->s.getStackInSlot(0)).orElse(ItemStack.EMPTY);}

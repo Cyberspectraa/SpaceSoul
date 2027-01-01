@@ -93,6 +93,9 @@ Right-click an Atmosphere Disc to equip it, or use Atmosphere above the inventor
 ## Rebuild.2.18.1 — Atmosphere Module hotfix
 The existing Disc is now named Atmosphere Module with a rectangular regulator icon and no chest/back disc overlay. Use the compact A button beside inventory/creative inventory, H (rebindable), or sneak-use a held module to open equipment. The button hides when the screen is too narrow. Space transition lifecycle hardened and diagnostic log markers added; actual crash cause not confirmed without current logs. Back up and retest entering shared Sol first. Protocol37 unchanged; full Forge/gameplay pending.
 
+## Rebuild.2.18.2 — build and equipment correction
+Correct the keybinding validator for five controls, including H; renew the Atmosphere capability handle after Forge revives a player during dimension transfer without recreating its saved equipment. This addresses the supplied .2.18 crash and .2.18.1 validation failure. Rebuild normally; protocol37 unchanged. Retest repeated Sol departures/returns, module persistence and death before proceeding.
+
 ## Current status
 
 Current test version: 0.5.0-alpha.32 textured ships and cabin fittings (full CI passed, gameplay verification pending).

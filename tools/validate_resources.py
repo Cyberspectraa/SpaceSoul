@@ -196,11 +196,13 @@ for event in sounds.values():
 # Every shortcut has exactly one constructor and one registration owner.
 client=ROOT/"src/main/java/com/cyberspectraa/spacesoul/client"
 key_source=(client/"SpaceKeys.java").read_text()
-key_ids=("atlas","cosmic","comms","mouse_helm")
-for key in key_ids:
+key_bindings={"atlas":"ATLAS","cosmic":"TOGGLE","comms":"COMMS","mouse_helm":"MOUSE","atmosphere":"ATMOSPHERE"}
+for key, field in key_bindings.items():
     assert key_source.count('"key.spacesoul.'+key+'"')==1 and "key.spacesoul."+key in lang, key
-assert key_source.count("new KeyMapping(")==4 and key_source.count("e.register(")==4
-for name in ("AstroControls.java","KestrelControls.java","NomadCommsScreen.java"):
+    assert re.search(r'\b'+field+r'\s*=\s*new KeyMapping\("key\.spacesoul\.'+key+r'"',key_source), key
+assert key_source.count("new KeyMapping(")==len(key_bindings)
+assert sorted(re.findall(r'\be\.register\((\w+)\)',key_source))==sorted(key_bindings.values()), "Key mapping registered twice or missing"
+for name in ("AstroControls.java","KestrelControls.java","NomadCommsScreen.java","AtmosphereClient.java"):
     source=(client/name).read_text()
     assert "new KeyMapping(" not in source and "RegisterKeyMappingsEvent" not in source, name
 flight=(ROOT/"src/main/java/com/cyberspectraa/spacesoul/flight/AstroFlight.java").read_text()
