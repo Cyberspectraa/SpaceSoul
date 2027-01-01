@@ -30,7 +30,7 @@ public final class AtmosphereEquipment {
         public Slot(){super(1);}
         @Override public int getSlotLimit(int slot){return 1;}
         @Override public boolean isItemValid(int slot,ItemStack stack){return stack.is(SoulItems.ATMOSPHERE_DISC.get());}
-        @Override protected void onContentsChanged(int slot){last=-1;}
+        @Override protected void onContentsChanged(int slot){}
         @Override public void deserializeNBT(CompoundTag tag){super.deserializeNBT(tag);if(getSlots()!=1)setSize(1);if(!isItemValid(0,getStackInSlot(0)))setStackInSlot(0,ItemStack.EMPTY);else getStackInSlot(0).setCount(1);}
     }
     private static final class Provider implements ICapabilitySerializable<CompoundTag>{
