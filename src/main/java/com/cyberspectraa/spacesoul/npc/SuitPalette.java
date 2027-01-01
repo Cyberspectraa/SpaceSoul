@@ -5,11 +5,14 @@ public final class SuitPalette {
     private static final int[] CLOTH={0xd4d2c9,0xa8b3a7,0xc5b397};
     private static final int[] ACCENT={0x8296a9,0x9b825a,0x83988a};
     public static int recolor(int abgr,int variant){
+        return recolorRgb(abgr,CLOTH[Math.floorMod(variant,3)],ACCENT[Math.floorMod(variant,3)]);
+    }
+    public static int recolorRgb(int abgr,int cloth,int trim){
         int a=abgr>>>24,r=abgr&255,g=abgr>>>8&255,b=abgr>>>16&255;
         int max=Math.max(r,Math.max(g,b));
         if(a==0||max<78)return abgr;
         boolean accent=b-r>10&&b-g>7;
-        int color=accent?ACCENT[Math.floorMod(variant,3)]:CLOTH[Math.floorMod(variant,3)];
+        int color=accent?trim:cloth;
         // Keep the supplied shading; do not replace whole faces with flat color.
         double lum=(r*.2126+g*.7152+b*.0722)/(accent?155:185);
         int R=Math.min(255,(int)Math.round((color>>16&255)*lum)),G=Math.min(255,(int)Math.round((color>>8&255)*lum)),B=Math.min(255,(int)Math.round((color&255)*lum));

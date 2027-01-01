@@ -12,7 +12,7 @@ import java.util.function.Supplier;
 
 /** Server-owned snapshots; a buffered render clock samples position and celestial time together. */
 public final class AstroNetwork {
-    private static final String VERSION="36";
+    private static final String VERSION="37";
     private static final SimpleChannel CHANNEL=NetworkRegistry.newSimpleChannel(new ResourceLocation(SpaceSoul.MOD_ID,"astro"),()->VERSION,VERSION::equals,VERSION::equals);
     public record Input(TravelIntent intent){}
     public record ShipInput(int mask,int speed){}
@@ -58,7 +58,27 @@ public final class AstroNetwork {
     public static CosmicTraffic.Frame traffic(){return System.nanoTime()-trafficReceived>350_000_000L?new CosmicTraffic.Frame(0,java.util.List.of()):traffic;}
     public static long trafficReceived(){return trafficReceived;}
     public static void traffic(ServerPlayer p,CosmicTraffic.Frame frame){CHANNEL.send(PacketDistributor.PLAYER.with(()->p),frame);}
+    public record SuitRequest(){}
+    public record SuitState(java.util.UUID id,boolean active,int primary,int accent,boolean animate){}
+    private static final java.util.LinkedHashMap<java.util.UUID,SuitState> SUITS=new java.util.LinkedHashMap<>(64,.75f,true);
+    private static final java.util.Map<java.util.UUID,Long> SUIT_START=new java.util.HashMap<>();
+    public static SuitState suit(java.util.UUID id){return SUITS.getOrDefault(id,new SuitState(id,false,0,1,false));}
+    public static float suitProgress(java.util.UUID id){return Math.min(1,Math.max(0,(System.nanoTime()-SUIT_START.getOrDefault(id,0L))/900000000f));}
+    public static void clearSuits(){SUITS.clear();SUIT_START.clear();}
+    public static void openAtmosphere(){CHANNEL.sendToServer(new SuitRequest());}
+    public static void suitTo(ServerPlayer observer,java.util.UUID id,boolean active,int primary,int accent){CHANNEL.send(PacketDistributor.PLAYER.with(()->observer),new SuitState(id,active,primary,accent,false));}
+    public static void suitSync(ServerPlayer p,boolean active,int primary,int accent,boolean animate){CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(()->p),new SuitState(p.getUUID(),active,primary,accent,animate));}
     public static void register(){
+        CHANNEL.registerMessage(9,SuitRequest.class,(m,buf)->{},buf->new SuitRequest(),(m,s)->{var c=s.get();c.enqueueWork(()->{
+            var p=c.getSender();if(p!=null&&p.isAlive()&&!p.isSpectator()&&p.containerMenu==p.inventoryMenu)p.openMenu(new net.minecraft.world.SimpleMenuProvider((id,inv,player)->new com.cyberspectraa.spacesoul.item.AtmosphereMenu(id,inv),net.minecraft.network.chat.Component.literal("Atmosphere")));
+        });c.setPacketHandled(true);},Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(10,SuitState.class,(m,buf)->{buf.writeUUID(m.id());buf.writeBoolean(m.active());buf.writeByte(m.primary());buf.writeByte(m.accent());buf.writeBoolean(m.animate());},buf->new SuitState(buf.readUUID(),buf.readBoolean(),buf.readUnsignedByte(),buf.readUnsignedByte(),buf.readBoolean()),(m,s)->{var c=s.get();c.enqueueWork(()->{
+            if(!com.cyberspectraa.spacesoul.item.SuitColours.valid(m.primary())||!com.cyberspectraa.spacesoul.item.SuitColours.valid(m.accent()))return;
+            var old=SUITS.put(m.id(),m);
+            if(m.animate()&&m.active()&&(old==null||!old.active()))SUIT_START.put(m.id(),System.nanoTime());
+            if(!m.active())SUIT_START.remove(m.id());
+            if(SUITS.size()>512){var it=SUITS.keySet().iterator();var id=it.next();it.remove();SUIT_START.remove(id);}
+        });c.setPacketHandled(true);},Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(8,CosmicTraffic.Frame.class,(m,buf)->{
             buf.writeLong(m.tick());buf.writeVarInt(m.contacts().size());
             for(var c:m.contacts()){buf.writeUUID(c.id());buf.writeBoolean(c.swift());buf.writeUtf(c.registration(),32);buf.writeDouble(c.relative().x);buf.writeDouble(c.relative().y);buf.writeDouble(c.relative().z);buf.writeFloat(c.yaw());buf.writeFloat(c.pitch());buf.writeFloat(c.bank());buf.writeFloat(c.tilt());}
