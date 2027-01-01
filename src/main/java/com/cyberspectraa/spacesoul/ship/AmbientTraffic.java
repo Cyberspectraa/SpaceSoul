@@ -127,7 +127,7 @@ public final class AmbientTraffic extends SavedData {
         var server=source.getServer();AmbientTraffic data=of(server);
         int epoch=ship.ambientEpoch()+1;String current=source.dimension().location().toString();
         List<String> worlds=new ArrayList<>();
-        for(ServerLevel world:server.getAllLevels())if(KestrelEntity.supported(world)&&!world.dimension().equals(com.cyberspectraa.spacesoul.space.SpaceTravel.SPACE))worlds.add(world.dimension().location().toString());
+        for(ServerLevel world:server.getAllLevels())if(KestrelEntity.supported(world)&&!com.cyberspectraa.spacesoul.space.CompressedSol.vacuum(world))worlds.add(world.dimension().location().toString());
         String destination=AmbientJourneyPolicy.destination(ship.getUUID(),epoch,current,worlds);if(destination==null)return false;
         CompoundTag row=new CompoundTag(),hull=ship.saveWithoutId(new CompoundTag()),person=pilot.saveWithoutId(new CompoundTag());
         hull.remove("Passengers");hull.putInt("AmbientEpoch",epoch);person.putInt("JourneyEpoch",epoch);
@@ -185,6 +185,7 @@ public final class AmbientTraffic extends SavedData {
         // One observer considered per interval, independent of the number of clients.
         ServerPlayer p=players.get((server.getTickCount()/200)%players.size());
         ServerLevel level=p.serverLevel();
+        if(com.cyberspectraa.spacesoul.space.CompressedSol.is(level))return; // autonomous traffic migration is a later slice
         if(!p.isAlive()||p.isSpectator()||!KestrelEntity.supported(level)||!level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING))return;
         String dimension=level.dimension().location().toString(),prefix=dimension+"|";
         boolean space=level.dimension().equals(com.cyberspectraa.spacesoul.space.SpaceTravel.SPACE);

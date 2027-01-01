@@ -2,6 +2,13 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-rebuild.2.15] — 2027-01-01 — Opt-in compressed shared Sol prototype
+
+- Add isolated physical Sol dimension with 20 fixed game-scale cube bodies and actual shared Minecraft entity positions. No routine private offsets or movement teleport in test dimension. Preserve legacy dimension and save layout.
+- Reuse ship controls, native tracking, bounded local/cruise movement, swept collision and guide corridors. Direct camera-relative celestial render, compressed B atlas and coordinate HUD. Static planets, legacy surface skies, no real orbits yet.
+- Operator /spacesoul soltest opt-in and existing transactional ship transfer; subsequent natural launches use test mode, /spacesoul legacyspace opt-out on surface. Existing safe landing and return paths. Stationary cabin policy retained.
+- Natural NPC migration deferred; test NPC command usable. No new deep-space/galaxy/creature runtime. Protocol 36; exact isolated Java layout tests passed 640 launch positions and 12,160 swept routes, dedicated server smoke gate extended. Forge compilation, runtime/client and multiplayer unverified.
+
 ## Unreleased — compressed shared solar-system dimensions (documentation only)
 
 - Record gameplay-first compressed shared physical space direction, future per-system dimensions, and proposed crew/convoy shared deep-space routes. Prototype layout and physics before changing runtime; exact scale, orbit behavior and migration unresolved.

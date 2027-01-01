@@ -55,6 +55,25 @@ try:
                 if time.monotonic()>end:
                     raise
         print("Representative dimension chunk ready:", body, flush=True)
+    # Additive shared Sol dimension: two separate unoccupied real hulls
+    # retain ordinary positions without a private offset or frame allocation.
+    send("execute in spacesoul:sol_test run forceload add -16 -16 47 31")
+    end=time.monotonic()+90
+    while True:
+        send("execute in spacesoul:sol_test if loaded 24 800 0 run say SPACESOUL_SOL_HULL_CHUNKS")
+        try:
+            wait_for(lambda line: "SPACESOUL_SOL_HULL_CHUNKS" in line and "[Server]" in line,5)
+            break
+        except TimeoutError:
+            if time.monotonic()>end: raise
+    send('execute in spacesoul:sol_test run summon spacesoul:swift 0.5 800 0.5 {Tags:["sssolswift"]}')
+    send('execute in spacesoul:sol_test run summon spacesoul:nomad 24.5 800 0.5 {Tags:["sssolnomad"]}')
+    time.sleep(3)
+    send("execute in spacesoul:sol_test positioned 0.5 800 0.5 if entity @e[type=spacesoul:swift,tag=sssolswift,distance=..1] positioned 24.5 800 0.5 if entity @e[type=spacesoul:nomad,tag=sssolnomad,distance=..1] run say SPACESOUL_SOL_INDEPENDENT_HULLS")
+    wait_for(lambda line: "SPACESOUL_SOL_INDEPENDENT_HULLS" in line and "[Server]" in line,20)
+    send("execute in spacesoul:sol_test run kill @e[tag=sssolswift]")
+    send("execute in spacesoul:sol_test run kill @e[tag=sssolnomad]")
+    send("execute in spacesoul:sol_test run forceload remove -16 -16 47 31")
     # Spawn the real vehicle on a loaded lunar chunk and confirm unoccupied descent.
     send('execute in spacesoul:moon run summon spacesoul:kestrel 0.5 225 0.5 {Tags:["sskestrel"]}')
     time.sleep(3)
