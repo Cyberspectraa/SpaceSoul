@@ -6,6 +6,7 @@ public final class CompressedSolLayoutTest {
     public static void main(String[] args){
         var bodies=CompressedSolLayout.BODIES;Set<String> ids=new HashSet<>();
         check(bodies.size()==20,"twenty destinations");
+        check(CompressedSolLayout.SAFETY==16&&CompressedSolLayout.APPROACH==24&&CompressedSolLayout.ENTRY==42&&CompressedSolLayout.DEPARTURE==48,"closer approach and departure");
         int routes=0,detours=0;
         for(var a:bodies){
             check(ids.add(a.id()),"unique id");
@@ -15,7 +16,7 @@ public final class CompressedSolLayoutTest {
             for(int lane=0;lane<32;lane++){
                 Point start=CompressedSolLayout.arrival(a,lane);
                 check(CompressedSolLayout.clear(start,start),"clear launch "+a.id()+"/"+lane);
-                check(CompressedSolLayout.gap(a,start)>CompressedSolLayout.ENTRY,"arrival outside entry");
+                check(CompressedSolLayout.gap(a,start)>CompressedSolLayout.ENTRY&&CompressedSolLayout.gap(a,start)<=CompressedSolLayout.DEPARTURE*Math.sqrt(2)+.001,"arrival outside entry but close to cube");
                 for(var b:bodies)if(a!=b){
                     var path=CompressedSolLayout.route(b,start);
                     check(!path.isEmpty(),"route "+a.id()+" -> "+b.id()+"/"+lane);

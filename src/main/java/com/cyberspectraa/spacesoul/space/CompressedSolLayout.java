@@ -4,7 +4,7 @@ import java.util.*;
  * not astronomical offsets. Static positions deliberately isolate the first flight test. */
 public final class CompressedSolLayout {
     public static final String SYSTEM="sol";
-    public static final double LIMIT=24576,MIN_Y=-384,MAX_Y=896,SAFETY=32,ENTRY=112,APPROACH=60;
+    public static final double LIMIT=24576,MIN_Y=-384,MAX_Y=896,SAFETY=16,ENTRY=42,APPROACH=24,DEPARTURE=48;
     public record Point(double x,double y,double z){
         public Point add(Point b){return new Point(x+b.x,y+b.y,z+b.z);}
         public Point subtract(Point b){return new Point(x-b.x,y-b.y,z-b.z);}
@@ -80,7 +80,7 @@ public final class CompressedSolLayout {
     }
     public static Point arrival(Body b,int lane){
         double angle=Math.floorMod(lane,32)*Math.PI*2/32;
-        double x=Math.cos(angle),z=Math.sin(angle),scale=(b.half+120)/Math.max(Math.abs(x),Math.abs(z));
+        double x=Math.cos(angle),z=Math.sin(angle),scale=(b.half+DEPARTURE)/Math.max(Math.abs(x),Math.abs(z));
         return b.center.add(new Point(x*scale,0,z*scale));
     }
     /** A fixed high/low corridor avoids crossing any solid body; no chunk relocation. */
