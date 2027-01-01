@@ -388,7 +388,7 @@ public final class KestrelEntity extends Entity {
     public KestrelEntity(EntityType<? extends KestrelEntity> type,Level level){super(type,level);}
     public static boolean supported(Level level){
         var s=PlanetSurfaces.of(level.dimension());
-        return com.cyberspectraa.spacesoul.space.SpaceTravel.SPACE.equals(level.dimension())||Level.OVERWORLD.equals(level.dimension())||(s!=null&&!s.atmosphereOnly());
+        return com.cyberspectraa.spacesoul.space.CompressedSol.vacuum(level)||Level.OVERWORLD.equals(level.dimension())||(s!=null&&!s.atmosphereOnly());
     }
     public void assignOwner(Player p){owner=p.getUUID();entityData.set(IDENTITY_OWNER,java.util.Optional.of(owner));entityData.set(OWNER_NAME,p.getGameProfile().getName());}
     public boolean testPilot(){return testOwner!=null&&patrolHome!=null;}
@@ -489,7 +489,7 @@ public final class KestrelEntity extends Entity {
     public double cruiseLimit(int level){return swift()?SwiftFit.cruiseLimit(level):KestrelPhysics.cruiseLimit(level);}
     public int speedLevel(){return entityData.get(SPEED);}
     public float actualSpeed(){return entityData.get(ACTUAL_SPEED);}
-    public boolean space(){return com.cyberspectraa.spacesoul.space.SpaceTravel.SPACE.equals(level().dimension());}
+    public boolean space(){return com.cyberspectraa.spacesoul.space.CompressedSol.vacuum(level());}
     public boolean transferring(){return transferring;}
     /** Turn about the seat so yaw changes cannot shift the player's astronomical position. */
     public void guideHeading(Vec3 direction){
@@ -760,7 +760,7 @@ public final class KestrelEntity extends Entity {
         for(double cx:new double[]{bounds.minX,bounds.maxX})for(double cz:new double[]{bounds.minZ,bounds.maxZ}){
             BlockPos at=BlockPos.containing(cx,next.getY(),cz);
             if(!destination.getWorldBorder().isWithinBounds(at))return false;
-            if(destination.dimension().equals(com.cyberspectraa.spacesoul.space.SpaceTravel.SPACE)){
+            if(com.cyberspectraa.spacesoul.space.CompressedSol.vacuum(destination)){
                 if(destination.getChunkSource().getChunkNow(at.getX()>>4,at.getZ()>>4)==null)return false;
             }else destination.getChunkAt(at);
         }

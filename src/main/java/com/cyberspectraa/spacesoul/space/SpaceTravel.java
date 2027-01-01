@@ -66,6 +66,7 @@ public final class SpaceTravel {
                 ctx.getSource().sendSuccess(()->Component.literal("Belt cell ready: "+cell),false);return 1;
             }));
         event.getDispatcher().register(Commands.literal("spacesoul")
+                .then(Commands.literal("soltest").requires(source->source.hasPermission(2)).executes(c->enterSolTest(c.getSource())))
                 .then(Commands.literal("space").executes(context -> enter(context.getSource())))
                 .then(Commands.literal("return").executes(context -> leave(context.getSource())))
                 .then(Commands.literal("rendezvous").requires(source->source.hasPermission(2)).then(Commands.argument("pilot",net.minecraft.commands.arguments.EntityArgument.player()).executes(c->AstroFlight.rendezvous(c.getSource().getPlayerOrException(),net.minecraft.commands.arguments.EntityArgument.getPlayer(c,"pilot")))))
@@ -73,6 +74,46 @@ public final class SpaceTravel {
                 .then(prepare)
                 .then(belt)
                 .then(look));
+    }
+
+    /** Explicit test entry only. Old natural launch is deliberately not migrated. */
+    private static int enterSolTest(CommandSourceStack source)throws com.mojang.brigadier.exceptions.CommandSyntaxException{
+        ServerPlayer p=source.getPlayerOrException();
+        if(inSpace(p)||!p.isAlive()||p.isSpectator()||!SoulCoreFlight.canEnter(p)||ShipArrival.active(p)||com.cyberspectraa.spacesoul.ship.CabinTravel.tagged(p))return 0;
+        var surface=PlanetSurfaces.of(p.level().dimension());
+        if(!Level.OVERWORLD.equals(p.level().dimension())&&(surface==null||surface.atmosphereOnly()))return 0;
+        KestrelEntity ship=p.getVehicle() instanceof KestrelEntity k?k:null;
+        if(p.isPassenger()&&(ship==null||!ship.modern()||!ship.ready()||ship.deploying()||ship.getFirstPassenger()!=p))return 0;
+        if(ship==null&&!p.isCreative()){source.sendFailure(Component.literal("Use a seated Swift/Nomad or Creative flight for this prototype."));return 0;}
+        ServerLevel destination=p.getServer().getLevel(CompressedSol.DIMENSION);if(destination==null)return 0;
+        String body=surface==null?"earth":surface.id;
+        var layout=CompressedSolLayout.body(body);
+        int lane=Math.floorMod(p.getUUID().hashCode(),32);
+        Vec3 at=CompressedSol.vec(CompressedSolLayout.arrival(layout,lane));
+        if(!LaunchChunks.ready(p,destination,at)||!LaunchChunks.commitAllowed(p.getServer())){
+            source.sendFailure(Component.literal("Preparing shared arrival chunks. Run /spacesoul soltest again shortly."));return 0;
+        }
+        // Never teleport into an occupied arrival. A collision cancels without removing the source ship.
+        var box=new net.minecraft.world.phys.AABB(at.x-12,at.y-8,at.z-12,at.x+12,at.y+8,at.z+12);
+        if(!destination.getWorldBorder().isWithinBounds(box)||destination.getBlockCollisions(p,box).iterator().hasNext()||
+            !destination.getEntities(p,box,e->!e.isSpectator()&&(e instanceof KestrelEntity||e instanceof net.minecraft.world.entity.LivingEntity)).isEmpty()){
+            source.sendFailure(Component.literal("Shared arrival occupied. Wait for traffic to move away."));return 0;
+        }
+        CompoundTag previous=new CompoundTag();previous.putString("dimension",p.level().dimension().location().toString());
+        BlockPos safe=findLanding(p,p.serverLevel(),p.blockPosition(),true);
+        if(safe==null){source.sendFailure(Component.literal("No safe departure site; move to open terrain first."));return 0;}
+        previous.putDouble("x",safe.getX()+.5);previous.putDouble("y",safe.getY());previous.putDouble("z",safe.getZ()+.5);
+        previous.putFloat("yaw",p.getYRot());previous.putFloat("pitch",0);
+        Vec3 direction=CompressedSol.center(body).subtract(at);
+        float yaw=(float)Math.toDegrees(Math.atan2(-direction.x,direction.z));
+        if(ship!=null){if(!ship.transferPilot(p,destination,at.x,at.y,at.z,yaw,0)){source.sendFailure(Component.literal("Test entry failed; original ship retained."));return 0;}}
+        else p.teleportTo(destination,at.x,at.y,at.z,yaw,0);
+        LaunchChunks.committed(p.getServer());AstroFlight.clear(p);
+        if(surface==null)p.getPersistentData().put(DATA,previous);
+        else{CompoundTag sites=p.getPersistentData().getCompound(SITES);sites.put(body,previous);p.getPersistentData().put(SITES,sites);}
+        com.cyberspectraa.spacesoul.flight.CompressedSolFlight.target(p,body);
+        SoulCoreFlight.arriveInSpace(p);p.setDeltaMovement(Vec3.ZERO);p.fallDistance=0;
+        source.sendSuccess(()->Component.literal("Shared Sol prototype. B: atlas, V: cruise, /spacesoul return: emergency Earth return."),false);return 1;
     }
 
     public static int enter(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
@@ -198,7 +239,7 @@ public final class SpaceTravel {
             return 0;
         }
         long day=player.level().getDayTime();
-        Vec3 center=SolarSystem.bodyCenter(body,day,0);
+        Vec3 center=CompressedSol.is(player.level())?CompressedSol.center(body):SolarSystem.bodyCenter(body,day,0);
         if(space)AstroFlight.target(player,body);
         Vec3 direction=space?center.subtract(player.getEyePosition().add(AstroFlight.offset(player))).normalize():
                 surface!=null?surface.direction(center.subtract(surface.observer(day,0,0)),day,0).normalize():
@@ -220,7 +261,7 @@ public final class SpaceTravel {
         if(com.cyberspectraa.spacesoul.ship.CabinTravel.tagged(p)||ShipArrival.active(p)||!inSpace(p)||!SoulCoreFlight.canEnter(p))return 0;
         PlanetSurfaces surface=PlanetSurfaces.named(body);
         if(!NaturalTravel.landable(body)){p.displayClientMessage(Component.literal("This body has no landing destination. Fly through the Sun directly in space."),true);return 0;}
-        if(AstroFlight.surfaceDistance(body,AstroFlight.position(p),p.level().getDayTime(),0)>NaturalTravel.entryRange(body)){
+        if((CompressedSol.is(p.level())?CompressedSol.gap(body,p.position()):AstroFlight.surfaceDistance(body,AstroFlight.position(p),p.level().getDayTime(),0))>(CompressedSol.is(p.level())?CompressedSolLayout.ENTRY:NaturalTravel.entryRange(body))){
             p.displayClientMessage(Component.literal("Approach closer to "+body+" before entry."),true);return 0;
         }
         if(body.equals("earth"))return returnToSurface(p,p.createCommandSourceStack(),true);
@@ -253,7 +294,7 @@ public final class SpaceTravel {
     }
 
     private static int returnToSurface(ServerPlayer player, CommandSourceStack source, boolean earthLanding) {
-        if(ShipArrival.active(player)){source.sendFailure(Component.literal("Wait for spacecraft arrival synchronization."));return 0;}
+        if(ShipArrival.active(player)||com.cyberspectraa.spacesoul.ship.CabinTravel.tagged(player)){source.sendFailure(Component.literal("Return to the pilot seat and wait for arrival synchronization."));return 0;}
         if (!inSpace(player)&&PlanetSurfaces.of(player.level().dimension())==null) {
             source.sendFailure(Component.literal("You are already on Earth or outside SpaceSoul."));
             return 0;
@@ -349,6 +390,12 @@ public final class SpaceTravel {
         if(!com.cyberspectraa.spacesoul.ship.CabinTravel.tick(player))return;
         SoulCoreFlight.update(player);
         if(ShipArrival.tick(player))return;
+        if(CompressedSol.is(player.level())){
+            com.cyberspectraa.spacesoul.flight.CompressedSolFlight.tick(player);player.fallDistance=0;
+            if(!com.cyberspectraa.spacesoul.ship.CabinTravel.tagged(player)&&!SoulCoreFlight.canEnter(player)&&player.tickCount%20==0)returnToSurface(player,player.createCommandSourceStack(),false);
+            return;
+        }
+        com.cyberspectraa.spacesoul.flight.CompressedSolFlight.forget(player);
         if(NaturalTravel.tick(player))return;
         AstroFlight.tick(player);
         if (!inSpace(player)) return;
@@ -375,7 +422,7 @@ public final class SpaceTravel {
     }
 
     private static boolean inSpace(ServerPlayer player) {
-        return player.level().dimension().equals(SPACE);
+        return CompressedSol.vacuum(player.level());
     }
 
     private static String mode(ServerPlayer player) {

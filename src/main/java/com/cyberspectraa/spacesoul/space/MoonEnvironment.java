@@ -26,14 +26,14 @@ public final class MoonEnvironment {
         var entity=e.getEntity();
         if(entity instanceof net.minecraft.world.entity.player.Player||entity.level().isClientSide||entity.tickCount%20!=0)return;
         var surface=PlanetSurfaces.of(entity.level().dimension());
-        applyGravity(entity,SpaceTravel.SPACE.equals(entity.level().dimension())?0:surface==null?1:surface.gravity);
+        applyGravity(entity,CompressedSol.vacuum(entity.level())?0:surface==null?1:surface.gravity);
     }
     @SubscribeEvent public static void gravity(TickEvent.PlayerTickEvent e){
         if(e.phase!=TickEvent.Phase.END||!(e.player instanceof ServerPlayer p))return;
         var surface=PlanetSurfaces.of(p.level().dimension());
-        boolean space=SpaceTravel.SPACE.equals(p.level().dimension());
+        boolean space=CompressedSol.vacuum(p.level());
         applyGravity(p,space?(com.cyberspectraa.spacesoul.ship.CabinTravel.walking(p)?1:0):surface==null?1:surface.gravity);
-        if(space&&p.isAlive()&&!p.isCreative()&&!p.isSpectator()){
+        if(space&&!CompressedSol.is(p.level())&&p.isAlive()&&!p.isCreative()&&!p.isSpectator()){
             var q=AstroFlight.position(p).subtract(SolarSystem.sunCenter(p.level().getDayTime(),0));
             double gap=CloseBodyGeometry.gap(q.x,q.y,q.z,SolarSystem.SUN_HALF_EDGE);
             double heat=SolarHeat.intensity(gap);
