@@ -77,7 +77,7 @@ public final class AtmosphereEquipment {
             slot(e.getEntity()).setStackInSlot(0,stack(old).copy());
         }}finally{old.invalidateCaps();}
     }
-    @SubscribeEvent public static void drops(LivingDropsEvent e){
+    @SubscribeEvent(priority=net.minecraftforge.eventbus.api.EventPriority.LOWEST) public static void drops(LivingDropsEvent e){
         if(!(e.getEntity() instanceof ServerPlayer p)||p.level().getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY)||e.isCanceled())return;
         ItemStack item=slot(p).extractItem(0,1,false);
         if(!item.isEmpty())e.getDrops().add(new ItemEntity(p.level(),p.getX(),p.getY()+.5,p.getZ(),item));

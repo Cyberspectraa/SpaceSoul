@@ -62,7 +62,7 @@ public final class NomadBunks extends SavedData {
     }
     public static int clear(ServerPlayer p){var d=of(p.getServer());if(d.bindings.remove(p.getUUID())!=null)d.setDirty();PENDING.remove(p.getUUID());p.sendSystemMessage(Component.literal("Ship respawn binding cleared."));return 1;}
     @SubscribeEvent(priority=EventPriority.LOWEST) public static void vanillaSpawn(PlayerSetSpawnEvent e){
-        if(!e.isCanceled()&&e.getNewSpawn()!=null&&e.getEntity() instanceof ServerPlayer p&&p.getServer().getPlayerList().getPlayer(p.getUUID())==p&&!e.getNewSpawn().equals(p.getRespawnPosition())){var d=of(p.getServer());if(d.bindings.remove(p.getUUID())!=null)d.setDirty();PENDING.remove(p.getUUID());}
+        if(!e.isCanceled()&&e.getNewSpawn()!=null&&e.getEntity() instanceof ServerPlayer p&&p.getServer().getPlayerList().getPlayer(p.getUUID())==p&&(!e.getNewSpawn().equals(p.getRespawnPosition())||!e.getSpawnLevel().equals(p.getRespawnDimension()))){var d=of(p.getServer());if(d.bindings.remove(p.getUUID())!=null)d.setDirty();PENDING.remove(p.getUUID());}
     }
     @SubscribeEvent public static void respawn(PlayerEvent.PlayerRespawnEvent e){
         if(e.isEndConquered()||!(e.getEntity() instanceof ServerPlayer p)||!of(p.getServer()).bindings.containsKey(p.getUUID()))return;
@@ -72,6 +72,7 @@ public final class NomadBunks extends SavedData {
     @SubscribeEvent public static void tick(TickEvent.PlayerTickEvent e){
         if(e.phase!=TickEvent.Phase.END||!(e.player instanceof ServerPlayer p))return;
         Pending pending=PENDING.get(p.getUUID());if(pending==null)return;
+        if(p.getServer().getTickCount()>pending.expires()){fallback(p,"ship not loaded in time");return;}
         if(!p.isAlive()||p.isPassenger()||p.level()!=pending.level()||!BunkSpawnPolicy.waiting(p.position().distanceToSqr(pending.fallback()),p.getServer().getTickCount(),pending.expires())){fallback(p,"player moved");return;}
         Binding binding=of(p.getServer()).bindings.get(p.getUUID());if(binding==null){PENDING.remove(p.getUUID());return;}
         KestrelEntity ship=null;ServerLevel target=null;

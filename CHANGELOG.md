@@ -2,6 +2,14 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-rebuild.2.18] — 2027-01-01 — Atmosphere equipment, mobile bunk and Deep Space staging
+
+- Existing Atmosphere Disc now has a separate persistent equipment slot and native inventory-accessible menu, two 8-colour channels, hand equip, old chest-slot migration, authoritative protection and tracking sync. Reuse supplied NPC suit texture, wide/slim model pose and translucent head field with staged visual deployment. No new fuel or armour requirement.
+- Nomad bunk binds owner to vessel UUID and resolves actual stationary safe hull at respawn, bounded chunk lookup and normal spawn fallback. Clear with /spacesoul clearshipspawn. No time skip or moving-cabin support.
+- Add shared void spacesoul:deep_space, native physical flight, vacuum/zero gravity and starfield without Sol planets. Operator /spacesoul deepspace and /spacesoul solreturn use saved origin and existing ship transfer. No actual new solar systems or full crew transfers yet.
+- R10 blunt cuboid Rift Serpent HTML study only; no runtime creature. Protocol37, new resource, policy and dedicated dimension smoke checks. Exact isolated Java layout/bunk/transit tests passed; full Forge compile, actual death/respawn, rendering and transfer gameplay pending.
+- Five .2.17 checks accepted; natural planetary entry and normal Earth fall damage remain unchecked. Retain shared Sol default and legacy recovery.
+
 ## Unreleased — Rebuild 2.18 specification (documentation only)
 
 - Record five owner-confirmed .2.17 checks, two unchecked.

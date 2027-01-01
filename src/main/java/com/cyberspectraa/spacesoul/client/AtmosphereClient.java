@@ -14,7 +14,7 @@ import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 @Mod.EventBusSubscriber(modid=SpaceSoul.MOD_ID,value=Dist.CLIENT)
 public final class AtmosphereClient {
     @SubscribeEvent public static void inventory(ScreenEvent.Init.Post e){
-        if(e.getScreen() instanceof InventoryScreen screen)e.addListener(Button.builder(Component.literal("Atmosphere"),b->AstroNetwork.openAtmosphere()).bounds(screen.getGuiLeft()+77,Math.max(0,screen.getGuiTop()-20),91,18).build());
+        if(e.getScreen() instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> screen&&(screen instanceof InventoryScreen||screen instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen))e.addListener(Button.builder(Component.literal("Atmosphere"),b->AstroNetwork.openAtmosphere()).bounds(screen.getGuiLeft()+77,Math.max(0,screen.getGuiTop()-20),91,18).build());
     }
     @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut e){AstroNetwork.clearSuits();AtmosphereLayer.clear();}
     @Mod.EventBusSubscriber(modid=SpaceSoul.MOD_ID,value=Dist.CLIENT,bus=Mod.EventBusSubscriber.Bus.MOD)
