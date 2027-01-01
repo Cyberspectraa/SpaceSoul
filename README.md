@@ -78,6 +78,9 @@ Natural surface NPCs enter from high altitude, land away from players, explore a
 ## Rebuild.2.15 — test shared Sol
 New opt-in spacesoul:sol_test dimension, real shared XYZ positions, static compressed 20-body layout. Back up worlds, preferably create a fresh Creative test save. Sit in a Swift/Nomad, run /spacesoul soltest as operator (repeat if chunks preparing). Existing B atlas, V cruise, movement controls and speed wheel. Guide/approach and land, subsequent altitude launches use same test dimension. /spacesoul return for Earth; /spacesoul legacyspace on surface restores old launch mode. /nomadcomms summon can spawn a real test ship nearby. Natural NPC traffic, orbits, surface-sky alignment and full multiplayer verification pending. Matching protocol 36. [Architecture and limitations](docs/shared-universe-coordinates.md).
 
+## Rebuild.2.16 — shared Sol corrections
+Owner confirmed ten of eleven initial shared Sol checks. A/D corrected, moving ships request a bounded chunk neighbourhood ahead, and guides wait for missing chunks rather than discard their route immediately. At a solid planet's 32m safety boundary, face it and keep holding forward for 0.6s to request entry; B > Land remains available within range. Natural departure faces outward. Gas-giant/Sun restrictions unchanged. Use a fresh or backed-up test world, matching protocol36. Actual round-trip and chunk performance need testing. [Details](docs/shared-universe-coordinates.md).
+
 ## Current status
 
 Current test version: 0.5.0-alpha.32 textured ships and cabin fittings (full CI passed, gameplay verification pending).

@@ -74,3 +74,6 @@ Owner still reports jitter when leaving seat and explicitly wants walking only o
 
 ## Rebuild.2.15 shared Sol test dimension
 See docs/shared-universe-coordinates.md for implementation, scope and test instructions. Opt-in physical shared dimension replaces offsets only for test participants; native entity tracking and collisions, real positions in empty interplanetary space, no party needed. Legacy remains default. Natural NPC traffic migration and live two-client proof pending. Existing owner cannot test multiplayer; real test-pilot command and new two-hull dedicated smoke are partial checks, not proof of simultaneous pilots.
+
+## Rebuild.2.16 acceptance and controls
+Owner reports .2.15 stationary cabin walking, independent test NPC encounters, persistence, identity/cargo, both hulls flight, cruise cancellation and guides working. Actual multiplayer with two pilots still not verified. Correct A/D, add rate-limited forward chunk readiness and guide waiting, add deliberate forward-only planetary approach transfer; preserve shared physical coordinates and accepted cabin behavior. See docs/shared-universe-coordinates.md.

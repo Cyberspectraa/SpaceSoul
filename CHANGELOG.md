@@ -2,6 +2,14 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-rebuild.2.16] — 2027-01-01 — Shared Sol handling and approaches
+
+- Record ten of eleven owner-confirmed .2.15 checks, including planet visibility and stable HOLD cabin; planetary entry/altitude departure still unverified.
+- Correct reversed lateral thrust in both local and cruise flight. Preserve forward/back/vertical handling, spacecraft speeds and native coordinates.
+- Non-blocking bounded next-step/forward chunk preparation using existing launch ticket budget; guides hold and resume while chunks load, cancel on 240 ticks of continuous loading or genuine obstruction. Distinct action-bar diagnostics.
+- Retain 32m planetary safety shell, add deliberate aligned forward-only entry after 12 consecutive blocked ticks at a solid planet; B Land and automatic guide arrival still work through existing transfer path. Guard unsupported atmospheres, rate-limit retry, natural launch faces away from planet.
+- Exact isolated Java 17-target layout tests passed all 640 arrivals/12,160 routes (4,977 detours), 49 headings, per-body approach intent and bounded lookahead. Existing local/CI test gates unchanged. Protocol 36 unchanged; full Forge, entry round-trip, actual chunk stalls and multiplayer pending. No NPC/creature/system expansion.
+
 ## [0.5.0-rebuild.2.15] — 2027-01-01 — Opt-in compressed shared Sol prototype
 
 - Add isolated physical Sol dimension with 20 fixed game-scale cube bodies and actual shared Minecraft entity positions. No routine private offsets or movement teleport in test dimension. Preserve legacy dimension and save layout.
