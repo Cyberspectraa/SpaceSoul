@@ -26,6 +26,26 @@ public final class CompressedSolLayoutTest {
                 }
             }
         }
+        for(int yaw=-360;yaw<=360;yaw+=15){
+            double rad=Math.toRadians(yaw);Point right=CompressedSolLayout.right(yaw);
+            Point forward=new Point(-Math.sin(rad),0,Math.cos(rad));
+            check(Math.abs(right.x()*forward.x()+right.z()*forward.z())<1e-9,"orthogonal strafe");
+            check(Math.abs(right.x()+forward.z())<1e-9&&Math.abs(right.z()-forward.x())<1e-9,"right-handed Minecraft strafe");
+        }
+        check(CompressedSolLayout.right(0).x()<-0.99&&CompressedSolLayout.right(90).z()<-0.99,"cardinal D direction");
+        for(var b:bodies){
+            Point at=b.center().add(new Point(b.half()+CompressedSolLayout.SAFETY+1,0,0)),into=new Point(-1,0,0);
+            check(CompressedSolLayout.blockingBody(at,at.add(into.scale(2)))==b,"approach boundary "+b.id());
+            check(CompressedSolLayout.entryIntent(b,at,into,1,0,0)==!b.id().equals("sun"),"deliberate approach "+b.id());
+            check(!CompressedSolLayout.entryIntent(b,at,into,0,1,0)&&!CompressedSolLayout.entryIntent(b,at,into,1,0,1)&&!CompressedSolLayout.entryIntent(b,at,into.scale(-1),1,0,0),"no strafe, vertical or outward auto entry");
+            check(!CompressedSolLayout.entryIntent(b,CompressedSolLayout.arrival(b,0),into,1,0,0),"no distant entry");
+        }
+        Point origin=new Point(10,256,20);
+        for(double speed:new double[]{.1,1,3,5}){
+            Point ahead=CompressedSolLayout.lookAhead(origin,new Point(speed,0,0));
+            check(ahead.x()-origin.x()>=24&&ahead.x()-origin.x()<=48&&ahead.z()==origin.z(),"bounded lookahead");
+        }
+        check(CompressedSolLayout.lookAhead(origin,new Point(0,5,0)).equals(origin),"vertical needs no extra horizontal chunks");
         var sun=CompressedSolLayout.body("sun");
         check(!CompressedSolLayout.clear(new Point(-1000,256,0),new Point(1000,256,0)),"swept Sun crossing");
         check(CompressedSolLayout.clear(new Point(-1000,800,0),new Point(1000,800,0)),"clear high lane");

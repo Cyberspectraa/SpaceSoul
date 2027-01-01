@@ -47,6 +47,31 @@ public final class CompressedSolLayout {
         for(Body b:BODIES)if(intersects(b,from,to,SAFETY))return false;
         return true;
     }
+    /** Minecraft yaw zero faces +Z; right therefore points toward -X. */
+    public static Point right(double yawDegrees){
+        double yaw=Math.toRadians(yawDegrees);
+        return new Point(-Math.cos(yaw),0,-Math.sin(yaw));
+    }
+    public static Body blockingBody(Point from,Point to){
+        Body best=null;double nearest=Double.POSITIVE_INFINITY;
+        for(Body body:BODIES)if(intersects(body,from,to,SAFETY)){
+            double gap=gap(body,from);
+            if(gap<nearest){nearest=gap;best=body;}
+        }
+        return best;
+    }
+    public static boolean entryIntent(Body body,Point at,Point look,int forward,int side,int vertical){
+        if(body==null||body.id.equals("sun")||forward!=1||side!=0||vertical!=0||gap(body,at)>ENTRY)return false;
+        Point toward=body.center.subtract(at);
+        double length=toward.length()*look.length();
+        return length>1e-6&&(toward.x*look.x+toward.y*look.y+toward.z*look.z)/length>=.65;
+    }
+    public static Point lookAhead(Point at,Point step){
+        double length=Math.hypot(step.x,step.z);
+        if(length<1e-6)return at;
+        double distance=Math.min(48,Math.max(24,length*10));
+        return at.add(new Point(step.x*distance/length,0,step.z*distance/length));
+    }
     public static Point approach(Body b,Point from){
         Point d=from.subtract(b.center);
         double max=Math.max(Math.abs(d.x),Math.max(Math.abs(d.y),Math.abs(d.z)));

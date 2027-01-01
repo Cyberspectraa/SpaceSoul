@@ -66,7 +66,7 @@ public final class SpaceTravel {
                 ctx.getSource().sendSuccess(()->Component.literal("Belt cell ready: "+cell),false);return 1;
             }));
         event.getDispatcher().register(Commands.literal("spacesoul")
-                .then(Commands.literal("soltest").requires(source->source.hasPermission(2)).executes(c->enterSolTest(c.getSource())))
+                .then(Commands.literal("soltest").requires(source->source.hasPermission(2)).executes(c->enterSolTest(c.getSource(),false)))
                 .then(Commands.literal("legacyspace").requires(source->source.hasPermission(2)).executes(c->{ServerPlayer p=c.getSource().getPlayerOrException();if(inSpace(p))return 0;p.getPersistentData().remove(SOL_TEST);c.getSource().sendSuccess(()->Component.literal("Legacy space selected for future launches."),false);return 1;}))
                 .then(Commands.literal("space").executes(context -> enter(context.getSource())))
                 .then(Commands.literal("return").executes(context -> leave(context.getSource())))
@@ -83,7 +83,7 @@ public final class SpaceTravel {
     }
     /** Opt in explicitly; subsequent natural departures use the same system.
      * Existing worlds and pilots that did not opt in retain legacy travel. */
-    private static int enterSolTest(CommandSourceStack source)throws com.mojang.brigadier.exceptions.CommandSyntaxException{
+    private static int enterSolTest(CommandSourceStack source,boolean outward)throws com.mojang.brigadier.exceptions.CommandSyntaxException{
         ServerPlayer p=source.getPlayerOrException();
         if(inSpace(p)||!p.isAlive()||p.isSpectator()||!SoulCoreFlight.canEnter(p)||ShipArrival.active(p)||com.cyberspectraa.spacesoul.ship.CabinTravel.tagged(p))return 0;
         var surface=PlanetSurfaces.of(p.level().dimension());
@@ -111,6 +111,7 @@ public final class SpaceTravel {
         }
         previous.putFloat("yaw",p.getYRot());previous.putFloat("pitch",0);
         Vec3 direction=CompressedSol.center(body).subtract(at);
+        if(outward)direction=direction.scale(-1);
         float yaw=(float)Math.toDegrees(Math.atan2(-direction.x,direction.z));
         if(ship!=null){if(!ship.transferPilot(p,destination,at.x,at.y,at.z,yaw,0)){source.sendFailure(Component.literal("Test entry failed; original ship retained."));return 0;}}
         else p.teleportTo(destination,at.x,at.y,at.z,yaw,0);
@@ -169,7 +170,7 @@ public final class SpaceTravel {
         if(ship!=null&&(!natural||!ship.ready()||ship.deploying()||ship.getFirstPassenger()!=player)){
             source.sendFailure(Component.literal("Fly the ship above the launch altitude first."));return 0;
         }
-        if(player.getPersistentData().getBoolean(SOL_TEST))return enterSolTest(source);
+        if(player.getPersistentData().getBoolean(SOL_TEST))return enterSolTest(source,natural);
         Vec3 sector=AstroFlight.reserveEntryAnchor(player);
         if(sector==null){AstroFlight.clear(player);source.sendFailure(Component.literal("No private space frame available; launch cancelled."));return 0;}
         if(!LaunchChunks.ready(player,destination,sector)||!LaunchChunks.commitAllowed(source.getServer())){
