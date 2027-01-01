@@ -2,6 +2,14 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-rebuild.2.18.3] — 2027-01-01 — Respawn without rescue and atlas clarity
+
+- Owner confirms 11/12 .2.18.2 tests; Deep Space unchecked. Reports death returning ship to Earth and preventing departure; atlas visuals unclear.
+- Remove automatic Earth rescue on loss of Core, /spacesoul return, sneak-use return and missing-seat/giant atmosphere Earth escapes. Normal deliberate Earth entry remains, pressure/void hazards and death use ordinary rules.
+- Owned seated modern ship can fly and travel without personal Soul Core. Clear stale flight/seat/cabin state on death respawn. Allow safe bound bunk after equipment loss; wait bounded time for hull to settle, retain normal fallback only for unsafe/unavailable hull. Preserve intentional Deep Space return record across clone.
+- Shared Sol atlas schematic spacing, readable fixed icon angle, brighter materials, selected label on top and compact dot for crowded tiny bodies. No world coordinate change.
+- Java17-target isolated travel-access/atlas math tests passed; new local/CI and source gates. Full Forge/client, death round trip and Deep Space tests pending; protocol37 unchanged.
+
 ## [0.5.0-rebuild.2.18.2] — 2027-01-01 — Equipment lifecycle and build gate fix
 
 - Owner's .2.18.1 build passed standalone policy checks but validator still expected four key mappings. Validate all five by exact ID and registration ownership; do not disable the check.

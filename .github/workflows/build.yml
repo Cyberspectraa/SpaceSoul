@@ -61,6 +61,8 @@ jobs:
         run: |
           javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/space/AtlasProjection.java tools/AtlasProjectionTest.java
           java -cp /tmp/spacesoul-math AtlasProjectionTest
+          javac -cp /tmp/spacesoul-math -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/flight/TravelAccess.java tools/TravelAccessTest.java
+          java -cp /tmp/spacesoul-math TravelAccessTest
       - name: Test solar heat safety
         run: |
           javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/space/SolarHeat.java tools/SolarHeatTest.java

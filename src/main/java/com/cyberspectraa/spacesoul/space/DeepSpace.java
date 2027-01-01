@@ -14,6 +14,11 @@ import net.minecraft.world.phys.*;
 public final class DeepSpace {
     public static final ResourceKey<Level> DIMENSION=ResourceKey.create(Registries.DIMENSION,new ResourceLocation(SpaceSoul.MOD_ID,"deep_space"));
     private static final String RETURN="spacesoul_deep_return";
+    // This is a ship-specific, deliberate transit return record, not a rescue.
+    public static void copyReturn(net.minecraft.world.entity.player.Player from,net.minecraft.world.entity.player.Player to){
+        CompoundTag record=from.getPersistentData().getCompound(RETURN);
+        if(record.hasUUID("Vessel"))to.getPersistentData().put(RETURN,record.copy());
+    }
     public static boolean is(Level level){return level!=null&&DIMENSION.equals(level.dimension());}
     public static boolean clear(Vec3 from,Vec3 to){return CompressedSolLayout.deepClear(CompressedSol.point(from),CompressedSol.point(to));}
     public static int travel(CommandSourceStack source,boolean returning)throws com.mojang.brigadier.exceptions.CommandSyntaxException{

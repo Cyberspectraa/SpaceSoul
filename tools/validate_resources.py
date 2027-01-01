@@ -296,3 +296,13 @@ for row in spec["motif"]:
         expected.extend(spec["palette"][c])
 assert len(spec["motif"])==16 and zlib.decompress(module_data)==expected
 print("Validated original Atmosphere Module sprite and single suit renderer.")
+
+# Owner explicitly removed Earth rescue teleportation: only a range-checked
+# normal Earth landing may invoke the Earth transfer helper.
+travel=(ROOT/"src/main/java/com/cyberspectraa/spacesoul/space/SpaceTravel.java").read_text()
+assert 'Commands.literal("return")' not in travel and "returnToSurface(" not in travel
+assert travel.count("landEarth(")==2 and 'if(body.equals("earth"))return landEarth(' in travel
+assert "protectFromVoid(" not in travel
+for java in (ROOT/"src/main/java/com/cyberspectraa/spacesoul").rglob("*.java"):
+    assert "SpaceTravel.leave(" not in java.read_text(encoding="utf-8"), str(java)
+print("Validated deliberate Earth landing only; no emergency return hook.")

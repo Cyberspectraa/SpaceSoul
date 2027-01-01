@@ -96,6 +96,9 @@ The existing Disc is now named Atmosphere Module with a rectangular regulator ic
 ## Rebuild.2.18.2 — build and equipment correction
 Correct the keybinding validator for five controls, including H; renew the Atmosphere capability handle after Forge revives a player during dimension transfer without recreating its saved equipment. This addresses the supplied .2.18 crash and .2.18.1 validation failure. Rebuild normally; protocol37 unchanged. Retest repeated Sol departures/returns, module persistence and death before proceeding.
 
+## Rebuild.2.18.3 — normal death and respawn
+No emergency Earth return: dying uses your last valid vanilla spawn or bound Nomad bunk. Missing or unsafe bunk falls back to vanilla spawn; the ship itself never teleports because of death or missing equipment. Owned piloted Swift/Nomad can travel without a Soul Core, which remains personal flight equipment. Land on Earth by approaching it normally. The old /spacesoul return and sneak-use return instructions in historical test sections below are obsolete. Deep Space solreturn remains an intentional transit command, not a rescue. Atlas overview uses clearer schematic spacing and icons. Full Forge/gameplay verification pending; use backups.
+
 ## Current status
 
 Current test version: 0.5.0-alpha.32 textured ships and cabin fittings (full CI passed, gameplay verification pending).

@@ -423,6 +423,10 @@ public final class SpaceTravel {
         }
     }
 
+    @SubscribeEvent
+    public static void cloneTravel(net.minecraftforge.event.entity.player.PlayerEvent.Clone e){
+        if(!e.getEntity().level().isClientSide)DeepSpace.copyReturn(e.getOriginal(),e.getEntity());
+    }
     /** Death uses vanilla respawn or the separately validated Nomad bunk. */
     @SubscribeEvent
     public static void resetOnRespawn(net.minecraftforge.event.entity.player.PlayerEvent.PlayerRespawnEvent e){

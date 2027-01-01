@@ -168,6 +168,8 @@ def main():
         run(["java", "-cp", tmp, "CompressedSolLayoutTest"])
         run(["javac", "-cp", tmp, "-d", tmp, source / "BunkSpawnPolicy.java", ROOT / "tools/ShipLivingPolicyTest.java"])
         run(["java", "-cp", tmp, "ShipLivingPolicyTest"])
+        run(["javac", "-d", tmp, source.parent / "flight/TravelAccess.java", source.parent / "space/AtlasProjection.java", ROOT / "tools/TravelAccessTest.java"])
+        run(["java", "-cp", tmp, "TravelAccessTest"])
         run(["java", "-cp", tmp, "CabinPolicyTest"])
         run(["java", "-cp", tmp, "PhysicsWeatherTest"])
     props = dict(line.split("=", 1) for line in (ROOT / "gradle.properties").read_text().splitlines() if "=" in line and not line.startswith("#"))
