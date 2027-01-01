@@ -114,6 +114,7 @@ public final class SpaceTravel {
         Vec3 direction=CompressedSol.center(body).subtract(at);
         if(outward)direction=direction.scale(-1);
         float yaw=(float)Math.toDegrees(Math.atan2(-direction.x,direction.z));
+        com.mojang.logging.LogUtils.getLogger().info("SpaceSoul Sol entry: source={}, destination={}, mounted={}",p.level().dimension().location(),destination.dimension().location(),ship!=null);
         if(ship!=null){if(!ship.transferPilot(p,destination,at.x,at.y,at.z,yaw,0)){source.sendFailure(Component.literal("Space entry failed; original ship retained."));return 0;}}
         else p.teleportTo(destination,at.x,at.y,at.z,yaw,0);
         LaunchChunks.committed(p.getServer());AstroFlight.clear(p);p.getPersistentData().remove(LEGACY_SPACE);
@@ -121,6 +122,7 @@ public final class SpaceTravel {
         else if(!surface.atmosphereOnly()){CompoundTag sites=p.getPersistentData().getCompound(SITES);sites.put(body,previous);p.getPersistentData().put(SITES,sites);}
         com.cyberspectraa.spacesoul.flight.CompressedSolFlight.target(p,body);
         SoulCoreFlight.arriveInSpace(p);p.setDeltaMovement(Vec3.ZERO);p.fallDistance=0;
+        com.mojang.logging.LogUtils.getLogger().info("SpaceSoul Sol entry completed: dimension={}, mounted={}",p.level().dimension().location(),p.isPassenger());
         source.sendSuccess(()->Component.literal("Shared Sol. B: atlas, V: cruise, /spacesoul return: emergency Earth return."),false);return 1;
     }
 

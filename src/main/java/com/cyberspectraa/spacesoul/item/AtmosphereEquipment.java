@@ -26,7 +26,7 @@ import net.minecraft.core.Direction;
 public final class AtmosphereEquipment {
     public static final Capability<Slot> CAP=CapabilityManager.get(new CapabilityToken<>(){});
     public static final class Slot extends ItemStackHandler {
-        private int last=-1;
+        private int last=-1,syncDelay;
         public Slot(){super(1);}
         @Override public int getSlotLimit(int slot){return 1;}
         @Override public boolean isItemValid(int slot,ItemStack stack){return stack.is(SoulItems.ATMOSPHERE_DISC.get());}
@@ -49,8 +49,8 @@ public final class AtmosphereEquipment {
     public static Slot slot(Player p){return p.getCapability(CAP).orElseThrow(()->new IllegalStateException("Missing atmosphere equipment"));}
     public static ItemStack stack(Player p){return p.getCapability(CAP).map(s->s.getStackInSlot(0)).orElse(ItemStack.EMPTY);}
     public static boolean equipped(Player p){return p.level().isClientSide?AstroNetwork.suit(p.getUUID()).active():stack(p).is(SoulItems.ATMOSPHERE_DISC.get());}
-    private static void migrate(ServerPlayer p){
-        ItemStack old=p.getItemBySlot(EquipmentSlot.CHEST);Slot s=slot(p);
+    private static void migrate(ServerPlayer p,Slot s){
+        ItemStack old=p.getItemBySlot(EquipmentSlot.CHEST);
         if(old.is(SoulItems.ATMOSPHERE_DISC.get())&&s.getStackInSlot(0).isEmpty()){
             s.setStackInSlot(0,old.copyWithCount(1));p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);
         }
@@ -60,10 +60,17 @@ public final class AtmosphereEquipment {
     }
     @SubscribeEvent public static void tick(TickEvent.PlayerTickEvent e){
         if(e.phase!=TickEvent.Phase.END||!(e.player instanceof ServerPlayer p)||!p.isAlive())return;
-        migrate(p);Slot s=slot(p);ItemStack i=s.getStackInSlot(0);
+        var capability=p.getCapability(CAP).resolve();
+        if(capability.isEmpty())return; // player capabilities can be temporarily unavailable during lifecycle changes
+        Slot s=capability.get();migrate(p,s);
+        if(s.syncDelay>0){s.syncDelay--;return;}
+        ItemStack i=s.getStackInSlot(0);
         int value=i.isEmpty()?0:1+SuitColours.primary(i)*16+SuitColours.accent(i);
         if(s.last!=value){boolean activation=s.last==0&&value!=0;s.last=value;sync(p,activation);}
         else if(p.tickCount%100==0)sync(p,false);
+    }
+    @SubscribeEvent public static void changedWorld(PlayerEvent.PlayerChangedDimensionEvent e){
+        if(e.getEntity() instanceof ServerPlayer p)p.getCapability(CAP).ifPresent(s->{s.last=-1;s.syncDelay=3;});
     }
     @SubscribeEvent public static void track(PlayerEvent.StartTracking e){
         if(e.getEntity() instanceof ServerPlayer observer&&e.getTarget() instanceof ServerPlayer target){
@@ -79,7 +86,7 @@ public final class AtmosphereEquipment {
     }
     @SubscribeEvent(priority=net.minecraftforge.eventbus.api.EventPriority.LOWEST) public static void drops(LivingDropsEvent e){
         if(!(e.getEntity() instanceof ServerPlayer p)||p.level().getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY)||e.isCanceled())return;
-        ItemStack item=slot(p).extractItem(0,1,false);
+        ItemStack item=p.getCapability(CAP).map(s->s.extractItem(0,1,false)).orElse(ItemStack.EMPTY);
         if(!item.isEmpty())e.getDrops().add(new ItemEntity(p.level(),p.getX(),p.getY()+.5,p.getZ(),item));
     }
     private AtmosphereEquipment(){}

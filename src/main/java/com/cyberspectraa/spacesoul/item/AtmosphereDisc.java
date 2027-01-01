@@ -12,7 +12,12 @@ public final class AtmosphereDisc extends Item {
     @Override public InteractionResultHolder<ItemStack> use(Level level,Player player,InteractionHand hand){
         ItemStack stack=player.getItemInHand(hand);
         if(!level.isClientSide){
-            var slot=AtmosphereEquipment.slot(player);
+            if(player.isShiftKeyDown()&&player instanceof net.minecraft.server.level.ServerPlayer p){
+                p.openMenu(new net.minecraft.world.SimpleMenuProvider((id,inv,owner)->new AtmosphereMenu(id,inv),Component.literal("Atmosphere")));
+                return InteractionResultHolder.success(stack);
+            }
+            var capability=player.getCapability(AtmosphereEquipment.CAP).resolve();if(capability.isEmpty())return InteractionResultHolder.fail(stack);
+            var slot=capability.get();
             if(!slot.getStackInSlot(0).isEmpty()){player.displayClientMessage(Component.literal("Atmosphere slot already occupied."),true);return InteractionResultHolder.fail(stack);}
             slot.setStackInSlot(0,stack.copyWithCount(1));stack.shrink(1);
             if(player instanceof net.minecraft.server.level.ServerPlayer p)AtmosphereEquipment.sync(p,true);
@@ -21,7 +26,7 @@ public final class AtmosphereDisc extends Item {
         return InteractionResultHolder.sidedSuccess(stack,level.isClientSide);
     }
     @Override public void appendHoverText(ItemStack stack,Level level,List<Component> tooltip,TooltipFlag flag){
-        tooltip.add(Component.literal("Dedicated Atmosphere slot. Open Atmosphere from inventory."));
+        tooltip.add(Component.literal("Atmosphere Module. Open equipment with the inventory A button or H."));
         tooltip.add(Component.literal("Supplies breathable air and regulates temperature."));
         tooltip.add(Component.literal("Extreme stellar heat can overload the field."));
     }

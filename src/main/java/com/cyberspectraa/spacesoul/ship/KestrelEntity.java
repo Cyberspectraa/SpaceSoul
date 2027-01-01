@@ -538,7 +538,7 @@ public final class KestrelEntity extends Entity {
             return;
         }
         ensureIdentity();
-        if(nomad()&&tickCount%20==0)NomadBunks.track(this,owner);
+        if(nomad()&&(tickCount<=1||tickCount%20==0))NomadBunks.track(this,owner);
         if(swift()&&entityData.get(OPEN_LOCKERS)!=0&&level() instanceof ServerLevel server){var user=owner==null?null:server.getServer().getPlayerList().getPlayer(owner);if(user==null||!cargoAccess(user)||!(user.containerMenu instanceof net.minecraft.world.inventory.ChestMenu menu)||menu.getContainer()!=swiftCargo)entityData.set(OPEN_LOCKERS,0);}
         if(nomad()&&entityData.get(OPEN_LOCKERS)!=0&&level() instanceof ServerLevel server){
             var user=owner==null?null:server.getServer().getPlayerList().getPlayer(owner);
@@ -796,7 +796,7 @@ public final class KestrelEntity extends Entity {
                 }
             }finally{transferring=false;}
         }
-        if(success){NomadBunks.track(next,owner);discard();}
+        if(success)discard(); // the new Nomad updates its bunk lookup after the transaction, in tick()
         return success;
     }
     @Override public Vec3 getDismountLocationForPassenger(LivingEntity p){

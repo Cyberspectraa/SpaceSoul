@@ -19,7 +19,7 @@ import java.util.*;
 final class AtmosphereLayer extends RenderLayer<AbstractClientPlayer,PlayerModel<AbstractClientPlayer>> {
     private static final ResourceLocation SOURCE=new ResourceLocation("spacesoul","textures/entity/human/space_outfit.png");
     private static final ResourceLocation FIELD=new ResourceLocation("spacesoul","generated/atmosphere/field");
-    private static final Map<String,ResourceLocation> CACHE=new LinkedHashMap<>(32,.75f,true);
+    private static final Map<String,ResourceLocation> CACHE=new LinkedHashMap<>(128,.75f,true);
     private static boolean fieldReady;
     private final PlayerModel<AbstractClientPlayer> suit;
     private final ModelPart field;
@@ -56,7 +56,6 @@ final class AtmosphereLayer extends RenderLayer<AbstractClientPlayer,PlayerModel
             }
             var id=new ResourceLocation("spacesoul","generated/atmosphere/"+key);
             mc.getTextureManager().register(id,new DynamicTexture(image));CACHE.put(key,id);
-            if(CACHE.size()>32){var it=CACHE.entrySet().iterator();var old=it.next();it.remove();mc.getTextureManager().release(old.getValue());}
             return id;
         }catch(Exception ex){return null;}
     }
@@ -66,7 +65,7 @@ final class AtmosphereLayer extends RenderLayer<AbstractClientPlayer,PlayerModel
         // Only the six box UV faces are painted; subtle pixel grid and brighter rim.
         for(int y=0;y<32;y++)for(int x=0;x<64;x++)image.setPixelRGBA(x,y,0);
         for(int[] face:new int[][]{{8,0},{16,0},{0,8},{8,8},{16,8},{24,8}})
-            for(int y=0;y<8;y++)for(int x=0;x<8;x++)image.setPixelRGBA(face[0]+x,face[1]+y,((x==0||x==7||y==0||y==7)?0x44:0x0b)<<24|0x00e0c9a0);
+            for(int y=0;y<8;y++)for(int x=0;x<8;x++)image.setPixelRGBA(face[0]+x,face[1]+y,((x==0||x==7||y==0||y==7)?0x88:0x18)<<24|0x00e0c9a0);
         Minecraft.getInstance().getTextureManager().register(FIELD,new DynamicTexture(image));fieldReady=true;
     }
     @Override public void render(PoseStack poses,MultiBufferSource buffers,int light,AbstractClientPlayer player,float limb,float amount,float partial,float age,float yaw,float pitch){
@@ -90,7 +89,7 @@ final class AtmosphereLayer extends RenderLayer<AbstractClientPlayer,PlayerModel
         suit.renderToBuffer(poses,buffers.getBuffer(progress>=1?RenderType.entityCutoutNoCull(tex):RenderType.entityTranslucent(tex)),light,OverlayTexture.NO_OVERLAY,1,1,1,Math.min(1,.15f+progress*1.5f));
         fieldTexture();field.copyFrom(model.head);
         poses.pushPose();try{field.xScale=field.yScale=field.zScale=.95f+.05f*progress;
-            field.render(poses,buffers.getBuffer(RenderType.entityTranslucent(FIELD)),light,OverlayTexture.NO_OVERLAY,1,1,1,Math.max(0,(progress-.3f)/.7f));
+            field.render(poses,buffers.getBuffer(RenderType.entityTranslucent(FIELD)),0xF000F0,OverlayTexture.NO_OVERLAY,1,1,1,Math.max(0,(progress-.3f)/.7f));
         }finally{poses.popPose();}
     }
 }

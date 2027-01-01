@@ -15,11 +15,12 @@ public final class SpaceKeys {
     static final KeyMapping TOGGLE=new KeyMapping("key.spacesoul.cosmic",GLFW.GLFW_KEY_V,CAT);
     static final KeyMapping COMMS=new KeyMapping("key.spacesoul.comms",GLFW.GLFW_KEY_C,CAT);
     static final KeyMapping MOUSE=new KeyMapping("key.spacesoul.mouse_helm",GLFW.GLFW_KEY_R,CAT);
+    static final KeyMapping ATMOSPHERE=new KeyMapping("key.spacesoul.atmosphere",GLFW.GLFW_KEY_H,CAT);
     private static boolean registered;
     @SubscribeEvent public static void register(RegisterKeyMappingsEvent e){
         if(registered)return;
         registered=true;
-        e.register(ATLAS);e.register(TOGGLE);e.register(COMMS);e.register(MOUSE);
+        e.register(ATLAS);e.register(TOGGLE);e.register(COMMS);e.register(MOUSE);e.register(ATMOSPHERE);
     }
     private SpaceKeys(){}
 }

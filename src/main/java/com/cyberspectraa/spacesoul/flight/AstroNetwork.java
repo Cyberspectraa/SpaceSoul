@@ -63,7 +63,7 @@ public final class AstroNetwork {
     private static final java.util.LinkedHashMap<java.util.UUID,SuitState> SUITS=new java.util.LinkedHashMap<>(64,.75f,true);
     private static final java.util.Map<java.util.UUID,Long> SUIT_START=new java.util.HashMap<>();
     public static SuitState suit(java.util.UUID id){return SUITS.getOrDefault(id,new SuitState(id,false,0,1,false));}
-    public static float suitProgress(java.util.UUID id){return Math.min(1,Math.max(0,(System.nanoTime()-SUIT_START.getOrDefault(id,0L))/900000000f));}
+    public static float suitProgress(java.util.UUID id){Long start=SUIT_START.get(id);return start==null?1:Math.min(1,Math.max(0,(System.nanoTime()-start)/900000000f));}
     public static void clearSuits(){SUITS.clear();SUIT_START.clear();}
     public static void openAtmosphere(){CHANNEL.sendToServer(new SuitRequest());}
     public static void suitTo(ServerPlayer observer,java.util.UUID id,boolean active,int primary,int accent){CHANNEL.send(PacketDistributor.PLAYER.with(()->observer),new SuitState(id,active,primary,accent,false));}
