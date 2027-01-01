@@ -715,7 +715,7 @@ public final class KestrelEntity extends Entity {
                 var target=NomadInterior.target(this,p);
                 if(target==CabinInteraction.Target.BUNK){restAtBunk(server);return InteractionResult.SUCCESS;}
                 if(target==CabinInteraction.Target.LIFE_SUPPORT){
-                    p.displayClientMessage(Component.literal(cabinField()?"Life support active: sealed space cabin. Solar heat still dangerous.":"Life support standby: field activates in sealed space cabin. Keep your Atmosphere Disc equipped outside."),false);return InteractionResult.SUCCESS;}
+                    p.displayClientMessage(Component.literal(cabinField()?"Life support active: sealed space cabin. Solar heat still dangerous.":"Life support standby: field activates in sealed space cabin. Keep your Atmosphere Module equipped outside."),false);return InteractionResult.SUCCESS;}
                 int locker=target.locker();
                 if(locker>=0){openLocker(server,locker);return InteractionResult.SUCCESS;}
                 if(space()&&cabinMember(p)&&target==CabinInteraction.Target.SEAT&&!isVehicle()&&pilotFits(p)){

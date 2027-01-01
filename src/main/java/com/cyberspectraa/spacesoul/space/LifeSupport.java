@@ -26,7 +26,7 @@ public final class LifeSupport {
         if(shield&&p.isEyeInFluid(net.minecraft.tags.FluidTags.WATER))p.setAirSupply(p.getMaxAirSupply());
         if(hostile&&!shield&&!exempt){
             int ticks=FieldProtection.exposure(data.getInt(EXPOSURE),hostile,shield,exempt);data.putInt(EXPOSURE,ticks);
-            if(ticks==1||p.tickCount%100==0)p.displayClientMessage(net.minecraft.network.chat.Component.literal("Environmental field offline! Equip an Atmosphere Module or return to Earth."),true);
+            if(ticks==1||p.tickCount%100==0)p.displayClientMessage(net.minecraft.network.chat.Component.literal("Environmental field offline! Equip an Atmosphere Module or reach breathable shelter."),true);
             if(FieldProtection.damage(ticks)&&p.tickCount%40==0)p.hurt(p.damageSources().drown(),2);
             if(FieldProtection.damage(ticks)&&p.tickCount%100==0&&surface!=null){
                 if(temperature>80)p.hurt(p.damageSources().onFire(),2);

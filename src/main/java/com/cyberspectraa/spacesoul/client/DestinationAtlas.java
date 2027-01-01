@@ -21,7 +21,7 @@ public final class DestinationAtlas extends Screen {
     private final long opened=System.nanoTime();
     private long pathDay=Long.MIN_VALUE;
     private int selected,page,rows,left,top,pw,ph,mx,my,mw,mh,ix,iy,iw,ih,listWidth;
-    private double yaw=.2,tilt=1.18,zoom=1;
+    private double yaw=.2,tilt=1.40,zoom=1;
     private boolean dragging,settings,listOpen=true,layoutInitialized,wide;
     private Button primary,secondary,gear,map,arrival;
     public DestinationAtlas(){super(Component.literal("Navigation atlas"));selected=Math.max(0,Math.min(AstroFlight.BODIES.size()-1,AstroNetwork.client().target()));}
@@ -94,9 +94,9 @@ public final class DestinationAtlas extends Screen {
     private void choosePrimary(){AstroNetwork.send(TravelIntent.target(canLand()?TravelIntent.Kind.ENTER:AstroControls.autoEntry&&NaturalTravel.landable(id())?TravelIntent.Kind.GUIDE_ENTER:TravelIntent.Kind.GUIDE,id()));onClose();}
     private boolean over(double x,double y){return x>=mx&&x<mx+mw&&y>=my&&y<my+mh;}
     private int[] project(Vec3 v,double range,boolean local){
-        double d=v.length(),scale=local||NavigationSpace.compressed()?1/range:d<1?0:AtlasProjection.radial(d,range)/d;
-        Vec3 p=AtlasModels.rotate(v.scale(scale),yaw,tilt);
-        double depth=1/(1+Math.max(-.8,Math.min(.8,p.z))*.22);
+        double d=v.length(),scale=local?1/range:d<1?0:(NavigationSpace.compressed()?AtlasProjection.compressedRadial(d,range):AtlasProjection.radial(d,range))/d;
+        Vec3 p=AtlasModels.rotate(v.scale(scale),yaw,NavigationSpace.compressed()?AtlasProjection.mapTilt(tilt):tilt);
+        double depth=NavigationSpace.compressed()?1:1/(1+Math.max(-.8,Math.min(.8,p.z))*.22);
         double r=Math.min(mw,mh)*.45*zoom;
         return new int[]{mx+mw/2+(int)Math.round(p.x*r*depth),my+mh/2+(int)Math.round(p.y*r*depth)};
     }
@@ -165,18 +165,31 @@ public final class DestinationAtlas extends Screen {
             for(String body:visible)marks.put(body,project(NavigationSpace.center(body,day,pt).subtract(origin),range,local));
             for(String body:visible){
                 int[] q=marks.get(body);
-                double unit=Math.max(3,Math.min(8,Math.min(mw,mh)/36.0));
+                double unit=Math.max(3.5,Math.min(8,Math.min(mw,mh)/30.0));
                 double relative=Math.max(.42,Math.min(2.15,Math.pow(NavigationSpace.half(body)/NavigationSpace.half("earth"),.23)));
                 double radius=Math.max(1.3,unit*relative*AstroControls.atlasBodyScale),outer=1.8;
                 for(var band:RingSystems.bands(body))outer=Math.max(outer,band.outer()/SolarSystem.half(body)*1.42);
                 double nearest=Double.POSITIVE_INFINITY;for(String other:visible)if(!other.equals(body)){int[] o=marks.get(other);nearest=Math.min(nearest,Math.hypot(o[0]-q[0],o[1]-q[1]));}
                 radius=AtlasProjection.fit(radius,outer,nearest);hitRadii.put(body,Math.max(4,radius*outer));
-                if(body.equals(id)){int n=(int)Math.ceil(radius*outer+3);corners(g,q[0],q[1],n,0xff92dce6);}
-                AtlasModels.draw(g,body,q[0],q[1],radius,day,pt,yaw,tilt);
-                if(body.equals(id)||body.equals(parent)||body.equals("sun"))line(g,title(body),q[0]+(int)(radius*outer)+4,q[1]-4,90,0xffe0eff7);
+                if(radius<2.2){
+                    int c=0xff000000|color(body);g.fill(q[0]-1,q[1]-1,q[0]+2,q[1]+2,c);
+                }else AtlasModels.draw(g,body,q[0],q[1],radius,day,pt,NavigationSpace.compressed()?.65:yaw,NavigationSpace.compressed()?.65:tilt);
             }
             if(!local||pos.distanceTo(origin)<=range*1.2){int[] you=project(pos.subtract(origin),range,local);g.fill(you[0]-2,you[1]-1,you[0]+3,you[1]+2,0xff89d3a5);g.fill(you[0]-1,you[1]-2,you[0]+2,you[1]+3,0xff89d3a5);}
-            line(g,local?title(parent)+" system":NavigationSpace.compressed()?"Shared Sol test map":"Live orbital map",mx+6,my+5,mw-12,0xffafc9da);
+            // Draw the selected label and marker last, never beneath another planet.
+            int[] selectedMark=marks.get(id);
+            if(selectedMark!=null&&over(selectedMark[0],selectedMark[1])){
+                int n=(int)Math.ceil(hitRadii.getOrDefault(id,4.0)+2);
+                corners(g,selectedMark[0],selectedMark[1],n,0xff92dce6);
+                String label=title(id);int tw=Math.min(font.width(label),Math.max(0,mw-12));
+                int tx=AtlasProjection.labelX(selectedMark[0]+n+3,tw+4,mx+4,mx+mw-4);
+                int ty=Math.max(my+18,Math.min(my+mh-25,selectedMark[1]-4));
+                if(tx<selectedMark[0]+n+3)ty=Math.max(my+18,selectedMark[1]-n-11);
+                g.fill(tx-2,ty-2,tx+tw+2,ty+10,0xd00a1320);
+                line(g,label,tx,ty,tw,0xffe0eff7);
+            }
+            String mapTitle=local?title(parent)+" system":NavigationSpace.compressed()?"Shared Sol / schematic":"Live orbital map";
+            line(g,mapTitle,mx+6,my+5,mw-12,0xffafc9da);
             if(mh>45)line(g,"Drag / scroll to explore",mx+6,my+mh-13,mw-12,0xff7490a6);
             g.disableScissor();
             drawProfile(g,id,day,pt);
@@ -237,7 +250,7 @@ public final class DestinationAtlas extends Screen {
         return super.mouseClicked(x,y,button);
     }
     @Override public boolean mouseReleased(double x,double y,int button){dragging=false;return super.mouseReleased(x,y,button);}
-    @Override public boolean mouseDragged(double x,double y,int button,double dx,double dy){if(dragging&&button==0){yaw+=dx*.014;tilt=Math.max(-1.5,Math.min(1.5,tilt+dy*.012));return true;}return super.mouseDragged(x,y,button,dx,dy);}
+    @Override public boolean mouseDragged(double x,double y,int button,double dx,double dy){if(dragging&&button==0){yaw+=dx*.014;tilt=NavigationSpace.compressed()?AtlasProjection.mapTilt(tilt+dy*.012):Math.max(-1.5,Math.min(1.5,tilt+dy*.012));return true;}return super.mouseDragged(x,y,button,dx,dy);}
     @Override public boolean mouseScrolled(double x,double y,double delta){if(!settings&&over(x,y)){zoom=Math.max(.65,Math.min(12,zoom*Math.pow(1.18,delta)));return true;}if(!settings&&listOpen&&x>=left&&x<mx&&y>=my&&y<top+ph-33){page=Math.max(0,Math.min((order.size()-1)/rows,page+(delta<0?1:-1)));rebuild();return true;}return super.mouseScrolled(x,y,delta);}
     @Override public boolean isPauseScreen(){return false;}
 }

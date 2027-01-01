@@ -13,7 +13,11 @@ public final class SoulCoreFlight {
         for(ItemStack s:p.getInventory().offhand)if(s.is(SoulItems.SOUL_CORE.get()))return true;
         return false;
     }
-    public static boolean canEnter(ServerPlayer p){return hasCore(p)||p.isCreative()||p.isSpectator();}
+    /** A ship has its own propulsion; a Soul Core is for personal flight only. */
+    public static boolean canEnter(ServerPlayer p){
+        boolean pilot=p.getVehicle() instanceof com.cyberspectraa.spacesoul.ship.KestrelEntity k&&k.modern()&&k.getFirstPassenger()==p&&k.ownedBy(p);
+        return TravelAccess.permitted(hasCore(p),p.isCreative(),p.isSpectator(),pilot);
+    }
     public static void update(ServerPlayer p){
         var a=p.getAbilities(); var root=p.getPersistentData();
         if(com.cyberspectraa.spacesoul.ship.CabinTravel.tagged(p))return;

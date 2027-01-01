@@ -14,23 +14,11 @@ public final class GiantAtmosphere {
         if(e.phase!=TickEvent.Phase.END||!(e.player instanceof ServerPlayer p)||!p.isAlive()||p.isSpectator())return;
         var surface=PlanetSurfaces.of(p.level().dimension());
         if(surface==null||!surface.atmosphereOnly())return;
-        // Keep the old registry entry so existing worlds load; evacuate legacy solar visitors.
-        if(surface==PlanetSurfaces.SUN){
-            try{
-                if(SoulCoreFlight.canEnter(p)){
-                    if(SpaceTravel.enterNatural(p.createCommandSourceStack(),null)!=0)
-                        p.displayClientMessage(Component.literal("Solar exploration now takes place directly in space."),false);
-                }else SpaceTravel.leave(p.createCommandSourceStack());
-            }catch(com.mojang.brigadier.exceptions.CommandSyntaxException ignored){}
-            return;
-        }
-        double boundary=8;
-        if(p.getY()<boundary){
-            if(SoulCoreFlight.canEnter(p)){
-                p.connection.teleport(p.getX(),160,p.getZ(),p.getYRot(),p.getXRot());
-                SoulCoreFlight.arriveInSpace(p);
-                p.displayClientMessage(Component.literal("Core emergency ascent: deep pressure limit reached."),true);
-            }else try{SpaceTravel.leave(p.createCommandSourceStack());}catch(com.mojang.brigadier.exceptions.CommandSyntaxException ignored){}
+        // Pressure is a hazard, not a rescue teleport. Legacy solar visitors
+        // can also depart by normal altitude flight; death uses the normal spawn.
+        if(p.getY()<8&&!p.isCreative()){
+            if(p.tickCount%20==0)p.hurt(p.damageSources().magic(),4);
+            if(p.tickCount%60==0)p.displayClientMessage(Component.literal("Extreme pressure — ascend to escape."),true);
         }else if(p.getY()<85&&p.tickCount%60==0)p.displayClientMessage(Component.literal("Deep pressure layer — ascend to escape"),true);
         p.fallDistance=0;
     }

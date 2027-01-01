@@ -23,8 +23,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.RegisterCommandsEvent;
-import net.minecraftforge.event.entity.living.LivingAttackEvent;
-import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -72,7 +70,6 @@ public final class SpaceTravel {
                 .then(Commands.literal("soltest").requires(source->source.hasPermission(2)).executes(c->enterSolTest(c.getSource(),false)))
                 .then(Commands.literal("legacyspace").requires(source->source.hasPermission(2)).executes(c->{ServerPlayer p=c.getSource().getPlayerOrException();if(inSpace(p))return 0;p.getPersistentData().putBoolean(LEGACY_SPACE,true);c.getSource().sendSuccess(()->Component.literal("Legacy space selected for future launches."),false);return 1;}))
                 .then(Commands.literal("space").executes(context -> enter(context.getSource())))
-                .then(Commands.literal("return").executes(context -> leave(context.getSource())))
                 .then(Commands.literal("rendezvous").requires(source->source.hasPermission(2)).then(Commands.argument("pilot",net.minecraft.commands.arguments.EntityArgument.player()).executes(c->AstroFlight.rendezvous(c.getSource().getPlayerOrException(),net.minecraft.commands.arguments.EntityArgument.getPlayer(c,"pilot")))))
                 .then(land)
                 .then(prepare)
@@ -123,7 +120,7 @@ public final class SpaceTravel {
         com.cyberspectraa.spacesoul.flight.CompressedSolFlight.target(p,body);
         SoulCoreFlight.arriveInSpace(p);p.setDeltaMovement(Vec3.ZERO);p.fallDistance=0;
         com.mojang.logging.LogUtils.getLogger().info("SpaceSoul Sol entry completed: dimension={}, mounted={}",p.level().dimension().location(),p.isPassenger());
-        source.sendSuccess(()->Component.literal("Shared Sol. B: atlas, V: cruise, /spacesoul return: emergency Earth return."),false);return 1;
+        source.sendSuccess(()->Component.literal("Shared Sol. B: atlas, V: cruise. Approach a planet to land."),false);return 1;
     }
 
     public static int enter(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
@@ -156,7 +153,7 @@ public final class SpaceTravel {
             return 0;
         }
         if(!SoulCoreFlight.canEnter(player)){
-            source.sendFailure(Component.literal("Carry a Soul Core to enter space in Survival mode."));
+            source.sendFailure(Component.literal("Use an owned spacecraft or carry a Soul Core for personal flight."));
             return 0;
         }
         ServerLevel destination = source.getServer().getLevel(SPACE);
@@ -284,7 +281,7 @@ public final class SpaceTravel {
         if((CompressedSol.is(p.level())?CompressedSol.gap(body,p.position()):AstroFlight.surfaceDistance(body,AstroFlight.position(p),p.level().getDayTime(),0))>(CompressedSol.is(p.level())?CompressedSolLayout.ENTRY:NaturalTravel.entryRange(body))){
             p.displayClientMessage(Component.literal("Approach closer to "+body+" before entry."),true);return 0;
         }
-        if(body.equals("earth"))return returnToSurface(p,p.createCommandSourceStack(),true);
+        if(body.equals("earth"))return landEarth(p,p.createCommandSourceStack());
         ServerLevel destination=p.getServer().getLevel(surface.dimension);
         if(destination==null){p.displayClientMessage(Component.literal("Surface dimension unavailable."),true);return 0;}
         if(surface.atmosphereOnly()){
@@ -309,11 +306,7 @@ public final class SpaceTravel {
         AstroFlight.clear(p);p.displayClientMessage(Component.literal(p.getVehicle() instanceof KestrelEntity?"Entered "+surface.title()+". Descend with sprint to land.":"Landed on "+surface.title()+". Sneak-use the Soul Core to depart."),false);return 1;
     }
 
-    public static int leave(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
-        return returnToSurface(source.getPlayerOrException(), source, false);
-    }
-
-    private static int returnToSurface(ServerPlayer player, CommandSourceStack source, boolean earthLanding) {
+    private static int landEarth(ServerPlayer player, CommandSourceStack source) {
         if(ShipArrival.active(player)||com.cyberspectraa.spacesoul.ship.CabinTravel.tagged(player)){source.sendFailure(Component.literal("Return to the pilot seat and wait for arrival synchronization."));return 0;}
         if (!inSpace(player)&&PlanetSurfaces.of(player.level().dimension())==null) {
             source.sendFailure(Component.literal("You are already on Earth or outside SpaceSoul."));
@@ -358,15 +351,15 @@ public final class SpaceTravel {
         player.getPersistentData().remove(DATA);
         AstroFlight.clear(player);
         SoulCoreFlight.update(player);
-        source.sendSuccess(() -> Component.literal(earthLanding ? "Landed on Earth (Overworld)." : "Returned from space."), false);
+        source.sendSuccess(() -> Component.literal("Entered Earth."), false);
         return 1;
     }
 
-    /** Last-resort escape for a lost seat, never create or delete a ship here. */
+    /** A lost seat never moves the player to another dimension. */
     public static void recoverMissingShip(ServerPlayer player){
         if(player.isPassenger()||!player.isAlive())return;
         if(inSpace(player)){
-            if(returnToSurface(player,player.createCommandSourceStack(),false)==0)SoulCoreFlight.arriveInSpace(player);
+            SoulCoreFlight.arriveInSpace(player);
             return;
         }
         BlockPos safe=findLanding(player,player.serverLevel(),player.blockPosition());
@@ -404,7 +397,7 @@ public final class SpaceTravel {
 
     @SubscribeEvent
     public static void tick(TickEvent.PlayerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)) return;
+        if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)||!player.isAlive()) return;
         // Restore pre-alpha.7 managed flight state once when upgrading.
         restoreFlight(player);
         if(!com.cyberspectraa.spacesoul.ship.CabinTravel.tick(player))return;
@@ -412,17 +405,12 @@ public final class SpaceTravel {
         if(ShipArrival.tick(player))return;
         if(CompressedSol.physical(player.level())){
             com.cyberspectraa.spacesoul.flight.CompressedSolFlight.tick(player);player.fallDistance=0;
-            if(!com.cyberspectraa.spacesoul.ship.CabinTravel.tagged(player)&&!SoulCoreFlight.canEnter(player)&&player.tickCount%20==0)returnToSurface(player,player.createCommandSourceStack(),false);
             return;
         }
         com.cyberspectraa.spacesoul.flight.CompressedSolFlight.forget(player);
         if(NaturalTravel.tick(player))return;
         AstroFlight.tick(player);
         if (!inSpace(player)) return;
-        // Recover a player who loses their core in space when a safe return exists.
-        if(!com.cyberspectraa.spacesoul.ship.CabinTravel.tagged(player)&&!SoulCoreFlight.canEnter(player)&&player.tickCount%20==0){
-            if(returnToSurface(player,player.createCommandSourceStack(),false)!=0)return;
-        }
         player.fallDistance = 0;
         // NaturalTravel handles deliberate descent; a nearby Earth flyby does not force landing.
         // The build height is not a physical floor in space. Stay within the
@@ -435,10 +423,13 @@ public final class SpaceTravel {
         }
     }
 
+    /** Death uses vanilla respawn or the separately validated Nomad bunk. */
     @SubscribeEvent
-    public static void protectFromVoid(LivingAttackEvent event) {
-        if(event.getEntity() instanceof ServerPlayer player && inSpace(player)
-                && event.getSource().is(DamageTypes.FELL_OUT_OF_WORLD)) event.setCanceled(true);
+    public static void resetOnRespawn(net.minecraftforge.event.entity.player.PlayerEvent.PlayerRespawnEvent e){
+        if(e.isEndConquered()||!(e.getEntity() instanceof ServerPlayer p))return;
+        ShipArrival.cancel(p);NaturalTravel.reset(p);
+        com.cyberspectraa.spacesoul.ship.CabinTravel.finish(p,com.cyberspectraa.spacesoul.ship.CabinTravel.ship(p));
+        AstroFlight.clear(p);
     }
 
     private static boolean inSpace(ServerPlayer player) {

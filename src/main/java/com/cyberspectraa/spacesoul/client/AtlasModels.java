@@ -32,7 +32,7 @@ final class AtlasModels {
                 double step=2.0/cells,u=-1+i*step,v=-1+j*step;
                 Vec3 local=face(f,u+step/2,v+step/2);
                 int c=material(id,f,u+step*.5,v+step*.5);
-                double lit=id.equals("sun")?1:preview?.32+.68*Math.max(0,rotate(frame.toSpace(n),yaw,tilt).dot(key)):CelestialDetail.light(frame.toSpace(local.normalize()).dot(light),frame.toSpace(n).dot(light));
+                double lit=id.equals("sun")?1:preview?.32+.68*Math.max(0,rotate(frame.toSpace(n),yaw,tilt).dot(key)):Math.max(.48,CelestialDetail.light(frame.toSpace(local.normalize()).dot(light),frame.toSpace(n).dot(light)));
                 add(faces,frame,yaw,tilt,new Vec3[]{face(f,u,v),face(f,u+step,v),face(f,u+step,v+step),face(f,u,v+step)},shade(c,lit),255);
             }
         }
@@ -40,7 +40,7 @@ final class AtlasModels {
             double inner=band.inner()/SolarSystem.half(id),outer=band.outer()/SolarSystem.half(id);
             for(int k=0;k<16;k++){
                 double a=k/4.0,d=(k+1)/4.0;
-                add(faces,frame,yaw,tilt,new Vec3[]{RingSystems.point(inner,a),RingSystems.point(outer,a),RingSystems.point(outer,d),RingSystems.point(inner,d)},band.color(),Math.min(255,band.alpha()+38));
+                add(faces,frame,yaw,tilt,new Vec3[]{RingSystems.point(inner,a),RingSystems.point(outer,a),RingSystems.point(outer,d),RingSystems.point(inner,d)},band.color(),Math.min(255,Math.max(preview?60:95,band.alpha()+38)));
             }
         }
         faces.sort((a,b)->Double.compare(b.depth(),a.depth()));

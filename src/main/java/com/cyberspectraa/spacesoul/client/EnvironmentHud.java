@@ -21,7 +21,7 @@ public final class EnvironmentHud {
             var surface=PlanetSurfaces.of(mc.level.dimension());
             boolean ship=mc.player.getVehicle() instanceof com.cyberspectraa.spacesoul.ship.KestrelEntity;
             boolean flying=mc.player.getAbilities().flying||mc.player.isFallFlying()||ship;
-            boolean eligible=mc.player.isCreative()||SoulCoreFlight.hasCore(mc.player);
+            boolean eligible=ship||mc.player.isCreative()||SoulCoreFlight.hasCore(mc.player);
             if(surface==null&&(!Level.OVERWORLD.equals(mc.level.dimension())||!eligible||!flying))return;
             boolean shield=com.cyberspectraa.spacesoul.item.AtmosphereDisc.equipped(mc.player)||mc.player.isCreative()||mc.player.isSpectator();
             int x=8,y=8;

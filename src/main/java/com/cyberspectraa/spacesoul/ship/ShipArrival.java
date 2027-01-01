@@ -26,6 +26,7 @@ public final class ShipArrival {
     public static void begin(ServerPlayer p,KestrelEntity ship){
         pending.put(p.getUUID(),new Arrival(ship.getUUID(),p.level().dimension(),p.position(),p.getServer().getTickCount()));
     }
+    public static void cancel(ServerPlayer p){pending.remove(p.getUUID());}
     public static boolean active(ServerPlayer p){return pending.containsKey(p.getUUID());}
     public static boolean remount(ServerPlayer p,KestrelEntity ship){
         if(p.getVehicle()==ship&&ship.getFirstPassenger()==p)return true;
@@ -67,7 +68,7 @@ public final class ShipArrival {
         }
         pending.remove(p.getUUID());
         // A genuinely missing/occupied ship is not cloned: that would risk duplication.
-        p.sendSystemMessage(Component.literal("Could not recover the expected spacecraft "+a.ship()+". Returning to a safe surface if possible."));
+        p.sendSystemMessage(Component.literal("Could not recover the expected spacecraft "+a.ship()+". Remaining in the current dimension."));
         SpaceTravel.recoverMissingShip(p);
         return true;
     }

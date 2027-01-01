@@ -27,6 +27,7 @@ public final class NaturalTravel {
         UUID expectedShip,lastShip;
         int lastMounted=-1000;
     }
+    public static void reset(ServerPlayer p){STATES.remove(p.getUUID());}
     private static State state(ServerPlayer p){return STATES.computeIfAbsent(p.getUUID(),id->new State());}
     public static boolean busy(ServerPlayer p){State s=STATES.get(p.getUUID());return ShipArrival.active(p)||s!=null&&(s.destination!=null||s.launchWait>0);}
     public static boolean landable(String id){return !id.equals("sun")&&(id.equals("earth")||PlanetSurfaces.named(id)!=null);}

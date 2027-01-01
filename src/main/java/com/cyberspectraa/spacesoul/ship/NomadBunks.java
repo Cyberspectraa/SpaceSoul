@@ -2,7 +2,6 @@ package com.cyberspectraa.spacesoul.ship;
 import com.cyberspectraa.spacesoul.SpaceSoul;
 import com.cyberspectraa.spacesoul.flight.*;
 import com.cyberspectraa.spacesoul.space.*;
-import com.cyberspectraa.spacesoul.item.AtmosphereDisc;
 import net.minecraft.nbt.*;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -82,8 +81,8 @@ public final class NomadBunks extends SavedData {
         }
         if(target==null){fallback(p,"world unavailable");return;}
         if(ship==null){if(LaunchChunks.ready(p,target,binding.position()))fallback(p,"ship missing");return;}
-        if(!ship.ownedBy(p)||!stationary(ship)||NomadInterior.occupiedByOther(ship,p)){fallback(p,"ship not safely parked or occupied");return;}
-        if(!ship.space()&&PlanetSurfaces.of(target.dimension())!=null&&!AtmosphereDisc.equipped(p)&&!p.isCreative()){fallback(p,"hostile atmosphere");return;}
+        if(!ship.ownedBy(p)||NomadInterior.occupiedByOther(ship,p)){fallback(p,"ship unavailable or occupied");return;}
+        if(!stationary(ship))return; // allow the unpiloted hull to finish braking, bounded by pending expiry
         Vec3 at=CabinTravel.aisle(ship);AABB box=p.getBoundingBox().move(at.subtract(p.position()));
         if(!LaunchChunks.ready(p,target,at))return;
         if(!target.getWorldBorder().isWithinBounds(box)||target.getBlockCollisions(p,box).iterator().hasNext()||target.containsAnyLiquid(box)
@@ -94,6 +93,8 @@ public final class NomadBunks extends SavedData {
         p.teleportTo(target,at.x,at.y,at.z,ship.getYRot(),0);
         if(p.level()==target){
             if(ship.space())CabinTravel.restoreBunk(p,ship);
+            // A valid bunk is the spawn even when the player's equipment was lost.
+            // Exposure is handled normally, not by relocating the ship.
             p.setDeltaMovement(Vec3.ZERO);p.fallDistance=0;LaunchChunks.committed(p.getServer());
             p.sendSystemMessage(Component.literal("Respawned aboard "+ship.registration()+"."));
         }

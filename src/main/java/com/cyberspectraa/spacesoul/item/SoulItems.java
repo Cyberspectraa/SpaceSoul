@@ -19,11 +19,10 @@ public final class SoulItems {
             new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)){
         @Override public InteractionResultHolder<ItemStack> use(Level level,Player player,InteractionHand hand){
             ItemStack stack=player.getItemInHand(hand);
-            if(!player.isShiftKeyDown())return InteractionResultHolder.pass(stack);
+            if(!player.isShiftKeyDown()||com.cyberspectraa.spacesoul.space.CompressedSol.vacuum(level))return InteractionResultHolder.pass(stack);
             if(player instanceof ServerPlayer server){
                 try{
-                    if(SpaceTravel.SPACE.equals(level.dimension()))SpaceTravel.leave(server.createCommandSourceStack());
-                    else SpaceTravel.enter(server.createCommandSourceStack());
+                    SpaceTravel.enter(server.createCommandSourceStack());
                     player.getCooldowns().addCooldown(this,20);
                 }catch(com.mojang.brigadier.exceptions.CommandSyntaxException ignored){return InteractionResultHolder.fail(stack);}
             }
