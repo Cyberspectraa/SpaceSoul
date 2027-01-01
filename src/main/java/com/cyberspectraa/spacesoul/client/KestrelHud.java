@@ -26,7 +26,7 @@ public final class KestrelHud {
             String alt=space?(AstroNetwork.client().enabled()?"CRUISE":"HOLD"):String.format(Locale.ROOT,"Y %.0f / %d",ship.getY(),com.cyberspectraa.spacesoul.space.NaturalTravel.launchAltitude(ship.level()));
             g.drawString(mc.font,alt,x+width-5-mc.font.width(alt),y+17,0xffe6f2f6,false);
             for(int i=0;i<5;i++)g.fill(x+5+i*(width-10)/5,y+29,x+3+(i+1)*(width-10)/5,y+33,i<ship.speedLevel()?0xff86b5b9:0xff394b57);
-            g.drawCenteredString(mc.font,space?"Wheel speed | V cruise | B atlas":"Wheel speed | Space lift | Ctrl descend",w/2,y-11,0xffd3e5eb);
+            g.drawCenteredString(mc.font,space?"Wheel speed | V cruise | NAV screen":"Wheel speed | Space lift | Ctrl descend",w/2,y-11,0xffd3e5eb);
         });
     }
 }

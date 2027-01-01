@@ -52,10 +52,10 @@ public final class SolarNavigationHud {
         int x=w-7,y=7;
         right(g,line,x,y,0xffeeeeee);
         right(g,motion,x,y+11,0xffbcbcbc);
-        right(g,"NAV screen  ["+AstroControls.flightKey()+"] "+(state.enabled()?"Stop":"Cruise"),x,y+22,0xffaaaaaa);
+        right(g,(mc.player.getVehicle() instanceof com.cyberspectraa.spacesoul.ship.KestrelEntity?"NAV screen  ":"")+"["+AstroControls.flightKey()+"] "+(state.enabled()?"Stop":"Cruise"),x,y+22,0xffaaaaaa);
         if(NaturalTravel.landable(id)&&dist<=NavigationSpace.entry(id)&&!state.automatic())right(g,PlanetSurfaces.atmosphereOnly(id)?"Atmosphere entry":"Landing available",x,y+33,0xffa6d39e);
         if(NavigationSpace.compressed()){
-            right(g,"SHARED SOL TEST / physical coordinates",x,y+45,0xff9bb4c5);
+            right(g,"SHARED SOL / physical coordinates",x,y+45,0xff9bb4c5);
             right(g,String.format(Locale.ROOT,"X %.0f  Y %.0f  Z %.0f",pos.x,pos.y,pos.z),x,y+56,0xffa6d39e);
             return;
         }

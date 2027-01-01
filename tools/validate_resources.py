@@ -196,7 +196,7 @@ for event in sounds.values():
 # Every shortcut has exactly one constructor and one registration owner.
 client=ROOT/"src/main/java/com/cyberspectraa/spacesoul/client"
 key_source=(client/"SpaceKeys.java").read_text()
-key_bindings={"atlas":"ATLAS","cosmic":"TOGGLE","comms":"COMMS","mouse_helm":"MOUSE","atmosphere":"ATMOSPHERE"}
+key_bindings={"cosmic":"TOGGLE","comms":"COMMS","mouse_helm":"MOUSE","atmosphere":"ATMOSPHERE"}
 for key, field in key_bindings.items():
     assert key_source.count('"key.spacesoul.'+key+'"')==1 and "key.spacesoul."+key in lang, key
     assert re.search(r'\b'+field+r'\s*=\s*new KeyMapping\("key\.spacesoul\.'+key+r'"',key_source), key
@@ -306,3 +306,13 @@ assert "protectFromVoid(" not in travel
 for java in (ROOT/"src/main/java/com/cyberspectraa/spacesoul").rglob("*.java"):
     assert "SpaceTravel.leave(" not in java.read_text(encoding="utf-8"), str(java)
 print("Validated deliberate Earth landing only; no emergency return hook.")
+
+# Cockpit navigation is server-issued, not a standalone keybound screen.
+assert "key.spacesoul.atlas" not in lang and "SpaceKeys.ATLAS" not in (client/"AstroControls.java").read_text()
+atlas=(client/"DestinationAtlas.java").read_text()
+assert "AbstractContainerScreen<NavigationMenu>" in atlas and "new DestinationAtlas()" not in (client/"NomadCockpit.java").read_text()
+assert "AstroNetwork.openNavigation()" in (client/"NomadCockpit.java").read_text()
+nav=(ROOT/"src/main/java/com/cyberspectraa/spacesoul/ship/NavigationMenu.java").read_text()
+assert "RebuildPanels.hit(" in nav and "p.containerMenu!=this" in nav and "NavPolicy.allowed(" in nav
+assert "VERSION=\"38\"" in (ROOT/"src/main/java/com/cyberspectraa/spacesoul/flight/AstroNetwork.java").read_text()
+print("Validated four retained shortcuts and server-owned CRT navigation.")

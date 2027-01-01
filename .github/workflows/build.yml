@@ -63,6 +63,8 @@ jobs:
           java -cp /tmp/spacesoul-math AtlasProjectionTest
           javac -cp /tmp/spacesoul-math -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/flight/TravelAccess.java tools/TravelAccessTest.java
           java -cp /tmp/spacesoul-math TravelAccessTest
+          javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/ship/NavPolicy.java tools/NavPolicyTest.java
+          java -cp /tmp/spacesoul-math NavPolicyTest
       - name: Test solar heat safety
         run: |
           javac -d /tmp/spacesoul-math src/main/java/com/cyberspectraa/spacesoul/space/SolarHeat.java tools/SolarHeatTest.java
@@ -210,6 +212,7 @@ jobs:
           grep -Fx 'data/spacesoul/dimension/sol_test.json' jar-contents.txt
           grep -Fx 'data/spacesoul/dimension/deep_space.json' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/item/AtmosphereEquipment.class' jar-contents.txt
+          grep -Fx 'com/cyberspectraa/spacesoul/ship/NavigationMenu.class' jar-contents.txt
           grep -Fx 'com/cyberspectraa/spacesoul/client/AtmosphereLayer.class' jar-contents.txt
           if grep -F 'com/cyberspectraa/spacesoul/client/AtmosphereFieldRenderer' jar-contents.txt; then exit 1; fi
           grep -Fx 'com/cyberspectraa/spacesoul/ship/NomadBunks.class' jar-contents.txt

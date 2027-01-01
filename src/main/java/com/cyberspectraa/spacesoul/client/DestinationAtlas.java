@@ -13,6 +13,8 @@ public final class DestinationAtlas extends AbstractContainerScreen<NavigationMe
     private static final int SCREEN=0xff000000|ShipStyle.SCREEN,TEXT=0xff000000|ShipStyle.TEXT,HOT=0xff000000|ShipStyle.HOT,SCAN=0xff000000|ShipStyle.SCAN,LINE=0xff3b5134;
     private static final List<String> ORDER=List.of("sun","mercury","venus","earth","moon","mars","phobos","deimos","jupiter","io","europa","ganymede","callisto","saturn","titan","enceladus","uranus","neptune","triton","pluto");
     private final Map<String,int[]> marks=new LinkedHashMap<>();
+    private final Map<String,AtlasButton> destinationButtons=new LinkedHashMap<>();
+    private boolean firstLayout=true;
     private String selected=AstroFlight.BODIES.get(Math.max(0,Math.min(AstroFlight.BODIES.size()-1,AstroNetwork.client().target()))),group="";
     private int turns,page,rows,l,t,w,h,mx,my,mw,mh,lw,infoY;
     private int confirm=-1;
@@ -25,18 +27,20 @@ public final class DestinationAtlas extends AbstractContainerScreen<NavigationMe
     private String parent(String id){var body=CompressedSolLayout.body(id);return body==null?"":body.parent();}
     private List<String> visibleBodies(){return ORDER.stream().filter(id->group.isEmpty()?parent(id).isEmpty()||parent(id).equals("sun"):id.equals(group)||parent(id).equals(group)).toList();}
     private String localGroup(){String parent=parent(selected);return !parent.isEmpty()&&!parent.equals("sun")?parent:selected;}
-    private void rebuild(){clearWidgets();init();}
+    private void rebuild(){confirm=-1;marks.clear();clearWidgets();init();}
     private void select(String id){selected=id;confirm=-1;}
     @Override protected void init(){
         imageWidth=Math.min(width-10,550);imageHeight=Math.min(height-10,330);super.init();
         l=leftPos;t=topPos;w=imageWidth;h=imageHeight;wide=w>=430;
         lw=Math.max(70,Math.min(112,w/4));mx=l+lw+12;my=t+43;mw=w-lw-22-(wide?130:0);mh=Math.max(22,h-113-(wide?0:34));infoY=wide?my:my+mh+4;
-        rows=Math.max(1,(mh-22)/15);var ids=visibleBodies();page=Math.max(0,Math.min(page,(ids.size()-1)/rows));
-        for(int n=0;n<rows&&page*rows+n<ids.size();n++){String id=ids.get(page*rows+n);button(SolarNavigationHud.title(id),l+7,my+n*15,lw,14,()->select(id));}
+        rows=Math.max(1,(mh-22)/15);
+        if(firstLayout){String parent=parent(selected);if(!parent.isEmpty()&&!parent.equals("sun"))group=parent;page=Math.max(0,visibleBodies().indexOf(selected))/rows;firstLayout=false;}
+        var ids=visibleBodies();page=Math.max(0,Math.min(page,(ids.size()-1)/rows));destinationButtons.clear();
+        for(int n=0;n<rows&&page*rows+n<ids.size();n++){String id=ids.get(page*rows+n);destinationButtons.put(id,button(SolarNavigationHud.title(id),l+7,my+n*15,lw,14,()->select(id)));}
         button("<",l+7,my+mh-17,(lw-4)/2,15,()->{if(page>0){page--;rebuild();}});
         button(">",l+7+lw/2+2,my+mh-17,lw/2-2,15,()->{if((page+1)*rows<ids.size()){page++;rebuild();}});
         int topW=(w-20)/4;
-        button("SOL",l+7,t+22,topW,16,()->{group="";page=0;rebuild();});
+        button("SOL",l+7,t+22,topW,16,()->{if(!group.isEmpty())select(group);group="";page=0;rebuild();});
         local=button("LOCAL",l+9+topW,t+22,topW,16,()->{group=localGroup();page=0;rebuild();});
         button("ROT 90",l+11+topW*2,t+22,topW,16,()->turns=(turns+1)%4);
         button("EXIT",l+13+topW*3,t+22,topW,16,this::onClose);
@@ -64,7 +68,7 @@ public final class DestinationAtlas extends AbstractContainerScreen<NavigationMe
         var state=AstroNetwork.client();boolean ready=!state.automatic()&&!state.enabled()&&Math.abs(state.speed())<.5;
         target.active=guide.active=ready;land.active=ready&&solid()&&gap()<=NavigationSpace.entry(selected);
         cancel.active=state.enabled()||state.automatic()||Math.abs(state.speed())>=.5;
-        local.active=visibleLocal();
+        local.active=visibleLocal();destinationButtons.forEach((id,b)->b.selected(id.equals(selected)));
         guide.setMessage(Component.literal(confirm==NavPolicy.GUIDE*NavPolicy.COUNT+AstroFlight.BODIES.indexOf(selected)?"CONFIRM":"GUIDE"));
         land.setMessage(Component.literal(confirm==NavPolicy.LAND*NavPolicy.COUNT+AstroFlight.BODIES.indexOf(selected)?"CONFIRM":"LAND"));
     }
@@ -75,7 +79,7 @@ public final class DestinationAtlas extends AbstractContainerScreen<NavigationMe
         g.renderOutline(mx,my,mw,mh,LINE);
         for(int x=mx+8;x<mx+mw;x+=16)g.fill(x,my+1,x+1,my+mh-1,SCAN);
         for(int y=my+8;y<my+mh;y+=16)g.fill(mx+1,y,mx+mw-1,y+1,SCAN);
-        if(minecraft==null||minecraft.level==null)return;
+        if(minecraft==null||minecraft.level==null||minecraft.player==null)return;
         long day=minecraft.level.getDayTime();var origin=group.isEmpty()?NavigationSpace.center("sun",day,0):NavigationSpace.center(group,day,0);
         var ids=visibleBodies();double range=1;
         for(String id:ids){Vec3 d=NavigationSpace.center(id,day,0).subtract(origin);range=Math.max(range,Math.max(Math.abs(d.x),Math.abs(d.z)));}
@@ -96,8 +100,8 @@ public final class DestinationAtlas extends AbstractContainerScreen<NavigationMe
             g.fill(tx-1,ty-1,tx+tw+1,ty+9,SCREEN);text(g,label,tx,ty,tw,HOT);
         }
         var sample=AstroNetwork.sample(day,0);Vec3 at=minecraft.player.position().add(NavigationSpace.offset(sample.offset())).subtract(origin);var rotated=NavPolicy.rotate(at.x,at.z,turns);
-        int px=cx+(int)Math.round(rotated[0]*scale),py=cy+(int)Math.round(rotated[1]*scale);
-        if(px>mx+3&&px<mx+mw-3&&py>my+3&&py<my+mh-3){g.fill(px-2,py,px+3,py+1,0xffe0c17e);g.fill(px,py-2,px+1,py+3,0xffe0c17e);}
+        double px0=cx+rotated[0]*scale,py0=cy+rotated[1]*scale;
+        if(px0>mx+3&&px0<mx+mw-3&&py0>my+3&&py0<my+mh-3){int px=(int)Math.round(px0),py=(int)Math.round(py0);g.fill(px-2,py,px+3,py+1,0xffe0c17e);g.fill(px,py-2,px+1,py+3,0xffe0c17e);}
     }
     @Override protected void renderBg(GuiGraphics g,float partial,int mouseX,int mouseY){
         g.fill(l,t,l+w,t+h,0xff3b4038);g.fill(l+3,t+3,l+w-3,t+h-3,SCREEN);g.renderOutline(l+4,t+4,w-8,h-8,LINE);
@@ -111,11 +115,11 @@ public final class DestinationAtlas extends AbstractContainerScreen<NavigationMe
         String atmosphere=body==null?"Breathable":body.environment;
         String destination=SolarNavigationHud.title(selected)+" / "+SolarNavigationHud.distance(gap());
         text(g,destination,x,infoY,max,HOT);
-        text(g,"Gravity "+String.format(Locale.ROOT,"%.4g",gravity)+"g | "+(solid()?"Landable":"Entry restricted"),x,infoY+11,max,TEXT);
+        text(g,"Gravity "+String.format(Locale.ROOT,"%.4g",gravity)+"g",x,infoY+11,max,TEXT);
         text(g,atmosphere,x,infoY+22,max,TEXT);
         String targetId=AstroFlight.BODIES.get(Math.max(0,Math.min(AstroFlight.BODIES.size()-1,state.target())));
-        if(wide){text(g,"TARGET: "+SolarNavigationHud.title(targetId),x,infoY+41,max,TEXT);text(g,"SPD "+SolarNavigationHud.speed(state.speed()),x,infoY+52,max,TEXT);}
-        text(g,confirm>=0?"Confirm selected command.":"Target: "+SolarNavigationHud.title(targetId)+"  |  XZ chart",l+8,t+h-35,w-16,TEXT);
+        if(wide){text(g,solid()?gap()<=NavigationSpace.entry(selected)?"ENTRY READY":"APPROACH REQUIRED":"ENTRY RESTRICTED",x,infoY+33,max,HOT);text(g,"TARGET: "+SolarNavigationHud.title(targetId),x,infoY+48,max,TEXT);text(g,"SPD "+SolarNavigationHud.speed(state.speed()),x,infoY+59,max,TEXT);}
+        text(g,confirm>=0?"Confirm selected command.":"Target: "+SolarNavigationHud.title(targetId)+" | "+(solid()?gap()<=NavigationSpace.entry(selected)?"Entry ready":"Approach":"Entry restricted"),l+8,t+h-35,w-16,TEXT);
     }
     @Override protected void renderLabels(GuiGraphics g,int x,int y){}
     @Override public boolean mouseClicked(double x,double y,int button){
@@ -123,6 +127,10 @@ public final class DestinationAtlas extends AbstractContainerScreen<NavigationMe
             for(var m:marks.entrySet()){double d=Math.pow(m.getValue()[0]-x,2)+Math.pow(m.getValue()[1]-y,2);if(d<best){nearest=m.getKey();best=d;}}
             if(nearest!=null){select(nearest);return true;}
         }return super.mouseClicked(x,y,button);
+    }
+    @Override public boolean keyPressed(int key,int scan,int mods){
+        if(SpaceKeys.TOGGLE.matches(key,scan)){confirm=-1;click(NavPolicy.CANCEL);return true;}
+        return super.keyPressed(key,scan,mods);
     }
     @Override public void render(GuiGraphics g,int x,int y,float partial){renderBackground(g);super.render(g,x,y,partial);renderTooltip(g,x,y);}
     @Override public boolean isPauseScreen(){return false;}

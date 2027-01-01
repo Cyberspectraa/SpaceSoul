@@ -87,6 +87,7 @@ def verify_jar(path):
         "data/spacesoul/dimension/sol_test.json",
         "data/spacesoul/dimension/deep_space.json",
         "com/cyberspectraa/spacesoul/item/AtmosphereEquipment.class",
+        "com/cyberspectraa/spacesoul/ship/NavigationMenu.class",
         "com/cyberspectraa/spacesoul/client/AtmosphereLayer.class",
         "com/cyberspectraa/spacesoul/ship/NomadBunks.class",
         "data/spacesoul/dimension_type/sol_test.json",
@@ -170,6 +171,8 @@ def main():
         run(["java", "-cp", tmp, "ShipLivingPolicyTest"])
         run(["javac", "-d", tmp, source.parent / "flight/TravelAccess.java", source.parent / "space/AtlasProjection.java", ROOT / "tools/TravelAccessTest.java"])
         run(["java", "-cp", tmp, "TravelAccessTest"])
+        run(["javac", "-d", tmp, source / "NavPolicy.java", ROOT / "tools/NavPolicyTest.java"])
+        run(["java", "-cp", tmp, "NavPolicyTest"])
         run(["java", "-cp", tmp, "CabinPolicyTest"])
         run(["java", "-cp", tmp, "PhysicsWeatherTest"])
     props = dict(line.split("=", 1) for line in (ROOT / "gradle.properties").read_text().splitlines() if "=" in line and not line.startswith("#"))

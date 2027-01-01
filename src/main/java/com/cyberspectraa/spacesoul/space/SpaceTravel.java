@@ -41,7 +41,7 @@ public final class SpaceTravel {
     @SubscribeEvent
     public static void registerCommands(RegisterCommandsEvent event) {
         var look=Commands.literal("look");
-        var land=Commands.literal("land").then(Commands.literal("earth").executes(ctx->landSelected(ctx.getSource().getPlayerOrException(),"earth")));
+        var land=Commands.literal("land").then(Commands.literal("earth").executes(ctx->commandLand(ctx.getSource(),"earth")));
         for(var surface:PlanetSurfaces.values())if(NaturalTravel.landable(surface.id))land.then(Commands.literal(surface.id).executes(ctx->landSelected(ctx.getSource().getPlayerOrException(),surface.id)));
         look.then(Commands.literal("sun").executes(ctx->look(ctx.getSource(),"sun")));
         look.then(Commands.literal("moon").executes(ctx->look(ctx.getSource(),"moon")));
@@ -120,7 +120,7 @@ public final class SpaceTravel {
         com.cyberspectraa.spacesoul.flight.CompressedSolFlight.target(p,body);
         SoulCoreFlight.arriveInSpace(p);p.setDeltaMovement(Vec3.ZERO);p.fallDistance=0;
         com.mojang.logging.LogUtils.getLogger().info("SpaceSoul Sol entry completed: dimension={}, mounted={}",p.level().dimension().location(),p.isPassenger());
-        source.sendSuccess(()->Component.literal("Shared Sol. B: atlas, V: cruise. Approach a planet to land."),false);return 1;
+        source.sendSuccess(()->Component.literal("Shared Sol. Right-click your cockpit NAV screen. V: cruise."),false);return 1;
     }
 
     public static int enter(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
@@ -237,13 +237,26 @@ public final class SpaceTravel {
         SoulCoreFlight.arriveInSpace(player);
         player.setDeltaMovement(Vec3.ZERO);
         player.fallDistance = 0;
-        source.sendSuccess(() -> Component.literal("Open the Solar System atlas to choose a destination, or use cosmic flight to travel manually."), false);
+        source.sendSuccess(() -> Component.literal("Use your cockpit NAV screen to select a destination, or travel manually."), false);
         return 1;
     }
 
+    // Keep personal range-checked landing and operator diagnostics; ordinary
+    // mounted pilots use the physical NAV screen rather than a command bypass.
+    private static boolean consoleRequired(CommandSourceStack source,ServerPlayer p){
+        if(p.getVehicle() instanceof KestrelEntity&&!source.hasPermission(2)){
+            source.sendFailure(Component.literal("Use your cockpit NAV screen."));return true;
+        }
+        return false;
+    }
+    private static int commandLand(CommandSourceStack source,String body)throws com.mojang.brigadier.exceptions.CommandSyntaxException{
+        ServerPlayer p=source.getPlayerOrException();
+        return consoleRequired(source,p)?0:landSelected(p,body);
+    }
     private static int look(CommandSourceStack source,String body) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         if(DeepSpace.is(source.getLevel()))return 0;
         ServerPlayer player=source.getPlayerOrException();
+        if(consoleRequired(source,player))return 0;
         boolean space=inSpace(player);
         PlanetSurfaces surface=PlanetSurfaces.of(player.level().dimension());
         if(!space&&surface==null&&!Level.OVERWORLD.equals(player.level().dimension())){
