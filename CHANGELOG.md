@@ -2,6 +2,10 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## Unreleased — cockpit NAV R1 review (documentation and external HTML concept only)
+
+- Create functional CRT navigation preview using current 20-body Sol coordinates, top-down symbols, separate local moon views, discrete rotation and simulated target/guide/landing actions. Chromium checks passed; owner review and actual implementation pending. Existing physical NAV hit tests retained. No runtime change.
+
 ## Unreleased — focused Sol roadmap (documentation only)
 
 - Owner rejects current atlas visuals, approves cockpit CRT navigation without atlas keybind, requests persistent player/NPC ship paint and scope control.
