@@ -42,7 +42,7 @@ public final class DestinationAtlas extends AbstractContainerScreen<NavigationMe
         int topW=(w-20)/4;
         button("SOL",l+7,t+22,topW,16,()->{if(!group.isEmpty())select(group);group="";page=0;rebuild();});
         local=button("LOCAL",l+9+topW,t+22,topW,16,()->{group=localGroup();page=0;rebuild();});
-        button("ROT 90",l+11+topW*2,t+22,topW,16,()->turns=(turns+1)%4);
+        button("ROT 90",l+11+topW*2,t+22,topW,16,()->{turns=(turns+1)%4;marks.clear();confirm=-1;});
         button("EXIT",l+13+topW*3,t+22,topW,16,this::onClose);
         int actionW=(w-22)/4,y=t+h-23;
         target=button("TARGET",l+7,y,actionW,16,()->send(NavPolicy.TARGET,false));

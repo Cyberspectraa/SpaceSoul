@@ -42,7 +42,7 @@ public final class SpaceTravel {
     public static void registerCommands(RegisterCommandsEvent event) {
         var look=Commands.literal("look");
         var land=Commands.literal("land").then(Commands.literal("earth").executes(ctx->commandLand(ctx.getSource(),"earth")));
-        for(var surface:PlanetSurfaces.values())if(NaturalTravel.landable(surface.id))land.then(Commands.literal(surface.id).executes(ctx->landSelected(ctx.getSource().getPlayerOrException(),surface.id)));
+        for(var surface:PlanetSurfaces.values())if(NaturalTravel.landable(surface.id))land.then(Commands.literal(surface.id).executes(ctx->commandLand(ctx.getSource(),surface.id)));
         look.then(Commands.literal("sun").executes(ctx->look(ctx.getSource(),"sun")));
         look.then(Commands.literal("moon").executes(ctx->look(ctx.getSource(),"moon")));
         for(PlanetCatalog planet:PlanetCatalog.values()){

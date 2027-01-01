@@ -102,6 +102,9 @@ No emergency Earth return: dying uses your last valid vanilla spawn or bound Nom
 ## Active development queue
 [Focused Sol roadmap and acceptance gates](docs/active-roadmap.md). Next: cockpit CRT navigation and remaining flight/respawn checks, then ship paint and persistent NPC liveries. Deep Space usability deferred. Planning only; .2.18.3 runtime unchanged.
 
+## Rebuild.2.18.4 — cockpit CRT navigation
+In first person while seated in your own Swift/Nomad in space, right-click the existing NAV display. B atlas removed; V still brakes/cancels. CRT SOL/local charts, 90-degree rotation, select target, press GUIDE or LAND twice to confirm. New commands require HOLD; cancel available during travel. Land only within range at a solid body. Protocol38 requires matching client/server builds. Deep Space remains deferred. No-Core travel and normal/ship bed spawn checks still pending. [Active roadmap](docs/active-roadmap.md).
+
 ## Current status
 
 Current test version: 0.5.0-alpha.32 textured ships and cabin fittings (full CI passed, gameplay verification pending).

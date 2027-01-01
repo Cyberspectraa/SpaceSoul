@@ -2,6 +2,13 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-rebuild.2.18.4] — 2027-01-01 — Cockpit CRT navigation
+
+- Owner-approved R1 interface implemented as server-issued NAV menu on existing Swift/Nomad cockpit displays. Flat monochrome top-down chart, 20 destinations, SOL/local views, discrete rotation, selected target, surface gap, gravity, environment, confirmed guide/land and cancellation.
+- Remove B keybind; retain V flight cancellation, C/R/H and physical screens. Server checks NAV ray, ownership, current menu/seat and HOLD/range; ordinary mounted look/land use console, personal range-checked and operator commands remain.
+- Guide stops at approach; landing is separate confirmation or existing natural forward entry. Existing models, travel geometry, death rules, cargo and NPC systems unchanged.
+- Java17-target isolated NavPolicy test passed 4,176 command permission combinations, 60 codes and rotation. Local/CI gates and key validator updated, protocol38. Full Forge and live GUI/route testing pending. Prior no-Core and bed checks remain open; Deep Space deferred, paint queued.
+
 ## Unreleased — cockpit NAV R1 review (documentation and external HTML concept only)
 
 - Create functional CRT navigation preview using current 20-body Sol coordinates, top-down symbols, separate local moon views, discrete rotation and simulated target/guide/landing actions. Chromium checks passed; owner review and actual implementation pending. Existing physical NAV hit tests retained. No runtime change.
