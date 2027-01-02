@@ -2,6 +2,10 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## Unreleased — ship paint R1 visual checkpoint (art review only)
+
+- Create standalone actual-mesh Swift/Nomad paint workshop with embedded existing runtime texture and repaired geometry, explicit source-part UV masks, factory reset, paired accents and sample NPC liveries. All runtime faces matched to source UVs without ambiguity. No runtime/version change; visual approval pending.
+
 ## Unreleased — owner acceptance and deferred requirements (documentation only, 2027-01-02)
 
 - Six of eight .2.18.4 checks accepted: both physical NAV screens, CRT readability, chart selection/rotation, guide/cancel and ordinary bed respawn. No-Core planetary round trip and Earth Nomad respawn remain unverified.
