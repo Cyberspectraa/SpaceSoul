@@ -74,10 +74,12 @@ public final class NomadRenderer extends EntityRenderer<KestrelEntity> {
         else if(g.kind()==3)p.mulPose(Axis.XP.rotationDegrees((float)NomadRamp.ANGLE*ship.ramp(partial)));
         p.translate(-g.x(),-g.y(),-g.z());
     }
-    static void draw(PoseStack p,VertexConsumer v,NomadMesh.Face face,int light,float alpha){
+    static void draw(PoseStack p,VertexConsumer v,NomadMesh.Face face,int light,float alpha){drawTinted(p,v,face,light,alpha,0xffffff);}
+    static void drawTinted(PoseStack p,VertexConsumer v,NomadMesh.Face face,int light,float alpha,int tint){
         var vertices=face.vertices();var n=face.normal();int c=face.color();
         boolean textured=face.uv().size()==vertices.size();
         float r=textured?1:((c>>16)&255)/255f,g=textured?1:((c>>8)&255)/255f,b=textured?1:(c&255)/255f;
+        r*=((tint>>16)&255)/255f;g*=((tint>>8)&255)/255f;b*=(tint&255)/255f;
         // The vanilla entity render layer consumes quads. Triangulate convex clipped
         // polygons as degenerate quads (last two corners identical).
         for(int i=1;i+1<vertices.size();i++){

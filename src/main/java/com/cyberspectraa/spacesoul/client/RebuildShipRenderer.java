@@ -16,8 +16,8 @@ import java.util.*;
 
 /** Shared renderer of the exact approved R2 geometry. Real players are rendered separately. */
 final class RebuildShipRenderer {
-    private record Group(float x,float y,float z,int kind,int index,List<NomadMesh.Face> solid,List<NomadMesh.Face> glass){}
-    private record Model(ResourceLocation atlas,List<Group> groups){}
+    private record Group(float x,float y,float z,int kind,int index,List<NomadMesh.Face> solid,List<NomadMesh.Face> glass,List<NomadMesh.Face> primary,List<NomadMesh.Face> accent){}
+    private record Model(ResourceLocation atlas,List<Group> groups,List<NomadMesh.Face> paintFaces){}
     private static final class Models{static final Model SWIFT=load("swift"),NOMAD=load("nomad");}
     static ResourceLocation atlas(boolean swift){return new ResourceLocation(SpaceSoul.MOD_ID,"textures/entity/"+(swift?"swift":"nomad")+"_rebuild.png");}
     private static NomadMesh.V vec(JsonArray a){return new NomadMesh.V(a.get(0).getAsDouble(),a.get(1).getAsDouble(),a.get(2).getAsDouble());}
@@ -31,21 +31,42 @@ final class RebuildShipRenderer {
         try(var in=RebuildShipRenderer.class.getResourceAsStream("/assets/spacesoul/ships/"+name+"_rebuild.json")){
             if(in==null)throw new IllegalStateException("Missing rebuild hull "+name);
             var arr=JsonParser.parseReader(new InputStreamReader(in,StandardCharsets.UTF_8)).getAsJsonArray();var groups=new ArrayList<Group>();var repairs=surfaceRepairs(name);var patches=repairs.getAsJsonObject("patches");
-            for(var e:arr){var g=e.getAsJsonObject();var pivot=vec(g.getAsJsonArray("pivot"));var solid=new ArrayList<NomadMesh.Face>();var glass=new ArrayList<NomadMesh.Face>();
+            JsonObject masks;
+            try(var paint=RebuildShipRenderer.class.getResourceAsStream("/assets/spacesoul/ships/"+name+"_paint.json")){
+                if(paint==null)throw new IllegalStateException("Missing paint map "+name);
+                masks=JsonParser.parseReader(new InputStreamReader(paint,StandardCharsets.UTF_8)).getAsJsonObject().getAsJsonObject("groups");
+            }
+            var paintFaces=new ArrayList<NomadMesh.Face>();
+            for(var e:arr){var g=e.getAsJsonObject();var pivot=vec(g.getAsJsonArray("pivot"));var solid=new ArrayList<NomadMesh.Face>();var glass=new ArrayList<NomadMesh.Face>();var primary=new ArrayList<NomadMesh.Face>();var accent=new ArrayList<NomadMesh.Face>();
                 String group=g.get("name").getAsString();var sourceFaces=g.getAsJsonArray("faces");
                 if(repairs.getAsJsonObject("groups").get(group).getAsInt()!=sourceFaces.size())throw new IllegalStateException("Stale repair map: "+name+"/"+group);
                 var fixes=new HashMap<Integer,Double>();if(patches.has(group))for(var item:patches.getAsJsonArray(group)){var pair=item.getAsJsonArray();fixes.put(pair.get(0).getAsInt(),pair.get(1).getAsDouble());}
+                String mask=masks.get(group).getAsString();if(mask.length()!=sourceFaces.size())throw new IllegalStateException("Stale paint map "+name+"/"+group);
                 int faceIndex=0;
-                for(var element:sourceFaces){Double offset=fixes.get(faceIndex++);if(offset!=null&&offset==0)continue;var a=element.getAsJsonArray();var points=new ArrayList<NomadMesh.V>();var uv=new ArrayList<NomadMesh.V>();
+                for(var element:sourceFaces){char channel=mask.charAt(faceIndex);Double offset=fixes.get(faceIndex++);if(offset!=null&&offset==0)continue;var a=element.getAsJsonArray();var points=new ArrayList<NomadMesh.V>();var uv=new ArrayList<NomadMesh.V>();
                     var normal=vec(a.get(3).getAsJsonArray());
                     for(var q:a.get(4).getAsJsonArray()){var v=vec(q.getAsJsonArray());double d=offset==null?0:offset;points.add(new NomadMesh.V(v.x()+d*normal.x(),v.y()+d*normal.y(),v.z()+d*normal.z()));}
                     for(var q:a.get(5).getAsJsonArray()){var t=q.getAsJsonArray();uv.add(new NomadMesh.V(t.get(0).getAsDouble(),t.get(1).getAsDouble(),0));}
-                    var face=new NomadMesh.Face(groups.size(),a.get(0).getAsInt(),a.get(1).getAsBoolean(),a.get(2).getAsBoolean(),vec(a.get(3).getAsJsonArray()),List.copyOf(points),List.copyOf(uv));(face.glass()?glass:solid).add(face);
+                    var face=new NomadMesh.Face(groups.size(),a.get(0).getAsInt(),a.get(1).getAsBoolean(),a.get(2).getAsBoolean(),vec(a.get(3).getAsJsonArray()),List.copyOf(points),List.copyOf(uv));if(channel!='0'&&(face.glass()||face.emissive()))throw new IllegalStateException("Invalid paint face");
+                    switch(channel){case '1'->{primary.add(face);paintFaces.add(face);}case '2'->{accent.add(face);paintFaces.add(face);}case '0'->(face.glass()?glass:solid).add(face);default->throw new IllegalStateException("Invalid paint channel");}
                 }
-                groups.add(new Group((float)pivot.x(),(float)pivot.y(),(float)pivot.z(),g.get("kind").getAsInt(),g.get("index").getAsInt(),List.copyOf(solid),List.copyOf(glass)));
+                groups.add(new Group((float)pivot.x(),(float)pivot.y(),(float)pivot.z(),g.get("kind").getAsInt(),g.get("index").getAsInt(),List.copyOf(solid),List.copyOf(glass),List.copyOf(primary),List.copyOf(accent)));
             }
-            return new Model(atlas(name.equals("swift")),List.copyOf(groups));
+            return new Model(atlas(name.equals("swift")),List.copyOf(groups),List.copyOf(paintFaces));
         }catch(IOException e){throw new IllegalStateException("Rebuild model "+name,e);}
+    }
+    private static void drawGroup(PoseStack p,MultiBufferSource buffers,Model model,Group group,int scheme,int light){
+        var original=buffers.getBuffer(RenderType.entityCutoutNoCull(model.atlas()));
+        for(var face:group.solid())NomadRenderer.draw(p,original,face,face.emissive()?LightTexture.FULL_BRIGHT:light,1);
+        ResourceLocation paint=scheme==0?null:VesselPaintAtlas.get(model.atlas(),model.paintFaces());
+        drawChannel(p,buffers,model,group.primary(),paint,VesselPaint.primary(scheme),false,light);
+        drawChannel(p,buffers,model,group.accent(),paint,VesselPaint.accent(scheme),true,light);
+    }
+    private static void drawChannel(PoseStack p,MultiBufferSource buffers,Model model,List<NomadMesh.Face> faces,ResourceLocation paint,int index,boolean secondary,int light){
+        if(faces.isEmpty())return;
+        boolean custom=paint!=null&&index!=0;
+        var consumer=buffers.getBuffer(RenderType.entityCutoutNoCull(custom?paint:model.atlas()));
+        for(var face:faces)NomadRenderer.drawTinted(p,consumer,face,light,1,custom?VesselPaint.rgb(secondary,index):0xffffff);
     }
     static void render(KestrelEntity ship,float yaw,float partial,PoseStack p,MultiBufferSource buffers,int light){
         boolean swift=ship.swift();Model model=swift?Models.SWIFT:Models.NOMAD;var mc=Minecraft.getInstance();
@@ -66,8 +87,7 @@ final class RebuildShipRenderer {
                 case 7->{p.mulPose(Axis.ZP.rotationDegrees(bank*1.5f));p.mulPose(Axis.XP.rotationDegrees(Math.max(-18,Math.min(18,ship.hullPitch(partial)*.3f))));}
                 default->{}
             }
-            p.translate(-g.x(),-g.y(),-g.z());var opaque=buffers.getBuffer(RenderType.entityCutoutNoCull(model.atlas()));
-            for(var face:g.solid())NomadRenderer.draw(p,opaque,face,face.emissive()?LightTexture.FULL_BRIGHT:light,1);
+            p.translate(-g.x(),-g.y(),-g.z());drawGroup(p,buffers,model,g,ship.paintScheme(),light);
             if(!g.glass().isEmpty())NomadGlazing.queue(ship,p.last().pose(),inside?.10f:.40f,g.glass());
             if(g.kind()==1){float y=(float)(swift?SwiftFit.NOZZLE_Y:NomadFit.NOZZLE_Y);
                 double power=SwiftFit.liftPower(ship.exhaust(partial),ship.tilt(partial),ship.space());
@@ -100,8 +120,7 @@ final class RebuildShipRenderer {
             if(g.kind()==1)p.mulPose(Axis.XP.rotationDegrees(-c.tilt()));
             if(g.kind()==2)p.scale(1,.15f,1);
             p.translate(-g.x(),-g.y(),-g.z());
-            var opaque=b.getBuffer(RenderType.entityCutoutNoCull(model.atlas()));
-            for(var face:g.solid())NomadRenderer.draw(p,opaque,face,LightTexture.FULL_BRIGHT,1);
+            drawGroup(p,b,model,g,c.paint(),LightTexture.FULL_BRIGHT);
             var glass=b.getBuffer(RenderType.entityTranslucent(model.atlas()));
             for(var face:g.glass())NomadRenderer.draw(p,glass,face,LightTexture.FULL_BRIGHT,.40f);
             p.popPose();

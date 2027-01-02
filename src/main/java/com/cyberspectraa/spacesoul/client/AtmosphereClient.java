@@ -47,7 +47,7 @@ public final class AtmosphereClient {
         var mc=net.minecraft.client.Minecraft.getInstance();
         while(SpaceKeys.ATMOSPHERE.consumeClick())if(mc.player!=null&&mc.screen==null)AstroNetwork.openAtmosphere();
     }
-    @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut e){AstroNetwork.clearSuits();AtmosphereLayer.clear();}
+    @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut e){AstroNetwork.clearSuits();AtmosphereLayer.clear();VesselPaintAtlas.clear();}
     @Mod.EventBusSubscriber(modid=SpaceSoul.MOD_ID,value=Dist.CLIENT,bus=Mod.EventBusSubscriber.Bus.MOD)
     public static final class Setup {
         @SubscribeEvent public static void setup(FMLClientSetupEvent e){e.enqueueWork(()->{MenuScreens.register(AtmosphereMenu.TYPE.get(),AtmosphereScreen::new);MenuScreens.register(com.cyberspectraa.spacesoul.ship.NavigationMenu.TYPE.get(),DestinationAtlas::new);});}
@@ -57,6 +57,6 @@ public final class AtmosphereClient {
                 if(renderer!=null)renderer.addLayer(new AtmosphereLayer(renderer,"slim".equals(skin)));
             }
         }
-        @SubscribeEvent public static void reload(RegisterClientReloadListenersEvent e){e.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener)manager->AtmosphereLayer.clear());}
+        @SubscribeEvent public static void reload(RegisterClientReloadListenersEvent e){e.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener)manager->{AtmosphereLayer.clear();VesselPaintAtlas.clear();});}
     }
 }
