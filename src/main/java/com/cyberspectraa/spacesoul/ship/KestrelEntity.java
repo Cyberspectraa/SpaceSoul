@@ -250,6 +250,18 @@ public final class KestrelEntity extends Entity {
         ambientPhase=AmbientTraffic.TRANSIT;ambientWait=0;shoreDone=false;shoreRock=false;shoreExit=null;
         setBoundingBox(makeBoundingBox());
     }
+    void prepareSol(Vec3 at,float yaw){
+        moveTo(at.x,at.y,at.z,yaw,0);setOnGround(false);setDeltaMovement(Vec3.ZERO);
+        entityData.set(PARKED,false);entityData.set(RAMP,0f);entityData.set(GEAR,0f);
+        entityData.set(ACTUAL_SPEED,0f);ambientTarget=at;ambientPhase=AmbientTraffic.SPACE_PATROL;ambientWait=0;
+        setBoundingBox(makeBoundingBox());
+    }
+    boolean stepSol(ServerLevel level,Vec3 delta){
+        if(delta.horizontalDistanceSqr()>.00001&&!ambientTurn(level,(float)Math.toDegrees(Math.atan2(-delta.x,delta.z)))){
+            setDeltaMovement(Vec3.ZERO);entityData.set(ACTUAL_SPEED,0f);animate(0,.35);return false;
+        }
+        return ambientMove(level,delta,false,.65);
+    }
     private boolean ambientTurn(ServerLevel level,float heading){
         float old=getYRot(),next=swift()?SwiftFit.yawStep(old,heading):NomadHelm.yawStep(old,heading);
         setYRot(next);setBoundingBox(makeBoundingBox());
@@ -283,6 +295,7 @@ public final class KestrelEntity extends Entity {
         pilot.setYRot(getYRot());pilot.setYHeadRot(getYRot());pilot.setYBodyRot(getYRot());pilot.setXRot(0);pilot.fallDistance=0;fallDistance=0;
         if(space()){
             entityData.set(PARKED,false);
+            if(com.cyberspectraa.spacesoul.space.CompressedSol.is(server)&&AmbientTraffic.flySol(this,pilot,server))return;
             Vec3 d=ambientTarget.subtract(position());
             if(d.lengthSqr()<.25||ambientWait>=80){
                 setDeltaMovement(Vec3.ZERO);entityData.set(ACTUAL_SPEED,0f);
