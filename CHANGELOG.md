@@ -2,6 +2,11 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## Unreleased — paint acceptance (documentation only)
+
+- Owner confirms all four .2.19.1 visual cleanup checks, completing 12/12 combined paint checks in single-client gameplay. No further paint work required.
+- Next focused slice .2.20: existing natural NPC journeys integrated with shared physical Sol; preserve identity, livery, safety and bounded offscreen travel. No runtime change.
+
 ## [0.5.0-rebuild.2.19.1] — 2027-01-02 — Paint coverage cleanup
 
 - Record all eight owner-confirmed .2.19 gameplay tests; correct missing exterior panels on both hulls.
