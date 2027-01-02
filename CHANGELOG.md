@@ -2,6 +2,13 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-rebuild.2.20] — 2027-01-02 — Living Solar System
+
+- Integrate natural surface NPC departures with persistent shared Sol routes. Four initial survey identities, independent solid-world destinations and continuous unobserved route/layover progress without chunk tickets.
+- Materialize normal hull/pilot pair in nearby entity-ticking chunks, preserve identity/cargo/livery and safe swept movement. Save progress and advance epoch when leaving loaded space, reject stale entities, retain existing safe atmospheric arrival/shore leave, retire pilot death or ship removal.
+- Extend traffic diagnostic with current route position, mode, target and approximate cruise time. Existing cap64, legacy journeys, protocol39 and player systems retained.
+- Exact Java17 route policy tests passed 6720 routes, 12350 segments, 24700 steps. Local/CI checks added; full Forge compilation and live entity transfer/reload/duplicate verification pending. No new NPC models, oxygen field changes, portals or Deep Space traffic.
+
 ## Unreleased — paint acceptance (documentation only)
 
 - Owner confirms all four .2.19.1 visual cleanup checks, completing 12/12 combined paint checks in single-client gameplay. No further paint work required.

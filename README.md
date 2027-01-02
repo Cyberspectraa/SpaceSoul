@@ -114,6 +114,9 @@ While seated in your own parked Swift/Nomad or in HOLD, open COMMS > Ship identi
 ## Rebuild.2.19.1 — paint coverage
 Both ships' missed exterior panels, lift-pod covers and Swift nacelle casings now use the primary hull colour. Existing saved colours automatically cover the expanded masks; no need to repaint. All eight .2.19 functional checks confirmed by owner, visual cleanup pending. Protocol39 unchanged.
 
+## Rebuild.2.20 — natural shared Sol traffic
+NPC ships now have persistent physical routes through shared Sol with real nearby hull/pilot entities, bounded offscreen progress, safe loaded surface arrivals and preserved identity/paint. Natural encounters are not guaranteed at any particular player location. The existing operator traffic diagnostic reports destinations, Sol coordinates and loaded/offscreen state. No permanent chunk forcing or Deep Space traffic. Protocol39 unchanged, test backed-up world. Full Forge and live transfer/reload testing pending.
+
 ## Current status
 
 Current test version: 0.5.0-alpha.32 textured ships and cabin fittings (full CI passed, gameplay verification pending).

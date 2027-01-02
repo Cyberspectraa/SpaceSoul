@@ -373,6 +373,9 @@ public final class AmbientTraffic extends SavedData {
                     continue;
                 }
                 if(hull!=null||person!=null)continue; // never replace half a live pair
+                boolean elsewhere=false;
+                for(ServerLevel level:server.getAllLevels())if(level!=sol&&(level.getEntity(id)!=null||level.getEntity(pid)!=null)){elsewhere=true;break;}
+                if(elsewhere)continue;
                 if(!row.contains("MissingSince")){row.putLong("MissingSince",now);setDirty();}
                 // Give vanilla time to restore saved entities before retiring the old epoch.
                 if(!row.getBoolean("Unloaded")&&now-row.getLong("MissingSince")<200)continue;
@@ -444,14 +447,29 @@ public final class AmbientTraffic extends SavedData {
     }
     static int status(net.minecraft.commands.CommandSourceStack source){
         var server=source.getServer();var data=of(server);long now=server.overworld().getGameTime();
+        long sol=data.journeys.values().stream().filter(row->row.getBoolean("SolRoute")).count();
         long transit=data.journeys.values().stream().filter(row->row.getBoolean("Transit")).count();
-        source.sendSuccess(()->Component.literal("Natural traffic: "+data.vessels.size()+" persistent vessel identities; "+transit+" offscreen journeys."),false);
-        for(var row:data.journeys.values())if(row.getBoolean("Transit")){
-            long seconds=row.getBoolean("SolRoute")?Math.max(0,(long)Math.ceil((SolJourneyPolicy.length(path(row))-row.getDouble("Progress"))/SolJourneyPolicy.speed(row.getBoolean("Swift"))/20)):Math.max(0,(row.getLong("ArriveAt")-now+19)/20);
+        source.sendSuccess(()->Component.literal("Natural traffic: "+data.vessels.size()+" persistent vessel identities; "+sol+" Sol routes; "+transit+" offscreen journeys."),false);
+        int shown=0;
+        for(var row:data.journeys.values().stream().sorted(Comparator.comparing(t->t.getUUID("Vessel").toString())).toList()){
+            if(!row.getBoolean("Transit")&&!row.getBoolean("SolRoute"))continue;
+            if(shown++>=12){source.sendSuccess(()->Component.literal("Further journeys omitted."),false);break;}
             String ship=row.getBoolean("Swift")?"Swift":"Nomad",id=row.getUUID("Vessel").toString().substring(0,8);
-            source.sendSuccess(()->Component.literal(ship+" "+id+" -> "+(row.getBoolean("SolRoute")?row.getString("Destination"):row.getString("World"))+(seconds>0?" / "+seconds+"s transit":" / awaiting a safe loaded arrival")),false);
+            String line;
+            if(row.getBoolean("SolRoute")){
+                List<Point> points=path(row);
+                if(!SolJourneyPolicy.valid(points))continue;
+                double progress=SolJourneyPolicy.cleanProgress(points,row.getDouble("Progress"));
+                Point at=SolJourneyPolicy.at(points,progress);
+                long seconds=Math.max(0,(long)Math.ceil((SolJourneyPolicy.length(points)-progress)/SolJourneyPolicy.speed(row.getBoolean("Swift"))/20));
+                line=String.format(Locale.ROOT,"%s %s -> %s / %s / %.0f %.0f %.0f / %ds at cruise",ship,id,row.getString("Destination"),row.getBoolean("Transit")?"offscreen":"loaded",at.x(),at.y(),at.z(),seconds);
+            }else{
+                long seconds=Math.max(0,(row.getLong("ArriveAt")-now+19)/20);
+                line=ship+" "+id+" -> "+row.getString("World")+(seconds>0?" / "+seconds+"s transit":" / awaiting safe loaded surface arrival");
+            }
+            final String message=line;source.sendSuccess(()->Component.literal(message),false);
         }
-        return (int)transit;
+        return (int)Math.min(MAX_TOTAL,sol+transit);
     }
     private AmbientTraffic(){}
 }
