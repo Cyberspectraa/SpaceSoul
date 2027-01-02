@@ -76,6 +76,10 @@ def verify_jar(path):
         "data/spacesoul/dimension/space.json",
         "com/cyberspectraa/spacesoul/client/RebuildShipRenderer.class",
         "com/cyberspectraa/spacesoul/ship/VesselRegistry.class",
+        "com/cyberspectraa/spacesoul/ship/VesselPaint.class",
+        "com/cyberspectraa/spacesoul/client/VesselPaintScreen.class",
+        "assets/spacesoul/ships/swift_paint.json",
+        "assets/spacesoul/ships/nomad_paint.json",
         "com/cyberspectraa/spacesoul/flight/SharedSpaceStore.class",
         "com/cyberspectraa/spacesoul/flight/CosmicTraffic.class",
         "com/cyberspectraa/spacesoul/npc/HumanPilot.class",
@@ -152,6 +156,8 @@ def main():
         run(["java", "-cp", tmp, "AltitudeLaunchTest"])
         run(["javac", "-d", tmp, source / "VesselIdentity.java", ROOT / "tools/VesselIdentityTest.java"])
         run(["java", "-cp", tmp, "VesselIdentityTest"])
+        run(["javac", "-d", tmp, source / "VesselPaint.java", ROOT / "tools/VesselPaintTest.java"])
+        run(["java", "-cp", tmp, "VesselPaintTest"])
         run(["javac", "-d", tmp, source.parent / "flight/SpaceFramePolicy.java", source.parent / "flight/SharedSpacePolicy.java", ROOT / "tools/SharedSpacePolicyTest.java"])
         run(["java", "-cp", tmp, "SharedSpacePolicyTest"])
         run(["javac", "-d", tmp, source.parent / "flight/TrafficPolicy.java", ROOT / "tools/TrafficPolicyTest.java", source.parent / "npc/PilotAppearance.java", ROOT / "tools/PilotAppearanceTest.java"])

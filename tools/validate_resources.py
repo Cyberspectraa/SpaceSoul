@@ -314,5 +314,8 @@ assert "AbstractContainerScreen<NavigationMenu>" in atlas and "new DestinationAt
 assert "AstroNetwork.openNavigation()" in (client/"NomadCockpit.java").read_text()
 nav=(ROOT/"src/main/java/com/cyberspectraa/spacesoul/ship/NavigationMenu.java").read_text()
 assert "RebuildPanels.hit(" in nav and "p.containerMenu!=this" in nav and "NavPolicy.allowed(" in nav
-assert "VERSION=\"38\"" in (ROOT/"src/main/java/com/cyberspectraa/spacesoul/flight/AstroNetwork.java").read_text()
+assert "VERSION=\"39\"" in (ROOT/"src/main/java/com/cyberspectraa/spacesoul/flight/AstroNetwork.java").read_text()
 print("Validated four retained shortcuts and server-owned CRT navigation.")
+
+import runpy
+runpy.run_path(str(ROOT/"tools/validate_ship_paint.py"),run_name="__main__")
