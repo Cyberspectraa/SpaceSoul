@@ -92,6 +92,7 @@ def verify_jar(path):
         "data/spacesoul/dimension/deep_space.json",
         "com/cyberspectraa/spacesoul/item/AtmosphereEquipment.class",
         "com/cyberspectraa/spacesoul/ship/NavigationMenu.class",
+        "com/cyberspectraa/spacesoul/ship/SolJourneyPolicy.class",
         "com/cyberspectraa/spacesoul/client/AtmosphereLayer.class",
         "com/cyberspectraa/spacesoul/ship/NomadBunks.class",
         "data/spacesoul/dimension_type/sol_test.json",
@@ -173,6 +174,8 @@ def main():
         run(["java", "-cp", tmp, "AmbientJourneyPolicyTest"])
         run(["javac", "-d", tmp, source.parent / "space/CompressedSolLayout.java", ROOT / "tools/CompressedSolLayoutTest.java"])
         run(["java", "-cp", tmp, "CompressedSolLayoutTest"])
+        run(["javac", "-cp", tmp, "-d", tmp, source / "SolJourneyPolicy.java", ROOT / "tools/SolJourneyPolicyTest.java"])
+        run(["java", "-cp", tmp, "SolJourneyPolicyTest"])
         run(["javac", "-cp", tmp, "-d", tmp, source / "BunkSpawnPolicy.java", ROOT / "tools/ShipLivingPolicyTest.java"])
         run(["java", "-cp", tmp, "ShipLivingPolicyTest"])
         run(["javac", "-d", tmp, source.parent / "flight/TravelAccess.java", source.parent / "space/AtlasProjection.java", ROOT / "tools/TravelAccessTest.java"])

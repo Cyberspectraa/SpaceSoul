@@ -269,7 +269,7 @@ public final class AmbientTraffic extends SavedData {
         for(Point point:points){CompoundTag tag=new CompoundTag();tag.putDouble("X",point.x());tag.putDouble("Y",point.y());tag.putDouble("Z",point.z());list.add(tag);}
         row.put("Path",list);row.putDouble("Progress",0);row.putLong("UpdatedAt",now);
         row.putString("Destination",destination);row.putString("World",SOL);row.putBoolean("SolRoute",true);row.putBoolean("Transit",true);
-        row.remove("Unloaded");row.remove("ArriveAt");
+        row.remove("Unloaded");row.remove("ArriveAt");row.remove("MissingSince");row.remove("SolVisited");
     }
     private static double nearby(ServerLevel level,Vec3 at){
         double best=Double.POSITIVE_INFINITY;
@@ -291,7 +291,7 @@ public final class AmbientTraffic extends SavedData {
     private void complete(CompoundTag row,long now){
         row.putBoolean("SolRoute",false);row.putBoolean("Transit",true);
         row.putString("World",row.getString("Destination"));row.putLong("ArriveAt",now);
-        row.remove("Path");row.remove("Progress");row.remove("Unloaded");setDirty();
+        row.remove("Path");row.remove("Progress");row.remove("Unloaded");row.remove("MissingSince");row.putBoolean("SolVisited",true);setDirty();
     }
     /** Loaded route entity is authoritative while present; no observer controls its destination. */
     static boolean flySol(KestrelEntity ship,HumanPilot pilot,ServerLevel level){
@@ -301,7 +301,7 @@ public final class AmbientTraffic extends SavedData {
         List<Point> points=path(row);
         if(!SolJourneyPolicy.valid(points)){ship.setDeltaMovement(Vec3.ZERO);return true;}
         long now=level.getServer().overworld().getGameTime();
-        double progress=row.getDouble("Progress");
+        double progress=SolJourneyPolicy.cleanProgress(points,row.getDouble("Progress"));
         // A saved route checkpoint can be a little older than the chunk position.
         // Align the next segment to the actual ship, and refuse a non-local sweep.
         double next=SolJourneyPolicy.advance(points,progress,SolJourneyPolicy.speed(ship.swift()));
@@ -310,7 +310,7 @@ public final class AmbientTraffic extends SavedData {
             data.suspend(row,ship,pilot,now);data.complete(row,now);return true;
         }
         Vec3 delta=to.subtract(from);
-        if(!SolJourneyPolicy.near(nearby(level,from))||!FlareDeployment.loaded(level,ship.getBoundingBox().inflate(1).expandTowards(delta))){
+        if(!SolJourneyPolicy.near(nearby(level,from))||!level.isPositionEntityTicking(BlockPos.containing(to))||!FlareDeployment.loaded(level,ship.getBoundingBox().inflate(1).expandTowards(delta))){
             data.suspend(row,ship,pilot,now);return true;
         }
         if(delta.length()>SolJourneyPolicy.speed(ship.swift())+.1||!CompressedSol.clear(from,to)){
@@ -337,8 +337,8 @@ public final class AmbientTraffic extends SavedData {
         if(ship.getRemovalReason()==Entity.RemovalReason.UNLOADED_TO_CHUNK){row.putBoolean("Unloaded",true);data.setDirty();}
         else if(ship.getRemovalReason()==Entity.RemovalReason.KILLED||ship.getRemovalReason()==Entity.RemovalReason.DISCARDED){row.putBoolean("SolRoute",false);data.setDirty();}
     }
-    @SubscribeEvent public static void pilotDeath(net.minecraftforge.event.entity.living.LivingDeathEvent e){
-        if(!(e.getEntity() instanceof HumanPilot pilot)||!(pilot.level() instanceof ServerLevel level)||pilot.rememberedShip()==null)return;
+    @SubscribeEvent(priority=net.minecraftforge.eventbus.api.EventPriority.LOWEST) public static void pilotDeath(net.minecraftforge.event.entity.living.LivingDeathEvent e){
+        if(e.isCanceled()||!(e.getEntity() instanceof HumanPilot pilot)||!(pilot.level() instanceof ServerLevel level)||pilot.rememberedShip()==null)return;
         var data=of(level.getServer());var row=data.journeys.get(pilot.rememberedShip());
         if(row!=null&&row.getBoolean("SolRoute")&&row.getInt("Epoch")==pilot.journeyEpoch()&&!row.getBoolean("Transit")){
             row.putBoolean("SolRoute",false);data.setDirty();
@@ -349,24 +349,43 @@ public final class AmbientTraffic extends SavedData {
         long now=server.overworld().getGameTime();
         boolean spawned=false;
         for(CompoundTag row:journeys.values()){
-            if(!row.getBoolean("SolRoute"))continue;
+            if(!row.getBoolean("SolRoute")){
+                // An unobserved destination gets a simulated layover, not a
+                // force-loaded landing. A real surface arrival remains preferred.
+                if(row.getBoolean("Transit")&&row.getBoolean("SolVisited")){
+                    ServerLevel visited=world(server,row.getString("World"));
+                    if(visited!=null&&visited.players().stream().noneMatch(p->p.isAlive()&&!p.isSpectator())&&
+                        now-row.getLong("ArriveAt")>=SolJourneyPolicy.layover(row.getUUID("Vessel"),row.getInt("Epoch"))){
+                        continueFromVisit(server,row,visited,now);
+                    }
+                }
+                continue;
+            }
             List<Point> points=path(row);if(!SolJourneyPolicy.valid(points))continue;
             UUID id=row.getUUID("Vessel"),pid=row.getUUID("PilotId");
             if(!row.getBoolean("Transit")){
-                // Live entities tick themselves. Recover explicitly unloaded snapshots only
-                // after BOTH members have left the entity manager.
-                if(row.getBoolean("Unloaded")&&sol.getEntity(id)==null&&sol.getEntity(pid)==null){
-                    row.putInt("Epoch",row.getInt("Epoch")+1);
-                    row.getCompound("Ship").putInt("AmbientEpoch",row.getInt("Epoch"));row.getCompound("Pilot").putInt("JourneyEpoch",row.getInt("Epoch"));
-                    row.putBoolean("Transit",true);row.remove("Unloaded");row.putLong("UpdatedAt",now);setDirty();
-                }else continue;
+                Entity hull=sol.getEntity(id),person=sol.getEntity(pid);
+                if(hull instanceof KestrelEntity ship&&person instanceof HumanPilot pilot&&ship.getFirstPassenger()==pilot&&pilot.isAlive()&&ship.ambientEpoch()==row.getInt("Epoch")){
+                    row.remove("MissingSince");row.remove("Unloaded");
+                    if(!SolJourneyPolicy.near(nearby(sol,ship.position()))||!sol.isPositionEntityTicking(ship.blockPosition())){
+                        suspend(row,ship,pilot,now);
+                    }
+                    continue;
+                }
+                if(hull!=null||person!=null)continue; // never replace half a live pair
+                if(!row.contains("MissingSince")){row.putLong("MissingSince",now);setDirty();}
+                // Give vanilla time to restore saved entities before retiring the old epoch.
+                if(!row.getBoolean("Unloaded")&&now-row.getLong("MissingSince")<200)continue;
+                row.putInt("Epoch",row.getInt("Epoch")+1);
+                row.getCompound("Ship").putInt("AmbientEpoch",row.getInt("Epoch"));row.getCompound("Pilot").putInt("JourneyEpoch",row.getInt("Epoch"));
+                row.putBoolean("Transit",true);row.remove("Unloaded");row.remove("MissingSince");row.putLong("UpdatedAt",now);setDirty();
             }
             double progress=SolJourneyPolicy.offscreen(points,row.getDouble("Progress"),now-row.getLong("UpdatedAt"),row.getBoolean("Swift"));
             row.putDouble("Progress",progress);row.putLong("UpdatedAt",now);setDirty();
             if(SolJourneyPolicy.finished(points,progress)){complete(row,now);continue;}
             Vec3 at=CompressedSol.vec(SolJourneyPolicy.at(points,progress));
             if(spawned||!SolJourneyPolicy.materialize(nearby(sol,at)))continue;
-            if(sol.getChunkSource().getChunkNow(((int)Math.floor(at.x))>>4,((int)Math.floor(at.z))>>4)==null)continue;
+            if(!sol.isPositionEntityTicking(BlockPos.containing(at))||sol.getChunkSource().getChunkNow(((int)Math.floor(at.x))>>4,((int)Math.floor(at.z))>>4)==null)continue;
             boolean duplicate=false;
             for(ServerLevel level:server.getAllLevels())if(level.getEntity(id)!=null||level.getEntity(pid)!=null){duplicate=true;break;}
             if(duplicate)continue;
@@ -377,12 +396,27 @@ public final class AmbientTraffic extends SavedData {
             float yaw=toward.horizontalDistanceSqr()>.00001?(float)Math.toDegrees(Math.atan2(-toward.x,toward.z)):ship.getYRot();
             ship.prepareSol(at,yaw);
             if(!clear(ship,sol,ship.getBoundingBox().inflate(2,1,2)))continue;
+            Vec3 ahead=CompressedSol.vec(SolJourneyPolicy.at(points,SolJourneyPolicy.advance(points,progress,SolJourneyPolicy.speed(ship.swift())*4)));
+            if(!sol.isPositionEntityTicking(BlockPos.containing(ahead))||!FlareDeployment.loaded(sol,ship.getBoundingBox().inflate(1).expandTowards(ahead.subtract(at))))continue;
             pilot.setNoAi(true);pilot.getNavigation().stop();pilot.setDeltaMovement(Vec3.ZERO);
             pilot.moveTo(at.x,at.y+ship.getPassengersRidingOffset(),at.z,yaw,0);
             row.putBoolean("Transit",false);row.remove("Unloaded");setDirty();
             if(sol.addFreshEntity(ship)&&sol.addFreshEntity(pilot)&&pilot.startRiding(ship,true)){spawned=true;snapshot(row,ship,pilot);continue;}
             row.putBoolean("Transit",true);pilot.discard();ship.discard();setDirty();
         }
+    }
+    private void continueFromVisit(MinecraftServer server,CompoundTag row,ServerLevel visited,long now){
+        for(ServerLevel level:server.getAllLevels())if(level.getEntity(row.getUUID("Vessel"))!=null||level.getEntity(row.getUUID("PilotId"))!=null)return;
+        var origin=CompressedSolLayout.body(body(visited));if(origin==null)return;
+        List<String> choices=new ArrayList<>();
+        for(ServerLevel level:server.getAllLevels())if(KestrelEntity.supported(level)&&!CompressedSol.vacuum(level)&&CompressedSolLayout.body(body(level))!=null)choices.add(level.dimension().location().toString());
+        int epoch=row.getInt("Epoch")+1;
+        String destination=AmbientJourneyPolicy.destination(row.getUUID("Vessel"),epoch,visited.dimension().location().toString(),choices);
+        if(destination==null)return;
+        List<Point> points=SolJourneyPolicy.route(body(world(server,destination)),CompressedSolLayout.arrival(origin,row.getUUID("Vessel").hashCode()+epoch));
+        if(points.isEmpty())return;
+        row.putInt("Epoch",epoch);row.getCompound("Ship").putInt("AmbientEpoch",epoch);row.getCompound("Pilot").putInt("JourneyEpoch",epoch);
+        beginSol(row,destination,points,now);setDirty();
     }
     /** Four independent initial survey routes, not a ship spawned at the observer. */
     private void seedSol(MinecraftServer server,ServerLevel sol){
@@ -396,9 +430,9 @@ public final class AmbientTraffic extends SavedData {
             ship.setUUID(id);pilot.setUUID(pid);pilot.rememberShip(id);pilot.setPersistenceRequired();pilot.setSilent(true);pilot.setNoAi(true);
             pilot.setCustomName(Component.literal(new String[]{"Avery","Morgan","Riley","Casey"}[i]));pilot.setCustomNameVisible(false);
             var origin=CompressedSolLayout.body(origins[i]);Point start=CompressedSolLayout.arrival(origin,id.hashCode());
-            // Initial survey lanes concentrate on neighbouring systems; later
+            // Initial survey lanes span several systems; later
             // surface departures choose independently from all solid worlds.
-            String destId=new String[]{"moon","phobos","ganymede","enceladus"}[i];
+            String destId=new String[]{"mars","earth","titan","moon"}[i];
             ServerLevel dest=server.getLevel(PlanetSurfaces.named(destId).dimension);if(dest==null)return;
             List<Point> points=SolJourneyPolicy.route(destId,start);if(points.isEmpty())return;
             Vec3 at=CompressedSol.vec(start);ship.moveTo(at.x,at.y,at.z,0,0);ship.configureAmbient(pilot,key,at,true);ship.prepareSol(at,0);
