@@ -2,6 +2,11 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## Unreleased — owner acceptance and deferred requirements (documentation only, 2027-01-02)
+
+- Six of eight .2.18.4 checks accepted: both physical NAV screens, CRT readability, chart selection/rotation, guide/cancel and ordinary bed respawn. No-Core planetary round trip and Earth Nomad respawn remain unverified.
+- Queue automatic blue oxygen field visibility for player/NPC life support, and future portal-based spacecraft hyperjumps to shared Deep Space. Keep paint as next design slice. No runtime/version change.
+
 ## [0.5.0-rebuild.2.18.4] — 2027-01-01 — Cockpit CRT navigation
 
 - Owner-approved R1 interface implemented as server-issued NAV menu on existing Swift/Nomad cockpit displays. Flat monochrome top-down chart, 20 destinations, SOL/local views, discrete rotation, selected target, surface gap, gravity, environment, confirmed guide/land and cancellation.

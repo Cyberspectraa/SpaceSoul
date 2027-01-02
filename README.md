@@ -105,6 +105,9 @@ No emergency Earth return: dying uses your last valid vanilla spawn or bound Nom
 ## Rebuild.2.18.4 — cockpit CRT navigation
 In first person while seated in your own Swift/Nomad in space, right-click the existing NAV display. B atlas removed; V still brakes/cancels. CRT SOL/local charts, 90-degree rotation, select target, press GUIDE or LAND twice to confirm. New commands require HOLD; cancel available during travel. Land only within range at a solid body. Protocol38 requires matching client/server builds. Deep Space remains deferred. No-Core travel and normal/ship bed spawn checks still pending. [Active roadmap](docs/active-roadmap.md).
 
+## Acceptance update — 2027-01-02
+CRT navigation accepted in both ships; six of eight .2.18.4 checks confirmed, no-Core planetary round trip and Earth Nomad bunk still unverified. Next design slice: ship paint and persistent NPC liveries. Automatic oxygen head-field visibility and portal-based Deep Space hyperjumps queued in [active roadmap](docs/active-roadmap.md). Documentation only.
+
 ## Current status
 
 Current test version: 0.5.0-alpha.32 textured ships and cabin fittings (full CI passed, gameplay verification pending).
