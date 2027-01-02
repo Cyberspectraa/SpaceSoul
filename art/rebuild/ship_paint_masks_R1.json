@@ -1,5 +1,5 @@
 {
-  "status": "proposal only",
+  "status": "implemented in .2.19; in-game visual acceptance pending",
   "sourceCommit": "495c034f083810d0a27850bc5535da9c4950632a",
   "masks": {
     "Swift": {

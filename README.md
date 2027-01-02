@@ -108,6 +108,9 @@ In first person while seated in your own Swift/Nomad in space, right-click the e
 ## Acceptance update — 2027-01-02
 CRT navigation accepted in both ships; six of eight .2.18.4 checks confirmed, no-Core planetary round trip and Earth Nomad bunk still unverified. Next design slice: ship paint and persistent NPC liveries. Automatic oxygen head-field visibility and portal-based Deep Space hyperjumps queued in [active roadmap](docs/active-roadmap.md). Documentation only.
 
+## Rebuild.2.19 — ship personalisation
+While seated in your own parked Swift/Nomad or in HOLD, open COMMS > Ship identity > Ship paint. Choose hull and accent colours, then Apply paint. Factory restores original textures. Paint is stored with the vessel; NPC ships receive stable colour schemes. Existing creative deployment flares create new empty hulls, not a recall. Matching protocol39 client/server, local spacesoul.jar. Full Forge and live verification pending; test backed-up world. [Active roadmap](docs/active-roadmap.md).
+
 ## Current status
 
 Current test version: 0.5.0-alpha.32 textured ships and cabin fittings (full CI passed, gameplay verification pending).

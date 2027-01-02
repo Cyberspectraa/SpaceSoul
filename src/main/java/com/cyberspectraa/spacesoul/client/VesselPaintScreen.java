@@ -13,7 +13,7 @@ final class VesselPaintScreen extends Screen {
     private Button main,trim,apply,reset;
     VesselPaintScreen(KestrelEntity k){super(Component.literal("Ship paint"));vessel=k.getUUID();primary=VesselPaint.primary(k.paintScheme());accent=VesselPaint.accent(k.paintScheme());}
     private KestrelEntity ship(){return minecraft!=null&&minecraft.player!=null&&minecraft.player.getVehicle() instanceof KestrelEntity k&&vessel.equals(k.getUUID())?k:null;}
-    private boolean editable(KestrelEntity k){return k!=null&&k.identityOwnedBy(minecraft.player)&&!k.deploying()&&!k.testPilot()&&NomadCockpit.holding(k)&&(k.space()||k.parked()||k.onGround());}
+    private boolean editable(KestrelEntity k){return k!=null&&k.identityOwnedBy(minecraft.player)&&!k.deploying()&&!k.testPilot()&&Math.abs(k.actualSpeed())<.5&&NomadCockpit.holding(k)&&(k.space()||k.parked()||k.onGround());}
     @Override protected void init(){
         var k=ship();if(k==null){onClose();return;}
         int w=Math.min(226,width-16),x=(width-w)/2,y=Math.max(4,(height-154)/2);

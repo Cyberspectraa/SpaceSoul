@@ -2,6 +2,13 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-rebuild.2.19] — 2027-01-02 — Ship personalisation
+
+- Add owner-only parked/HOLD vessel paint through existing COMMS registry. Eight primary and eight accent choices including factory, saved and synced on ship, preserved through dimension transfer and ambient journey NBT. Existing player hulls keep factory; NPCs receive stable identity-derived colours.
+- Explicit source-part UV masks on both existing hulls, mirrored Swift panels and existing Nomad stripes, no model changes or tint on windows, mechanics, fixtures or plates. Shared neutral texture per hull, no per-vessel texture allocation.
+- Keep creative flare new-vessel semantics. Legacy projections carry paint, protocol39; new local/CI checks. Exact Java17 policy tests and 5758 repaired triangle/texel checks passed; full Forge and client gameplay pending.
+- No new NPC travel, oxygen field, Deep Space or creature systems. Owner requested direct implementation from R1; final in-game visual acceptance pending.
+
 ## Unreleased — ship paint R1 visual checkpoint (art review only)
 
 - Create standalone actual-mesh Swift/Nomad paint workshop with embedded existing runtime texture and repaired geometry, explicit source-part UV masks, factory reset, paired accents and sample NPC liveries. All runtime faces matched to source UVs without ambiguity. No runtime/version change; visual approval pending.
