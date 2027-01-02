@@ -2,6 +2,13 @@
 
 All meaningful SpaceSoul changes are recorded here. Unreleased changes are not proof of a successful build or gameplay test. Each published test version should have its own entry and build/test status.
 
+## [0.5.0-rebuild.2.19.1] — 2027-01-02 — Paint coverage cleanup
+
+- Record all eight owner-confirmed .2.19 gameplay tests; correct missing exterior panels on both hulls.
+- Expand primary mask to 12 Swift and 15 Nomad source parts, including external engine covers, Swift side skins and Nomad cockpit pressure panels. Preserve secondary mask and original mechanical, glass, furniture and plate materials.
+- R2 UV manifest and validator cover 784 additional paintable triangles; all 5758 repaired triangles checked with zero conflicting neutral texels. Original R1 preview retained as historical.
+- Existing saved schemes, palette, UI and protocol39 unchanged; full Forge build and visual retest pending.
+
 ## [0.5.0-rebuild.2.19] — 2027-01-02 — Ship personalisation
 
 - Add owner-only parked/HOLD vessel paint through existing COMMS registry. Eight primary and eight accent choices including factory, saved and synced on ship, preserved through dimension transfer and ambient journey NBT. Existing player hulls keep factory; NPCs receive stable identity-derived colours.

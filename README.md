@@ -111,6 +111,9 @@ CRT navigation accepted in both ships; six of eight .2.18.4 checks confirmed, no
 ## Rebuild.2.19 — ship personalisation
 While seated in your own parked Swift/Nomad or in HOLD, open COMMS > Ship identity > Ship paint. Choose hull and accent colours, then Apply paint. Factory restores original textures. Paint is stored with the vessel; NPC ships receive stable colour schemes. Existing creative deployment flares create new empty hulls, not a recall. Matching protocol39 client/server, local spacesoul.jar. Full Forge and live verification pending; test backed-up world. [Active roadmap](docs/active-roadmap.md).
 
+## Rebuild.2.19.1 — paint coverage
+Both ships' missed exterior panels, lift-pod covers and Swift nacelle casings now use the primary hull colour. Existing saved colours automatically cover the expanded masks; no need to repaint. All eight .2.19 functional checks confirmed by owner, visual cleanup pending. Protocol39 unchanged.
+
 ## Current status
 
 Current test version: 0.5.0-alpha.32 textured ships and cabin fittings (full CI passed, gameplay verification pending).

@@ -9,7 +9,7 @@ ROOT=Path(__file__).resolve().parents[1]
 ASSETS=ROOT/"src/main/resources/assets/spacesoul"
 def read(path):
     return json.loads(path.read_text(encoding="utf-8"))
-spec=read(ROOT/"art/rebuild/ship_paint_masks_R1.json")
+spec=read(ROOT/"art/rebuild/ship_paint_masks_R2.json")
 for title in ("Swift","Nomad"):
     ship=title.lower()
     art=read(ROOT/f"art/rebuild/{title}_Rebuild_R2.json")
@@ -22,6 +22,11 @@ for title in ("Swift","Nomad"):
     assert struct.unpack(">II",png[16:24])==(w,h)
     selected=spec["masks"][title]
     assert not set(selected["primary"]) & set(selected["accent"])
+    assert set(spec["addedPrimaryParts"][title]) <= set(selected["primary"])
+    # The old R1 preview remains historical; R2 must retain all prior paintable parts.
+    original=read(ROOT/"art/rebuild/ship_paint_masks_R1.json")["masks"][title]
+    assert set(original["primary"]) <= set(selected["primary"])
+    assert original["accent"]==selected["accent"]
     lookup={}
     for i,part in enumerate(art["parts"]):
         channel=1 if i in selected["primary"] else 2 if i in selected["accent"] else 0
@@ -59,5 +64,6 @@ for title in ("Swift","Nomad"):
                         assert occupied.get(key,face[0])==face[0],"Conflicting neutral paint texel"
                         occupied[key]=face[0]
     report=spec["report"][title]
+    assert len(occupied)==report["paintTexels"]
     assert counts[1]==report["paint"] and counts[2]==report["accent"] and sum(counts)==report["triangles"]
     print(f"{title} paint: {counts[1]} primary, {counts[2]} accent, {counts[0]} protected triangles; no UV conflicts.")
