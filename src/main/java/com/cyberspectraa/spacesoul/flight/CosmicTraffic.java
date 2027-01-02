@@ -12,7 +12,7 @@ import java.util.*;
  * entities; remote hulls are render-only contacts, never fake collidable entities. */
 @Mod.EventBusSubscriber(modid=SpaceSoul.MOD_ID)
 public final class CosmicTraffic {
-    public record Contact(UUID id,boolean swift,String registration,Vec3 relative,float yaw,float pitch,float bank,float tilt){}
+    public record Contact(UUID id,boolean swift,String registration,int paint,Vec3 relative,float yaw,float pitch,float bank,float tilt){}
     public record Frame(long tick,List<Contact> contacts){}
     private static TrafficPolicy.Point point(Vec3 v){return new TrafficPolicy.Point(v.x,v.y,v.z);}
     @SubscribeEvent public static void tick(TickEvent.ServerTickEvent event){
@@ -30,7 +30,7 @@ public final class CosmicTraffic {
             var self=AstroFlight.trafficSample(p);
             List<Contact> contacts=new ArrayList<>();
             for(var e:index.near(self==null?p.getUUID():self.id(),point(origin),point(offset))){
-                var s=samples.get(e.id());contacts.add(new Contact(s.id(),s.swift(),s.registration(),s.absolute().subtract(origin),s.yaw(),s.pitch(),s.bank(),s.tilt()));
+                var s=samples.get(e.id());contacts.add(new Contact(s.id(),s.swift(),s.registration(),s.paint(),s.absolute().subtract(origin),s.yaw(),s.pitch(),s.bank(),s.tilt()));
             }
             AstroNetwork.traffic(p,new Frame(server.getTickCount(),List.copyOf(contacts)));
         }

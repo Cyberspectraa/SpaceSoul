@@ -12,10 +12,12 @@ import java.util.function.Supplier;
 
 /** Server-owned snapshots; a buffered render clock samples position and celestial time together. */
 public final class AstroNetwork {
-    private static final String VERSION="38";
+    private static final String VERSION="39";
     private static final SimpleChannel CHANNEL=NetworkRegistry.newSimpleChannel(new ResourceLocation(SpaceSoul.MOD_ID,"astro"),()->VERSION,VERSION::equals,VERSION::equals);
     public record Input(TravelIntent intent){}
     public record ShipInput(int mask,int speed){}
+    public record PaintVessel(java.util.UUID vessel,int scheme){}
+    public static void paintVessel(java.util.UUID vessel,int scheme){CHANNEL.sendToServer(new PaintVessel(vessel,scheme));}
     public record RenameVessel(java.util.UUID vessel,String name){}
     public static void renameVessel(java.util.UUID vessel,String name){CHANNEL.sendToServer(new RenameVessel(vessel,name));}
     private static com.cyberspectraa.spacesoul.ship.ShipComms.State comms=com.cyberspectraa.spacesoul.ship.ShipComms.EMPTY;
@@ -71,6 +73,9 @@ public final class AstroNetwork {
     public record NavRequest(){}
     public static void openNavigation(){CHANNEL.sendToServer(new NavRequest());}
     public static void register(){
+        CHANNEL.registerMessage(12,PaintVessel.class,(m,buf)->{buf.writeUUID(m.vessel());buf.writeVarInt(m.scheme());},buf->new PaintVessel(buf.readUUID(),buf.readVarInt()),(m,s)->{var c=s.get();c.enqueueWork(()->{
+            var p=c.getSender();if(p!=null&&p.getVehicle() instanceof com.cyberspectraa.spacesoul.ship.KestrelEntity ship)ship.paintVessel(p,m.vessel(),m.scheme());
+        });c.setPacketHandled(true);},Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(11,NavRequest.class,(m,buf)->{},buf->new NavRequest(),(m,s)->{var c=s.get();c.enqueueWork(()->{
             var p=c.getSender();if(p!=null)com.cyberspectraa.spacesoul.ship.NavigationMenu.open(p);
         });c.setPacketHandled(true);},Optional.of(NetworkDirection.PLAY_TO_SERVER));
@@ -86,11 +91,11 @@ public final class AstroNetwork {
         });c.setPacketHandled(true);},Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(8,CosmicTraffic.Frame.class,(m,buf)->{
             buf.writeLong(m.tick());buf.writeVarInt(m.contacts().size());
-            for(var c:m.contacts()){buf.writeUUID(c.id());buf.writeBoolean(c.swift());buf.writeUtf(c.registration(),32);buf.writeDouble(c.relative().x);buf.writeDouble(c.relative().y);buf.writeDouble(c.relative().z);buf.writeFloat(c.yaw());buf.writeFloat(c.pitch());buf.writeFloat(c.bank());buf.writeFloat(c.tilt());}
+            for(var c:m.contacts()){buf.writeUUID(c.id());buf.writeBoolean(c.swift());buf.writeUtf(c.registration(),32);buf.writeByte(c.paint());buf.writeDouble(c.relative().x);buf.writeDouble(c.relative().y);buf.writeDouble(c.relative().z);buf.writeFloat(c.yaw());buf.writeFloat(c.pitch());buf.writeFloat(c.bank());buf.writeFloat(c.tilt());}
         },buf->{
             long tick=buf.readLong();int n=buf.readVarInt();if(n<0||n>TrafficPolicy.MAX_CONTACTS)throw new IllegalArgumentException("Traffic count");
             var list=new java.util.ArrayList<CosmicTraffic.Contact>();
-            for(int i=0;i<n;i++)list.add(new CosmicTraffic.Contact(buf.readUUID(),buf.readBoolean(),buf.readUtf(32),new Vec3(buf.readDouble(),buf.readDouble(),buf.readDouble()),buf.readFloat(),buf.readFloat(),buf.readFloat(),buf.readFloat()));
+            for(int i=0;i<n;i++)list.add(new CosmicTraffic.Contact(buf.readUUID(),buf.readBoolean(),buf.readUtf(32),com.cyberspectraa.spacesoul.ship.VesselPaint.clean(buf.readUnsignedByte()),new Vec3(buf.readDouble(),buf.readDouble(),buf.readDouble()),buf.readFloat(),buf.readFloat(),buf.readFloat(),buf.readFloat()));
             return new CosmicTraffic.Frame(tick,java.util.List.copyOf(list));
         },(m,s)->{var ctx=s.get();ctx.enqueueWork(()->{traffic=m;trafficReceived=System.nanoTime();});ctx.setPacketHandled(true);},Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(7,RenameVessel.class,(m,buf)->{buf.writeUUID(m.vessel());buf.writeUtf(m.name(),20);},buf->new RenameVessel(buf.readUUID(),buf.readUtf(20)),(m,s)->{var c=s.get();c.enqueueWork(()->{var p=c.getSender();if(p!=null&&p.getVehicle() instanceof com.cyberspectraa.spacesoul.ship.KestrelEntity ship)ship.renameVessel(p,m.vessel(),m.name());});c.setPacketHandled(true);},Optional.of(NetworkDirection.PLAY_TO_SERVER));

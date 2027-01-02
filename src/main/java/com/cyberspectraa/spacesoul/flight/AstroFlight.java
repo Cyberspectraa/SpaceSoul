@@ -121,13 +121,13 @@ public final class AstroFlight {
         }else p.connection.teleport(at.x,at.y,at.z,p.getYRot(),p.getXRot());
         return true;
     }
-    public record TrafficSample(UUID id,boolean swift,String registration,Vec3 absolute,Vec3 offset,float yaw,float pitch,float bank,float tilt){}
+    public record TrafficSample(UUID id,boolean swift,String registration,int paint,Vec3 absolute,Vec3 offset,float yaw,float pitch,float bank,float tilt){}
     public static TrafficSample trafficSample(ServerPlayer p){
         Session s=SESSIONS.get(p.getUUID());KestrelEntity k=navigationShip(p);
         if(!space(p)||s==null||!s.initialized||k==null||!k.modern()||k.isRemoved()||!p.isAlive()||NaturalTravel.busy(p))return null;
         Vec3 o=offset(p),a=k.position().add(o);
         if(!valid(a))return null;
-        return new TrafficSample(k.getUUID(),k.swift(),k.registration(),a,o,k.getYRot(),k.hullPitch(),(float)k.cabinBank(),k.trafficTilt());
+        return new TrafficSample(k.getUUID(),k.swift(),k.registration(),k.paintScheme(),a,o,k.getYRot(),k.hullPitch(),(float)k.cabinBank(),k.trafficTilt());
     }
     private static boolean safeBox(ServerPlayer p,net.minecraft.world.entity.Entity root,net.minecraft.world.phys.AABB box){
         var level=p.serverLevel();
